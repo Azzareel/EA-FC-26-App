@@ -120,7 +120,7 @@ body.drin #mz3{display:none}body.drin #hu3{right:12px}.zit{font-size:18px;line-h
 #sz{position:relative;width:100%;height:min(46vh,380px);background:#7a4a35;overflow:hidden}
 #sz canvas{width:100%;height:100%;touch-action:manipulation}
 #uhr{position:absolute;left:10px;bottom:10px;display:flex;gap:3px;background:#26060fd9;border-radius:12px;padding:4px}
-#uhr button{min-width:42px;height:42px;border-radius:9px;text-align:center;font-weight:900;color:var(--dim)}#uhr .an{background:var(--mint);color:#06241f}
+#uhr{align-items:center;white-space:nowrap}#uhr small{padding:0 2px 0 6px;font-size:12.5px;color:#e8c9a8}#uhr .fei{padding:0 11px;margin-left:4px;font-size:15.5px;box-shadow:inset 0 0 0 1px #c98f3c88;color:#ffe2a0}#uhr button{min-width:40px;height:42px;border-radius:9px;text-align:center;font-weight:900;color:var(--dim)}#uhr .an{background:var(--mint);color:#06241f}
 #auf{position:absolute;inset:0;display:grid;place-content:center;gap:10px;text-align:center;background:#26060f8c}
 .hero{position:relative;height:196px;overflow:hidden}.hero canvas{position:absolute;inset:0;width:100%;height:100%}.hero>div{position:absolute;left:16px;bottom:16px;width:46%;max-width:260px}.hero h2{font:900 clamp(23px,6.6vw,32px)/1.05 "Alegreya SC",Georgia,serif;text-shadow:0 2px 10px #16030a}.hero p{color:var(--ink);text-shadow:0 1px 6px #16030a;line-height:1.2;margin-top:4px}.hero+.wrap{padding-top:6px}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 12px;padding:2px 16px}
@@ -292,7 +292,7 @@ input[type=text]{border:1px solid #c98f3c88;background:#12030a}
 <div id="lay"></div>
 <div id="lade"><h1><small>Kartenladen</small>Mythara</h1><div id="ldi"><div class="bk"><i id="ldb"></i></div><p id="ldt">Wird geöffnet</p></div></div>
 <script>/* App-Start: Dateien aufs Gerät holen, Neues nachladen, Spiel starten */
-window.APP=1;window.APPV='26.12., 23:40 Uhr';
+window.APP=1;window.APPV='27.12., 00:32 Uhr';
 (()=>{const B=new URL('./',location.href).pathname,C='mythara',$_=i=>document.getElementById(i),L=$_('lade'),APP_=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true,
  IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,MB=n=>Math.max(1,Math.round(n/1e6)),txt=h=>{$_('ldt').innerHTML=h},bar=x=>{$_('ldb').style.transform=`scaleX(${Math.min(1,x)})`},warte=ms=>new Promise(r=>setTimeout(r,ms));
  const CODE=/^(index\.html|[a-z0-9]+\.js)$/;

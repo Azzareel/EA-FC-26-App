@@ -1091,3 +1091,128 @@ const rivDlg0=rivDlg;rivDlg=function(i){IN3&&RVD?RVD():rivDlg0(i)};
 const leutK0=leutKarte;leutKarte=function(n){if(!IN3)return leutK0(n);if(!n.a?.n)return;n.red=6;steck(n.a.n);const p=document.querySelector('#dlg .stk p');if(p)p.insertAdjacentHTML('beforeend',`<br><span class="pos">${{schau:'Stöbert gerade',sitz:'Sitzt gemütlich',spiel:'Mitten im Duell',kasse:'Bezahlt gerade'}[n.rm]||'Schaut sich um'}</span>`)};
 /* Ein Freund im eigenen Laden erzählt */
 function freundDlg(k){const c=wirt(k),l=freu(k),w=(FRE[k]?.[1]||0)*l;dlg(`${X_}${kopf(c,freundS(k))}${l?`<div class="ln"><span><strong>Freundschaft ${'♥'.repeat(l)}${'♡'.repeat(5-l)}</strong><small>${FRE[k][2].replace('{}',w<1?Math.round(w*100)+' %':w)}</small></span></div>`:`<p>In der Kampagne lernst du ${esc(c.n.split(' ')[0])} richtig kennen. Danach hilft ${c.f?'sie':'er'} dir dauerhaft.</p>`}`)}
+
+;
+/* lehre.js */
+/* ---------- Die Lehrzeit: Bereiche öffnen sich nacheinander, Hana erklärt jeden Schritt, das Fragezeichen hilft überall ---------- */
+/* S.le: s Schritt der Einführung, o offene Bereiche, g schon erklärte Bereiche, b erledigte Kleinigkeiten, t Spielzeit der letzten Freigabe, all alles offen */
+(()=>{'use strict';
+const uni=()=>S.st.uni,le=()=>S.le,auf=k=>LZ[k]?.stand?.()||null,tf=k=>()=>S.mei?.tf?.includes(k);
+/* Bereich: Name, ein Satz, bis zu drei Hinweise, ab wann er nach der Einführung aufgeht, was davor fehlt */
+const B={
+'packs':['Packs','Hier öffnest du Kartenpacks und kaufst neue.',['Tippe auf „Öffnen“ und wisch das Pack auf.','Jede Karte landet von selbst in deinem Ordner.','Die Packs mit Siegel öffnen sich mit deiner Händlerstufe.']],
+'ordner':['Ordner','Deine ganze Sammlung, sortiert nach Sets.',['Graue Plätze zeigen Karten, die dir noch fehlen.','Tippe eine Karte an, dann siehst du ihren Wert und was sie im Duell kann.','Wer ein Set vollmacht, bekommt eine Belohnung.']],
+'laden':['Laden','Hier verdienst du dein Geld.',['Tippe einen wartenden Kunden an. Du kannst annehmen, handeln oder ablehnen.','„Tempo“ stellt die Ladenuhr: 2× läuft doppelt so schnell, ❚❚ hält sie an.','„Tag beenden“ springt zum nächsten Morgen. Mit der Automatik bedient sich der Laden selbst.']],
+'laden:lager':['Einkauf','Packs für dein Regal. Die kaufen dir die Kunden ab.',['Bestell nach, bevor das Regal leer ist.','„Günstig“ verkauft schneller, „Teuer“ bringt mehr je Pack.','Das Geld kommt von selbst herein, solange der Laden offen ist.']],
+'packs:weg':['Händlerstufe','Mit jeder Stufe bekommst du neue Packs.',['Jede Stufe hat ein paar kleine Aufgaben.','Sind genug geschafft, liegt oben unter Packs ein Siegel für dich.','Brich es auf, dann gehört dir die nächste Freischaltung.']],
+'stadt':['Stadt','Dein Viertel zum Herumlaufen.',['Zieh am goldenen Knopf, um zu laufen.','Unter „Karte“ tippst du einen Ort an und läufst von selbst hin.','In anderen Läden kannst du kaufen und tauschen.']],
+'laden:ausbau':['Ausbau','Hier wächst dein Laden.',['Oben steht der nächste große Umbau mit seinem Preis.','Darunter kleine Verbesserungen wie Werbung oder Licht.','Ein größerer Laden hat mehr Regal und mehr Kunden.']],
+'markt':['Markt','Hier verkaufen dir andere Sammler ihre Karten.',['Unter „Fehlt mir noch“ siehst du nur Karten, die du nicht hast.','Eilverkäufe sind billiger als normal, aber schnell weg.','Wird eine Karte nicht verkauft, sinkt ihr Preis.']],
+'spiel':['Kampagne','Eine Geschichte mit Duellen, Stufe für Stufe.',['Tippe auf die leuchtende Stufe.','Opa Genzo erklärt dir im ersten Duell die Regeln.','Jeder Sieg bringt Packs und manchmal einen neuen Freund.']],
+'spiel:duell':['Duell','Spiele gegen andere aus der Stadt und steig in der Liga auf.',['Such dir einen Gegner aus, „Leicht“ ist gut für den Anfang.','„Selbst“ heißt, du spielst. „Idle“ heißt, dein Deck spielt allein.','Zwanzig Ranglistenspiele gibt es pro echtem Tag.'],()=>S.st.duel>0,'nach deinem ersten Duellsieg'],
+'spiel:aben':['Abenteuer','Drei deiner Karten kämpfen sich von selbst durch die Wildnis.',['Stell dein stärkstes Team auf, der Rest läuft allein.','Es geht auch weiter, wenn du woanders bist.','Dafür gibt es Splitter und manchmal neue Karten.'],()=>uni()>=20,'ab 20 Karten'],
+'markt:splitter':['Splitter-Laden','Splitter verdienst du nur durchs Spielen. Hier gibst du sie aus.',['Der Saisonpfad schenkt dir Belohnungen, schau ab und zu hinein.','Ausgegebene Splitter erhöhen deine VIP-Stufe.','Am Packglück ändern Splitter nichts.'],()=>S.st.duel>0,'nach deinem ersten Duellsieg'],
+'laden:stadt':['Stadtleben','Was in der Stadt gerade passiert, und deine Saisongeschichte.',['Die Saisongeschichte erzählt sich weiter, während du spielst.','Vorhaben sind große Ziele für die ganze Stadt.','Im Kalender siehst du, was bald kommt.'],()=>S.st.packs>8,'nach neun Packs'],
+'ordner:doppelt':['Doppelte','Was tun mit Karten, die du mehrfach hast?',['Du kannst sie der Schule schenken oder zu Werkstoff machen.','Deine letzte Karte einer Sorte und dein Deck bleiben immer sicher.'],tf('doppelt'),'ab 40 Karten'],
+'spiel:rang':['Rangliste','Hier siehst du, wo du unter tausend Spielern stehst.',['Jeder Sieg in einem Ranglistenspiel bringt Punkte.','Am Ende der Saison gibt es eine Belohnung.'],()=>S.st.duel>2,'nach drei Duellsiegen'],
+'markt:events':['Feste','Hier gibt es Geschenke und besondere Tage.',['Hol dir das Willkommensgeschenk ab, sieben Tage lang.','Fünfmal im Jahr feiert die Stadt ein Fest mit eigenen Aufgaben.'],()=>S.d>6,'nach einer Woche im Spiel'],
+'markt:auktion':['Auktion','Seltene Karten und alte Packs, wer am meisten bietet, bekommt sie.',['Tippe auf „Mitbieten“ und überleg dir vorher, was es dir wert ist.','Alle zwei Tage gibt es neue Angebote.','Wer immer viel zahlt, wird von den anderen hochgetrieben.'],()=>S.lvl>0,'mit dem ersten Ausbau'],
+'markt:grading':['Grading','Ein Prüfer benotet deine Karte. Eine gute Note macht sie viel wertvoller.',['Wähle Karten aus, die gut aussehen und etwas wert sind.','Nach ein paar Tagen kommen sie zurück.','Eine 10 vervielfacht den Wert, eine schlechte Note senkt ihn.'],()=>S.lvl>0,'mit dem ersten Ausbau'],
+'spiel:arena':['Arena','Rätsel, Rivalen und ein Turm. Ohne Tageslimit.',['Das Rätsel des Tages löst du mit einem einzigen Zug.','Rivalen merken sich, wie du spielst.','Verlieren kostet hier nichts.'],()=>S.st.duel>4,'nach fünf Duellsiegen'],
+'ordner:meister':['Kartenmeister','Karten, die du oft benutzt, sammeln Erfahrung.',['Mit jeder Stufe wird der Rand der Karte prächtiger.','Ab Stufe III darf sie einen Titel tragen.'],tf('meister'),'nach deinem ersten Duellsieg'],
+'markt:trend':['Preise','Welche Karten gerade steigen und welche fallen.',['Verkaufe, was steigt. Kaufe, was gefallen ist.','Verkaufst du eine Karte massenhaft, fällt ihr Preis.'],()=>S.d>20,'nach drei Wochen im Spiel'],
+'spiel:turm':['Turm der Meister','120 Etagen, jede mit einem stärkeren Gegner.',['Fünf Versuche pro Tag, Verlieren kostet sonst nichts.','Alle zehn Etagen wartet eine Meisterkarte.'],()=>S.st.duel>7,'nach acht Duellsiegen'],
+'ordner:wege':['Sammlerwege','Such dir ein großes Ziel für deine Sammlung aus.',['Bis zu drei Wege gleichzeitig, ohne Frist.','Jede Etappe bringt eine Belohnung.'],tf('wege'),'ab 90 Karten'],
+'spiel:fusion':['Fusion','Aus zwei Karten wird eine neue, die es in keinem Pack gibt.',['Du gibst zwei starke Wesen und dreißig Doppelte.','Was herauskommt, steht vorher fest.'],()=>uni()>=120,'ab 120 Karten'],
+'spiel:turnier':['Turniere','Alle zwei Wochen treffen sich die Duellanten der Stadt.',['Der Sieger bekommt eine nummerierte Karte.','Später wartet hier die große Meisterschaft.'],()=>S.st.duel>9,'nach zehn Duellsiegen'],
+'markt:kontor':['Kontor','Briefe, Gerüchte und Handelspartner.',['Lies deine Briefe, manche bringen gute Geschäfte.','Gerüchte können stimmen oder nicht. Wer nichts tut, verliert nichts.'],()=>S.lvl>0&&S.st.auc>0||S.lvl>1,'nach deiner ersten Auktion'],
+'ordner:schau':['Ausstellung','Zeig deine besten Karten im Laden.',['Such dir eine Leitidee aus und häng passende Karten auf.','Je besser es zusammenpasst, desto mehr Besucher kommen.'],tf('schau'),'ab 140 Karten'],
+'markt:nachlass':['Nachlässe','Verschlossene Häuser voller Karten. Erst schauen, dann bieten.',['Deine Kerzen reichen nur für ein paar Blicke.','Schätze den Wert und biete gegen acht andere.'],()=>!!auf('nachlass'),'wenn dein Laden bekannt ist'],
+'ordner:mosaik':['Mosaik','Aus doppelten Karten legst du riesige Wandbilder.',['Verputze eine Platte, wähle eine Farbe und streich über die Felder.','In jedem fertigen Bild steckt eine Karte, die es in keinem Pack gibt.'],()=>!!auf('mosaik')?.offen,'nach tausend Packs'],
+'spiel:verlag':['Verlag','Entwirf eigene Karten und bring sie heraus.',['Zeichne, benenne und drucke dein eigenes Set.'],()=>S.lvl>3,'mit dem Kaufhaus']};
+const REIH=Object.keys(B),HAUPT={packs:'packs',ordner:'ordner',laden:'laden',stadt:'stadt',markt:'markt',spiel:'spiel'},GRUND={'laden:theke':'laden','laden:info':'laden','markt:klein':'markt','spiel:kamp':'spiel','ordner:ordner':'ordner'};
+const frei=k=>{const l=le();if(!l||l.all)return true;k=GRUND[k]||k;return l.o.includes(k)||!B[k]};
+const hier=()=>{const t=tab[page],k=page+':'+t;return GRUND[k]||(B[k]?k:HAUPT[page]||page)};
+const gehe=k=>{const[p,t]=k.split(':');closeDlg();page=p;if(p==='ordner'){BO=null;tab.ordner=t||'ordner'}else if(t&&t!=='weg')tab[p]=t;else if(p==='laden')tab.laden='theke';else if(p==='markt')tab.markt='klein';else if(p==='spiel')tab.spiel='kamp';render(1)};
+/* ===== Die Einführung ===== t Text, o öffnet, z wohin der Ring zeigt, ok geschafft?, w Weiter-Knopf */
+/* Am ersten Tag wäre der Markt noch leer: ein paar Sammler hängen gleich etwas aus */
+function anzeigen(){if(S.mkt.length>5)return;for(let n=0;n<60&&S.mkt.length<9;n++){const j=Math.floor(Math.random()*S.pop.length),a=S.pop[j];if(!a?.c||a.c.length<4)continue;const x=Math.floor(Math.random()*a.c.length),q=a.c[x],c=card(q>>3);if(!c||c.r>3)continue;a.c.splice(x,1);const e=S.mkt.length%4===1;S.mkt.push({k:q,p:+Math.max(.02,kv(q)*(e?.72:1.04)).toFixed(2),n:a.n,j,d:S.d,...(e?{e:1}:{})})}}
+const war=k=>!!le().b[k],an_=(p,s)=>page===p?s:[`#nav [data-n="${p}"]`],
+G=[
+{t:'Hallo, ich bin Hana! Ich zeige dir alles der Reihe nach. Öffne zuerst ein Pack.',o:['packs'],z:()=>an_('packs',['#m [data-op]:not([disabled])']),ok:()=>S.st.packs>0},
+{t:'Schöne Karten! Sie liegen jetzt in deinem Ordner. Schau mal hinein.',o:['ordner'],z:()=>an_('ordner',[]),ok:()=>war('ordner')&&page!=='ordner'||war('ordnerW'),w:'ordnerW',wo:()=>page==='ordner',t2:'Das ist deine Sammlung. Graue Plätze fehlen dir noch. Je voller, desto besser.'},
+{t:'Jetzt verdienen wir Geld. Geh in deinen Laden und öffne ihn.',o:['laden'],z:()=>page!=='laden'?an_('laden',[]):['#m [data-x="open"]'],ok:()=>S.open&&page==='laden',an:()=>{if(S.st.deals<3)S.rule.on=false}},
+{t:'Gleich steht jemand an der Theke. Tippe ihn an und entscheide, ob dir sein Angebot gefällt.',z:()=>page!=='laden'?an_('laden',[]):CU.some(c=>c.st==='queue')?['#sc']:[],ok:()=>S.st.deals>le().z,an:()=>{le().z=S.st.deals;if(S.open)spawn=Math.min(spawn,1.5)}},
+{t:'Prima! Wenn du nicht jeden selbst bedienen willst, macht das die Automatik für dich. Schalte sie ein.',z:()=>page!=='laden'||tab.laden!=='theke'?an_('laden',['[data-u="laden:theke"]']):['#m [data-x="rule"]'],ok:()=>S.rule.on},
+{t:'Unter dem Bild stellst du das Tempo ein. 2× heißt: Der Tag läuft doppelt so schnell. Probier es aus.',z:()=>page!=='laden'?an_('laden',[]):['#uhr [data-s="2"]','#m [data-x="open"]'],ok:()=>speed>1,an:()=>{if(speed>1)setSp(1)}},
+{t:'Die Packs im Regal verkaufen sich von selbst. Damit es nie leer wird, bestellst du hier nach.',o:['laden:lager'],z:()=>page!=='laden'?an_('laden',[]):tab.laden!=='lager'?['[data-u="laden:lager"]']:['#m [data-or]:not([disabled])'],ok:()=>S.st.order>le().z,an:()=>{le().z=S.st.order},w:'lagerW',wo:()=>page==='laden'&&tab.laden==='lager'&&!document.querySelector('#m [data-or]:not([disabled])')},
+{t:'Für neue Packs brauchst du Händlerstufen. Was dir noch fehlt, steht oben unter Packs.',o:['packs:weg'],z:()=>page!=='packs'?an_('packs',[]):['#wgk'],ok:()=>war('wegW'),w:'wegW',wo:()=>page==='packs'},
+{t:'Komm, wir gehen vor die Tür! Das ist dein Viertel.',o:['stadt'],z:()=>an_('stadt',[]),ok:()=>war('stadtW'),w:'stadtW',wo:()=>page==='stadt',t2:'Zieh am goldenen Knopf zum Laufen. Unter „Karte“ tippst du einen Ort an und läufst von selbst hin.'},
+{t:'Dein Laden kann wachsen. Im Ausbau siehst du, was der nächste Schritt kostet.',o:['laden:ausbau'],z:()=>page!=='laden'?an_('laden',[]):['[data-u="laden:ausbau"]'],ok:()=>war('bauW'),w:'bauW',wo:()=>page==='laden'&&tab.laden==='ausbau'},
+{t:'Fehlt dir eine Karte? Auf dem Markt verkaufen dir andere Sammler ihre. Schau dich um.',o:['markt'],an:anzeigen,z:()=>an_('markt',[]),ok:()=>war('marktW'),w:'marktW',wo:()=>page==='markt'},
+{t:()=>`Sammle zwanzig verschiedene Karten, öffne oder kauf dafür Packs. Dann bringt dir Opa Genzo das Duellieren bei. Du hast ${Math.min(20,uni())}.`,z:()=>an_('packs',['#m [data-op]:not([disabled])','#m [data-mp]:not([disabled])']),ok:()=>uni()>=20},
+{t:'Du bist so weit. Opa Genzo wartet auf dich und erklärt dir dein erstes Duell.',o:['spiel'],z:()=>page!=='spiel'?an_('spiel',[]):['#m [data-ks="0"]'],ok:()=>(S.ka||0)>0||S.st.duel>0},
+{t:'Geschafft, du kennst jetzt alles Wichtige! Der Rest öffnet sich nach und nach. Das Fragezeichen oben hilft dir immer.',z:()=>['#t-hilf'],ok:()=>war('endeW'),w:'endeW',wo:()=>1}];
+const inG=()=>{const l=le();return l&&!l.all&&l.s<G.length},stoer=()=>!!($('du')||$('op')||$('nlo')||$('mosw')||$('mosf')||$('dia')||$('vpk')||$('wme')||$('wmu'));
+function oeffne(L){const l=le();for(const k of L||[])if(!l.o.includes(k))l.o.push(k)}
+function schritt(neu){const l=le();for(let n=0;n<30;n++){const g=G[l.s];if(!g){fertig();return}if(neu!==l.s){oeffne(g.o);for(const k of g.o||[])if(!l.g.includes(k))l.g.push(k);g.an?.();neu=l.s;save();if(g.o)NEU=1}
+  let ok=false;try{ok=g.ok()}catch{}if(!ok)return;l.s++;kl('gut',.5)}}
+function fertig(){const l=le();if(l.f)return;l.f=1;l.t=S.sec;S.gems+=30;mine(keyNow(),2);save();say('Einführung geschafft: 30 Splitter und 2 Packs für dich');render()}
+/* ===== Anzeige ===== */
+const st=document.createElement('style');st.textContent=`
+#lehr{position:fixed;left:8px;right:8px;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:4;display:flex;gap:11px;align-items:center;padding:10px 12px 10px 10px;border-radius:18px;background:linear-gradient(180deg,#fff3da,#f2d9ab);color:#3a1410;box-shadow:0 0 0 2px #c98f3c,0 10px 28px #000b;max-width:560px;margin:0 auto}
+#lehr .fk{flex:none;width:54px;height:60px;border-radius:12px;overflow:hidden}#lehr .fk canvas{width:100%;height:100%}#lehr p{color:#3a1410;font-size:16.5px;line-height:1.24;font-weight:600;flex:1}#lehr small{display:block;color:#8a4a24;font-weight:800;font-size:13px;margin-bottom:1px}
+#lehr button{flex:none;min-height:46px;padding:8px 14px;border-radius:12px;background:linear-gradient(#8a2438,#5a1424);color:#ffe9c4;font-weight:900}
+body.lehr main>.wrap:last-child,body.lehr main{padding-bottom:104px}body.stadt.lehr main{padding-bottom:0}body.stadt #lehr{bottom:auto;top:calc(126px + env(safe-area-inset-top,0px));right:118px}body.stadt #lehr .fk{width:42px;height:48px}body.stadt #lehr p{font-size:15px}
+body.lehr:not(:has(#dlg,#du,#op)):not(.stadt) #toast{bottom:calc(180px + env(safe-area-inset-bottom,0px))!important;top:auto!important}body.stadt.lehr #toast{bottom:auto;top:46%}
+body.lehr #zik,body.lehr .auf,body.lehr #mi3{display:none!important}
+#lring{position:fixed;z-index:60;pointer-events:none;border-radius:16px;box-shadow:0 0 0 3px #ffd36b,0 0 22px 6px #ffb03acc;animation:lring 1.1s ease-in-out infinite}@keyframes lring{50%{box-shadow:0 0 0 6px #ffe9a8,0 0 34px 12px #ffb03a88}}@media(prefers-reduced-motion:reduce){#lring{animation:none}}
+#nav button.zu{opacity:.36}#nav button.zu::after{display:none!important}#nav button.zu svg{filter:grayscale(1)}
+#t-hilf{width:42px;height:42px;min-height:42px!important;border-radius:50%;justify-content:center;font:900 23px/1 "Alegreya SC",Georgia,serif;color:#2c1204;background:linear-gradient(180deg,#fff0c0,#e0a440);box-shadow:inset 0 1px 0 #fff8,0 2px 8px #0008}
+.lehk{margin:0 0 14px;padding:13px 15px 14px;border-radius:16px;background:linear-gradient(180deg,#fff3da,#f2d9ab);color:#3a1410;box-shadow:0 0 0 1.5px #c98f3c,0 6px 18px #0008}.lehk h3{margin:0 0 3px;color:#6a1a28;font-size:20px;background:none;-webkit-text-fill-color:#6a1a28}.lehk h3::after{display:none!important}.lehk p,.lehk li{color:#3a1410;font-size:16px;line-height:1.28}.lehk ul{margin:7px 0 10px;padding-left:19px;display:grid;gap:4px}.lehk button{min-height:44px;padding:8px 18px;border-radius:12px;background:linear-gradient(#8a2438,#5a1424);color:#ffe9c4;font-weight:900}
+.leu{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:2px}.leu li{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #c98f3c33}.leu strong{display:block;font-size:17px}.leu small{display:block;line-height:1.2}.leu .alt{min-height:44px;padding:6px 14px}.leu .zu{opacity:.55}.lehh{margin:6px 0 12px;padding-left:19px;display:grid;gap:5px;line-height:1.28}`;document.head.append(st);
+let NEU=0,BU=null,RI=null,letz='',roll='';
+const HANA=()=>figH(CHAR.hana.P);
+const zielEl=()=>{const g=G[le().s];let L=[];try{L=g.z?.()||[]}catch{}for(const q of L){for(const e of document.querySelectorAll(q)){const r=e.getBoundingClientRect();if(r.width>4&&r.height>4)return[e,r,q]}}return null};
+function blase(){const l=le(),g=inG()&&G[l.s],zeig=g&&!$('dlg')&&!stoer()&&!S.intro;document.body.classList.toggle('lehr',!!(g&&!S.intro));
+ if(!zeig){if(BU){BU.remove();BU=null;letz=''}if(RI){RI.remove();RI=null}return}
+ const wo=g.w&&g.wo?.(),t=wo&&g.t2||(typeof g.t==='function'?g.t():g.t),k=l.s+t+(wo?1:0);
+ if(!BU){BU=document.createElement('div');BU.id='lehr';BU.setAttribute('role','status');$('lay').before(BU);letz=''}
+ if(k!==letz){letz=k;BU.innerHTML=`${HANA()}<p><small>Schritt ${l.s+1} von ${G.length}</small>${esc(t)}</p>${wo?`<button data-le="w,${g.w}">Weiter</button>`:''}`;hyd(BU)}
+ const z=wo?null:zielEl();if(!z){if(RI){RI.remove();RI=null}return}
+ const[e,r,q]=z,m=$('m').getBoundingClientRect(),inM=$('m').contains(e)&&page!=='stadt';if(inM&&roll!==l.s+q&&(r.bottom>m.bottom-110||r.top<m.top)){roll=l.s+q;e.scrollIntoView({block:'center',behavior:'smooth'});return}
+ if(inM&&(r.bottom<m.top+8||r.top>m.bottom-8)){if(RI){RI.remove();RI=null}return}
+ if(!RI){RI=document.createElement('div');RI.id='lring';document.body.append(RI)}const p=q==='#sc'?-8:4;Object.assign(RI.style,{left:Math.max(3,r.left-p)+'px',top:r.top-p+'px',width:Math.min(innerWidth-6,r.width+2*p)+'px',height:r.height+2*p+'px'})}
+/* Beim ersten Besuch steht oben, worum es geht */
+const karteL=k=>{const b=B[k];return b?`<div class="lehk" id="lehk"><h3>${b[0]}</h3><p>${b[1]}</p><ul>${b[2].map(x=>`<li>${x}</li>`).join('')}</ul><button data-le="ok,${k}">Verstanden</button></div>`:''};
+function filtern(){const l=le();for(const b of $('nav').children)b.classList.toggle('zu',!frei(HAUPT[b.dataset.n]));if(!l||l.all)return;
+ for(const b of document.querySelectorAll('#m [data-u],#m .mere_ [data-me^="reiter,"]')){const k=b.dataset.u||'ordner:'+b.dataset.me.split(',')[1];if(!frei(k))b.style.display='none'}
+ for(const t of document.querySelectorAll('#m .mere_')){const n=[...t.children].filter(x=>x.style.display!=='none').length;t.style.setProperty('--n',n);if(n<2)t.style.display='none'}
+ for(const b of document.querySelectorAll('#m .mekz[data-me^="reiter,"]'))if(!frei('ordner:'+b.dataset.me.split(',')[1]))b.style.display='none';
+ if(!frei('packs:weg')){const w=$('wgk');if(w)w.style.display='none'}
+ const k=hier();if(!inG()&&!l.g.includes(k)&&B[k]&&page!=='stadt'&&!stoer()){const w=document.querySelector('#m .wrap');if(w&&!$('lehk'))w.insertAdjacentHTML('afterbegin',karteL(k))}}
+{const r0=render;render=function(top){if(S&&!S.le)anlegen();const l=le();if(l&&!l.all){if(!frei(HAUPT[page])){/* Verweis aus dem Spiel heraus: Wer dorthin geführt wird, darf auch hinein. Nur beim Start beginnt alles vorn */if(l.los)oeffne([HAUPT[page]]);else page='packs'}const k=page+':'+tab[page];if(l.los&&B[k]&&!frei(k))oeffne([k]);else if(B[k]&&!frei(k)){if(page==='laden')tab.laden='theke';if(page==='markt')tab.markt='klein';if(page==='spiel')tab.spiel='kamp';if(page==='ordner')tab.ordner='ordner'}l.los=1}
+ r0(top);if(!le())return;if(!le().b[page]&&!S.intro){le().b[page]=1}filtern();if(inG())setTimeout(tick_,0)}}
+/* Ziele, die in einen verschlossenen Bereich führen, bleiben verborgen */
+const ZQ={fe:'markt:events',ar:'spiel:arena',ka:'spiel',tu:'spiel:turm',th:'ordner',sz:'laden:stadt',vo:'laden:stadt',stf:'laden:stadt',jub:'laden:stadt',kj:'laden:stadt',la:'laden:ausbau',weg:'packs:weg',bo:'packs'};
+window.lehrFrei=x=>{const l=le();if(!l||l.all)return true;const g=typeof x.go==='string'?x.go:ZQ[x.q];return!g||frei(B[g]?g:g.split(':')[0])};
+function anlegen(){if(S.le)return;const alt=S.d>400||(S.weg?.s||1)>=10;S.le={v:1,s:alt?99:0,o:[],g:[],b:{},t:0,z:0,all:alt?1:0};if(!alt){S.le.b={};if(S.gq?.length||S.gr?.length)oeffne(['markt','markt:grading'])}}
+/* ===== Nach der Einführung: höchstens alle paar Minuten etwas Neues ===== */
+const jetztGeht=k=>{const c=B[k][3];try{return c?!!c():true}catch{return false}};
+function naechstes(){return REIH.find(k=>!frei(k)&&jetztGeht(k))}
+function neuD(k){const b=B[k],l=le();oeffne([k]);l.g.push(k);l.t=S.sec;save();kl('s1',.7);dlg(`${X_}<small class="gold"><b>Neu für dich</b></small><h2>${b[0]}</h2><p>${b[1]}</p><ul class="lehh">${b[2].map(x=>`<li>${x}</li>`).join('')}</ul><div class="btns"><button class="go" data-le="geh,${k}">Ansehen</button><button class="alt" data-x="cl">Später</button></div>`);render()}
+let ta=-1;function tick_(){if(!S?.le||S.intro||document.hidden)return;const l=le();if(NEU&&!$('dlg')&&!stoer()){NEU=0;render()}if(inG()){schritt(ta===l.s?l.s:-1);ta=l.s;blase();return}blase();if(l.all||$('dlg')||stoer()||down)return;const w=l.o.length<14?210:330;if(S.sec-l.t>w){const k=naechstes();if(k)neuD(k);else l.t=S.sec-w+20}}
+setInterval(()=>{try{tick_()}catch(e){console.warn('Lehre',e)}},300);
+/* ===== Fragezeichen: wo bin ich, was kommt, was gibt es alles ===== */
+function uebersicht(){const l=le(),k=hier(),b=B[k],off=REIH.filter(x=>frei(x)&&x!=='packs:weg'),zu=REIH.filter(x=>!frei(x)&&x!=='packs:weg'),g=inG()&&G[l.s];
+ dlg(`${X_}<h2>${b?`Hier bist du: ${b[0]}`:'Übersicht'}</h2>${b?`<p>${b[1]}</p><ul class="lehh">${b[2].map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${g?`<div class="lehk"><h3>Dein nächster Schritt</h3><p>${esc(typeof g.t==='function'?g.t():g.t)}</p></div>`:''}
+ <h3>Das ist offen</h3><ul class="leu">${off.map(x=>`<li><span><strong>${B[x][0]}</strong><small>${B[x][1]}</small></span><button class="alt" data-le="geh,${x}">Hin</button></li>`).join('')}</ul>${zu.length?`<h3>Das kommt noch</h3><ul class="leu">${zu.map(x=>`<li class="zu"><span><strong>${B[x][0]}</strong><small>${B[x][4]?gross_(B[x][4]):'Kommt in der Einführung'}</small></span></li>`).join('')}</ul>`:''}
+ <div class="btns" style="margin-top:14px">${l.all?'<button class="alt" data-le="neu">Einführung starten</button>':`<button class="alt" data-le="alles">Alles sofort öffnen</button>${g?'':'<button class="alt" data-le="neu">Einführung wiederholen</button>'}`}</div>`)}
+const gross_=s=>s[0].toUpperCase()+s.slice(1);
+document.addEventListener('click',e=>{const n=e.target.closest?.('#nav [data-n]');if(n&&S?.le&&!frei(HAUPT[n.dataset.n])){e.stopImmediatePropagation();e.preventDefault();const i=G.findIndex(g=>g.o?.includes(HAUPT[n.dataset.n]));kl('klick',.5);say(`${n.textContent.trim()} öffnet sich in Schritt ${i+1} der Einführung`);return}
+ const b=e.target.closest?.('[data-le]');if(!b)return;e.stopImmediatePropagation();const[x,a]=b.dataset.le.split(','),l=le();kl('klick');switch(x){
+ case'hilfe':return uebersicht();case'w':l.b[a]=1;save();return tick_();case'ok':l.g.push(a);save();$('lehk')?.remove();return;case'geh':return gehe(a);
+ case'alles':return dlg(`${X_}<h2>Alles sofort öffnen?</h2><p>Dann sind alle Bereiche auf einmal da, ohne Einführung. Die Erklärungen findest du weiter unter dem Fragezeichen.</p><div class="btns"><button class="go" data-le="allesja">Alles öffnen</button><button class="alt" data-x="cl">Lieber nacheinander</button></div>`);
+ case'allesja':l.all=1;S.rule.on=true;save();closeDlg();return render(1);
+ case'neu':S.le=null;closeDlg();anlegen();S.le.all=0;S.le.s=0;S.le.f=1;S.le.o=[];page='packs';save();return render(1)}},true);
+window.LZ=window.LZ||{};LZ.lehre={frei,bereiche:B,schritte:G,tick:tick_}})();
