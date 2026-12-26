@@ -1165,7 +1165,7 @@ const st=document.createElement('style');st.textContent=`
 #lehr button{flex:none;min-height:46px;padding:8px 14px;border-radius:12px;background:linear-gradient(#8a2438,#5a1424);color:#ffe9c4;font-weight:900}
 body.lehr main>.wrap:last-child,body.lehr main{padding-bottom:104px}body.stadt.lehr main{padding-bottom:0}body.stadt #lehr{bottom:auto;top:calc(126px + env(safe-area-inset-top,0px));right:118px}body.stadt #lehr .fk{width:42px;height:48px}body.stadt #lehr p{font-size:15px}
 body.lehr:not(:has(#dlg,#du,#op)):not(.stadt) #toast{bottom:calc(180px + env(safe-area-inset-bottom,0px))!important;top:auto!important}body.stadt.lehr #toast{bottom:auto;top:46%}
-body.lehr #zik,body.lehr .auf,body.lehr #mi3{display:none!important}
+body.lehr #zik,body.lehr #m button.auf[data-x="mi"],body.lehr #mi3{display:none!important}
 #lring{position:fixed;z-index:60;pointer-events:none;border-radius:16px;box-shadow:0 0 0 3px #ffd36b,0 0 22px 6px #ffb03acc;animation:lring 1.1s ease-in-out infinite}@keyframes lring{50%{box-shadow:0 0 0 6px #ffe9a8,0 0 34px 12px #ffb03a88}}@media(prefers-reduced-motion:reduce){#lring{animation:none}}
 #nav button.zu{opacity:.36}#nav button.zu::after{display:none!important}#nav button.zu svg{filter:grayscale(1)}
 #t-hilf{width:42px;height:42px;min-height:42px!important;border-radius:50%;justify-content:center;font:900 23px/1 "Alegreya SC",Georgia,serif;color:#2c1204;background:linear-gradient(180deg,#fff0c0,#e0a440);box-shadow:inset 0 1px 0 #fff8,0 2px 8px #0008}
