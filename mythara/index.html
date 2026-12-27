@@ -177,6 +177,7 @@ body.drin #mz3{display:none}body.drin #hu3{right:12px}.zit{font-size:18px;line-h
 .bk{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:12px}
 .bk canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:7px 13px 13px 7px;z-index:0}.bk button>*:not(canvas){position:relative;z-index:1}.bk button{border-radius:7px 13px 13px 7px;padding:14px 12px 14px 30px;min-height:172px;position:relative;box-shadow:0 8px 18px #1206088c;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;text-shadow:0 1px 3px #000a}
 .bk strong{font:800 20px/1.05 "Alegreya Sans SC","Alegreya Sans",sans-serif}.bk small{color:#fff}
+.ordn{display:grid;gap:14px;margin:12px 0 4px}.ordn .seite{width:auto;max-width:none}
 .seiten{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 -16px;padding:4px 16px 10px}
 .seite{flex:none;width:min(100%,440px);scroll-snap-align:center;background:#1c1418;border-radius:12px;padding:12px 12px 14px 22px;box-shadow:inset 12px 0 0 #0d080a;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;align-content:start}
 .fach{aspect-ratio:5/7;border-radius:7px;background:#ffffff0f;display:grid;place-content:center;text-align:center;color:#ffffff70;font-size:14px;line-height:1.15;padding:4px}
@@ -293,9 +294,9 @@ input[type=text]{border:1px solid #c98f3c88;background:#12030a}
 .fe .sl.kann canvas{box-shadow:0 0 0 3px var(--mint),0 0 18px var(--mint)}.fe .sl.an canvas,.fe .an canvas{box-shadow:0 0 0 4px var(--mint),0 0 28px var(--mint)}.geg .fe .sl.an canvas{box-shadow:0 0 0 4px #ff7a63,0 0 28px #ff7a63}.fe .sl.zl canvas{filter:none;box-shadow:0 0 0 4px #ffd36b,0 0 22px #ffb03a}
 </style>
 <div id="lay"></div>
-<div id="lade"><h1><small>Kartenladen</small>Mythara</h1><div id="ldi"><div class="bk"><i id="ldb"></i></div><p id="ldt">Wird geöffnet</p><p id="ldv">Version 0.2.1, Alpha</p></div></div>
+<div id="lade"><h1><small>Kartenladen</small>Mythara</h1><div id="ldi"><div class="bk"><i id="ldb"></i></div><p id="ldt">Wird geöffnet</p><p id="ldv">Version 0.2.2, Alpha</p></div></div>
 <script>/* App-Start: Dateien aufs Gerät holen, Neues nachladen, Spiel starten */
-window.APP=1;window.APPV='27.12., 18:05 Uhr';
+window.APP=1;window.APPV='27.12., 19:32 Uhr';
 /* Vom Home-Bildschirm gestartet meldet das iPhone die Seite um die Höhe der Statusleiste zu klein. Der Streifen unten blieb sonst leer */
 (()=>{if(navigator.standalone!==true)return;const H=document.documentElement,O=Object.getOwnPropertyDescriptor(window,'innerHeight')||Object.getOwnPropertyDescriptor(Window.prototype,'innerHeight'),echt=()=>O?.get?O.get.call(window):H.clientHeight;let u=0;const mess=()=>{const h=echt(),q=innerWidth>h,d=q?0:screen.height-h;if(d>=0&&d<90)u=d>12?d:0;H.style.setProperty('--unt',u+'px');H.classList.toggle('hoch',u>0)};
  try{mess();Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>echt()+u});addEventListener('resize',mess,true);addEventListener('orientationchange',()=>setTimeout(mess,300))}catch{}})();
