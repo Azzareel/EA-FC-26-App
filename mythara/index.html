@@ -21,7 +21,7 @@
 <link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="i/start-1125x2436.jpg">
 <link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="i/start-828x1792.jpg">
 <link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="i/start-1284x2778.jpg">
-<style>html.hoch #top{padding-top:calc(21px + env(safe-area-inset-top,0px))}html.hoch #du{padding-top:calc(16px + env(safe-area-inset-top,0px))}
+<style>html.hoch #top{padding-top:calc(30px + env(safe-area-inset-top,0px))}html.hoch #du{padding-top:calc(24px + env(safe-area-inset-top,0px))}
 html.hoch{height:calc(100% + var(--unt,0px))}html.hoch body{height:100%}html.hoch body{transform:translateZ(0)}
 #lade{position:fixed;inset:0;z-index:999;background:#12030a url(i/lade.webp) 50% 0/cover no-repeat;color:#fff4e6;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:0 26px calc(42px + env(safe-area-inset-bottom,0px));transition:opacity .6s,transform .6s;overflow:hidden}
 #lade.weg{opacity:0;transform:scale(1.06);pointer-events:none}
@@ -293,9 +293,9 @@ input[type=text]{border:1px solid #c98f3c88;background:#12030a}
 .fe .sl.kann canvas{box-shadow:0 0 0 3px var(--mint),0 0 18px var(--mint)}.fe .sl.an canvas,.fe .an canvas{box-shadow:0 0 0 4px var(--mint),0 0 28px var(--mint)}.geg .fe .sl.an canvas{box-shadow:0 0 0 4px #ff7a63,0 0 28px #ff7a63}.fe .sl.zl canvas{filter:none;box-shadow:0 0 0 4px #ffd36b,0 0 22px #ffb03a}
 </style>
 <div id="lay"></div>
-<div id="lade"><h1><small>Kartenladen</small>Mythara</h1><div id="ldi"><div class="bk"><i id="ldb"></i></div><p id="ldt">Wird geöffnet</p><p id="ldv">Version 0.1.13, Alpha</p></div></div>
+<div id="lade"><h1><small>Kartenladen</small>Mythara</h1><div id="ldi"><div class="bk"><i id="ldb"></i></div><p id="ldt">Wird geöffnet</p><p id="ldv">Version 0.1.14, Alpha</p></div></div>
 <script>/* App-Start: Dateien aufs Gerät holen, Neues nachladen, Spiel starten */
-window.APP=1;window.APPV='27.12., 14:08 Uhr';
+window.APP=1;window.APPV='27.12., 14:25 Uhr';
 /* Vom Home-Bildschirm gestartet meldet das iPhone die Seite um die Höhe der Statusleiste zu klein. Der Streifen unten blieb sonst leer */
 (()=>{if(navigator.standalone!==true)return;const H=document.documentElement,O=Object.getOwnPropertyDescriptor(window,'innerHeight')||Object.getOwnPropertyDescriptor(Window.prototype,'innerHeight'),echt=()=>O?.get?O.get.call(window):H.clientHeight;let u=0;const mess=()=>{const h=echt(),q=innerWidth>h,d=q?0:screen.height-h;if(d>=0&&d<90)u=d>12?d:0;H.style.setProperty('--unt',u+'px');H.classList.toggle('hoch',u>0)};
  try{mess();Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>echt()+u});addEventListener('resize',mess,true);addEventListener('orientationchange',()=>setTimeout(mess,300))}catch{}})();
@@ -304,11 +304,14 @@ window.APP=1;window.APPV='27.12., 14:08 Uhr';
  const CODE=/^(index\.html|[a-z0-9]+\.js)$/;
  function anleitung(){L.classList.add('anl');$_('ldi').innerHTML=`<ol><li><span>Tippe in Safari auf <b>Teilen</b> <svg viewBox="0 0 24 24" fill="none" stroke="#ffe2a0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 6.500 12 3l4 3.500M7 10H5v11h14V10h-2"/></svg>, falls du es nicht siehst, erst auf <b>•••</b></span></li><li><span>Wähle <b>Zum Home-Bildschirm</b>, vielleicht unter „Mehr“</span></li><li><span>Tippe auf <b>Hinzufügen</b> und starte das Spiel über das neue Symbol</span></li></ol><button class="kn zw" id="ldw">Lieber hier im Browser spielen</button>`;$_('ldw').onclick=()=>{L.classList.remove('anl');$_('ldi').innerHTML='<div class="bk"><i id="ldb"></i></div><p id="ldt">Wird geöffnet</p>';los()}}
  async function hol(d,n=0){try{const r=await fetch(`${d.p}?h=${d.h}`,{cache:'no-store'});if(!r.ok)throw r.status;const b=await r.blob();if(b.size!==d.g)throw 'unvollständig';return new Response(b,{headers:{'content-type':r.headers.get('content-type')||'application/octet-stream','content-length':String(b.size),'x-h':d.h}})}catch(e){if(n>3)throw e;await warte(400*2**n);return hol(d,n+1)}}
+ /* Während des Spielens nachsehen, ob eine neue Version da ist */
+ function wache(v){let t=0;const seh=async()=>{if(document.hidden||Date.now()-t<24e4)return;t=Date.now();try{const n=await fetch('dateien.json?t='+t,{cache:'no-store'}).then(r=>r.ok?r.json():null);if(n?.v&&n.v!==v)window.verNeu?.(n.v)}catch{}};setInterval(seh,6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(seh,1500)})}
  async function los(){let c=null,alt=null,neu=null;
   try{if('serviceWorker'in navigator&&window.caches){await navigator.serviceWorker.register('sw.js');await Promise.race([navigator.serviceWorker.ready,warte(4000)]);if(!navigator.serviceWorker.controller)await Promise.race([new Promise(r=>navigator.serviceWorker.addEventListener('controllerchange',r,{once:true})),warte(2500)]);c=await caches.open(C);navigator.storage?.persist?.().catch(()=>{})}}catch(e){console.warn('App',e);c=null}
   if(!c)return start();/* ohne Speicher läuft das Spiel direkt aus dem Netz */
   try{alt=await(await c.match(B+'stand.json'))?.json()}catch{}
   try{neu=await Promise.race([fetch('dateien.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null),warte(alt?3500:20000).then(()=>null)])}catch{}
+  const lauf=(neu||alt)?.v;if(lauf)wache(lauf);
   if(!neu){if(alt)return start();return fehler('Für den ersten Start brauchst du einmal Internet.')}
   const da={};for(const d of alt?.L||[])da[d.p]=d.h;
   let fehlt=neu.L.filter(d=>da[d.p]!==d.h);
@@ -321,7 +324,7 @@ window.APP=1;window.APPV='27.12., 14:08 Uhr';
    for(const[d,r]of K)await c.put(B+d.p,r);
    await c.put(B+'stand.json',new Response(JSON.stringify(neu),{headers:{'content-type':'application/json'}}));
    const P=new Set(neu.L.map(d=>B+d.p));P.add(B+'stand.json');for(const k of await c.keys())if(!P.has(new URL(k.url).pathname))c.delete(k);
-   if(alt&&da['index.html']&&da['index.html']!==neu.L.find(d=>d.p==='index.html').h&&!sessionStorage.neu_){try{sessionStorage.neu_=1}catch{}return location.reload()}}
+   if(alt&&da['index.html']&&da['index.html']!==neu.L.find(d=>d.p==='index.html').h&&sessionStorage.neu_!==(neu.v||'1')){try{sessionStorage.neu_=neu.v||'1'}catch{}return location.reload()}}
   start()}
  function fehler(t){txt(t);let k=$_('ldn');if(!k){k=document.createElement('button');k.id='ldn';k.className='kn';k.textContent='Noch einmal versuchen';$_('ldi').append(k)}k.onclick=()=>{k.remove();txt('Wird geöffnet');los()}}
  const skript=s=>new Promise((o,x)=>{const e=document.createElement('script');e.src=s;e.onload=o;e.onerror=x;document.body.append(e)});
