@@ -35,7 +35,7 @@ html.hoch{height:calc(100% + var(--unt,0px))}html.hoch body{height:100%}html.hoc
 #lade.anl{background-size:cover;background-position:50% 0}#lade.anl::before{content:"";position:absolute;inset:0;background:linear-gradient(#0000 38%,#12030acc 52%,#12030a 62%);z-index:-1}@media(max-height:740px){#lade ol{margin:12px 0 8px;gap:8px}}
 @media(prefers-reduced-motion:reduce){#lade.weg{transform:none}}
 #lade #ldv{min-height:0;margin-top:10px;font-size:14px;font-weight:700;color:#c9a37c;letter-spacing:.03em}
-html.hoch #oq{padding-top:14px}</style>
+html.hoch #oq{padding-top:calc(24px + env(safe-area-inset-top,0px))}</style>
 <link id="schrift" rel="stylesheet" media="print" onload="this.media='all';this.da=1;window.schriftDa&&schriftDa()" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@800;900&family=Alegreya+Sans:ital,wght@0,500;0,700;0,900;1,500&display=swap">
 <style>
 /* Weinroter Laden, Cremeschrift, Minze für Geld und Handlung. Die Karten liefern alle anderen Farben. */
@@ -293,9 +293,9 @@ input[type=text]{border:1px solid #c98f3c88;background:#12030a}
 .fe .sl.kann canvas{box-shadow:0 0 0 3px var(--mint),0 0 18px var(--mint)}.fe .sl.an canvas,.fe .an canvas{box-shadow:0 0 0 4px var(--mint),0 0 28px var(--mint)}.geg .fe .sl.an canvas{box-shadow:0 0 0 4px #ff7a63,0 0 28px #ff7a63}.fe .sl.zl canvas{filter:none;box-shadow:0 0 0 4px #ffd36b,0 0 22px #ffb03a}
 </style>
 <div id="lay"></div>
-<div id="lade"><h1><small>Kartenladen</small>Mythara</h1><div id="ldi"><div class="bk"><i id="ldb"></i></div><p id="ldt">Wird geöffnet</p><p id="ldv">Version 0.1.17, Alpha</p></div></div>
+<div id="lade"><h1><small>Kartenladen</small>Mythara</h1><div id="ldi"><div class="bk"><i id="ldb"></i></div><p id="ldt">Wird geöffnet</p><p id="ldv">Version 0.1.18, Alpha</p></div></div>
 <script>/* App-Start: Dateien aufs Gerät holen, Neues nachladen, Spiel starten */
-window.APP=1;window.APPV='27.12., 15:08 Uhr';
+window.APP=1;window.APPV='27.12., 15:10 Uhr';
 /* Vom Home-Bildschirm gestartet meldet das iPhone die Seite um die Höhe der Statusleiste zu klein. Der Streifen unten blieb sonst leer */
 (()=>{if(navigator.standalone!==true)return;const H=document.documentElement,O=Object.getOwnPropertyDescriptor(window,'innerHeight')||Object.getOwnPropertyDescriptor(Window.prototype,'innerHeight'),echt=()=>O?.get?O.get.call(window):H.clientHeight;let u=0;const mess=()=>{const h=echt(),q=innerWidth>h,d=q?0:screen.height-h;if(d>=0&&d<90)u=d>12?d:0;H.style.setProperty('--unt',u+'px');H.classList.toggle('hoch',u>0)};
  try{mess();Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>echt()+u});addEventListener('resize',mess,true);addEventListener('orientationchange',()=>setTimeout(mess,300))}catch{}})();
