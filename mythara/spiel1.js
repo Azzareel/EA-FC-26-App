@@ -1214,7 +1214,7 @@ const CHAR={
  genzo:{n:'Opa Genzo',ti:'Der alte Meister',el:'fels',q:9,al:78,f:0,X:{h:'weiss',t:0,fr:'glatze',k:'moench',a:F_(10),b:F_(4),ac:[],es:'zu',mo:'lieb',ba:3,ma:0,s:HAUT[2],br_:0}},
  bruno:{n:'Bruno Bärwald',ti:'Der Teekoch',el:'hain',q:120,al:36,f:0,X:{h:'braun',t:0,fr:'glatt',k:'schuerze',a:F_(3),b:F_(7),ac:[],es:'mandel',mo:'lieb',ba:3,ma:0,s:HAUT[2],w:51,jw:48,cw:20,br:1.2,br_:0,oh:0,ac_:'#6a4a20'}},
  pixel:{n:'Pixel',ti:'Das Netz-Genie',el:'maschine',q:303,al:19,f:1,X:{h:'tuerkis',t:'pink',fr:'twin',k:'hoodie',a:F_(5),b:F_(8),ac:['kopfhoerer'],es:'rund',mo:'schmunzel',br_:'rund',ma:0,s:HAUT[0],ac_:'#ee6fa6',pu:'ring'}},
- yuki:{n:'Yuki',ti:'Die mit der Fuchsmaske',el:'licht',q:512,al:21,f:1,X:{h:'weiss',t:'eis',fr:'hime',k:'kimono',a:F_(7),b:F_(0),ac:['fuchs','ohrring'],es:'mandel',mo:'klein',ma:'rouge',s:HAUT[0],ac_:'#c07a1a',pu:'schlitz',br_:0}},
+ yuki:{n:'Yuki Nachtschatten',ti:'Die mit der Fuchsmaske',el:'licht',q:512,al:21,f:1,X:{h:'weiss',t:'eis',fr:'hime',k:'kimono',a:F_(7),b:F_(0),ac:['fuchs','ohrring'],es:'mandel',mo:'klein',ma:'rouge',s:HAUT[0],ac_:'#c07a1a',pu:'schlitz',br_:0}},
  kalle:{n:'Karten-Kalle',ti:'Der Marktschreier',el:'glut',q:18,al:49,f:0,X:{h:'blond',t:0,fr:'glatt',k:'hawaii',a:F_(6),b:F_(3),ac:['papagei'],es:'mandel',mo:'lach',ba:4,ma:0,s:HAUT[2],br_:'sonne',br:1.15}},
  foliant:{n:'Mortimer Foliant',ti:'Der Unikat-Jäger',el:'schatten',q:66,al:58,f:0,X:{h:'silber',t:0,fr:'glatt',k:'mantel',a:F_(2),b:F_(5),ac:['zylinder'],es:'mandel',mo:'ernst',ba:4,ma:0,s:HAUT[0],br_:'gold',ac_:'#6a6f80',jw:36,cw:9}},
  null_:{n:'Null',ti:'Eine Hälfte der Nerdhöhle',el:'maschine',q:210,al:17,f:0,X:{h:'gruen',t:'schwarz',fr:'auge',k:'hoodie',a:F_(2),b:F_(3),ac:['kopfhoerer'],es:'mandel',mo:'ernst',ma:0,s:HAUT[0],br_:0,ac_:'#4c9a3a'}},
@@ -1227,10 +1227,15 @@ const CHAR={
  kumo:{n:'Sensei Kumo',ti:'Der auf Wolken schläft',el:'sturm',q:230,al:61,f:0,X:{h:'weiss',t:0,fr:'knoten',k:'moench',a:F_(8),b:F_(7),ac:[],es:'zu',mo:'klein',ma:'siegel',ba:2,s:HAUT[2],br_:0}},
  basalt:{n:'Baron Basalt',ti:'Der Unbewegliche',el:'fels',q:260,al:47,f:0,X:{h:'schwarz',t:0,fr:'glatze',k:'ruestung',a:F_(10),b:F_(4),ac:[],es:'wild',mo:'streng',ma:'tattoo',ba:3,s:HAUT[4],w:52,jw:50,cw:22,br:1.25,br_:0,ac_:'#c9912f'}},
  raban:{n:'Raban Nachtschatten',ti:'Stimme aus dem Dunkel',el:'schatten',q:290,al:27,f:0,X:{h:'lila',t:'schwarz',fr:'auge',k:'mantel',a:F_(2),b:F_(0),ac:['oni'],es:'wild',mo:'ernst',ma:0,s:HAUT[0],br_:0,ac_:'#cf2f35',pu:'schlitz'}},
- lysandra:{n:'Lysandra',ti:'Die Unbesiegte',el:'licht',q:333,al:28,f:1,X:{h:'blond',t:'weiss',fr:'pferd',k:'ruestung',a:F_(7),b:F_(4),ac:['krone'],es:'mandel',mo:'ernst',ma:0,s:HAUT[0],br_:0,ac_:'#3a6ec0'}},
+ lysandra:{n:'Lysandra Tagwacht',ti:'Die Unbesiegte',el:'licht',q:333,al:28,f:1,X:{h:'blond',t:'weiss',fr:'pferd',k:'ruestung',a:F_(7),b:F_(4),ac:['krone'],es:'mandel',mo:'ernst',ma:0,s:HAUT[0],br_:0,ac_:'#3a6ec0'}},
  zahnrad:{n:'Dr. Viktor Zahnrad',ti:'Baut sich seine Gegner selbst',el:'maschine',q:360,al:52,f:0,X:{h:'silber',t:'blau',fr:'igel',k:'kittel',a:F_(8),b:F_(6),ac:['goggles'],es:'rund',mo:'lach',ma:0,ba:4,s:HAUT[1],br_:0,ac_:'#2a9aa8'}},
  stella:{n:'Stella Kometa',ti:'Der singende Stern',el:'kosmos',q:390,al:23,f:1,X:{h:'pink',t:'blau',fr:'twin',k:'bluse',a:F_(5),b:F_(9),ac:['spange','ohrring'],es:'rund',mo:'lach',ma:'siegel',s:HAUT[0],br_:0,ac_:'#8a4fd0'}},
  aeon:{n:'Aeon',ti:'Der die ersten Karten schrieb',el:'kosmos',q:999,al:40,f:0,X:{h:'weiss',t:'lila',fr:'krone',k:'umhang',a:F_(2),b:F_(5),ac:[],es:'mandel',mo:'ernst',ma:'siegel',s:HAUT[0],br_:0,ac_:'#c8a0ff',pu:'ring',jw:36,cw:8,ba:0}}};
+/* Drei neue: Kaya kommt aus der zweiten Stadt, Kiro und Morea stehen auf der anderen Seite */
+Object.assign(CHAR,{kaya:{n:'Kaya Sturmfeder',ti:'Fliegt Post durch jedes Wetter',el:'sturm',q:811,al:19,f:1,X:{h:'blau',fr:'mittel',k:'leder',a:F_(3),b:F_(5),ac:['goggles','schal'],es:'mandel',mo:'schmunzel',ma:'',s:HAUT[0],br_:0}},
+kiro:{n:'Kiro Aschenherz',ti:'Verbrennt nach jedem Sieg eine Karte',el:'glut',q:823,al:23,f:0,X:{h:'grau',t:'rot',fr:'stachel',k:'mantel',a:F_(6),b:F_(1),ac:[],es:'mandel',mo:'streng',ma:'',s:HAUT[0],br_:0,ba:0}},
+morea:{n:'Morea Nachtglas',ti:'Hexe des Nachtmarkts',el:'schatten',q:829,al:33,f:1,X:{h:'lila',fr:'lang',k:'umhang',a:F_(5),b:F_(6),ac:[],es:'mandel',mo:'klein',ma:'',s:HAUT[0],br_:0}}});
+CHAR.bruno.n='Bruno Eisenhart';CHAR.foliant.n='Hieronymus Foliant';
 for(const k in CHAR){const c=CHAR[k];c.k=k;c.P={...person0(c.q,c.al,c.f,{el:c.el}),...c.X}}
 /* Porträts: einmal malen, dann wiederverwenden */
 const PRT=new Map(),PRG=new Map();let prN=0;const prK=P=>P.K||(P.K='p'+(++prN));
