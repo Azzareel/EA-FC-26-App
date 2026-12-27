@@ -1002,7 +1002,7 @@ const mkA0=mkA;mkA=function(kid){const a=mkA0(kid);a.f=Math.random()<.46?1:0;a.n
 const RW=[.12,.5,1.8,4.2,6.6,8.4,10.5,6],DP=new WeakMap();
 /* Deckstärke 0 bis 100 aus den zwölf besten Karten */
 const dpw=a=>{let q=DP.get(a);if(q&&q.n===a.c.length&&q.s===a.c[0]&&q.t===a.c[q.n-1])return q.v;const L=a.c.map(k=>{const c=card(k>>3);return c?RW[c.r]+(VB[k&7]||0)*1.1:0}).sort((x,y)=>y-x).slice(0,12);q={n:a.c.length,s:a.c[0],t:a.c[a.c.length-1],v:Math.min(100,L.reduce((x,y)=>x+y,0)*1.25)};DP.set(a,q);return q.v};
-const kraft=a=>700+dpw(a)*5.6+(a.k||0)*5.2;
+const kraft=a=>700+dpw(a)*5.6+(a.k||0)*5.2+(typeof ldForm==='function'?ldForm(a)*26:0);
 const GRAD=[[0,'Anfänger',1],[860,'Geübt',2],[970,'Stark',3],[1070,'Profi',4],[1170,'Meister',5],[1260,'Legende',6]],grad=z=>{let g=GRAD[0];for(const q of GRAD)if(z>=q[0])g=q;return g},sterne=z=>{const n=grad(z)[2];return `<span class="stn" aria-label="${n} von 6 Sternen">${'★'.repeat(n)}<i>${'★'.repeat(6-n)}</i></span>`};
 let RL=[],RLd=-1;const rang=()=>{if(RLd!==S.d||RL.length!==S.pop.length){RL=[...S.pop].sort((a,b)=>b.z-a.z);RLd=S.d}return RL},rangOf=z=>{const L=rang();let a=0,b=L.length;while(a<b){const m=(a+b)>>1;if(L[m].z>z)a=m+1;else b=m}return a+1},ich=()=>rangOf(S.elo||800),platz=a=>{const i=rang().indexOf(a)+1;return i+((S.elo||800)>a.z?1:0)};
 const LR=[1e9,800,500,250,100,25,5],ligaR=r=>{let l=0;for(let i=1;i<LR.length;i++)if(r<=LR[i])l=i;return l};
