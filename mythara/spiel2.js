@@ -1206,12 +1206,13 @@ setInterval(()=>{try{tick_()}catch(e){console.warn('Lehre',e)}},300);
 /* ===== Fragezeichen: wo bin ich, was kommt, was gibt es alles ===== */
 function uebersicht(){const l=le(),k=hier(),b=B[k],off=REIH.filter(x=>frei(x)&&x!=='packs:weg'),zu=REIH.filter(x=>!frei(x)&&x!=='packs:weg'),g=inG()&&G[l.s];
  dlg(`${X_}<h2>${b?`Hier bist du: ${b[0]}`:'Übersicht'}</h2>${b?`<p>${b[1]}</p><ul class="lehh">${b[2].map(x=>`<li>${x}</li>`).join('')}</ul>`:''}${g?`<div class="lehk"><h3>Dein nächster Schritt</h3><p>${esc(typeof g.t==='function'?g.t():g.t)}</p></div>`:''}
+ <h3>Musik</h3><div class="btns" style="margin-top:4px"><button class="alt" data-le="mus">${S.mus===0?'Einschalten':'Ausschalten'}</button><button class="alt" data-mu="neu">Anderes Stück</button></div>
  <h3>Das ist offen</h3><ul class="leu">${off.map(x=>`<li><span><strong>${B[x][0]}</strong><small>${B[x][1]}</small></span><button class="alt" data-le="geh,${x}">Hin</button></li>`).join('')}</ul>${zu.length?`<h3>Das kommt noch</h3><ul class="leu">${zu.map(x=>`<li class="zu"><span><strong>${B[x][0]}</strong><small>${B[x][4]?gross_(B[x][4]):'Kommt in der Einführung'}</small></span></li>`).join('')}</ul>`:''}
  <div class="btns" style="margin-top:14px">${l.all?'<button class="alt" data-le="neu">Einführung starten</button>':`<button class="alt" data-le="alles">Alles sofort öffnen</button>${g?'':'<button class="alt" data-le="neu">Einführung wiederholen</button>'}`}</div>`)}
 const gross_=s=>s[0].toUpperCase()+s.slice(1);
 document.addEventListener('click',e=>{const n=e.target.closest?.('#nav [data-n]');if(n&&S?.le&&!frei(HAUPT[n.dataset.n])){e.stopImmediatePropagation();e.preventDefault();const i=G.findIndex(g=>g.o?.includes(HAUPT[n.dataset.n]));kl('klick',.5);say(`${n.textContent.trim()} öffnet sich in Schritt ${i+1} der Einführung`);return}
  const b=e.target.closest?.('[data-le]');if(!b)return;e.stopImmediatePropagation();const[x,a]=b.dataset.le.split(','),l=le();kl('klick');switch(x){
- case'hilfe':return uebersicht();case'w':l.b[a]=1;save();return tick_();case'ok':l.g.push(a);save();$('lehk')?.remove();return;case'geh':return gehe(a);
+ case'hilfe':return uebersicht();case'mus':S.mus=S.mus===0?50:0;MU.tap=performance.now();if(!S.mus)MH.e?.pause();save();b.textContent=S.mus===0?'Einschalten':'Ausschalten';return;case'w':l.b[a]=1;save();return tick_();case'ok':l.g.push(a);save();$('lehk')?.remove();return;case'geh':return gehe(a);
  case'alles':return dlg(`${X_}<h2>Alles sofort öffnen?</h2><p>Dann sind alle Bereiche auf einmal da, ohne Einführung. Die Erklärungen findest du weiter unter dem Fragezeichen.</p><div class="btns"><button class="go" data-le="allesja">Alles öffnen</button><button class="alt" data-x="cl">Lieber nacheinander</button></div>`);
  case'allesja':l.all=1;S.rule.on=true;save();closeDlg();return render(1);
  case'neu':S.le=null;closeDlg();anlegen();S.le.all=0;S.le.s=0;S.le.f=1;S.le.o=[];page='packs';save();return render(1)}},true);
