@@ -32,6 +32,7 @@
 #lade ol{list-style:none;counter-reset:s;margin:20px 0 14px;padding:0;text-align:left;display:grid;gap:11px;max-width:330px}#lade li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:center;font-size:17px;line-height:1.25}#lade li::before{content:counter(s);width:34px;height:34px;border-radius:50%;display:grid;place-content:center;font-weight:900;color:#3a1c02;background:linear-gradient(#ffe9a6,#d79a2a)}#lade li b{color:#ffe2a0}#lade li svg{width:19px;height:19px;vertical-align:-3px}
 #lade.anl{background-size:cover;background-position:50% 0}#lade.anl::before{content:"";position:absolute;inset:0;background:linear-gradient(#0000 38%,#12030acc 52%,#12030a 62%);z-index:-1}@media(max-height:740px){#lade ol{margin:12px 0 8px;gap:8px}}
 @media(prefers-reduced-motion:reduce){#lade.weg{transform:none}}
+#lade #ldv{min-height:0;margin-top:10px;font-size:14px;font-weight:700;color:#c9a37c;letter-spacing:.03em}
 </style>
 <link id="schrift" rel="stylesheet" media="print" onload="this.media='all';this.da=1;window.schriftDa&&schriftDa()" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@800;900&family=Alegreya+Sans:ital,wght@0,500;0,700;0,900;1,500&display=swap">
 <style>
@@ -290,9 +291,9 @@ input[type=text]{border:1px solid #c98f3c88;background:#12030a}
 .fe .sl.kann canvas{box-shadow:0 0 0 3px var(--mint),0 0 18px var(--mint)}.fe .sl.an canvas,.fe .an canvas{box-shadow:0 0 0 4px var(--mint),0 0 28px var(--mint)}.geg .fe .sl.an canvas{box-shadow:0 0 0 4px #ff7a63,0 0 28px #ff7a63}.fe .sl.zl canvas{filter:none;box-shadow:0 0 0 4px #ffd36b,0 0 22px #ffb03a}
 </style>
 <div id="lay"></div>
-<div id="lade"><h1><small>Kartenladen</small>Mythara</h1><div id="ldi"><div class="bk"><i id="ldb"></i></div><p id="ldt">Wird geöffnet</p></div></div>
+<div id="lade"><h1><small>Kartenladen</small>Mythara</h1><div id="ldi"><div class="bk"><i id="ldb"></i></div><p id="ldt">Wird geöffnet</p><p id="ldv">Version 0.1.6, Alpha</p></div></div>
 <script>/* App-Start: Dateien aufs Gerät holen, Neues nachladen, Spiel starten */
-window.APP=1;window.APPV='27.12., 03:15 Uhr';
+window.APP=1;window.APPV='27.12., 03:36 Uhr';
 (()=>{const B=new URL('./',location.href).pathname,C='mythara',$_=i=>document.getElementById(i),L=$_('lade'),APP_=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true,
  IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,MB=n=>Math.max(1,Math.round(n/1e6)),txt=h=>{$_('ldt').innerHTML=h},bar=x=>{$_('ldb').style.transform=`scaleX(${Math.min(1,x)})`},warte=ms=>new Promise(r=>setTimeout(r,ms));
  const CODE=/^(index\.html|[a-z0-9]+\.js)$/;
