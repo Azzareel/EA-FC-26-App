@@ -21,7 +21,8 @@
 <link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="i/start-1125x2436.jpg">
 <link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="i/start-828x1792.jpg">
 <link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="i/start-1284x2778.jpg">
-<style>html.hoch{height:calc(100% + var(--unt,0px))}html.hoch body{height:100%}html.hoch body{transform:translateZ(0)}
+<style>html.hoch #top{padding-top:calc(21px + env(safe-area-inset-top,0px))}html.hoch #du{padding-top:calc(16px + env(safe-area-inset-top,0px))}
+html.hoch{height:calc(100% + var(--unt,0px))}html.hoch body{height:100%}html.hoch body{transform:translateZ(0)}
 #lade{position:fixed;inset:0;z-index:999;background:#12030a url(i/lade.webp) 50% 0/cover no-repeat;color:#fff4e6;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:0 26px calc(42px + env(safe-area-inset-bottom,0px));transition:opacity .6s,transform .6s;overflow:hidden}
 #lade.weg{opacity:0;transform:scale(1.06);pointer-events:none}
 #lade h1{font:900 clamp(34px,11.5vw,58px)/.98 "Alegreya SC",Georgia,"Times New Roman",serif;margin:0;background:linear-gradient(#fff3c9,#f0b94e 55%,#b06a1c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 10px #000)}
@@ -292,9 +293,9 @@ input[type=text]{border:1px solid #c98f3c88;background:#12030a}
 .fe .sl.kann canvas{box-shadow:0 0 0 3px var(--mint),0 0 18px var(--mint)}.fe .sl.an canvas,.fe .an canvas{box-shadow:0 0 0 4px var(--mint),0 0 28px var(--mint)}.geg .fe .sl.an canvas{box-shadow:0 0 0 4px #ff7a63,0 0 28px #ff7a63}.fe .sl.zl canvas{filter:none;box-shadow:0 0 0 4px #ffd36b,0 0 22px #ffb03a}
 </style>
 <div id="lay"></div>
-<div id="lade"><h1><small>Kartenladen</small>Mythara</h1><div id="ldi"><div class="bk"><i id="ldb"></i></div><p id="ldt">Wird geöffnet</p><p id="ldv">Version 0.1.8, Alpha</p></div></div>
+<div id="lade"><h1><small>Kartenladen</small>Mythara</h1><div id="ldi"><div class="bk"><i id="ldb"></i></div><p id="ldt">Wird geöffnet</p><p id="ldv">Version 0.1.9, Alpha</p></div></div>
 <script>/* App-Start: Dateien aufs Gerät holen, Neues nachladen, Spiel starten */
-window.APP=1;window.APPV='27.12., 03:48 Uhr';
+window.APP=1;window.APPV='27.12., 13:16 Uhr';
 /* Vom Home-Bildschirm gestartet meldet das iPhone die Seite um die Höhe der Statusleiste zu klein. Der Streifen unten blieb sonst leer */
 (()=>{if(navigator.standalone!==true)return;const H=document.documentElement,O=Object.getOwnPropertyDescriptor(window,'innerHeight')||Object.getOwnPropertyDescriptor(Window.prototype,'innerHeight'),echt=()=>O?.get?O.get.call(window):H.clientHeight;let u=0;const mess=()=>{const h=echt(),q=innerWidth>h,d=q?0:screen.height-h;if(d>=0&&d<90)u=d>12?d:0;H.style.setProperty('--unt',u+'px');H.classList.toggle('hoch',u>0)};
  try{mess();Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>echt()+u});addEventListener('resize',mess,true);addEventListener('orientationchange',()=>setTimeout(mess,300))}catch{}})();
