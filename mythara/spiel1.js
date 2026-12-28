@@ -6640,7 +6640,7 @@ window.LZ=window.LZ||{};LZ.wm={stand:()=>{const w=Z();return{saison:w.n,abschnit
 /* Titel, Länge in Abtastwerten bei 44100 je Sekunde, Schläge je Minute. Vor und nach dem Kreis liegen je 0,25 s Übergang in der Datei */
 const LIED={r1:['Regen am Fenster',0,58],r2:['Warmer Tee',0,72],r3:['Papierlaternen',0,56],r4:['Stiller Hafen',0,50],r5:['Morgennebel',0,64],r6:['Kirschblütenweg',0,66],r7:['Nachtzug',0,70],r8:['Leises Regal',0,60],k1:['Vor dem Sturm',0,88],k2:['Der letzte Zug',0,100],sieg:['',264600,0],aus:['',264600,0]},SR_=44100;
 const MU={c:null,b:new Map(),j:null,alt:null,kj:null,akt:'',v:0,pos:{},sp:{},kz:{},kl:{},an:[],tap:-1e9,ruhe:0,kt:-1e9,et:0,uhr:-1,st:0,dA:1,dE:0},muJ=()=>performance.now();
-const muV=()=>S?.stu||S?.mus===0?0:Math.pow((S?.mus??50)/100,1.6)*.95,klV=()=>S?.stu||S?.snd===false||S?.snd===0?0:Math.pow((S?.kla??80)/100,1.5)*.95,muHart=n=>n==='k1'||n==='k2';
+const muV=()=>S?.stu||S?.mus===0?0:Math.pow((S?.mus??50)/100,1.6)*.95,klV=()=>S?.stu||S?.snd===false||S?.snd===0?0:Math.pow((S?.kla??80)/100,1.5)*.95,muHart=n=>n==='k1'||n==='k2'||!!LIED[n]?.[6];
 /* Regler gleiten kurz, damit nichts knackt */
 const muZu=(p,z,s=.04)=>{if(!MU.c||!p)return;const t=MU.c.currentTime;p.cancelScheduledValues(t);p.setTargetAtTime(z,t,s)};
 /* Musik läuft durch einen Filter und eine Blende, damit Klänge Platz bekommen. Am Ende hält eine weiche Kappe die Spitzen unter Vollausschlag */
@@ -6804,3 +6804,73 @@ function mkRund(a,n){const b=new Uint8Array(a),F=[];let p=0,sr=44100;while(p+4<b
  const t0=mhTick;mhTick=function(){if(S&&!document.hidden){const j=muJ();wach(j);const g=muGross();if(MH.n==='d1'&&!g){MH.e?.pause();MH.n='';MH.da=0}
    if(!g&&!MH.halt&&muV()&&(!MH.n||muHart(MH.n))){let n='';if(j>=(MH.da||0))n=MH.vor||mkWahl();/* Ein Ort mit eigenem Stück wartet die lange Stille nicht ab, wenn es heute noch neu ist */else if(MH.da-j<17e4&&(MKA.t=(MKA.t||0)+1)%8===0){const x=mkLa(),k=mkRu().find(q=>!S.lx?.[q]&&MKZ[q].gut(x)>=5&&(!MKZ[q].nur||MKZ[q].nur(x))&&Date.now()/6e4-(S.mkh?.[q]||0)>45);if(k){n=k;MH.da=0}}if(n)MH.vor=n}}t0()};
  mhNeu=function(){if(muGross()||!muV())return;const n=mkWahl(MH.n);if(!n)return;MH.halt=null;MH.da=0;MU.tap=muJ();MH.vor=n;mhSpiel(n);say(`„${LIED[n][0]}“`)};window.mhNeu=mhNeu}
+
+;
+/* lieder.js */
+/* ---------- Ramons Lieder: Welches wo läuft, weiches Überblenden, Laden erst bei Bedarf ----------
+   LDL    Liste der eingebauten Lieder. Schreibt werk/ton/einbauen.py, nicht von Hand. L01a und L01b sind zwei Fassungen für denselben Ort
+          [Titel, Nummer, Kennung der Datei, Sekunden, Megabyte, Tempo, Tonvorrat für die Türglocke]
+   LQT    Nummer: Satz für die Songliste. Die Nummern stehen im Heft „Suno Prompts“
+   lqLage welche Nummern passen gerade, mit Gewicht. fest: Dieser Ort hat seine eigene Farbe, dorthin wird übergeblendet
+   Fehlt ein Lied, ist es ausgeschaltet oder noch nicht geladen, läuft die bisherige Musik aus mukal.js
+   Die Dateien sind MP3, weil das iPhone einer Webseite nicht erlaubt, die Lautstärke eines Stücks zu ändern. musik.js schreibt sie deshalb in jeden Rahmen, das geht nur bei MP3 */
+'use strict';
+const LDL={/*LISTE*/};/*ENDE LISTE*/
+const LQT={1:'In deinem Laden am Tag',2:'In deinem Laden am Abend und in der Nacht',3:'An der Tauschecke',4:'In Hanazaka am Tag',5:'In Hanazaka bei Nacht und Schnee',6:'In gewöhnlichen Duellen',7:'Im Finale und gegen die Besten',8:'Beim Öffnen von Packs',9:'Zur Begrüßung',10:'In deinem Laden am Morgen',11:'Bei Karten-Kalle',12:'Bei Foliant',13:'In der Nerdhöhle',14:'Im Goldenen Pack',15:'Bei Spielzeug Brandt',16:'In deiner Galerie',17:'Im Café Libelle',18:'Im Auktionshaus',19:'Im Haus der Prüfer',20:'In der Arena',21:'Beim Abendturnier',22:'Nach einem großen Sieg',23:'Nach einer großen Niederlage',24:'In der Kampagne',25:'In der Kampagne, zweiter Teil',26:'Im Nachtbuch',27:'Im Frühling',28:'An Sommerabenden',29:'Im Herbst und bei Regen',30:'Im Winter im Laden',31:'Gegen Fumi',32:'Gegen Ishimaru',33:'Gegen Nanami',34:'Gegen Ansgar',35:'Gegen Haru',36:'Gegen Enju',37:'Gegen Severin',38:'Gegen Tadashi'},
+/* 1 gewöhnliches Duell, 2 großes Duell mit Schlussklang, 0 ruhig */
+lqH=n=>n===6?1:n===7||n===21||n>30?2:0,LQK=n=>n===22||n===23;
+for(const n in LDL){const[t,nr,,s,,b,k]=LDL[n];LIED[n]=[t,Math.round(s*44100),b||72,LQT[nr],0,k,lqH(nr)]}
+const lqIds=nr=>Object.keys(LDL).filter(n=>LDL[n][1]===nr),lqRu=()=>Object.keys(LDL).filter(n=>!lqH(LDL[n][1])&&!LQK(LDL[n][1])),lqGr=()=>Object.keys(LDL).filter(n=>lqH(LDL[n][1])||LQK(LDL[n][1])).map(n=>[n,LQT[LDL[n][1]]]);
+const LQC='mythara-lieder',LQ={da:new Set,fe:new Map,lad:new Map,roh:new Map,pos:{},k:'',kt:0,ko:'',w:-1e9,b:null,n:0,z:0};
+/* ===== Laden: beim ersten Mal aus dem Netz, danach vom Gerät ===== */
+const lqUrl=n=>`mu/${n}.mp3?v=${LDL[n][2]}`,lqFach=async()=>{try{return window.caches?await caches.open(LQC):null}catch{return null}};
+/* Was nicht mehr in der Liste steht, macht Platz */
+if(Object.keys(LDL).length)lqFach().then(async c=>{if(!c)return;const U=new Map(Object.keys(LDL).map(n=>[new URL(lqUrl(n),location.href).href,n]));for(const r of await c.keys()){const n=U.get(r.url);n?LQ.da.add(n):c.delete(r)}}).catch(()=>{});
+function lqRoh(n){let q=LQ.roh.get(n);if(q)return q;while(LQ.roh.size>1)LQ.roh.delete(LQ.roh.keys().next().value);q=(async()=>{const c=await lqFach(),u=lqUrl(n);let r=await c?.match(u);if(!r){r=await fetch(u);if(!r.ok)throw 0;const a=await r.arrayBuffer();if(a.byteLength<2e4)throw 0;try{await c?.put(u,new Response(a.slice(0),{headers:{'content-type':'audio/mpeg'}}))}catch{}LQ.da.add(n);return a}LQ.da.add(n);return r.arrayBuffer()})();LQ.roh.set(n,q);q.catch(()=>{LQ.roh.delete(n);LQ.fe.set(n,muJ()+9e4)});return q}
+/* Nebenbei holen, damit es beim nächsten Mal sofort da ist. Immer nur eins */
+function lqHol(n){if(LQ.da.has(n)||LQ.lad.size||muJ()<(LQ.fe.get(n)||0))return;LQ.lad.set(n,1);lqRoh(n).catch(()=>{}).finally(()=>LQ.lad.delete(n))}
+{const r0=mhRoh;mhRoh=async function(n){return LDL[n]?lqRoh(n):r0(n)}}
+/* ===== Welche Lieder passen hier? ===== */
+function lqLage(){const x=mkLa(),fr=x.m>1&&x.m<5,so=x.m>4&&x.m<8,he=x.m>7&&x.m<11,wi=x.m>10||x.m<2,jz=[...(fr?[[27,1]]:[]),...(so&&(x.h>=17||x.d)?[[28,1.2]]:[]),...(he||x.r?[[29,x.r?2:1]]:[])],
+  ich=()=>[...(x.h>=5&&x.h<9.5?[[10,3],[1,1]]:x.d?[[2,3]]:[[1,3]]),...jz,...(wi?[[30,1.2]]:[])],q=(k,L)=>({k,L,fest:!!k});
+ if($('op'))return q('packs',[[8,1]]);
+ if(page==='stadt'){const o=typeof IN3!=='undefined'&&IN3?IN3.o||{}:null;if(!o)return q(x.d||x.s?'nacht':'tag',[[x.d||x.s?5:4,3],...jz]);if(o.k==='ich')return q('ich',ich());const n=o.riv!=null?11+o.riv:{auk:18,gra:19,caf:17,are:20,kle:3}[o.k];return n?q('r'+n,[[n,1]]):q('',[[x.d?5:4,1]])}
+ if(page==='laden'){const v=typeof brV==='function'?brV():0;return v===1?q('r3',[[3,1]]):v===2?q('r16',[[16,1]]):q('ich',ich())}
+ if(page==='markt'){const n={auktion:18,grading:19,klein:3}[tab.markt];return n?q('r'+n,[[n,1]]):q('',ich())}
+ if(page==='spiel'){const t=tab.spiel;if(t==='kamp'){const n=document.querySelector('#m .nb .nmp')?26:x.z?25:24;return q('r'+n,[[n,1]])}return q('r20',[[20,1]])}
+ return q('',ich())}
+const lqAn=n=>LDL[n]&&!S.lx?.[n]&&muJ()>(LQ.fe.get(n)||0),lqVor=n=>Date.now()/6e4-(S.mkh?.[n]??-1e9);
+/* Eins davon. pause: So viele Minuten soll ein Lied mindestens ruhen, bevor es wiederkommt */
+function lqWahl(nie,pause=25,L=lqLage().L){if(!S)return'';/* Einmal am Tag zur Begrüßung */if(!LQ.gr){LQ.gr=1;const h=lqIds(9).filter(n=>lqAn(n)&&lqVor(n)>480);if(h.length){if(LQ.da.has(h[0]))return h[0];lqHol(h[0])}}
+ const G=[];let s=0;for(const[nr,g]of L)for(const n of lqIds(nr))if(n!==nie&&lqAn(n)&&Math.abs(lqVor(n))>=pause){if(!LQ.da.has(n)){lqHol(n);continue}G.push([n,s+=g*Math.min(1,Math.abs(lqVor(n))/120)])}const z=Math.random()*s;return G.find(q=>q[1]>=z)?.[0]||''}
+/* Passt hier ein Lied, das erst noch geladen wird? */
+const lqOffen=L=>L.some(q=>lqIds(q[0]).some(n=>lqAn(n)&&!LQ.da.has(n)));
+{const w0=mkWahl;mkWahl=function(nie){return lqWahl(nie)||w0(nie)}}
+/* ===== Duelle ===== */
+function lqDuell(g){const D=DV;if(D.lq!=null)return D.lq&&lqAn(D.lq)?D.lq:'';const i=D.B?.km_?.i,L=i!=null?[31+i,7]:typeof A8A!=='undefined'&&A8A?[21,7]:g?[7]:[6],A=L.map(n=>lqIds(n).filter(lqAn)).find(x=>x.length)||[],F=A.filter(n=>LQ.da.has(n));if(F.length)return D.lq=F[Math.floor(Math.random()*F.length)];if(A.length)lqHol(A[0]);
+ /* Wer mitten im Duell fertig lädt, wartet bis zum nächsten */D.lqt=D.lqt||muJ();if(!A.length||muJ()-D.lqt>9e3)D.lq='';return''}
+{const g0=muGross;muGross=function(){const g=g0();return S&&$('du')&&DV&&Object.keys(LDL).length?lqDuell(g)||g:g};
+ const k0=musik;musik=function(k){/* Gewöhnliche Duelle enden ohne Schlussklang */if((k==='sieg'||k==='aus')&&LIED[MH.n]?.[6]===1)return;return k0(k)};window.musik=musik;
+ /* Eigene Schlussklänge */
+ const b0=muBuf,m0=muKurz,eig=k=>lqIds(k==='sieg'?22:k==='aus'?23:-1).find(lqAn);muBuf=function(n){const e=eig(n);return e?b0(e):b0(n)};muKurz=async function(k){const e=eig(k),r=m0(k);if(e&&MU.ruhe)MU.ruhe=muJ()+LDL[e][3]*1000+300;return r}}
+/* ===== Überblenden =====
+   Es gibt nur ein Abspielelement. Beim Wechsel übernimmt der Tonteil die nächsten vier Sekunden des alten Stücks und blendet sie aus, während das neue im Element leise beginnt */
+{const l0=mhLaut;mhLaut=function(a,db,aus,ab=0){/* Die Lieder sind auf −18 LUFS gebracht, die alten Stücke liegen bei −20 */const b=l0(a,LDL[MH.w]?db-1.5:db,aus,ab);LQ.b=b;return b}}
+const lqRahmen=b=>{const F=[];let p=0,sr=44100;if(b[0]===73&&b[1]===68&&b[2]===51)p=10+(b[6]<<21|b[7]<<14|b[8]<<7|b[9]);while(p+4<b.length){const br=MHB[b[p+2]>>4],s=[44100,48000,32000][b[p+2]>>2&3];if(b[p]!==255||(b[p+1]&0xfe)!==0xfa||!br||!s){p++;continue}sr=s;F.push(p);p+=Math.floor(144e3*br/s)+(b[p+2]>>1&1)}
+ /* Der erste Rahmen trägt oft nur Angaben zur Datei und klingt nicht */const k=F[0]+36,info=b[k]===73&&b[k+1]===110||b[k]===88&&b[k+1]===105;/* Dort steht auch, wie viel Vorlauf der Spieler überspringt */const vl=info?b[k+141]<<4|b[k+142]>>4:0;if(info)F.shift();return{F,sr,info,v:vl?(vl+529)/sr:0}};
+async function lqAus(d=3.4){const e=MH.e,c=MU.c,b=LQ.b;if(!e||e.paused)return;const still=()=>{e.pause()};if(!c||c.state!=='running'||!b||MU.st>1||typeof document.hidden==='boolean'&&document.hidden)return still();
+ try{const{F,sr,v}=lqRahmen(b),R=1152/sr,i=Math.floor((e.currentTime+v)/R),a=Math.max(0,i-3),z=Math.min(F.length-1,i+Math.ceil((d+.9)/R));if(z-a<30)return still();
+  const u=b.slice(F[a],F[z]).buffer,B=await Promise.race([new Promise((o,x)=>c.decodeAudioData(u,o,x)?.catch?.(x)),new Promise(o=>setTimeout(o,600))]);if(!B||e.paused)return still();
+  const t=e.currentTime+.04,o=t+v-a*R,q=Math.min(d,B.duration-o-.1);if(o<0||q<.4)return still();const s=c.createBufferSource(),g=c.createGain(),T=c.currentTime+.04;s.buffer=B;g.gain.setValueAtTime(0,T);g.gain.linearRampToValueAtTime(1.2,T+.05);for(let j=1;j<=10;j++)g.gain.linearRampToValueAtTime(1.2*Math.cos(j/10*Math.PI/2),T+.05+(q-.05)*j/10);
+  s.connect(g).connect(MU.a);s.onended=()=>{s.disconnect();g.disconnect();if(LQ.s===s)LQ.s=null};s.start(T,o,q+.05);try{LQ.s?.stop()}catch{}LQ.s=s;await new Promise(r=>setTimeout(r,85));still()}catch{still()}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)try{LQ.s?.stop()}catch{}});
+{const s0=mhSpiel;mhSpiel=async function(n,ab=0,sanft=0){if(!n||n===MH.n)return s0(n,ab,sanft);/* Es wird schon vorbereitet */if(LQ.z===n&&muJ()-LQ.zt<2e4)return;const k=++LQ.n,ort=lqLage();LQ.z=n;LQ.zt=muJ();
+  try{if(LDL[n]&&!LQ.da.has(n)&&muJ()-MU.tap<1500)say('Das Lied wird geladen');/* Erst laden, das alte Stück läuft solange weiter */await mhRoh(n)}catch{if(k===LQ.n){LQ.z='';if(LDL[n]){if(MH.vor===n)MH.vor='';MH.fe=muJ()+4000;if(DV&&DV.lq===n)DV.lq=''}}if(LDL[n])return}
+  if(k!==LQ.n)return;try{if(MH.n)await lqAus()}catch{}if(k!==LQ.n)return;LQ.z='';const r=await s0(n,ab,sanft);if(MH.n===n&&!muHart(n)){LQ.ko=!LDL[n]&&lqOffen(ort.L)?'':ort.k||LQ.k;LQ.w=muJ()}return r}}
+/* ===== Ortswechsel: Wer länger als fünf Sekunden woanders ist, hört die Farbe dieses Ortes. Zurückgekehrt geht das alte Stück dort weiter, wo es war ===== */
+function lqOrt(){const j=muJ(),o=lqLage();if(o.k!==LQ.k){LQ.k=o.k;LQ.kt=j}if(!o.fest||j-LQ.kt<5e3||LQ.z||LQ.ko===o.k||$('du')&&DV||MH.laut&&j-MH.laut<9e3)return;const e=MH.e,c=MH.n;
+ if(!c){/* gerade ist Stille: An einem neuen Ort muss niemand lange warten */if(j<MH.da-3e3&&j-LQ.w>45e3&&lqWahl('',25,o.L)){MH.vor='';MH.da=j}return}
+ if(muHart(c)||!e||e.paused||j-LQ.w<45e3)return;const nr=LDL[c]?.[1];if(nr&&o.L.some(q=>q[0]===nr)){LQ.ko=o.k;return}
+ const p=LQ.pos[o.k];let n='',ab=0;if(p&&p[0]!==c&&j-p[2]<15*6e4&&(LDL[p[0]]?lqAn(p[0]):!S.lx?.[p[0]])&&p[1]>8&&p[1]<p[3]-30){n=p[0];ab=p[1]}else n=lqWahl(c,25,o.L)||(nr?lqWahl(c,4,o.L):'');if(!n){if(!nr&&!lqOffen(o.L))LQ.ko=o.k;return}
+ if(LQ.ko)LQ.pos[LQ.ko]=[c,e.currentTime,j,e.duration||200];LQ.w=j;MH.vor='';MH.halt=null;mhSpiel(n,ab,1)}
+{const t0=mhTick;mhTick=function(){try{if(S&&!document.hidden&&muV()&&Object.keys(LDL).length&&!muGross())lqOrt()}catch(e){if(!LQ.f){LQ.f=1;console.error('Lieder',e)}}t0()}}
