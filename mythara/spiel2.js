@@ -122,7 +122,9 @@ function drawSlab(g,c,v,gr){const bl=gr>10,L=bl?['#4a4552','#17131c','#000000','
  g.save();g.translate(18,90);g.scale(.98,.98);g.shadowColor='rgba(10,5,15,.6)';g.shadowBlur=12;g.fillStyle='#1a1016';rr(g,0,0,300,420,15);g.fill();g.shadowBlur=0;drawCard(g,c,v,{q:g.getTransform().a});g.restore();const h=im('f/huelle.webp');if(h)g.drawImage(h,0,0,330,520);g.restore()}
 
 /* ---------- Zwischenspeicher: nur fertige Bilder behalten ---------- */
-function keep(M,k,max,w,h,f){let c=M.get(k);if(c){M.delete(k);M.set(k,c);return c}const a=cvs(w,h);c=a[0];const r=need(()=>f(a[1]));if(!r.length){M.set(k,c);const mx_=cMax(max);if(M.size>mx_){let n=0;for(const x of M.keys()){if(x===k)break;rausC(M,x);if(++n>mx_*.15)break}}}return c}
+/* Fehlt noch ein Bild, wird das halbfertige Stück gemerkt: Achtzig Packs im Regal malen sonst achtzigmal dasselbe unfertige Pack, und das in jedem Bild. Höchstens alle 0,4 s kommt ein neuer Zwischenstand */
+const HALB=new Map(),halbWeg=p=>{const x=IMG.get(p);return x&&!x.ok&&!x.bad};
+function keep(M,k,max,w,h,f){let c=M.get(k);if(c){M.delete(k);M.set(k,c);return c}let hm=HALB.get(M);if(!hm)HALB.set(M,hm=new Map());const hb=hm.get(k),jz=performance.now();if(hb){if(jz-hb.t<400&&hb.c.width===Math.round(w)&&hb.L.some(halbWeg)){if(MISS)MISS.push(...hb.L);return hb.c}hm.delete(k)}/* im Laden: für dieses Bild ist genug gemalt, der Rest kommt in den nächsten (flott.js) */if(typeof flB==='number'&&flB&&jz>flB){flSpaet(flName(M)+k,()=>keep(M,k,max,w,h,f));return flLeer(w,h)}const a=cvs(w,h);c=a[0];const r=need(()=>f(a[1]));if(r.length&&!r.every(p=>!halbWeg(p))){hm.set(k,{c,L:[...new Set(r)],t:jz});if(hm.size>24)hm.delete(hm.keys().next().value)}if(!r.length){M.set(k,c);const mx_=cMax(max);if(M.size>mx_){let n=0;for(const x of M.keys()){if(x===k)break;rausC(M,x);if(++n>mx_*.15)break}}}return c}
 const CBG=new Map();function cardImg(id,v=0,q=1,ser){const k=id+'_'+v+'_'+q+'_'+(ser||0);if(q<1&&!CIM.has(k)){const c=card(id),A=artOf(c),F=`f/${frOf(c,v)}.webp`;if(need(()=>{pic(A);im(A.bg);im(F);im(vornP(c)[0])}).length){const[a,g]=cvs(Math.round(300*q),Math.round(420*q));g.scale(q,q);rr(g,0,0,300,420,15);g.clip();const b=im(A.bg),f=im(F);if(b)COVER(g,b,0,0,300,420,.5,A.bf);else wait_(g,0,0,300,420,c.el);if(f)g.drawImage(f,0,0,300,420);return a}}return keep(q<1?CIM:CBG,k,q<1?130:9,Math.round(300*q),Math.round(420*q),g=>{g.scale(q,q);drawCard(g,card(id),v,{tiny:q<.9,ser,q})})}
 function packImg(m){return keep(PKC,m,26,330,510,g=>{g.scale(1.5,1.5);drawPack(g,m)})}
 function slabImg(id,v,g_,q=1.5){return keep(SIM,[id,v,g_,q].join(),18,330*q,520*q,g=>{g.scale(q,q);drawSlab(g,card(id),v,g_)})}
@@ -134,7 +136,7 @@ function monImg(id,v){return keep(MC,id+'_'+v,12,560,560,g=>{g.scale(2,2);paint(
 /* laden.js */
 /* ---------- Laden, Leute und Titelbilder aus gerenderten Szenen ---------- */
 const pH=(s,n)=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h%n};
-function person(g,x,y,s,p,o={}){const P=alsP(p),i=figStreif(P),kid=P.al<14;s*=P.gr||(kid?.8:P.f?.95:1);g.save();g.translate(x,y);g.fillStyle='rgba(20,6,10,.34)';g.beginPath();g.ellipse(0,0,17*s,4.6*s,0,0,TAU);g.fill();g.scale(s*(o.dir||1),s);if(i){const f=o.walk?Math.floor(((o.walk*1.05)%1+1)%1*8):8,b=o.walk?0:Math.sin((o.t||0)*2)*.35;g.imageSmoothingQuality='high';g.drawImage(i,f*FW_,0,FW_,FW_*2,-30,-112+b,60,120-b*.4);if(o.hold){const k=BACK_();g.save();g.translate(15,-46+b);g.rotate(.22);g.drawImage(k,-5,-7,10,14);g.restore()}}g.restore()}
+function person(g,x,y,s,p,o={}){const P=alsP(p),st=!o.walk&&typeof figStand==='function'?figStand(P):null,i=st===null?figStreif(P):st,kid=P.al<14;s*=P.gr||(kid?.8:P.f?.95:1);g.save();g.translate(x,y);g.fillStyle='rgba(20,6,10,.34)';g.beginPath();g.ellipse(0,0,17*s,4.6*s,0,0,TAU);g.fill();g.scale(s*(o.dir||1),s);if(i){const f=o.walk?Math.floor(((o.walk*1.05)%1+1)%1*8):8,b=o.walk?0:Math.sin((o.t||0)*2)*.35;g.imageSmoothingQuality='high';g.drawImage(i,st?0:f*FW_,0,FW_,FW_*2,-30,-112+b,60,120-b*.4);if(o.hold){const k=BACK_();g.save();g.translate(15,-46+b);g.rotate(.22);g.drawImage(k,-5,-7,10,14);g.restore()}}g.restore()}
 function face(g,w,h,p){const i=portrait(alsP(p),Math.round(w*2));g.imageSmoothingQuality='high';g.drawImage(i,0,0,i.width,i.height,0,(h-w*340/300)/2,w,w*340/300)}
 
 /* Ladenbild: 645×300 Einheiten, auf dem Handy der mittlere Ausschnitt */
@@ -161,7 +163,7 @@ const BLB=new Map();function blaseB(k,z){const q=k+z.toFixed(3);let c=BLB.get(q)
 let schF=0;function schriftDa(){if(schF||!document.fonts)return;schF=1;Promise.all(['800 20px "Alegreya SC"','900 20px "Alegreya SC"','700 14px "Alegreya Sans"','900 14px "Alegreya Sans"','italic 500 12px "Alegreya Sans"','700 14px "Alegreya Sans SC"'].map(f=>document.fonts.load(f).catch(()=>[]))).then(L=>{if(!L.some(x=>x.length))return;const go=()=>{if(typeof S==='undefined'||!S)return setTimeout(go,200);for(const M of[CIM,CBG,PKC,SIM,MIN,BLB])M.clear();BK=null;SBk='';if(!OP&&!$('du')&&!$('ab')){if(!$('dlg')){bRe=0;render();bRe=1}else for(const e of document.querySelectorAll('[data-ok]'))paintEl(e)}if(T3){T3.pk='';schilder3();plakate3()}};setTimeout(go,50)})}
 if($('schrift')?.da)schriftDa();
 /* Steht der Laden leer oder liegt ein Fenster darüber, genügen wenige Bilder. Ist er weggescrollt, ruht er ganz */
-let dsA=0;function drawScene(dt){const c=$('sc');if(!c)return;if(dt>0){dsA+=dt;if(dsA<($('dlg')?.2:!CU.length&&!FX.length||!gfx('q')?.05:0))return;dt=dsA;dsA=0}const r=c.parentNode.getBoundingClientRect();if(dt>0&&r.bottom<50){TM+=dt;FX=[];return}const dp=Math.min(3,devicePixelRatio||1),W=Math.round(r.width),H=Math.round(r.height);if(!W)return;const gq=gfx('q'),D=Math.min(gq?dp:Math.min(dp,1.5),(gq>2?2000:1400)/W);if(c.width!==Math.round(W*D)||c.height!==Math.round(H*D)){c.width=Math.round(W*D);c.height=Math.round(H*D)}SW=W/(H/300);const ids=Object.keys(S.packs).map(Number).filter(m=>S.packs[m]>0).sort((a,b)=>b-a).slice(0,7),cs=[POST(),...S.vit.slice(0,18).map(k=>({id:k>>3,v:k&7}))],g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.drawImage(shopBg(W,H,S,ids,cs,D),0,0,c.width,c.height);const z=H/300*D;g.setTransform(z,0,0,z,0,0);TM+=dt;const Q=CU.filter(brDa).sort((a,b)=>a.y-b.y);
+let dsA=0;function drawScene(dt){const c=$('sc');if(!c)return;if(dt>0){dsA+=dt;if(dsA<($('dlg')?.2:!CU.length&&!FX.length||!gfx('q')?.05:0))return;dt=dsA;dsA=0}const r=c.parentNode.getBoundingClientRect();if(dt>0&&r.bottom<50){TM+=dt;FX=[];return}const dp=Math.min(3,devicePixelRatio||1),W=Math.round(r.width),H=Math.round(r.height);if(!W)return;const gq=gfx('q'),D=Math.min(gq?dp:Math.min(dp,1.5),(gq>2?2000:1400)/W);if(c.width!==Math.round(W*D)||c.height!==Math.round(H*D)){c.width=Math.round(W*D);c.height=Math.round(H*D)}SW=W/(H/300);const ids=Object.keys(S.packs).map(Number).filter(m=>S.packs[m]>0).sort((a,b)=>b-a).slice(0,7),cs=[POST(),...S.vit.slice(0,18).map(k=>({id:k>>3,v:k&7}))],g=LA3?.gl?LA3.gl.start(c):c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.drawImage(shopBg(W,H,S,ids,cs,D),0,0,c.width,c.height);const z=H/300*D;g.setTransform(z,0,0,z,0,0);TM+=dt;const Q=CU.filter(brDa).sort((a,b)=>a.y-b.y);
  counter(g,SW,S,TM);
  for(const q of Q){person(g,q.x,q.y,1.12*(q.sk0||q.sk||1),q.p,{walk:q.wk||q.sl,t:TM+q.y,dir:q.dir||1,mood:q.mood??1,hold:q.hold});if(q.st==='queue'&&!q.kl){const by=q.y-(q.p.age<15?92:112)*(q.sk||1)*(typeof inKl==='function'?inKl():1)+Math.sin(TM*3+q.y)*2,L=q.deal.k==='wunsch'?['#ffe3ea','#ff8fa8']:['#fffaf0','#ffd98a'];const bz=g.getTransform().a;const bl=blaseB(q.deal.k,bz);g.drawImage(bl,q.x-26,by-36,bl.width/bz,bl.height/bz);const w=(150+upL('kaffee')*30)*(1+S.vipL*.02);if(S.rule.on||q.w<w*.4)continue;g.fillStyle='#16030ad0';rr(g,q.x-14,by+8,28,4.6,2.3);g.fill();g.fillStyle=q.w/w>.7?'#ff8b7a':'#5fe6cc';rr(g,q.x-13,by+9,Math.max(2.6,26*Math.max(0,1-q.w/w)),2.6,1.3);g.fill()}}
  ladenLuft(g,SW,dt,TM);
@@ -448,7 +450,7 @@ float wolkS(vec3 P){if(wtB.y<.02)return 1.;vec2 p=P.xz*.017-L.xz/L.y*P.y*.017+wt
 function tinf(s){let p=0,b=0,n=0;const o=[];let out=new Uint8Array(1<<20),k=0;const put=v=>{if(k===out.length){const q=new Uint8Array(out.length*2);q.set(out);out=q}out[k++]=v},bit=c=>{while(n<c){b|=s[p++]<<n;n+=8}const v=b&((1<<c)-1);b>>>=c;n-=c;return v},tr=l=>{const c=new Uint16Array(16),y=new Uint16Array(l.length),of=new Uint16Array(16);for(const x of l)c[x]++;c[0]=0;for(let i=1;i<16;i++)of[i]=of[i-1]+c[i-1];for(let i=0;i<l.length;i++)if(l[i])y[of[l[i]]++]=i;return[c,y]},sym=t=>{let c=0,f=0,i=0;for(let l=1;l<16;l++){c|=bit(1);const m=t[0][l];if(c-m<f)return t[1][i+c-f];i+=m;f=(f+m)<<1;c<<=1}},LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LX=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],DX=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];for(let e=0;!e;){e=bit(1);const t=bit(2);if(!t){b=n=0;const l=s[p]|s[p+1]<<8;p+=4;for(let i=0;i<l;i++)put(s[p++]);continue}let L,D;if(t===1){const l=new Uint8Array(288);for(let i=0;i<288;i++)l[i]=i<144?8:i<256?9:i<280?7:8;L=tr(l);D=tr(new Uint8Array(30).fill(5))}else{const a=bit(5)+257,d=bit(5)+1,c=bit(4)+4,l=new Uint8Array(19),O=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];for(let i=0;i<c;i++)l[O[i]]=bit(3);const C=tr(l),q=new Uint8Array(a+d);let i=0;while(i<a+d){const y=sym(C);if(y<16)q[i++]=y;else{const v=y===16?q[i-1]:0;let r=y===16?3+bit(2):y===17?3+bit(3):11+bit(7);while(r--)q[i++]=v}}L=tr(q.subarray(0,a));D=tr(q.subarray(a))}for(;;){const y=sym(L);if(y<256)put(y);else if(y===256)break;else{const l=LB[y-257]+bit(LX[y-257]),d=sym(D),a=DB[d]+bit(DX[d]);for(let i=0;i<l;i++)put(out[k-a])}}}return out.subarray(0,k)}
 const b64=s=>{if(Uint8Array.fromBase64)try{return Uint8Array.fromBase64(s)}catch{}const a=atob(s),n=a.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=a.charCodeAt(i);return u};
 /* Kurz Luft holen, damit Bild und Finger zwischendurch drankommen */
-const luft=(()=>{const Q=[],c=new MessageChannel();c.port1.onmessage=()=>Q.shift()?.();return()=>new Promise(r=>{Q.push(r);c.port2.postMessage(0)})})();
+const luft=(()=>{const Q=[],c=new MessageChannel();c.port1.onmessage=()=>Q.shift()?.();const kurz=()=>new Promise(r=>{Q.push(r);c.port2.postMessage(0)});/* Lädt die Stadt im Hintergrund, während gerade ein Pack aufgeht oder ein Finger auf dem Bild liegt: warten (flott.js) */return()=>typeof flWart==='function'&&flWart()?flPause().then(kurz):kurz()})();
 async function infl(s){const u=b64(s);try{return new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}catch{return tinf(u)}}
 /* ---- Matrizen ---- */
 const m4=()=>new Float32Array(16),mul4=(a,b)=>{const o=m4();for(let i=0;i<4;i++)for(let j=0;j<4;j++)o[j*4+i]=a[i]*b[j*4]+a[4+i]*b[j*4+1]+a[8+i]*b[j*4+2]+a[12+i]*b[j*4+3];return o},persp=(f,a,n,r)=>{const t=1/Math.tan(f/2),o=m4();o[0]=t/a;o[5]=t;o[10]=(r+n)/(n-r);o[11]=-1;o[14]=2*r*n/(n-r);return o},v3n=a=>{const l=Math.hypot(...a)||1;return a.map(x=>x/l)},crs=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dt3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],look=(e,c,u)=>{const f=v3n([c[0]-e[0],c[1]-e[1],c[2]-e[2]]),s=v3n(crs(f,u)),v=crs(s,f);return new Float32Array([s[0],v[0],-f[0],0,s[1],v[1],-f[1],0,s[2],v[2],-f[2],0,-dt3(s,e),-dt3(v,e),dt3(f,e),1])},ortho=(l,r,b,t,n,f)=>new Float32Array([2/(r-l),0,0,0,0,2/(t-b),0,0,0,0,-2/(f-n),0,-(r+l)/(r-l),-(t+b)/(t-b),-(f+n)/(f-n),1]);
@@ -1085,7 +1087,7 @@ leuteTick=function(dt){MG.fb++;if(!T3.init){T3.init=1;mgStart()}if(MG.L.length!=
  MG.tn-=dt;if(MG.tn<0){MG.tn=.3;const C=[];const N=GQ().voll,wt=GQ().weit;for(const n of A){const d=Math.hypot(n.x-P3.x,n.z-P3.z);n.dd=n.c?d*.3:n.nah?d*.85:d;if(d<wt||n.c)C.push(n);n.nah=0}MG.n=A.length;C.sort((a,b)=>a.dd-b.dd);C.length=Math.min(C.length,N);L.length=0;for(const n of C){n.nah=1;L.push(n)}}
  T3.dl-=dt;if(T3.dl<0){T3.dl=rnd(14,30);if(S.sd?.d!==S.d)S.sd={d:S.d,n:0};if((OHNE||S.sd.n<8)&&L.filter(n=>n.c).length<3&&!S.intro){const q=L.filter(n=>!n.c&&n.gr_?.art!=='duell'&&!n.fest);if(q.length){const n=pick(q),a=n.a,t=TYP[typA(a)],c={p:porA(a),n:a.n,reg:a,ty:t.k,b:Math.max(a.m,t.b*inf()*rnd(.4,1.2))*LV[S.lvl].x**.6,st:'queue',w:0,act:'deal',x:0,y:0};c.deal=wzStadt(c);if(c.deal)n.c=c}}}
  MG.i=(MG.i+1)%12;/* Linie Kamera bis Figur: dort geht niemand quer durchs Bild */let kx_=0,kz_=0,kl=0;if(e){kx_=P3.x-e[0];kz_=P3.z-e[2];kl=Math.hypot(kx_,kz_)||1;kx_/=kl;kz_/=kl}
- for(let i=A.length-1;i>=0;i--){const n=A[i];if(n.st==='raum')continue;if(n.ein<1)n.ein=Math.min(1,(n.ein??1)+dt*1.6);if(n.c&&n.c.st!=='queue'){n.c=null;if(S.sd)S.sd.n++}const dp=n.nah?Math.hypot(n.x-P3.x,n.z-P3.z):99;let tx=0,tz=0,tv=0,dreh=null;n.red=Math.max(0,(n.red||0)-dt);
+ for(let i=A.length-1;i>=0;i--){const n=A[i];if(n.st==='raum'||n.sf&&!(n.auf>0)/* geht neben jemandem her: strasse.js */)continue;if(n.ein<1)n.ein=Math.min(1,(n.ein??1)+dt*1.6);if(n.c&&n.c.st!=='queue'){n.c=null;if(S.sd)S.sd.n++}const dp=n.nah?Math.hypot(n.x-P3.x,n.z-P3.z):99;let tx=0,tz=0,tv=0,dreh=null;n.red=Math.max(0,(n.red||0)-dt);
   if(n.st==='sitz'||n.st==='steh'){const s=n.pz;n.t-=dt;if(!s){n.st='geh';continue}n.v*=Math.exp(-dt*9);if(n.v<.04)n.v=0;const k=1-Math.exp(-dt*6);n.x+=(s.x-n.x)*k;n.z+=(s.z-n.z)*k;dreh=n.st==='steh'&&(n.c&&dp<4.5||n.red>0)?Math.atan2(P3.x-n.x,P3.z-n.z):s.a;n.a_=drehZu(n.a_,dreh,1-Math.exp(-dt*5));
    /* beim Reden wechselt die Haltung */if(!s.sitz&&s.ge!=null&&!n.fest&&(n.gt=(n.gt??rnd(2,7))-dt)<0){n.gt=rnd(3,8);n.geste=n.gr_?.art==='gruppe'||n.gr_?.art==='turnier'?(Math.random()<.4?1:0):s.ge}
    if(n.t<0&&!n.fest&&!(n.red>0)&&!(n.c&&dp<6)){n.auf=.9;n.geste=0;const a=s.a,z=s.sitz;if(n.heim){n.heim=0;mgFrei(n);n.st='geh';n.zi=uhrH()>18||uhrH()<6?WHT[whWo(n.a).h].o:wo(n.zi,n.a)}else mgWeiter(n);n.auf=z?.9:0;n.aa=a}n.ph+=dt*2.2;continue}
@@ -1097,7 +1099,7 @@ leuteTick=function(dt){MG.fb++;if(!T3.init){T3.init=1;mgStart()}if(MG.L.length!=
   if(n.pz&&n.zd<.16){const s=n.pz,q=mgDauer(n.gr_);n.st=s.sitz?'sitz':'steh';n.t=rnd(...q);n.geste=s.ge;n.gt=rnd(2,6);continue}
   tx=n.tx||0;tz=n.tz||0;tv=n.tv||0;
   if((n.c&&dp<4.5||n.red>0)&&n.nah){tv=0;dreh=Math.atan2(P3.x-n.x,P3.z-n.z)}
-  else if(n.nah&&!n.nahr){for(const m of L)if(m!==n){const dx=n.x-m.x,dz=n.z-m.z,d=dx*dx+dz*dz;if(d<1.1&&d>1e-5){const q=Math.sqrt(d),f=(1.05-q)*(n.tuer?.375:1.5);tx+=dx/q*f;tz+=dz/q*f}}
+  else if(n.nah&&!n.nahr){for(const m of L)if(m!==n&&!(m.sg&&m.sg===n.sg)){const dx=n.x-m.x,dz=n.z-m.z,d=dx*dx+dz*dz;if(d<1.1&&d>1e-5){const q=Math.sqrt(d),f=(1.05-q)*(n.tuer?.375:1.5);tx+=dx/q*f;tz+=dz/q*f}}
    if(e&&!n.tuer&&!(n.oh>0)){const rx=n.x-e[0],rz=n.z-e[2],t=rx*kx_+rz*kz_;if(t>-.5&&t<kl+.8){const q=rx*-kz_+rz*kx_;if(Math.abs(q)<1.5){const f=(1.5-Math.abs(q))*(q<0?-1:1)*.9;tx+=-kz_*f;tz+=kx_*f}}}}
   /* Kommt jemand seinem Ziel nicht näher, weicht er niemandem mehr aus, sonst läuft er im Kreis. Hilft das nicht, geht er woanders hin */n.oh=(n.oh||0)-dt;{const zg=n.pz||n.zi;if(n.pzg!==zg||!(n.pb<1e8)||n.zd<n.pb-.4){n.pzg=zg;n.pb=n.zd??1e9;n.pt=0}else if(tv>.05&&(n.pt=(n.pt||0)+dt)>3){n.pt=0;n.pb=n.zd;n.oh=3.5;n.pn=(n.pn||0)+1;if(n.pn>(n.nahr?1:8)){n.pn=0;if(n.nahr&&n.pz){n.x+=(n.pz.x-n.x)*.5;n.z+=(n.pz.z-n.z)*.5}else mgWeiter(n)}}}
   /* Erst drehen, dann gehen: Wer in eine andere Richtung schaut, bleibt fast stehen und läuft keinen Bogen */const will=tv>.05;if(dreh==null&&will){let da=(Math.atan2(tx,tz)-n.a_)%TAU;if(da>Math.PI)da-=TAU;if(da<-Math.PI)da+=TAU;da=Math.abs(da);tv*=da>1.25?.04:1-da*.62;if(n.nahr)tv=Math.min(tv,.25+n.zd*1.6)}
@@ -1915,7 +1917,7 @@ const ofT=a=>KLM[a.of];
 function kiName(leise=0){
  /* Spitznamen: höchstens zwei in der Woche, und nur für etwas, das alle gesehen haben */
  let n=0;const P=S.pop,L=rang(),mx=leise?99:2,H=[...P].sort((a,b)=>verm(b)-verm(a));
- for(let i=0;i<30&&n<mx;i++){const a=L[i];if(a&&!a.sn&&(leise?i<14:Math.random()<.5)&&(a.w||0)>4)n+=snGib(a,'d',i<1?'stand an der Spitze der Rangliste':i<10?`stürmte unter die besten zehn, Platz ${i+1}`:`${a.w} Siege in einer Saison`,leise)}
+ for(let i=0;i<30&&n<mx;i++){const a=L[i];if(a&&!a.sn&&(leise?i<14:Math.random()<.5)&&(a.w||0)>4)n+=snGib(a,'d',i<1?'stand an der Spitze der Rangliste':i<10?`stürmte unter die besten zehn, Platz ${i+1}`:`${a.w} Siege in der Rangliste`,leise)}
  for(let i=0;i<24&&n<mx;i++){const a=H[i];if(a&&!a.sn&&(leise?i<10:Math.random()<.35))n+=a.hs>58?snGib(a,'h',`hat ${eur(verm(a))} zusammengehandelt`,leise):snGib(a,'s',verm(a)-a.m>a.m*.5?`besitzt eine Sammlung für ${eur(verm(a)-a.m)}`:'kauft, was gefällt, und fragt nie nach dem Preis',leise)}
 }
 /* ===== Eine Woche im Leben der tausend Sammler ===== */
@@ -2984,11 +2986,11 @@ function misch(g){const r=g.r,P=g.P,G=g.G;if(r<=0){for(const k of K)P[k]=G[k];re
 function schritt(g,x,z,a,dt,o){const M=MA[g.f],s=g.s,F=g.F;if(!M)return;if(g.neu||abs(x-g.lx)+abs(z-g.lz)>mx(.9,dt*9)){start(g,x,z,a,o.v0||0);dt=mx(dt,1e-3)}if(dt<=0)return;if(dt>.12)dt=.12;g.t+=dt;
  /* Sitzen: erst vor den Platz stellen und umdrehen, dann hinsetzen. x z ist der Sitzplatz */
  const wi=g.w,sz=o.sitz?1:0;let dz_=0;if(sz&&(abs(wr(a-g.a))>.5&&g.sitz<.02))g.sz=0;else g.sz=sz;{const q=g.sitz+(g.sz?dt/.85:-dt/.60);g.sitz=kl(q,0,1)}const si=ss(g.sitz);g.si=si;/* vor der Bank stehen, solange man nicht sitzt */if(sz||g.vb>.001){g.vb=(g.vb||0)+((sz?1:0)-(g.vb||0))*ex(dt,sz?.10:.12);dz_=.40*s*g.vb*(1-si)}else g.vb=0;
- const rx=x+sin(a)*dz_,rz=z+cos(a)*dz_,ddx=rx-g.x,ddz=rz-g.z,ds=sq(ddx*ddx+ddz*ddz),ux=(x-g.lx)/dt,uz=(z-g.lz)/dt;g.lx=x;g.lz=z;g.x=rx;g.z=rz;
+ {/* reißt die Richtung herum, bleibt der Körper einen Augenblick über den Füßen, statt vorauszueilen */const z_=g.drv||0,mx_=.5*(F[0].x+F[1].x)-x,mz_=.5*(F[0].z+F[1].z)-z,l_=sq(mx_*mx_+mz_*mz_)||1e-6,w_=z_*mn(.20*s,l_*.6)/l_,k_=ex(dt,z_?.09:.20);g.ox=(g.ox||0)+(mx_*w_-(g.ox||0))*k_;g.oz=(g.oz||0)+(mz_*w_-(g.oz||0))*k_}const rx=x+sin(a)*dz_+g.ox,rz=z+cos(a)*dz_+g.oz,ddx=rx-g.x,ddz=rz-g.z,ds=sq(ddx*ddx+ddz*ddz),ux=(x-g.lx)/dt,uz=(z-g.lz)/dt;g.lx=x;g.lz=z;g.x=rx;g.z=rz;
  /* Tempo, beruhigt */const k=ex(dt,.085),v1x=mi(g.vx,ddx/dt,k),v1z=mi(g.vz,ddz/dt,k),ka=ex(dt,.16);g.ax=mi(g.ax,(v1x-g.vx)/dt,ka);g.az=mi(g.az,(v1z-g.vz)/dt,ka);g.vx=v1x;g.vz=v1z;const v=g.v=sq(v1x*v1x+v1z*v1z),vj=ds/dt;
  /* Drehen: im Gehen sofort, im Stand ruhig */{const d=wr(a-g.a),ge=v>.45,z_=kl(d*(ge?12:5.5),ge?-6.4:-2.9,ge?6.4:2.9);g.om+=(z_-g.om)*ex(dt,ge?.055:.11);g.a=wr(g.a+g.om*dt)}
  g.r+=(lauf(v)-g.r)*ex(dt,.14);if(g.r<.002)g.r=0;misch(g);g.kv=(g.kv||0)+(mn(abs(g.om),3.2)-(g.kv||0))*ex(dt,.10);/* in Kurven kürzere, schnellere Schritte */const P=g.P,S_=weite(g,v)/(1+.42*g.kv*(1-.5*g.r)+.13*(g.last=(g.last||0)+((o.last||0)-(g.last||0))*ex(dt,.3))),st=P.st,dx=v>.05?v1x/v:sin(g.a),dz=v>.05?v1z/v:cos(g.a);
- const rest=wr(a-g.a),dreh=v<2.2&&abs(rest)>(g.mo?1.05:.62),quer=dreh||v>.05&&v<1.05&&abs(wr(Math.atan2(dx,dz)-a))>.95;/* Seitschritt oder Rückschritt: ein Fuß nach dem anderen, nie über Kreuz */
+ g.drv=0;const rest=wr(a-g.a),dreh=v<2.2&&abs(rest)>(g.mo?1.05:.62)&&(g.drv=1),quer=dreh||v>.05&&v<1.05&&abs(wr(Math.atan2(dx,dz)-a))>.95;/* Seitschritt oder Rückschritt: ein Fuß nach dem anderen, nie über Kreuz */
  /* Der Standfuß dreht auf dem Ballen mit, bevor sich das Knie verdreht */for(const i of[0,1]){const q=F[i];if(!q.st)continue;const s_=seite(i),re=s_*wr(q.a-g.a),zi=kl(re,-.12,.50);if(re!==zi){const n=wr(g.a+s_*zi),b=M.B*s;q.x+=(sin(q.a)-sin(n))*b;q.z+=(cos(q.a)-cos(n))*b;q.a=n}
   /* Reißt der Körper herum, weiter als ein Bein reicht, rutscht der Fuß lieber ein Stück mit, als dass das Bein bricht */const c=cos(g.a),n=sin(g.a),X=q.x-g.x,Z=q.z-g.z,lx=(X*c-Z*n)*s_/s,lz=(X*n+Z*c)/s,kx=kl(lx,-.085,.30),kz=kl(lz,-.56-.13*mn(v,3),.62);if(kx!==lx||kz!==lz){const e=(kx-lx)*s_*s,d=(kz-lz)*s;q.x+=c*e+n*d;q.z+=c*d-n*e}}
  /* ---- Füße: frei (0) oder im Gehen (1) ---- */
@@ -3009,7 +3011,7 @@ const HI={tx:0,tz:0,ta:0};
 /* ---- Haltungen über dem Grundgang: Ruhehaltung (o.ru), Tragen (o.tr) und eine Geste (o.ge). Beschreibung der Felder in gesten.js ---- */
 const E={ne:0,dr:0,kd:0,kn:0,la:0,fu:0,ze:0,ro:0,ho:0},EK=Object.keys(E);
 function posen(g,dt,o){for(const k of EK)E[k]=0;const LA=g.LA||(g.LA=[{d:null,w:0,i:1,gr:1,t:0,sp:1},{d:null,w:0,i:1,gr:1,t:0,sp:1},{d:null,w:0,i:1,gr:1,t:0,sp:1}]),fr=!g.mo&&g.sitz<.05?1:0,bl=(l,d,i,z,r)=>{if(l.d!==d||l.i!==i){l.w=mx(0,l.w-dt*r);if(l.w<=0){l.d=d;l.i=i;l.t=0}}else l.w+=(kl(z,0,1)-l.w)*ex(dt,.5/r)};
- bl(LA[0],o.ru||null,o.rui??1,o.ru?o.rug?(g.sitz<.05&&g.r<.3?1:0):fr*(1-g.wg):0,1.5);bl(LA[1],o.tr||null,o.tri??1,o.tr?1:0,2.4);const G_=LA[2],q=o.ge;if(q){if(G_.q!==q){if(G_.w>.02&&G_.q)G_.w=mx(0,G_.w-dt*5);else{G_.q=q;G_.d=q.D;G_.i=q.i;G_.gr=q.gr;G_.sp=q.sp;G_.t=0}}if(G_.q===q){const z=mn(1,q.t/q.an,(q.d-q.t)/q.ab);G_.t=q.t;G_.w=mn(kl(z,0,1),G_.w+dt*4);if(!fr&&!(q.D.si&&!g.mo))G_.w=mn(G_.w,g.gwx=mx(0,(g.gwx??1)-dt*4));else g.gwx=1}}else{G_.w=mx(0,G_.w-dt*4);if(!G_.w)G_.q=G_.d=null}
+ bl(LA[0],o.ru||null,o.rui??1,o.ru?o.rug?(g.sitz<.05&&g.r<.3?1:0):fr*(1-g.wg):0,1.5);bl(LA[1],o.tr||null,o.tri??1,o.tr?1:0,2.4);const G_=LA[2],q=o.ge;if(q){if(G_.q!==q){if(G_.w>.02&&G_.q)G_.w=mx(0,G_.w-dt*5);else{G_.q=q;G_.d=q.D;G_.i=q.i;G_.gr=q.gr;G_.sp=q.sp;G_.t=0}}if(G_.q===q){const z=mn(1,q.t/q.an,(q.d-q.t)/q.ab);G_.t=q.t;G_.w=mn(kl(z,0,1),G_.w+dt*4);if(!fr&&!(q.D.si&&!g.mo)&&!q.D.geh)G_.w=mn(G_.w,g.gwx=mx(0,(g.gwx??1)-dt*4));else g.gwx=1}}else{G_.w=mx(0,G_.w-dt*4);if(!G_.w)G_.q=G_.d=null}
  for(const l of LA){l.t+=l===G_?0:dt;const d=l.d;if(!d||l.w<.003)continue;const w=ss(l.w),S=l.i?-1:1,a=l===G_?l.gr:1;E.ne+=(d.ne||0)*w*a;E.dr+=S*(d.dr||0)*w*a;E.kd+=S*(d.kd||0)*w*a;E.kn+=(d.kn||0)*w*(.6+.4*a);E.la+=S*(d.la||0)*w*a;E.ro+=S*(d.ro||0)*w*a;E.fu=mx(E.fu,(d.fu||0)*w);E.ho=mx(E.ho,(d.ho||0)*w);E.ze=mx(E.ze,(d.ze||0)*w*a);if(d.f)d.f(E,l.t*l.sp,w*a,S,g)}
  /* das Album: ab und zu blättert die rechte Hand um */const b=g.bu||(g.bu={n:Math.floor(g.saat*40),t:-1,z:2+5*g.saat,f:0});if(LA[1].d?.buch&&LA[1].w>.8){if(b.t<0){b.z-=dt;if(b.z<0){b.t=0;b.z=2.6+5.5*zu(g)}}else{b.t+=dt/1.05;if(b.t>=1){b.t=-1;b.n++}}}b.f=b.t<0?0:ss(b.t)}
 /* ---- Aus den Füßen wird ein Körper. Alles im Körperrahmen: x links, y hoch, z vorn, in Metern der Grundgröße ---- */
@@ -3061,7 +3063,7 @@ function haltung3(g,dt,o,M,P,S_,st,dx,dz){const s=g.s,F=g.F,m=M.m,wg=g.wg,am_=g.
  {/* Hals und Kopf: der Blick bleibt ruhig */eq(Q[2],kd,(P.ko-2)*rd+ru*.35+kn_+E.kn+E.ne*.35+.012*at*(1-wg)-si*.02,rol*-.12-ls*.4);qv(v3,q1,0,.035,.002);const nx=ru*.05;W[2][0]=hx+v3[0];W[2][1]=hy+v3[1]-(g.y-mi(ys,mi(yh-yb,yL+P.wi,r),wg))*.18*wg*(1-si);W[2][2]=hz+v3[2]+nx}
  /* ---- Arme ---- */
  const heb_=P.sch*cos(2*TA*(pL-hoch-.03))*wg+mn(0,P.sch)*2+.004*at*(1-wg);
- let FL=null;for(const l of g.LA)if(l.d?.fr&&l.w>.02)FL=l;if(FL){/* Greifrahmen: liegt fest in der Hand. x nach links, y an der Seite hoch, -z zum Gesicht */const f=FL.d.fr,S=FL.i?-1:1,gw=f.Cg?wg:0,c=RC,z=(a,b)=>mi(a,b,gw);c[0]=S*z(f.C[0],f.Cg?.[0]??0)*g.br;c[1]=z(f.C[1],f.Cg?.[1]??0)+.006*at;c[2]=z(f.C[2],f.Cg?.[2]??0);const r=f.r,rg=f.rg||r;eq(RQ,(S*z(r[0],rg[0]))+(f.b2?(o.by||0):0),z(r[1],rg[1]),S*z(r[2],rg[2]))}
+ let FL=null;for(const l of g.LA)if(l.d?.fr&&l.w>.02)FL=l;if(FL){/* Greifrahmen: liegt fest in der Hand. x nach links, y an der Seite hoch, -z zum Gesicht */const f=FL.d.fr,S=FL.i?-1:1,gw=f.Cg?wg:0,c=RC,z=(a,b)=>mi(a,b,gw);c[0]=S*z(f.C[0],f.Cg?.[0]??0)*g.br;c[1]=z(f.C[1],f.Cg?.[1]??0)+.006*at;c[2]=z(f.C[2],f.Cg?.[2]??0);const r=f.r,rg=f.rg||r;eq(RQ,(S*z(r[0],rg[0]))+(f.b2?(o.by||0):0),z(r[1],rg[1]),S*z(r[2],rg[2])+(f.sw?f.sw[0]*sin(TA*f.sw[1]*FL.t):0))}
  for(const i of[0,1]){const s_=seite(i),k=3+i,sch=-s_,S0=W[k];let HQ=0;qv(v3,q1,s_*m.sb*g.br,tl-.045*m.tl+heb_+.014*wo.sc*(i?1:0)+.012*wo.ka,-.004+.010*sch*C*wg);S0[0]=br[0]+v3[0];S0[1]=br[1]+v3[1];S0[2]=br[2]+v3[2];
   const tr_=i?mx(wo.tu,wo.la):0,ar=P.ar*am_*mi(1,.32,tr_),al=mi(P.a0*.6+(i?-2:2)+.9*at,P.a0+sch*ar*cos(TA*(pL-.035)),wg)*rd+le*-.8,vo=.5+.5*sch*cos(TA*(pL-.035-P.na)),be=mi(P.be*.7+5+1.5*at,P.be*mi(.75+.25*am_,1,r)+P.bA*(vo*2-1)*am_,wg)*rd*mi(1,.35,tr_*(1-r)),ha=mi(4,P.ha*sch*cos(TA*(pL-.035-2*P.na)),wg)*rd,ab=(P.ab_*mi(1,1.15,wg)+(g.br-1)*24)*rd+abs(ls)*.3,ein=P.ein*rd;
   let D0=sin(ab)*s_,D1=-cos(al)*cos(ab),D2=sin(al)*cos(ab),V0=-sin(ein)*s_,V2=cos(ein),q=V0*D0+V2*D2;V0-=D0*q;let V1=-D1*q;V2-=D2*q;const vl=sq(V0*V0+V1*V1+V2*V2);V0/=vl;V1/=vl;V2/=vl;const cb=cos(be),sb=sin(be);
@@ -3071,8 +3073,8 @@ function haltung3(g,dt,o,M,P,S_,st,dx,dz){const s=g.s,F=g.F,m=M.m,wg=g.wg,am_=g.
   zi(wo.ka,-s_*(i?.130:.105),i?-.215+.03*mx(0,sin(wt*.9)):-.285,i?.275:.25,s_*.75,-.75,-.15);if(!i&&0)zi(1,0,0,0,0,0,0);
   if(i)zi(wo.la,-.02*s_*1,-.40,.21,.0,-.35,-.9);zi(wo.pa,-s_*(m.sb-.155),-.375,.265,s_*.45,-.75,-.5);if(i){const sc=wo.sc;if(sc>.004){/* der Schirm steht fest im Raum neben der rechten Schulter */const tx=-.152,ty=1.115-.40*si,tz=.125;const c=Q[1],X=tx-S0[0],Y=ty-S0[1],Z=tz-S0[2];qv(e3,[-c[0],-c[1],-c[2],c[3]],X,Y,Z);zi(sc,e3[0],e3[1],e3[2],-.55,-.8,-.25)}zi(wo.wi,s_*.10,.19+.02*sin(g.t*3),.17,s_*.8,-.6,-.1)}
   /* Schichten: Zielpunkt der Hand von der Schulter aus, dazu Richtung des Ellbogens und der Finger */
-  for(const l of g.LA){const d=l.d;if(!d||l.w<.004)continue;const e=l.w,ak=i===l.i,A=ak?d.R:d.L;if(d.fr&&(ak||d.fr.h===2)){const f=d.fr,b=g.bu;let X=s_*f.hw,Y=f.gy,Z=.020;if(d.buch&&i===1&&b.f>0){/* Hand führt das Blatt */const u=sin(PI*mn(1,b.f*1.02)),p=mi(.17,PI-.17,b.f);X=mi(X,-cos(p)*.175,mn(1,u*3));Z=mi(Z,-sin(p)*.175-.004,mn(1,u*3));Y=mi(Y,-.03,mn(1,u*3))}qv(e3,RQ,X,Y-.082,Z);zi(e,RC[0]+e3[0]-s_*m.sb*g.br,RC[1]+e3[1],RC[2]+e3[2],s_*.62,-.78,-.25);HQ=ss(e);qm(HZ_,RQ,X180)}
-   else if(A){const os=ak?d.os:d.ol,h=os?sin(TA*os[3]*l.t*l.sp)*l.gr:0,y=A[1]+(os?os[1]*h:0),bo=4*e*(1-e)*.20*mn(1,abs(y-HY)/.5);zi(e,-s_*(A[0]+(os?os[0]*h:0)),y,A[2]+(os?os[2]*h:0)+bo,s_*A[3],A[4],A[5]);if(A[6]){const a=A[6];eq(q4,-s_*(a[1]||0)*rd,-a[0]*rd,-s_*(a[2]||0)*rd);const w=ss(e);if(HQ<.01)for(let c=0;c<4;c++)HZ_[c]=q4[c];else nl4(HZ_,HZ_,q4,w);HQ=mx(HQ,w)}else HQ*=1-ss(e)}}
+  for(const l of g.LA){const d=l.d;if(!d||l.w<.004)continue;const e=l.w,ak=i===l.i,A=ak?d.R:d.L;if(d.fr&&(ak||d.fr.h===2)){const f=d.fr,b=g.bu;let X=s_*f.hw,Y=f.hy?f.hy[ak?0:1]:f.gy,Z=.020;if(d.buch&&i===1&&b.f>0){/* Hand führt das Blatt */const u=sin(PI*mn(1,b.f*1.02)),p=mi(.17,PI-.17,b.f);X=mi(X,-cos(p)*.175,mn(1,u*3));Z=mi(Z,-sin(p)*.175-.004,mn(1,u*3));Y=mi(Y,-.03,mn(1,u*3))}qv(e3,RQ,X,Y-.082,Z);zi(e,RC[0]+e3[0]-s_*m.sb*g.br,RC[1]+e3[1],RC[2]+e3[2],s_*.62,-.78,-.25);HQ=ss(e);qm(HZ_,RQ,X180)}
+   else if(A){if(d.ta){const ta=g.ta||(g.ta=[0,0]);ta[i]=mx(ta[i],ss(e))}const os=ak?d.os:d.ol,h=os?sin(TA*os[3]*l.t*l.sp)*l.gr:0,y=A[1]+(os?os[1]*h:0),bo=4*e*(1-e)*.20*mn(1,abs(y-HY)/.5);zi(e,-s_*(A[0]+(os?os[0]*h:0)),y,A[2]+(os?os[2]*h:0)+bo+(d.ta?.10*kl((W[11+i][2]-W[9+i][2])/m.l1,-.5,.6):0),s_*A[3],A[4],A[5]);if(A[6]){const a=A[6];eq(q4,-s_*(a[1]||0)*rd,-a[0]*rd,-s_*(a[2]||0)*rd);const w=ss(e);if(HQ<.01)for(let c=0;c<4;c++)HZ_[c]=q4[c];else nl4(HZ_,HZ_,q4,w);HQ=mx(HQ,w)}else HQ*=1-ss(e)}}
   /* im Sitzen liegen die Hände auf den Schenkeln */if(si>.004){const l1=g.LA[1],l2=g.LA[2],kd_=(1-mx(wo.ka,wo.sc*(i?1:0),l1.d?l1.w:0,l2.d&&(l2.d.R||l2.d.L)?l2.w:0));zi(si*kd_,-s_*(m.sb-HX-.018),-.345,.215,s_*.7,-.6,-.45)}
   qv(v3,q1,HX_,HY,HZ);const e=W[7+i];e[0]=S0[0]+v3[0];e[1]=S0[1]+v3[1];e[2]=S0[2]+v3[2];/* nie durch den Bauch */qv(v3,q1,PX,PY,PZ);zwei(k,k+2,e,m.a1,m.a2,v3[0],v3[1],v3[2],-1);
   /* Hand folgt dem Unterarm, mit Nachlauf */const hk=mi(ha*.8-.13,-.35,mx(wo.ka,si*(1-wo.ka)*1.2)),q_=Q[k+2];eq(q4,-s_*(.25+.9*wo.ka*0),-hk,s_*.04);qm(Q[7+i],q_,q4);if(HQ>.01){qm(q4,q1,HZ_);nl4(Q[7+i],Q[7+i],q4,HQ)}}
@@ -3088,7 +3090,7 @@ function haltung3(g,dt,o,M,P,S_,st,dx,dz){const s=g.s,F=g.F,m=M.m,wg=g.wg,am_=g.
 function wLage(g,q,M,l,ca,sa){fuss(M,q.w);const k=1/g.s,X=q.x-g.x,Z=q.z-g.z,a=q.a-g.a;l.x=(X*ca-Z*sa)*k+sin(a)*FO[0];l.z=(X*sa+Z*ca)*k+cos(a)*FO[0];l.y=FO[1];l.a=wr(a);l.w=q.w;l.z_=FO[2]}
 let zS=1;const zu=g=>{let x=(g.sig=(g.sig*1103515245+12345+Math.floor(g.saat*9973))&0x7fffffff);return(x>>8)%4096/4096};
 /* Fertige Knochen in den Puffer: je Gelenk Drehung (4), Ort (3), Breite (1). Danach Knie und Knöchel des Stoffs. gr vergrößert (Stadtplan) */
-function ab(g,D,o,y0=0,gr=1,kz=1){const s=g.s*gr,a=g.a/2,sy=sin(a),cy=cos(a),ca=cos(g.a),sa=sin(g.a);for(let i=0;i<21;i++,o+=8){const q=Q[i],w=W[i];/* Weltdrehung um y davor */D[o]=cy*q[0]+sy*q[2];D[o+1]=cy*q[1]+sy*q[3];D[o+2]=cy*q[2]-sy*q[0];D[o+3]=cy*q[3]-sy*q[1];D[o+4]=g.x+(w[0]*ca+w[2]*sa)*s;D[o+5]=y0+w[1]*s;D[o+6]=g.z+(w[2]*ca-w[0]*sa)*s;D[o+7]=(i===2||i===20?kz:i===13||i===14||i===15||i===16?1:g.br)}
+function ab(g,D,o,y0=0,gr=1,kz=1){const s=g.s*gr,a=g.a/2,sy=sin(a),cy=cos(a),ca=cos(g.a),sa=sin(g.a);for(let i=0;i<21;i++,o+=8){const q=Q[i],w=W[i];/* Weltdrehung um y davor */D[o]=cy*q[0]+sy*q[2];D[o+1]=cy*q[1]+sy*q[3];D[o+2]=cy*q[2]-sy*q[0];D[o+3]=cy*q[3]-sy*q[1];D[o+4]=g.x+(w[0]*ca+w[2]*sa)*s;D[o+5]=y0+w[1]*s;D[o+6]=g.z+(w[2]*ca-w[0]*sa)*s;D[o+7]=(i===2||i===20?kz:i===13||i===14||i===15||i===16?1:i===7||i===8?g.br*(1-.62*(g.ta?g.ta[i-7]:0)):g.br)}if(g.ta)g.ta[0]=g.ta[1]=0
  const T=g.kx;for(let i=0;i<4;i++,o+=4){const X=T[i*3],Y=T[i*3+1],Z=T[i*3+2];D[o]=g.x+(X*ca+Z*sa)*s;D[o+1]=y0+Y*s;D[o+2]=g.z+(Z*ca-X*sa)*s;D[o+3]=0}{/* Ding */const w=g.di||W[8];eq(q4,0,-(g.dp||0),g.dr||0);const p=o+16;D[p]=cy*q4[0]+sy*q4[2];D[p+1]=cy*q4[1]+sy*q4[3];D[p+2]=cy*q4[2]-sy*q4[0];D[p+3]=cy*q4[3]-sy*q4[1];D[p+4]=g.x+(w[0]*ca+w[2]*sa)*s;D[p+5]=y0+w[1]*s;D[p+6]=g.z+(w[2]*ca-w[0]*sa)*s;D[p+7]=1;const f=g.gf;for(let n=0;n<2;n++){const r=p+8+n*8,u=f?n?f.b:f.q:Q[1],x=f?f.p:W[7];D[r]=cy*u[0]+sy*u[2];D[r+1]=cy*u[1]+sy*u[3];D[r+2]=cy*u[2]-sy*u[0];D[r+3]=cy*u[3]-sy*u[1];D[r+4]=g.x+(x[0]*ca+x[2]*sa)*s;D[r+5]=y0+x[1]*s;D[r+6]=g.z+(x[2]*ca-x[0]*sa)*s;D[r+7]=1}}return o}
 return{neu,schritt,geh,ab,masse,MA,A,W,Q,weite,gang}})();
 if(typeof module!=='undefined')module.exports=GNG;
@@ -3168,15 +3170,15 @@ void main(){ivec2 g=ivec2(gl_FragCoord.xy)&1;float d=float(g.x*2+g.y*3&3)*.25,a=
   if(vA.w>.5&&vA.y>.35&&!rk){/* Gesicht */vec2 u=vec2(vU.x,1.-vU.y);vec4 p=texture(GE,vec3(u,fI.x)),q=texture(GE,vec3(u,fI.x+64.));float m=st(vA.y,.6);p*=m;q*=m;int h=reihe(6u),i=reihe(12u);float r=max(0.,1.-dot(p,vec4(1.))-dot(q,vec4(1.)));c=c*r+vec3(.028,.020,.040)*p.x+vec3(.965,.95,.935)*p.y+vec3(.68,.70,.81)*p.z+ton(i,2.)*p.w+ton(i,1.)*q.x+ton(i,3.)*q.y+ton(reihe(13u),2.)*q.z+ton(h,1.)*q.w;}}
 ${roh?' O=vec4(min(c,vec3(1.))*vL*a,a);}':` bool glu=false;if(lin<=0.)glu=int(texelFetch(PA,ivec2(5,reihe(fM.y)),0).x*16.+.5)==7;vec3 K=pow(min(c,vec3(1.)),vec3(2.2));float s=vSo*clamp(.82+dot(n.xz,L.xz)*.22,.12,1.5),hy=clamp((vP.y-fI.y)/1.8,0.,1.);vec3 o=K*(vL*(.78+.14*hy)+sunC*s*.30);o+=K*himmel(vec3(0.,.4,0.))*.08;if(glu)o=max(o,K*1.25);O=vec4(aus(nebel(o,vP),0.).rgb,a);}`}`;
 /* Schatten: jeder bekommt ein Feld auf einem kleinen Bogen, gesehen von der Sonne und flach auf den Boden gelegt */
-const G3SV=G3V+`void main(){vec3 P,N;ort(aN,P,N);vec4 R=tx(48);vec3 f=vec3(R.y,tx(47).w,R.z);vec2 D=-normalize(cam.xz);float h=max(P.y-f.y,0.);vec2 q=P.xz-f.xz+D*h*pk;vec2 k=vec2(dot(q,D),dot(q,vec2(D.y,-D.x)))/S;float z=R.w;vec2 c=(vec2(mod(z,8.),floor(z/8.))+vec2((k.x+.62)/3.0,k.y/1.5+.5))/8.;gl_Position=vec4(c*2.-1.,0.,1.);if(k.x<-.6||k.x>2.35||abs(k.y)>.73)gl_Position.z=0.;}`;
+const G3SV=G3V+`void main(){vec3 P,N;ort(aN,P,N);vec4 R=tx(48);vec3 f=vec3(R.y,tx(47).w,R.z);vec2 D=-normalize(cam.xz);float h=max(P.y-f.y,0.);vec2 q=P.xz-f.xz+D*h*pk;vec2 k=vec2(dot(q,D),dot(q,vec2(D.y,-D.x)))/S;/* so lang, wie die Sonne den Schatten zieht: sonst liefe er in das Feld des Nächsten */float z=R.w,kl=max(3.,2.05*pk+.9);vec2 c=(vec2(mod(z,8.),floor(z/8.))+clamp(vec2((k.x+.62)/kl,k.y/1.5+.5),.012,.988))/8.;gl_Position=vec4(c*2.-1.,0.,1.);}`;
 const G3SF=`#version 300 es
 precision mediump float;out vec4 O;void main(){O=vec4(1.);}`;
 const G3BV=`#version 300 es
-precision highp float;precision highp int;precision highp sampler2D;layout(location=8) in uint aI;uniform sampler2D KN;uniform mat4 VP;uniform vec3 cam;uniform float pk;uniform vec3 so_;out vec2 f,u;out vec3 P;flat out vec4 a,b;flat out vec3 s;vec4 tx(int i){return texelFetch(KN,ivec2(i,int(aI)),0);}
-void main(){vec2 e=vec2(gl_VertexID&1,gl_VertexID>>1);vec4 I=tx(46),R=tx(48),l=tx(47),k=tx(49);vec2 D=-normalize(so_.xz);vec2 q=R.w>63.5?(e-.5)*1.5+vec2(0.,0.):vec2(mix(-.62,2.38,e.x),(e.y-.5)*1.5);f=D*q.x+vec2(D.y,-D.x)*q.y;P=vec3(R.y,l.w+.045,R.z)+vec3(f.x,0.,f.y)*I.z;f=P.xz;u=(vec2(mod(R.w,8.),floor(R.w/8.))+vec2(e.x,e.y))/8.;vec3 A=tx(27).xyz,B=tx(29).xyz;float h=.082*I.z+l.w;a=vec4(A.xz,B.xz);b=vec4(clamp(1.-(A.y-h)*6.,0.,1.),clamp(1.-(B.y-h)*6.,0.,1.),I.y,R.w>63.5?0.:k.w);s=vec3(tx(1).xz,I.z);gl_Position=VP*vec4(P,1.);}`;
+precision highp float;precision highp int;precision highp sampler2D;layout(location=8) in uint aI;uniform sampler2D KN;uniform mat4 VP;uniform vec3 cam;uniform float pk;uniform vec3 so_;out vec2 f,u;out vec3 P;out float fern;flat out vec4 a,b;flat out vec3 s;vec4 tx(int i){return texelFetch(KN,ivec2(i,int(aI)),0);}
+void main(){vec2 e=vec2(gl_VertexID&1,gl_VertexID>>1);vec4 I=tx(46),R=tx(48),l=tx(47),k=tx(49);vec2 D=-normalize(so_.xz);vec2 q=R.w>63.5?(e-.5)*1.5+vec2(0.,0.):vec2(mix(-.62,max(3.,2.05*length(so_.xz)/so_.y+.9)-.62,e.x),(e.y-.5)*1.5);fern=max(q.x,0.);f=D*q.x+vec2(D.y,-D.x)*q.y;P=vec3(R.y,l.w+.045,R.z)+vec3(f.x,0.,f.y)*I.z;f=P.xz;u=(vec2(mod(R.w,8.),floor(R.w/8.))+vec2(e.x,e.y))/8.;vec3 A=tx(27).xyz,B=tx(29).xyz;float h=.082*I.z+l.w;a=vec4(A.xz,B.xz);b=vec4(clamp(1.-(A.y-h)*6.,0.,1.),clamp(1.-(B.y-h)*6.,0.,1.),I.y,R.w>63.5?0.:k.w);s=vec3(tx(1).xz,I.z);gl_Position=VP*vec4(P,1.);}`;
 const G3BF=`#version 300 es
-precision highp float;precision highp sampler2DShadow;in vec2 f,u;in vec3 P;flat in vec4 a,b;flat in vec3 s;out vec4 O;uniform sampler2D SB;uniform highp sampler2DShadow SH;uniform mat4 SM;uniform vec3 cam;
-void main(){float k=0.;if(b.w>.02){vec2 w=vec2(.0016,.0030);k=(texture(SB,u).r*2.+texture(SB,u+w).r+texture(SB,u-w).r+texture(SB,u+vec2(w.x,-w.y)).r+texture(SB,u+vec2(-w.x,w.y)).r)/6.;vec3 g=(SM*vec4(P,1.)).xyz*.5+.5;k*=b.w*texture(SH,vec3(g.xy,g.z-.0012));}
+precision highp float;precision highp sampler2DShadow;in vec2 f,u;in vec3 P;in float fern;flat in vec4 a,b;flat in vec3 s;out vec4 O;uniform sampler2D SB;uniform highp sampler2DShadow SH;uniform mat4 SM;uniform vec3 cam;
+void main(){float k=0.;if(b.w>.02){vec2 w=vec2(.0016,.0030);k=(texture(SB,u).r*2.+texture(SB,u+w).r+texture(SB,u-w).r+texture(SB,u+vec2(w.x,-w.y)).r+texture(SB,u+vec2(-w.x,w.y)).r)/6.;vec3 g=(SM*vec4(P,1.)).xyz*.5+.5;k*=(1.-.62*smoothstep(1.2,5.5,fern))*b.w*texture(SH,vec3(g.xy,g.z-.0012));}
  /* weicher Fleck unter dem Körper und unter jedem Fuß, der den Boden berührt */vec2 p=(f-s.xy)/s.z,q=(f-a.xy)/s.z,r=(f-a.zw)/s.z;float m=exp(-dot(p,p)*11.)*.26+exp(-dot(q,q)*62.)*.40*b.x+exp(-dot(r,r)*62.)*.40*b.y;float A=max(k,min(m,.62))*b.z*smoothstep(75.,45.,distance(P,cam));if(A<.01)discard;O=vec4(.02*A,.012*A,.05*A,A);}`;
 const g3Prog=(g,v,f)=>{const mk=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);return x},p=g.createProgram(),a=mk(g.VERTEX_SHADER,v),b=mk(g.FRAGMENT_SHADER,f);g.attachShader(p,a);g.attachShader(p,b);g.linkProgram(p);return{p,a,b}},g3Fertig=(g,q)=>{if(!g.getProgramParameter(q.p,g.LINK_STATUS))throw(g.getShaderInfoLog(q.a)||'')+(g.getShaderInfoLog(q.b)||'')+(g.getProgramInfoLog(q.p)||'');const u=q.u={},n=g.getProgramParameter(q.p,g.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const k=g.getActiveUniform(q.p,i).name.replace('[0]','');u[k]=g.getUniformLocation(q.p,k)}g.deleteShader(q.a);g.deleteShader(q.b)};
 /* ---- Einmal je Grafikwelt. roh: für die Räume, ohne Licht und Nebel der Stadt ---- */
@@ -3250,7 +3252,7 @@ if(!/[?&]karten3d=0/.test(location.search))g3An();else G3.an=0;
    ne vorbeugen, dr Rumpf drehen, kd Kopf drehen, kn Kopf senken, la Gewicht (alles zur tätigen Seite), ro neigen, fu Fuß wippt, ze Zehenspitzen, os ol Schwingen der Hände [x,y,z,Hz], mu Mund offen, f freie Bewegung, fr Greifrahmen für ein Ding */
 'use strict';
 const GH={/* Ruhehaltungen: jeder hat drei oder vier eigene */
- lose:{la:.012},taschen:{R:[.03,-.475,.045,.55,-.5,-.65,[10,10,0]],L:[.03,-.475,.045,.55,-.5,-.65,[10,10,0]],ne:-.02},tasche:{R:[.03,-.475,.045,.55,-.5,-.65,[10,10,0]],la:.02},kreuz:{R:[.235,-.235,.195,.6,-.75,.05,[78,92,0]],L:[.215,-.285,.215,.6,-.75,.05,[78,92,0]],ne:-.03},
+ lose:{la:.012},taschen:{ta:1,R:[.048,-.468,.008,.85,-.3,-.45,[4,6,-8]],L:[.048,-.468,.008,.85,-.3,-.45,[4,6,-8]],ne:-.02},tasche:{ta:1,R:[.048,-.468,.008,.85,-.3,-.45,[4,6,-8]],la:.02},kreuz:{R:[.235,-.235,.195,.6,-.75,.05,[78,92,0]],L:[.215,-.285,.215,.6,-.75,.05,[78,92,0]],ne:-.03},
  huefte:{R:[.0,-.375,.01,1,-.15,-.45,[50,62,0]],la:.028,ro:-.02},beide:{R:[.0,-.375,.01,1,-.15,-.45,[50,62,0]],L:[.0,-.375,.01,1,-.15,-.45,[50,62,0]],ne:-.03},hinten:{R:[.15,-.40,-.175,.75,-.3,-.7,[15,70,0]],L:[.13,-.43,-.165,.75,-.3,-.7,[15,70,0]],ne:-.02},
  bauch:{R:[.150,-.375,.175,.6,-.7,-.35,[52,72,0]],L:[.145,-.395,.185,.6,-.7,-.35,[52,72,0]]},aermel:{R:[.175,-.235,.225,.85,-.6,0,[80,88,0]],L:[.175,-.25,.235,.85,-.6,0,[80,88,0]]},kragen_:{R:[.085,-.20,.150,.7,-.75,-.1,[120,45,0]],la:.015}},
 /* Gesten: [Haltung, Dauer von, bis, Häufigkeit nach Mensch]. h: wie viele Hände sie braucht, si geht auch im Sitzen */
@@ -3322,6 +3324,7 @@ const GD={},gsSet=i=>{const L=relSets();return L[i%L.length]};
 function gsDing(n,P,o,ra,Z){const D=GD;D.dg=null;D.a=0;D.f=0;D.p=0;D.c=0;o.tr=null;o.tri=1;o.by=0;o.last=0;const q=bkZ(P,71,999),kf=n.kf,L=D.dg=[];D.a=q%20;D.f=q%6;let it=o.hand||0;
  if(n.zeig==='karten'||o.karten){o.karten=0;if(!o.hand||o.hand===3||o.hand===5){o.tr=GT.faecher2;o.tri=0;L.push('d_fach');it=0}}
  else if(n.zeig==='buch'){o.tr=GT.buch;o.by=n.by||0;L.push('d_buch');it=0}
+ else if(n.zeig==='besen'){o.tr=GT.besen;L.push('d_besen');it=0}
  else if(n.zeig==='pack'){o.tr=GT.schau;L.push('d_pack1');D.p=dbPlatz(Z,'p',n.zm||gsSet(q%4));it=0}
  else if(n.zeig==='karte'){o.tr=GT.huelle;L.push('d_hulle');D.c=dbPlatz(Z,'k',n.zid,n.zv||0);it=0}
  else if(kf){it=0;if(kf.art==='karte'){o.tr=GT.huelle;L.push('d_hulle');D.c=dbPlatz(Z,'k',kf.id,kf.v||0)}else{const m=kf.n||1;D.p=dbPlatz(Z,'p',kf.m||gsSet(q%4));if(m<2){o.tr=GT.pack;L.push('d_pack1')}else if(m<5){o.tr=GT.pack;L.push('d_pack'+m)}else if(m<9){it=1;L.push('d_tuek')}else if(m<19){it=1;L.push('d_tueg')}else{o.tr=GT.karton;L.push('d_kart')}}}
@@ -4357,7 +4360,9 @@ function bkPLage(Z,i,m,R,M,L,o={}){if(!R)return null;const X=[],Y=[];for(const[a
   if(o.basis&&T===T2)Z.F[p>>2]=1;if(T){let l=(r*77+g*151+b*28)>>8;if(S&&T===T2&&l>116){const sx=x+e-S.x-S.dx,sy=y+j-S.y-S.dy;if(sx>=0&&sy>=0&&sx<S.w&&sy<S.h){const q=S.A[sy*S.w+sx]>>>24;if(q>40)l=l+(116-l)*Math.min(1,q/200)|0}}const c=T[l];r=c&255;g=c>>8&255;b=c>>16&255}
   a*=al;const da=D[p+3];if(a>=254||!da){D[p]=r;D[p+1]=g;D[p+2]=b;D[p+3]=a;continue}const u=a/255;if(da===255){D[p]+=(r-D[p])*u;D[p+1]+=(g-D[p+1])*u;D[p+2]+=(b-D[p+2])*u}else{const q=u+da/255*(1-u);D[p]=(r*u+D[p]*da/255*(1-u))/q;D[p+1]=(g*u+D[p+1]*da/255*(1-u))/q;D[p+2]=(b*u+D[p+2]*da/255*(1-u))/q;D[p+3]=q*255}}}return null}
 /* Brustbild (W>170) oder enger Kopf, ohne Hintergrund. Alle Teile müssen geladen sein */
-function bkPBild(P,W){const w=bkPW(P),J=bkPJ,gross=W>170,H=Math.round(W*340/300),im_=u=>IMG.get(u).i,pg=im_('t/pg.webp'),pm=im_('t/pg_m.webp'),hr=fgHaut(P),d=bkPDu(hr),SK=bkPHaut(hr),alt=(P.al||30)>56,HT=bkHaar(P.fr==='glatze'&&alt?'weiss':P.h),st=bkStoff((P.a||[])[0]||'#7a1626'),st2=bkStoff((P.b||[])[0]||'#23386a'),IR=bkStoff(P.ac_||'#5a3418'),G=J.pg,FA=[HT,IR,SK],ZU=fgZub(P),U=bkBau(P);
+function bkPBild(P,W){const i=bkPTeile(P,W);let r;while(!(r=i.next()).done);return r.value}
+/* In Schritten, damit ein großes Porträt nicht ein ganzes Bild anhält */
+function*bkPTeile(P,W){const w=bkPW(P),J=bkPJ,gross=W>170,H=Math.round(W*340/300),im_=u=>IMG.get(u).i,pg=im_('t/pg.webp'),pm=im_('t/pg_m.webp'),hr=fgHaut(P),d=bkPDu(hr),SK=bkPHaut(hr),alt=(P.al||30)>56,HT=bkHaar(P.fr==='glatze'&&alt?'weiss':P.h),st=bkStoff((P.a||[])[0]||'#7a1626'),st2=bkStoff((P.b||[])[0]||'#23386a'),IR=bkStoff(P.ac_||'#5a3418'),G=J.pg,FA=[HT,IR,SK],ZU=fgZub(P),U=bkBau(P);
  bkPA=bkPA||fgC(8,8);bkPB=bkPB||fgC(8,8);const Z={d:null,W,H,F:new Uint8Array(W*H)},bild=new ImageData(W,H);Z.d=bild.data;
  const hj=w.fr?J.ph['b'+w.fr]:null,hv=hj?hj['v'+w.hv]||hj.v0:null,hh=hj?hj['h'+w.hv]||hj.h0:null,hi=w.fr?im_(`t/ph_b${w.fr}.webp`):null;
  /* Maßstab: Bildpunkte je Kopfeinheit. Hohe Frisuren und Hüte rücken das Bild tiefer und etwas kleiner */
@@ -4366,27 +4371,28 @@ function bkPBild(P,W){const w=bkPW(P),J=bkPJ,gross=W>170,H=Math.round(W*340/300)
  const f=s/1.3,b=w.kid?1.07:1.0,wi=w.neig*Math.PI/180,c=Math.cos(wi),n=Math.sin(wi),px=-10*s,py=104*s,vor=U.s?7*s:0,ko=(dx=0,dy=0,sx=1,sy=sx)=>bkPX([c,n,-n,c,EX+vor+px-c*px+n*py,EY+(U.s?5*s:0)+py-n*px-c*py],[f*b*sx,0,0,f*b*sy,dx*s,dy*s]),K0=ko(),
  kb=w.kid?.80:1,KM=[f*U.x*(w.kid?.88:1.02),0,-U.s*f*.6,f*(w.kid?.84:1.02),EX+2*s,EY+(w.kid?104*s*(1-.84)+2*s:-(P.f?9:6)*s)],HM=bkPX(K0,[w.kx,0,0,w.ky,7*(1-w.kx),-71*(1-w.ky)]);
  const T2=P.t?bkHaar(P.t):null,uk=(x,y)=>[(x-EX)/s*.5454+132,(y-EY)/s*.5454+200],zw=BKA_.spitz.has(w.fr)?(x,y)=>{const q=uk(x,y);return q[1]<136+9*Math.abs(q[0]/11%2-1)}:BKA_.kurz.has(w.fr)?(x,y)=>{const q=uk(x,y);return q[0]>138+8*Math.abs(q[1]/13%2-1)&&q[0]<172+8*Math.abs(q[1]/9%2-1)&&q[1]<205}:(x,y)=>{const q=uk(x,y);return q[1]>206+16*Math.abs(q[0]/12%2-1)},HL=[HT,st2,T2];
- if(hh)bkPLage(Z,hi,null,hh,HM,HL,{zwei:zw});
- if(ZU.includes(18))bkPLage(Z,im_('t/pz.webp'),im_('t/pz_m.webp'),J.pz.z18h,KM,[st,st2,SK]);{const k=`${FGKL(P)}_${P.f?1:0}`;bkPLage(Z,im_(`t/pk_${k}.webp`),im_(`t/pk_${k}_m.webp`),J.pk[k],KM,[st,st2,SK])}
- let sch=null;if(hv){sch=bkPLage(Z,hi,null,hv,HM,HL,{nur:1});if(sch){sch.A=sch.A.slice();sch.dx=Math.round(-5*s);sch.dy=Math.round(9*s)}}
- bkPLage(Z,pg,pm,G[w.form],K0,FA,{sch,basis:1});
+ if(hh){bkPLage(Z,hi,null,hh,HM,HL,{zwei:zw});yield}
+ if(ZU.includes(18))bkPLage(Z,im_('t/pz.webp'),im_('t/pz_m.webp'),J.pz.z18h,KM,[st,st2,SK]);{const k=`${FGKL(P)}_${P.f?1:0}`;bkPLage(Z,im_(`t/pk_${k}.webp`),im_(`t/pk_${k}_m.webp`),J.pk[k],KM,[st,st2,SK])}yield;
+ let sch=null;if(hv){sch=bkPLage(Z,hi,null,hv,HM,HL,{nur:1});if(sch){sch.A=sch.A.slice();sch.dx=Math.round(-5*s);sch.dy=Math.round(9*s)}yield}
+ bkPLage(Z,pg,pm,G[w.form],K0,FA,{sch,basis:1});yield;
  const ky=w.kid?1:0,ge=(k,M,o={ges:1})=>bkPLage(Z,pg,k[0]==='f'?null:pm,G[k],M,FA,k[0]==='f'?{...o,alle:SK}:o);
- for(const q of w.F)if(q==='licht')ge('f_licht',K0,{ges:1,a:.20+.42*d});ge(w.nase,ky?ko(-3,-3,.92,.92):K0);for(const q of w.F)if(q!=='licht')ge('f_'+q,K0);for(const q of w.Z)if(G['z_'+q])ge('z_'+q,K0);ge(w.mund,ky?ko(-1,-4,.94,.94):K0);
+ for(const q of w.F)if(q==='licht')ge('f_licht',K0,{ges:1,a:.20+.42*d});ge(w.nase,ky?ko(-3,-3,.92,.92):K0);for(const q of w.F)if(q!=='licht')ge('f_'+q,K0);yield;for(const q of w.Z)if(G['z_'+q])ge('z_'+q,K0);ge(w.mund,ky?ko(-1,-4,.94,.94):K0);yield;
  if(w.bart)bkPLage(Z,im_('t/pb.webp'),null,J.pb[w.bart[bkZ(P,2,60)%w.bart.length]],K0,[HT,st2]);
- ge(w.auge,ky?ko(0,3):K0,{});ge(w.braue,ky?ko(0,1):K0,{});
+ ge(w.auge,ky?ko(0,3):K0,{});ge(w.braue,ky?ko(0,1):K0,{});yield;
  const zu=a=>bkPLage(Z,im_('t/pz.webp'),im_('t/pz_m.webp'),J.pz['z'+a],a===18||a===22?KM:K0,[st,st2,SK]);
- for(const a of ZU)if(FGK.UNTER.has(a))zu(a);if(hv)bkPLage(Z,hi,null,hv,HM,HL,{zwei:zw,roh:sch?{A:sch.A}:null});for(const a of ZU)if(!FGK.UNTER.has(a))zu(a);
+ for(const a of ZU)if(FGK.UNTER.has(a))zu(a);if(hv){yield;bkPLage(Z,hi,null,hv,HM,HL,{zwei:zw,roh:sch?{A:sch.A}:null});yield}for(const a of ZU)if(!FGK.UNTER.has(a)){zu(a);yield}
  const F=fgC(W,H);F.getContext('2d').putImageData(bild,0,0);return F}
 /* Hintergrund: gedämpfte Kleiderfarbe, für dunkle Haare und Haut etwas heller */
 const bkPF=P=>{const c=bkH((P.a||[])[0]||'#7a1626'),l=c[0]*.3+c[1]*.59+c[2]*.11,q=bkM(bkM(c,[l,l,l],.30),[150,128,140],.26);return'#'+q.map(v=>Math.max(0,Math.min(255,v|0)).toString(16).padStart(2,'0')).join('')};
 /* Zwischenspeicher: vierzig kleine, sechs große. Herausgegeben wird immer eine Kopie */
 const bkPK=new Map(),bkPG=new Map();
+const bkPKey=(P,G)=>[prK(P),G,P.fr,P.h,P.t,P.k,fgHaut(P),P.es,P.mo,P.ba,P.br_,P.ma,P.ac,P.a,P.b,P.ac_,P.al,P.br].join();
 const bkPok=u=>IMG.get(u)?.ok,bkPN=new Set();let bkPT=0;
-function bkPNach(){bkPT=0;for(const w of bkPN){if(!w.U.every(bkPok)){let weg=++w.n>140;for(const u of w.U){const e=IMG.get(u);if(e?.bad)weg=true;else if(!e)im(u)}if(weg)bkPN.delete(w);continue}bkPN.delete(w);const m=malen(w.P,w.W,w.o);if(!m)continue;for(const[c,t,a]of w.D){const g=c.getContext('2d');g.save();g.setTransform(t);if(a.length>4)g.clearRect(a[0],a[1],a[2],a[3]);else g.clearRect(a[0],a[1],w.c.width,w.c.height);g.drawImage(m,...a);g.restore()}const k=prK(w.P);if(typeof PRT!=='undefined')for(const q of PRT.keys())if(q.startsWith(k+'_'))PRT.delete(q);if(typeof figMal==='function')for(const e of document.querySelectorAll(`canvas[data-f="${k}"]`))figMal(e)}if(bkPN.size)bkPT=setTimeout(bkPNach,90)}
+function bkPNach(){bkPT=0;const t0=performance.now();let mehr=0;for(const w of bkPN){if(performance.now()-t0>7){mehr=1;break}if(!w.U.every(bkPok)){let weg=++w.n>140;for(const u of w.U){const e=IMG.get(u);if(e?.bad)weg=true;else if(!e)im(u)}if(weg)bkPN.delete(w);continue}{/* Stück für Stück malen, höchstens sieben Millisekunden am Stück */const W=w.W,G=W>170?Math.min(600,W):W<110?W*2:W,M=W>170?bkPG:bkPK,k=bkPKey(w.P,G);if(!M.has(k)){const i=w.it=w.it||bkPTeile(w.P,G);let r;do r=i.next();while(!r.done&&performance.now()-t0<7);if(!r.done){mehr=1;break}w.it=null;M.set(k,r.value)}}bkPN.delete(w);const m=malen(w.P,w.W,w.o);if(!m)continue;for(const[c,t,a]of w.D){const g=c.getContext('2d');g.save();g.setTransform(t);if(a.length>4)g.clearRect(a[0],a[1],a[2],a[3]);else g.clearRect(a[0],a[1],w.c.width,w.c.height);g.drawImage(m,...a);g.restore()}const k=prK(w.P);if(typeof PRT!=='undefined')for(const q of PRT.keys())if(q.startsWith(k+'_'))PRT.delete(q);if(typeof figMal==='function')for(const e of document.querySelectorAll(`canvas[data-f="${k}"]`))figMal(e)}if(bkPN.size)bkPT=setTimeout(bkPNach,mehr?12:90)}
 {const d0=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(i,...a){if(i._bk&&bkPN.has(i._bk))i._bk.D.push([this.canvas,this.getTransform(),a]);return d0.call(this,i,...a)}}
 {const m0=malen;malen=function(P,W,o={}){if(!FGAN||!P)return m0(P,W,o);W=Math.max(8,Math.round(W));const gross=W>170,G=gross?Math.min(600,W):W<110?W*2:W,U=bkPU(P,bkPW(P));let fehlt=false;for(const u of U)if(!im(u)){fehlt=true;if(IMG.get(u)?.bad)return m0(P,W,o)}
  const c=fgC(W,Math.round(W*340/300)),H=c.height,g=c.getContext('2d');g.imageSmoothingQuality='high';if(!o.frei){if(typeof heGrund==='function')heGrund(g,W,H,bkPF(P));else{g.fillStyle='#2a1820';g.fillRect(0,0,W,H)}}
- if(!fehlt){const k=[prK(P),G,P.fr,P.h,P.t,P.k,fgHaut(P),P.es,P.mo,P.ba,P.br_,P.ma,P.ac,P.a,P.b,P.ac_,P.al,P.br].join(),M=gross?bkPG:bkPK;let f=M.get(k);if(f)M.delete(k);else f=bkPBild(P,G);M.set(k,f);while(M.size>(gross?6:40)){const a=M.keys().next().value,q=M.get(a);M.delete(a);q.width=q.height=0}g.drawImage(f,0,0,W,H);return c}
+ if(!fehlt){const k=bkPKey(P,G),M=gross?bkPG:bkPK;let f=M.get(k);if(f)M.delete(k);else f=bkPBild(P,G);M.set(k,f);while(M.size>(gross?6:40)){const a=M.keys().next().value,q=M.get(a);M.delete(a);q.width=q.height=0}g.drawImage(f,0,0,W,H);return c}
  g.fillStyle='rgba(12,6,10,.62)';g.beginPath();g.ellipse(W*.5,H*.42,W*.2,H*.22,0,0,7);g.ellipse(W*.5,H*1.02,W*.42,H*.36,0,0,7);g.fill();const w=c._bk={U,P,W,o,c,D:[],n:0};bkPN.add(w);if(!bkPT)bkPT=setTimeout(bkPNach,60);return c}}
 if(FGAN)setTimeout(()=>{try{im('t/pg.webp');im('t/pg_m.webp')}catch{}},2200);
 
@@ -7757,7 +7763,7 @@ document.addEventListener('pointerdown',e=>{if(e.target.id==='pn3')pnZx=null},tr
 'use strict';
 /* Läuft einmal alles durch, was ein Bereich zum Malen braucht: Hintergrund, Tisch, Leute. Zurück kommt, ob alles da ist */
 let rwL=null,rwT=0;
-function rwBau(v){const c=$('sc');if(!c?.width||page!=='laden')return 0;const r=c.parentNode.getBoundingClientRect(),W=Math.round(r.width),H=Math.round(r.height),gq=gfx('q'),dp=Math.min(3,devicePixelRatio||1),D=Math.min(gq?dp:Math.min(dp,1.5),(gq>2?2000:1400)/W),b=brS(),v0=b.v;/* Die Leinwand muss schon ihre richtige Größe haben, sonst entstünden kleine Bilder */if(!W||c.width!==Math.round(W*D)||document.body.classList.contains('ltab'))return 0;const l=rwL=rwL||cvs(8,8)[0],g=l.getContext('2d'),ids=Object.keys(S.packs).map(Number).filter(m=>S.packs[m]>0).sort((a,b)=>b-a).slice(0,7),cs=[POST(),...S.vit.slice(0,18).map(k=>({id:k>>3,v:k&7}))];let da=1;b.v=v;try{shopBg(W,H,S,ids,cs,D);const M=need(()=>{if(!v&&typeof inTisch!=='function')im('r/tisch.webp');g.setTransform(.02,0,0,.02,0,0);counter(g,SW,S,TM);});for(const p of[S.me,brHe(brHi(v))&&heP(brHe(brHi(v))),...CU.filter(q=>(q.be||0)===v).map(q=>q.p),...(v===2?rnBl.map(porA):[])])if(p&&!figStreif(alsP(p)))da=0;da=da&&!M.length&&(v?!!RBV[v]?.fe:!!SBf)}catch(e){da=0}finally{b.v=v0}return da}
+function rwBau(v){const c=$('sc');if(!c?.width||page!=='laden')return 0;const r=c.parentNode.getBoundingClientRect(),W=Math.round(r.width),H=Math.round(r.height),gq=gfx('q'),dp=Math.min(3,devicePixelRatio||1),D=Math.min(gq?dp:Math.min(dp,1.5),(gq>2?2000:1400)/W),b=brS(),v0=b.v;/* Die Leinwand muss schon ihre richtige Größe haben, sonst entstünden kleine Bilder */if(!W||c.width!==Math.round(W*D)||document.body.classList.contains('ltab'))return 0;const l=rwL=rwL||cvs(8,8)[0],g=l.getContext('2d'),ids=Object.keys(S.packs).map(Number).filter(m=>S.packs[m]>0).sort((a,b)=>b-a).slice(0,7),cs=[POST(),...S.vit.slice(0,18).map(k=>({id:k>>3,v:k&7}))];let da=1;b.v=v;try{shopBg(W,H,S,ids,cs,D);const M=need(()=>{if(!v&&typeof inTisch!=='function')im('r/tisch.webp');g.setTransform(.02,0,0,.02,0,0);counter(g,SW,S,TM);});for(const p of[S.me,brHe(brHi(v))&&heP(brHe(brHi(v))),...CU.filter(q=>(q.be||0)===v).map(q=>q.p),...(v===2?rnBl.map(porA):[])])if(p&&!(G3.an?laHol(alsP(p)):figStreif(alsP(p))))da=0;da=da&&!M.length&&(v?!!RBV[v]?.fe:!!SBf)}catch(e){da=0}finally{b.v=v0}return da}
 /* Im Hintergrund, solange man im Laden steht: in kleinen Schritten, bis alles bereit ist, danach nur noch ab und zu nachsehen */
 let rwN=0;function rwTakt(){let w=900;try{if(S&&!S.intro&&!document.hidden&&page==='laden'&&brAn()&&!$('op')&&!$('du')&&$('sc')){w=90;if(rwBau((brV()+1+rwT%Math.max(1,brN()-1))%brN())){rwT++;if(++rwN>1){rwN=0;w=2600}}else rwN=0}}catch{}setTimeout(rwTakt,w)}setTimeout(rwTakt,600);
 /* ===== Niemand kommt mehr nur zum Plaudern: Wer an die Theke tritt, will handeln. Findet sich nichts, schaut er sich nur um ===== */
@@ -7766,7 +7772,7 @@ function rwHandel(c){for(let i=0;i<12&&rwPl(c.deal);i++)c.deal=mkDeal(c);if(rwPl
 function rwStumm(){if(!S)return;if(S.merk?.some(q=>rwPl(q.d)))S.merk=S.merk.filter(q=>!rwPl(q.d));for(const c of CU)if(rwPl(c.deal)&&c.st!=='out'&&!c.busy){c.mk=null;c.st='out';c.mood=1}}
 /* Beim Wechsel blendet das alte Bild kurz über, dazwischen wird es nie schwarz */
 let rwW=0;
-brGeh=function(i){if(i===brV()||i>=brN()||!$('sc'))return;kl('klick',.6);const n=++rwW,t0=performance.now();document.querySelectorAll('.brt button').forEach((b,k)=>b.classList.toggle('an',k===i));const go=()=>{if(n!==rwW)return;if(page!=='laden'||!$('sc')){brS().v=i;save();return}if(!rwBau(i)&&performance.now()-t0<2500)return setTimeout(go,45);const c=$('sc'),z=$('sz');let a=null;if(!calm)try{a=cvs(c.width,c.height)[0];a.getContext('2d').drawImage(c,0,0);a.className='rwalt';z.querySelector('.rwalt')?.remove();c.after(a)}catch{a=null}
+brGeh=function(i){if(i===brV()||i>=brN()||!$('sc'))return;kl('klick',.6);const n=++rwW,t0=performance.now();document.querySelectorAll('.brt button').forEach((b,k)=>b.classList.toggle('an',k===i));const go=()=>{if(n!==rwW)return;if(page!=='laden'||!$('sc')){brS().v=i;save();return}if(!rwBau(i)&&performance.now()-t0<2500)return setTimeout(go,45);const c=$('sc'),z=$('sz');let a=null;if(!calm)try{a=cvs(c.width,c.height)[0];const b=a.getContext('2d');if(LA3.gl)drawScene(0);b.drawImage(c,0,0);for(const q of[$('lag'),$('sc2')])if(q)b.drawImage(q,0,0,c.width,c.height);a.className='rwalt';z.querySelector('.rwalt')?.remove();c.after(a)}catch{a=null}
  brS().v=i;FX=[];save();const h=document.querySelector('#m .brh');if(h&&h.closest('.wrap')){h.outerHTML=brK();hyd(document.querySelector('#m .brh').parentNode)}else if(!h&&tab.laden==='theke'){a?.remove();return render()}
  drawScene(0);if(a){requestAnimationFrame(()=>requestAnimationFrame(()=>a.style.opacity=0));setTimeout(()=>{a.remove();a.width=a.height=0},320)}};go()};
 addEventListener('load',()=>{const n0=newCust;newCust=function(...a){const l=CU.length,r=n0(...a);for(let i=l;i<CU.length;i++)if(rwPl(CU[i].deal))rwHandel(CU[i]);return r};rwStumm();setInterval(rwStumm,3000)});
@@ -7809,9 +7815,11 @@ let gr3Fl=null;const gr3Boden=(g,x,y,s,k)=>{if(!gr3Fl){const[c,h]=cvs(128,128),q
 /* ---- Der Laden von der Seite: Kasse, Tauschecke, Galerie ---- */
 /* Jede Person merkt sich ihren Platz. Gerechnet wird am Anfang des Bildes mit den Plätzen vom letzten Bild und genau dort auch gezeichnet: So stehen die Füße fest */
 const LA3={C:new Map(),an:0,P:new Map(),L:[],m:new Map(),k:1};
-{const p0=person;person=function(g,x,y,s,p,o={}){if(!LA3.an||!G3.an)return p0(g,x,y,s,p,o.hold?{...o,hold:0}:o);const P=alsP(p),k0=prK(P)+(P.hk||''),i=LA3.m.get(k0)||0;LA3.m.set(k0,i+1);const k=k0+'#'+i;let e=LA3.P.get(k);if(!e)LA3.P.set(k,e={k,P,n:{s:P.gr||(P.al<14?.8:P.f?.95:1),v:0}});e.P=P;e.p=p;e.nx=x;e.ny=y;e.sk=s;e.o=o;e.at=performance.now();LA3.L.push(e);LA3.k=g.getTransform().a;const a=GR3.m.get(e.n);if(!a||e.fz!==LA3.fz)return p0(g,x,y,s,p,o.hold?{...o,hold:0}:o);const S_=e.n.s*e.rs;g.fillStyle='rgba(20,6,10,.34)';g.beginPath();g.ellipse(e.rx,e.ry,17*S_,4.6*S_,0,0,TAU);g.fill();gr3Setz(g,a,e.rx,e.ry,1/a.k)};
- const d0=drawScene;drawScene=function(dt){if(!G3.an||page!=='laden')return d0(dt);/* Bilder, die drawScene auslässt, werden auch hier nicht gerechnet */if(dt>0&&(dsA+dt<($('dlg')?.2:!CU.length&&!FX.length||!gfx('q')?.05:0)||$('sc')?.parentNode.getBoundingClientRect().bottom<50))return d0(dt);const L=LA3.L;LA3.L=[];LA3.m.clear();LA3.fz=(LA3.fz||0)+1;GR3.m.clear();if(L.length&&TM!==LA3.t||!L.length)LA3.t=TM;
-  try{const V=[],j=performance.now();LA3.C.clear();for(const c of CU)LA3.C.set(c.p,c);for(const e of L){const U=57.69*e.sk,n=e.n,x=e.nx/U,z=e.ny/U*1.5,o=e.o,t=TM-(e.t??TM);e.t=TM;{const c=LA3.C.get(e.p),d=o.dir||1,r=(n.wi||0),k=c&&c.st==='look'?((c.zx||0)*7.3+(c.rd||0)*3.1)%1:1;n.by=0;let a=d*(.62+r*.55);if(c?.st==='look'){if(c.mp){if(k<.6){a=d*2.0;n.by=d*.55}}else if(c.y<235&&k<.55)a=Math.PI-d*(.35+.5*k+r*.3)}n.weg=Math.abs(a)>1.5?1:0;gr3Geh(e,x,z,a,t)}n.rm='';{const c=LA3.C.get(e.p);if(c)gsKunde(c,n);else{n.kf=null;n.zeig=null;n.regal=0}n.wi=n.wi??Math.random()-.5;}n.bl_=n.v>.14?n.a_*.72:n.weg?n.a_:(o.dir||1)*(.82+(n.wi||0)*.5);e.rx=e.nx;e.ry=e.ny;e.rs=e.sk;e.fz=LA3.fz;V.push({n,P:e.P,s:U*LA3.k,b:n.v>.1?1.8*Math.max(1,n.s):1.5,cx:x,cy:1.15,cz:n.z+8,k:LA3.k,li:1.75*LA3.k})}if(V.length){G3.zeit=TM;gr3Mal(V.slice(0,24))}for(const[k,e]of LA3.P)if(j-e.at>6e3)LA3.P.delete(k)}catch(e){g3Aus(e)}finally{G3.zeit=null}
+/* Aus den gemerkten Plätzen die Leute für die plastische Figur machen: Blick, Schritt, was sie in der Hand haben */
+function la3Leute(L){const V=[];LA3.C.clear();for(const c of CU)LA3.C.set(c.p,c);for(const e of L){const U=57.69*e.sk,n=e.n,x=e.nx/U,z=e.ny/U*1.5,o=e.o,t=TM-(e.t??TM);e.t=TM;{const c=LA3.C.get(e.p),d=o.dir||1,r=(n.wi||0),k=c&&c.st==='look'?((c.zx||0)*7.3+(c.rd||0)*3.1)%1:1;n.by=0;let a=d*(.62+r*.55);if(c?.st==='look'){if(c.mp){if(k<.6){a=d*2.0;n.by=d*.55}}else if(c.y<235&&k<.55)a=Math.PI-d*(.35+.5*k+r*.3)}n.weg=Math.abs(a)>1.5?1:0;gr3Geh(e,x,z,a,t)}n.rm='';{const c=LA3.C.get(e.p);if(c)gsKunde(c,n);else{n.kf=null;n.zeig=null;n.regal=0}n.wi=n.wi??Math.random()-.5;}n.bl_=n.v>.14?n.a_*.72:n.weg?n.a_:(o.dir||1)*(.82+(n.wi||0)*.5);e.rx=e.nx;e.ry=e.ny;e.rs=e.sk;e.fz=LA3.fz;V.push({n,e,P:e.P,s:U*LA3.k,b:n.v>.1?1.8*Math.max(1,n.s):1.5,cx:x,cy:1.15,cz:n.z+8,k:LA3.k,li:1.75*LA3.k})}return V}
+{const p0=person;person=function(g,x,y,s,p,o={}){if(!LA3.an||!G3.an)return p0(g,x,y,s,p,o.hold?{...o,hold:0}:o);const P=alsP(p),k0=prK(P)+(P.hk||''),i=LA3.m.get(k0)||0;LA3.m.set(k0,i+1);const k=k0+'#'+i;let e=LA3.P.get(k);if(!e)LA3.P.set(k,e={k,P,n:{s:P.gr||(P.al<14?.8:P.f?.95:1),v:0}});e.P=P;e.p=p;e.nx=x;e.ny=y;e.sk=s;e.o=o;e.at=performance.now();LA3.L.push(e);LA3.k=g.getTransform().a;if(LA3.gl){LA3.gl.mensch(e,g);return}const a=GR3.m.get(e.n);if(!a||e.fz!==LA3.fz){/* Die plastische Figur ist gleich da (nächstes Bild oder sobald ihre Kleider geladen sind). Bis dahin nichts malen: Das flache Ersatzbild zu bauen kostet mehr als hundert Bilder */e.t0=e.t0||performance.now();if(performance.now()-e.t0<5e3||a)return;return p0(g,x,y,s,p,o.hold?{...o,hold:0}:o)}e.t0=0;const S_=e.n.s*e.rs;g.fillStyle='rgba(20,6,10,.34)';g.beginPath();g.ellipse(e.rx,e.ry,17*S_,4.6*S_,0,0,TAU);g.fill();gr3Setz(g,a,e.rx,e.ry,1/a.k)};
+ const d0=drawScene;drawScene=function(dt){if(!G3.an||page!=='laden')return d0(dt);/* Bilder, die drawScene auslässt, werden auch hier nicht gerechnet */if(dt>0&&(dsA+dt<($('dlg')?.2:!CU.length&&!FX.length||!gfx('q')?.05:0)||$('sc')?.parentNode.getBoundingClientRect().bottom<50))return d0(dt);if(typeof laAn==='function'&&laAn())return laBild(dt,d0);const L=LA3.L;LA3.L=[];LA3.m.clear();LA3.fz=(LA3.fz||0)+1;GR3.m.clear();if(L.length&&TM!==LA3.t||!L.length)LA3.t=TM;
+  try{const j=performance.now(),V=la3Leute(L);if(V.length){G3.zeit=TM;gr3Mal(V.slice(0,24))}for(const[k,e]of LA3.P)if(j-e.at>6e3)LA3.P.delete(k)}catch(e){g3Aus(e)}finally{G3.zeit=null}
   LA3.an=1;try{return d0(dt)}finally{LA3.an=0;/* nichts gemalt: alte Plätze behalten */if(!LA3.L.length)LA3.L=L}}}
 setInterval(()=>{try{gr3Frei()}catch{GR3.Z=null}},9e3);
 /* Fußspuren im Schnee: genau dort, wo ein Fuß aufgesetzt hat */
@@ -8969,10 +8977,1065 @@ function kmwDlg(i){const K=kmwS(),M=KMD[i],n=K.n,da=i<n,kennt=da||i===n&&(K.v[i]
 .kmwp p{line-height:1.35}@media(prefers-reduced-motion:reduce){#kmo *,#kmo{animation-duration:.01s!important;animation-delay:0s!important}}`;document.head.append(st)}
 
 ;
+/* vorzeitdaten.js */
+/* Erzeugt von tools/vorzeit.sh, nicht von Hand ändern: 163.005 gespielte Duelle, jeder gegen jeden bis zwei Siege. Reihen: Name, Nummer, Alter, Art, Element, Geld, Laden, Frau, Begabung, Können, Handel, Wertung, Siege, Niederlagen, Packs, Karten, Kleidung, Rücken, Zuschlag */
+'use strict';
+const VZK=[0.872,0.77,0.731,0.701,0.669,0.64,0.611,0.581,0.553,0.529,0.505,0.474,0.448,0.421,0.395,0.371,0.341,0.307,0.269,0.204,0.103];
+const VZD=`Carla die Wölfin|1mey|19|2|4|37|2|1|159|646|201|1333|83|11|11|1fyvs.1fg28.1fz2o.1fz20.be.1fz5c.1fsn4.1fm2g.1fg9k.1g4yw|||85
+Tante Aoki|fdgh|38|2|4|3c|2|1|150|738|181|1278|113|14|13|1fslk.1fmcx.1g4ko.1fsug.1fs9k.1g4s8.1fgnc.1g588.1fsq8.1fg9k.1fsl5.1g56x.1g528|||-100
+Ben Arnold|5kow|39|1|5|2z|5|0|44|320|180|1278|38|4|5|1fydl.1fsfk.1fm9c.1fsts.5c|||396
+Gisela die Klinge|dbrg|23|2|1|3e|2|1|140|477|331|1271|205|29|7|1fsaw.1g4sp.1fsf4.1fgig.8w.1fgdc.1fs8w|||177
+Bruder Ishida|87zm|24|2|5|49|4|0|149|572|271|1246|91|13|9|1g57k.1fma8.1fyxs.1fgco.1fmjc.1fsug.a0.1fg3c|||123
+Haruto Stark|12qn|35|2|4|2j|3|0|113|454|191|1239|118|18|7|1fg94.1g50w.1fz0h.b4.1fyfc.1fg7k.1fss0|||207
+Sora Aoki|4k6r|26|2|0|2x|3|0|83|624|170|1226|176|33|10|9c.1fmdc.1fsps.1fmvs.1fglc.1g59c.1fsps.1fz14.1fmwo.20|||-29
+Rin Rossi|4mmq|42|1|2|tf|2|1|64|194|401|1219|40|7|3|9k.1fg8h.4o.1fgrc.cx.1fgq9.1fgs0.1fgr4.ch.d4.cx.d4.1fgrm|kimono||-83
+Rätsel-Oskar|g4db|32|2|3|2c|5|0|116|695|191|1219|173|24|12|1fz14.1fmk0.1fyk9.1fsb4.1g59s.1fsf4.1fmog.68.1g4og.2p.1fg60.1s|||-84
+Haruto Falk|3g9j|37|2|0|2t|0|0|117|612|171|1218|99|21|10|1fg3c.1k.ag.1g4lk.1fshk.1k.48.20.1fgkw.1fgo0|||52
+Finn Tanaka|efjt|31|2|5|2j|0|0|108|480|161|1197|110|19|7|1fypk.1fg2g.1fmu8.1fma8.1g594.1fsr4.1k|||93
+Hanna die Eiskönigin|dxc7|29|2|4|5a|5|1|136|676|380|1192|125|24|11|49.1fmk0.1g4qh.1fmo0.1g4ww.1fsig.1ffzs.9l.8h.1g4p5.1fg08|||-55
+Walter der Sammlerkönig|fbx6|32|2|5|33|3|0|69|536|440|1187|88|19|9|1g4l4.1fstc.1g59c.1fz0g.1fgls.1g57k.b4.1ft41.1fyls|||16
+Bodo der Sture|ius3|17|2|4|1n|3|0|42|466|280|1179|81|13|7|1fmu0.1fsvs.1fsa0.1fshs.cw.1fml4.1g4rs|||54
+Doktorin Otte|6wvr|33|1|2|3w|5|1|158|500|281|1178|66|9|8|3k.1fs7k.4o.1fgh4.1fsig.1fz5c.1fszs.1fmw0.bc|||34
+Rätsel-Sota|5btn|48|1|1|46|1|0|104|283|361|1176|49|7|4|1g4uo.1g4ko.2w.1g4o0|||276
+Kranich-Emi|90o0|20|2|5|2v|3|1|112|570|180|1175|111|21|9|1fypk.1fmg0.1fmjc.1fgns.4o.1fmio.cw.1fmeg.1fssg|||-13
+Regenmantel71|glql|48|1|0|3e|5|1|134|340|161|1174|41|8|5|1l.1fsy0.1fse8.1g53c.1fyp4|||254
+Kapitän Kobayashi|6l2f|40|1|2|30|0|0|50|89|250|1169|24|2|2|1fg40.1fmgg|||411
+Bambus-Helga|bfqm|29|2|1|27|2|1|113|570|230|1168|179|45|9|1g4y0.ag.1g568.bs.1g4mw.1fsg0.1g4o0.1fmj5|||51
+Graf Rossi|epwg|26|2|4|1q|3|0|55|438|350|1165|136|36|7|1fz14.1g4xc.1fmnk.1fmbs.1fsgo.1g500.1fm5k|||109
+Merle die Flinke|iz84|41|5|1|oy|2|1|39|225|411|1164|17|1|9|5c.1fstc.1fgi0.1fsso.1fsjk.1g4y0.ch.1fgrl.d4.1fgrt.ch.1fgr5.1ffvu.1fgr4|||-178
+Runen-Selin|ec2n|30|2|5|3u|1|1|127|628|341|1163|78|19|10|1g4kg.1fgs0.1fsag.1fmo8.1fsio.a0.1fse8.1fz20.1fm4p|||-79
+Greta Otte|8776|23|2|0|28|1|1|84|576|181|1161|56|14|9|1fz14.1fmi0.1fst4.40.8g.68.1fm14.1g4yw.1fgfs|||-14
+Kenji der Nachtfalke|3r9m|51|1|5|25|0|0|39|218|200|1161|30|4|4|9c.1fmu0.b4.1fynk|||240
+Pfeffer-Helga|5oez|19|2|5|2n|1|1|36|463|280|1159|133|39|7|1fssw.1fgjs.8g.1fyvs.1g534.1fsb4.1g56g|||110
+Graf Suzuki|2d23|28|1|1|1x|3|0|80|269|350|1155|50|13|4|1fm8g.1g528.1fyt4.1g4lt|||246
+Goldzahn-Emil|ci19|36|1|2|60|2|0|44|304|440|1153|34|6|5|1g4rs.1fsjc.1fsi8.1g56w.1fg28|||219
+Hiroshi der Eiserne|k9lp|22|2|1|1t|5|0|67|535|120|1150|169|46|9|1fst4.1fmu8.1fsy0.1fymg.1g574.1fg40.1fmmo.1fync.1fyi0|||-36
+Selin die Eiskönigin|gh08|36|2|2|3u|4|1|86|586|191|1149|147|45|9|1fgjc.dc.1fmm8.1fm9s.1fm89.1fywg.1fm9s.bs.1fmo0|||-50
+Rolf der Fuchs|btwh|17|2|2|6n|5|0|145|658|441|1147|107|33|11|1fz5c.1fmug.1fmfs.1fmdk.1fshs.1fm9t.1fgls.1fyeo.1g4qg.1fsa0.1g4kw|||-92
+Blitz-Helga|hwxt|22|2|5|1d|4|1|140|569|201|1144|183|48|9|1fsdk.1fysw.1g4zl.1g568.a0.1fg9k.1fylk.1fgns.1fg7l|||1
+Sören der Blender|3gd7|34|1|0|3c|0|0|159|497|201|1140|26|6|8|1fgd7.1g4wo.1fsg0.7c.1fsvs.1fmso.1fyk0.bs.1fgr4|||71
+Frost-Hanna|29nl|23|2|5|1b|4|1|124|710|131|1140|66|20|12|1fslk.1fmnl.9c.bt.1fg88.1fslk.1fg61.1fg9k.1fmfl.1g54o|||-66
+Tempel-Jule|5wm8|47|3|3|g4|5|1|149|433|512|1140|21|3|11|5c.1ffvs.1fs8w.2w.8h.1g534.1fgj4.1fssg.1fssg.1fgdk|||94
+Matteo Lindner|ezsh|16|2|4|49|5|0|67|556|370|1139|166|51|9|1fsxc.1fmjk.1fsr5.1g528.1fsjk.1fyu8.1fyls.1ffyg.9c.1ffxd|||-49
+Selin Jung|ag8i|18|2|4|1o|1|1|40|287|120|1137|72|22|5|1fs94.1g4tc.1fsdl.1g568.1g500|||175
+Krähen-Mei|3gg1|40|1|4|rz|5|1|110|422|381|1137|26|6|6|1fshk.8w.1ffyg.1fgig.1fyso.1g4kw.d4.d5.d4.1fgs0.cx.1ffxm|||-209
+Mondkeks75|7er5|20|2|1|32|2|1|83|561|180|1136|111|39|9|1g4xc.1fydk.9l.1ffzt.68.1fssw.1fmdk.1fynk.1fgds|||18
+Marlene die Leise|l3gu|32|2|0|2p|0|1|160|559|161|1136|107|30|9|1fyi0.1fm54.9c.1fg40.8g.1fmbk.1fgah.1fmll.9c|||-77
+Gisela die Schlaflose|go6q|32|2|1|3t|5|1|144|668|221|1135|112|34|11|1fywy.1fgig.1fsps.1g59k.1g4o0.1g4op.1fsgg.1g4sw.1fmw8.4q.1ffzs|||-213
+Bruder Nowak|gwm6|17|2|3|3j|5|0|37|404|190|1135|70|26|6|1fmwg.8g.1fykw.1fyi1.1k.1g4l4.5k|||74
+Frost-Helga|3ggn|37|2|0|1x|4|1|37|515|220|1135|41|16|8|1fyyx.9k.1g500.4o.1fgfc.1fyh4.1fyls.1g4oi|||68
+Riku Kessler|ekb2|21|2|2|41|4|0|89|411|440|1132|72|23|6|1fgk0.1g4yy.1g4l4.1fgoo.1fgoo.1fmo1|||94
+Lotus-Rosa|h3wt|17|2|0|42|0|1|127|642|341|1130|51|15|10|1fsf4.4o.b5.1g4ko.1fslc.1fs9k.1fmi1.1fsw0.1fz09.1fsw0|||-40
+Jonas Ishida|5p2z|74|4|2|2k|1|0|130|360|211|1128|29|5|5|1fmjc.1fmnk.1g4mw.1fg0o.1ffzs|||122
+Frost-Matteo|k7t3|67|4|1|2j|3|0|140|408|230|1124|30|7|6|1g514.1fynk.1fsjc.1fmug.1fm14.1fm7k|||153
+Selin die Rechnerin|65ik|25|2|5|1m|3|1|117|446|161|1123|84|25|7|1fsjk.1g4mo.3k.1g4xc.1fmjc.1ffww.8o|||70
+Mondschein-Nora|5q8c|33|2|3|20|0|1|109|558|121|1122|155|46|9|1g57k.1fm2g.1fz14.1fshs.1fssg.1g4o8.1fz7c.1fssg.ag|||-81
+Lotte die Eiskönigin|h0oj|37|2|5|4m|3|1|146|748|431|1122|162|53|13|1g4xc.1fgps.1fmlc.1fyi1.1fsug.1fmwg.1g4sg.1fsxc.1fynd.1fm7k.1g500.1fmup.68|||-271
+Koi-Akira|bi9m|21|2|1|3d|4|0|37|505|160|1122|102|33|8|1fmxk.1fm4o.1ffvk.1g4uo.7k.1g4m0.3t.1k|||-17
+Nanami Yamada|bgty|37|2|4|2c|0|1|43|505|120|1121|102|30|8|69.1fyi8.1fgih.1fsag.68.89.1fyfc.1fmex|||0
+Rätsel-Haruto|l0pu|27|2|4|3i|3|0|40|463|250|1118|112|37|7|1fz3k.1fs9k.1fmwo.1fmcw.1fmw0.1fgqo.ag|||-63
+Doktorin Ziegler|mpv|18|1|3|4y|3|1|69|268|161|1118|55|17|4|1fgk0.2w.1fs7k.cg|||188
+Yuna die Letzte|hylx|32|2|2|2p|2|1|124|499|181|1118|79|26|8|1fg40.cw.1fgi0.4w.1fgns.1fz0o.88.1fypc|||10
+Tante Hein|ghjc|43|1|5|2b|0|1|89|271|191|1117|18|5|4|1ft0g.1fgn4.d4.1g4qg|||260
+Riku der Ruhelose|80bj|27|2|4|1y|2|0|114|527|310|1116|140|56|8|1g4so.8.4o.1fgew.1ft34.1fsvs.20.1fmds|||-17
+Fabio Böhm|gxfj|32|1|1|3e|0|0|92|384|241|1116|35|14|6|1fg0o.7c.a0.1g568.1g53c.1g4v5|||192
+Sternen-Greta|dh8g|70|4|5|1i|1|1|126|230|120|1116|21|4|4|b4.1fye1.1fm4o.1fgs0|||185
+Ben Ihde|enn7|18|2|5|1l|5|0|61|338|190|1115|109|39|5|88.1s.1fmrs.1fml4.1fsr5|||166
+Baronin Dietz|gt39|31|2|4|66|5|1|50|463|430|1114|78|27|7|8g.4o.7c.1fm14.1fm3c.8g.1fz1t|||79
+Mondschein-Ben|crn|23|2|0|1r|1|0|155|772|301|1112|165|68|13|1fm8g.1ffxs.1fsnt.1fgdk.a8.1fyeo.1fmg0.9k.1fyj5.1fyi8.1fyp4.1fgpc|||-133
+Bernd Kuhn|2q21|35|2|3|3w|0|0|146|718|301|1109|103|40|12|1fywg.1fmfs.cg.b4.7k.1fgns.1fz4w.1g51c.1fm5c.1fgew.1fgq8.1fg9k.1ffwo|||-176
+Ritter Falk|ecuz|19|2|4|3e|0|0|71|547|130|1106|60|22|9|1fgmw.1fg9k.1fyeo.1fz5s.3k.1fg9t.1g4so.1ffx4.1fml4|||-1
+Donner-Levi|bufo|16|2|3|41|0|0|113|436|271|1106|102|30|7|8g.1g57c.1fgdl.1fz40.7k.1fgeg.1g4wp|||53
+Feuer-Jonas|5hy7|24|2|3|1c|0|0|77|544|210|1105|63|21|9|1fg4w.w.1g53k.1fge9.5c.1fgow.4o.1fg2g.1g4zl|||11
+Frieda Berger|d0e9|26|2|0|38|1|1|138|590|241|1105|102|32|9|1fg7c.1g4s9.1g4ps.1fz3k.1fyvs.8g.1g56w.1fmuo.1fsag|||-45
+Pia die Nachteule|kdyi|29|2|2|10|4|1|41|534|160|1103|180|58|9|1fmmg.1g57k.1g4og.ag.1fm14.1fgmw.48.1g59s|||-82
+Noah der Kartenhai|6jxv|23|2|5|1o|4|0|152|674|141|1102|68|22|11|b4.1fywh.1fsjs.1g4z4.1g528.1g528.1fsvs.1fs8y.4p.a0|||-114
+Ren Otte|ilxc|18|2|0|2s|2|0|98|488|350|1102|197|73|8|1fsps.1fml4.1fywh.20.1fm5k.1g4pc.1ft40.4o.a0|||-65
+Paul Shimizu|gkeh|8|0|4|d|5|0|114|427|120|1100|17|3|7|7l.1fse8.1fz4g.1fyfs.7c.1g580.1fsow|||97
+Nora Krämer|8rnl|17|1|5|3k|0|1|152|527|291|1100|43|14|8|1g4p4.1ft1s.1g4k0.1fm5k.1g4qg.1fmhd.1g569.1fz1k|||23
+Baronin Peters|ebw7|28|1|1|66|3|1|97|391|301|1100|21|6|6|1g4tc.1fyq1.1fsig.1fshk.1fsmd.1ft3s|||80
+Tiger-Ravi|3rvr|21|2|4|1s|3|0|137|627|271|1100|74|28|10|20.1fm2g.a0.1fmlc.1fse8.1g4kq.1fs7k.3k.1fyfk.1fsd4|||-79
+Schwester Rau|1fid|23|2|4|1o|4|1|106|626|331|1099|119|45|10|1fz4g.1fgjk.1g4xc.1g4uw.1fgc0.1fz0g.1fshl.ag.1fshk.1g52g.1fgq0|||-177
+Glocken-Aylin|bffj|34|2|5|3v|5|1|159|778|321|1099|71|29|13|1fg08.1fssg.1fsw0.1fm94.1g528.1g4xc.1fyls.1g4k0.1fg7d.1fslk.1fma0.ag.1g4z4|||-154
+Papier-Walter|8nut|28|2|4|1p|5|0|106|463|160|1098|86|33|7|1g528.1fsig.1fse8.1g56g.co.1g57c.1fspt.1ffzc|||-4
+Jakob der Schweiger|iz06|49|1|0|3p|0|0|142|307|171|1097|30|9|5|1fsvk.2o.1fm8o.1fsy0.1fymg|||159
+Mondschein-Shin|joe|28|2|4|2z|0|0|68|348|240|1097|155|56|5|1fs8w.1fsvs.1fsvs.1fgkw.1fg60|||91
+Kapitän Kuhn|1rml|45|1|1|56|5|0|74|193|181|1097|22|6|3|1g4sg.1fm3c.1fmbk|||297
+Emil Falk|b129|28|2|2|2j|2|0|88|410|120|1096|107|48|6|1fsqo.1fm8o.1fmj5.1g4qg.1fm5c.1fm3k|||61
+Kometen-Ren|3ayl|17|2|1|36|3|0|142|483|161|1096|93|36|7|1fyfc.1fg7c.1fg0g.1g4og.1fz0o.1g56w.1fmxk|||-25
+Romy die Klinge|b5am|37|2|2|17|3|1|100|483|130|1094|55|17|7|7k.1fsag.1fgdc.9c.1fgeg.1g4qo.1g4sg|||2
+Tim der Nachtfalke|7ykw|58|3|3|fm|0|0|99|394|452|1093|16|6|11|1g4so.1fsjs.1fyxk.1fynk.1fm5c.1g52g.1g4og.1fyow.1fydk.1g4qg|||120
+Misaki die Klinge|ksgv|22|2|4|3o|5|1|68|411|230|1092|102|40|6|ag.1fmo0.1g4o0.1fsq8.1g4y1.1fyfl|||34
+Mitternacht55|j4bh|25|2|1|24|5|0|94|481|230|1092|145|67|7|1fgeo.1ft48.1s.1ffy0.1fg0o.1fgg0.4w|||-4
+Moos-Nanami|2nar|50|1|1|4i|2|1|114|383|181|1092|15|2|6|1fypk.1g534.1fm9s.1fz14.1fyvd.1fsi0|||113
+Gräfin Hartmann|94hd|62|4|0|24|5|1|37|119|150|1092|33|10|3|1fz4w.1ft40.1fg0o|||240
+Nele die Sternenfängerin|2jzf|33|2|1|4q|0|1|57|496|390|1090|49|19|8|1fsrc.1g4js.1fg0o.1fyxs.1fg40.d4.1fyvs.1fm3k|||-11
+Frost-Pia|xu4|48|5|1|x7|4|1|121|364|401|1089|16|3|10|1fz5s.1fyi8.1fml4.1g4js.40.1fs9c.1ffzt.1fg60.a0|||97
+Sören Peters|cgfg|29|5|0|1lh|0|0|43|58|571|1089|15|2|7|1g4wx.1fsdk.1fysw.1fmk0.1fyu8.d4.1fg14.1fgs0.1fgrl.ci.1fgrs.1fgqa|||-84
+Sören Kessler|c0s4|34|2|0|1e|2|0|42|484|360|1088|82|37|8|1g4nk.b5.1ffvs.4o.1fypc.7c.1g4s9.1fmmg|||34
+Malik der Flüsterer|c2ag|31|2|1|3t|2|0|41|275|450|1088|81|36|4|1fsa9.1ft0o.1g57d.1fgoo|||177
+Mei die Leise|18e1|44|1|2|7j|1|1|114|372|401|1088|16|5|6|cg.1fyyx.8w.1fyi1.1fz5c.1fg3k|||135
+Sternen-Kaan|ii5u|44|1|4|1m|5|0|123|411|191|1087|60|26|6|1g56w.a0.1fmlc.21.1fyi8.1fyfd.9l|||74
+Marlene Nakano|84ib|24|2|4|2l|1|1|40|424|200|1087|56|21|7|1fms8.1g4o0.1fgm8.ai.1fgkh.1fz6x.3k|||-10
+Selin die Dornige|9uho|25|2|5|2s|3|1|52|312|150|1085|89|38|5|1g57c.7k.1fyll.1fsqo.7c|||122
+Papier-Konrad|8xiy|16|2|1|2p|0|0|35|423|120|1085|53|21|7|1fg8g.1fmdd.1fgkg.68.1g5a8.4p.a0|||-44
+Milan Fuchs|l2vb|25|2|3|1o|5|0|141|563|331|1084|120|53|9|7c.1fmj5.1fg40.1ft1s.1g4qg.1fgmw.1fsl4.1fslk.1fmug|||-54
+Uschi Kato|hule|37|1|4|3l|2|1|47|247|270|1084|16|7|4|bc.1g4js.1fs7k.1fsi0|||314
+Onkel Kimura|5jrc|23|2|1|2l|0|0|83|446|180|1083|94|38|7|1fmnk.1fmf4.1fgdk.1fywg.1fym0.1fmdt.1fz0g|||8
+Amira Wolff|8t5g|32|5|1|2f5|4|1|138|491|382|1081|13|5|13|1g4t4.1fmo0.1fslk.1ft0o.1fsvt.1fgdk.9d.1fg3c.dc.1fgrs.dd.1fgrs.dc.1fgrt|duell||-318
+Luis der Rechner|hxa0|26|2|5|34|5|0|90|462|261|1080|115|50|7|1fgex.ag.1fsnl.1fyxk.1fs8w.1g56g.1fyso|||12
+Hanna die Unbeugsame|4f0m|50|1|4|2c|1|1|65|346|480|1079|26|9|5|1fmdc.1fmnk.1fsmo.1k.1fyo8|||134
+Haruto der Tausendsassa|fm68|35|2|5|2y|4|0|61|435|150|1079|107|44|7|1fmvs.8x.1g4mw.1fynl.1fm14.1fz54.1fslc|||41
+Tempel-Hanna|bqew|24|1|1|1s|4|1|103|387|191|1079|32|13|6|1fsts.1fm3c.1g4tc.1g4ww.68.1fm9s|||127
+Ole Marx|bfmo|30|2|4|3y|4|0|97|628|380|1078|123|52|10|1fmjk.1g4zc.7c.1k.1ffw9.1fgco.2o.1g4so.1fmkg.1g4uo|||-132
+Schwester Kuhn|25wp|20|2|4|2h|5|1|128|473|201|1077|69|34|7|1fyxk.1g4vs.1fsk8.4o.1fsio.1fg00.dd|||-20
+Rosa Mori|ausx|47|1|5|2e|4|1|42|266|180|1077|23|9|4|1g4ko.a1.ag.5c|||195
+Lady Engel|duzp|21|2|5|3o|1|1|41|296|280|1076|52|19|5|1fyls.1fgh4.1fsr4.1ft0g.1fyi0|||120
+Henry der Leise|fxgl|38|2|0|2o|4|0|104|514|221|1076|50|24|8|1fz20.1fgi0.1fmfl.1fsnt.1fs94.1fsq1.1fse8.ah|||-24
+Bodo der Blender|cqot|27|5|1|1hw|0|0|39|68|581|1076|15|4|7|1fsdd.1g540.b5.1fgk0.1fgk0.1g4o0.48.1fgs0.1fgs0.1fgs1.1fgqh.d5.dc.d5|anzug||-157
+Akira der Bluffer|bmkw|24|2|1|1b|1|0|118|477|191|1075|101|53|7|1fz0o.1fz21.1fgag.1s.1fsa0.1fsjk.1g514|||-48
+Rolf der Letzte|2s1k|42|3|5|k4|3|0|86|248|491|1075|24|9|9|8g.1fsps.3k.1fz0o.b4.1ffxk.1fgep.d4.1fgs0.1fgq9.1fgs0.1fgs1.1fgqh.1fgs0|||-307
+Carla die Flinke|9wt6|17|2|2|2d|1|1|85|596|140|1075|42|18|10|1fmqg.1fm9s.ag.1fyfs.1ffvk.20.1fsiw.1fmdl.1g4xc|||-40
+Onkel Brandt|8b52|31|1|5|dx|5|0|102|374|321|1074|19|7|6|1fg00.1fyt5.1g54o.ag.1fsps.1fmf4.1fgs1.1fgrl.1fgrc.dc.1fgqa.1fgre.d5|||-312
+Nele die Eiskönigin|e37r|42|5|0|1uk|4|1|155|478|422|1073|15|3|12|80.1fsgg.a1.1fsko.1fm4w.1fyfl.9c.1ft1c.1fgeo.1fym0.1fsqo.1fgrl.dc.1fgrl|jog||-200
+Rätsel-Svea|ciog|73|4|1|23|5|1|143|450|310|1071|24|8|7|1fmjs.1fmg0.5s.1ffxs.7c.1fmuh.1g5a1|||-8
+Takumi Kaya|iz8w|23|2|2|4p|0|0|43|385|370|1071|55|23|6|8o.w.1fml4.1fyew.1fg40.1fsl4|||85
+Prinzessin Ishida|hgld|36|2|5|2h|0|1|102|504|190|1070|89|38|8|1fyo0.1fyp4.1fg5k.1fms0.4o.1fmk9.1g4wo.1fmeh|||-30
+Eisfaust-Takumi|av4o|31|1|4|fa|1|0|35|146|500|1070|32|10|3|5c.1fyqo.1fmvk|||190
+Noah Tanaka|fu8e|34|2|3|2b|5|0|146|582|451|1069|79|36|9|1fym0.1fz60.4o.1fz7s.1fmdk.1ffxs.1fsfk.1fg3c.1ffy8|||-131
+Samt-Akira|2lpd|31|2|0|2p|3|0|86|551|250|1068|90|43|9|1fm5c.1fse8.49.1g4y0.1fsgg.20.1fypc.1fyk8.1fstc.1fgqo|||-121
+Onkel Otte|kaa|21|2|5|1g|1|0|41|316|120|1066|74|33|5|1fslk.1fsg0.1fypc.1fm5s.b4|||128
+Tiger-Kurt|1tay|70|4|4|1e|5|0|53|306|110|1065|18|3|5|1fsw0.1g4m1.1ffy8.9k.1fsso.1fgag|||84
+Frieda Demir|45k9|33|2|3|17|4|1|159|516|151|1065|120|58|8|1fz0g.1fmmw.1fm4w.1fyp4.7k.1g534.5c.1fg8g.1fgfs|||-59
+Nele die Träumerin|4zw8|66|4|5|1o|4|1|106|372|310|1063|24|10|6|1fgft.1fz0p.ag.1fg00.1fyex.1fmo8.1fgq0|||44
+Tante Ihde|hfmd|31|5|3|xa|0|1|38|218|451|1062|19|4|9|1fss0.1fypk.a1.a0.7k.1fs7k.1fyfl.1fync.1fgrk.1fgs0.cx.1fgrs.1fgs0.d4|||-265
+Meisterin Kato|3tuu|27|2|4|3b|4|1|120|552|201|1062|160|78|9|5c.1fmnk.1fyp4.1fyew.1fsw0.68.1fmhc.1fygg.1fsxc|||-76
+Tim der Bluffer|8m4f|51|1|4|51|2|0|150|551|221|1061|22|8|9|1fgcp.1fmgg.1fse8.1fm2o.1fgi0.1g4nk.1g4so.7c.1fmio|||-22
+Jule die Flinke|fcf0|28|2|3|1e|5|1|138|631|161|1061|149|80|10|1fyfs.1fgo0.7c.1fymo.1fgd4.1fstc.a8.1g540.1fstc|||-115
+Bernd Voss|5eze|21|2|5|4h|2|0|52|404|240|1060|55|24|6|1fgk0.1fyyw.1g56g.1fgeg.1fmj4.1g540|||20
+Tempel-Zoe|a5gv|51|1|0|8b|5|1|136|464|491|1060|17|7|7|1fsvc.1fg0g.9d.1k.1g4q8.1fync.1g4ow.1s|||77
+Rin die Leise|75mh|44|1|1|82|5|1|140|329|301|1059|26|9|5|1fg2g.1fmxk.1fsao.1fyj5.1s|||86
+Hiroshi Petrov|i69k|35|2|2|2n|2|0|37|485|120|1059|26|13|8|1fyyw.1fmdk.1g58w.1ft1d.1fsdk.b5.1fz5s.1fym0|||-6
+Meister Yilmaz|5g17|43|5|4|5ax|5|0|36|58|391|1058|18|7|7|1fsaw.1fm2g.8g.1fsko.1fyq8.4o.4o.1fgrs.dc|smok||130
+Koi-Rolf|7azm|28|2|5|2p|0|0|37|514|150|1058|83|42|8|1fspk.1ffzs.1fgd4.4w.2o.1g4pc.1fm54.1fsgo.1fgd5|||-118
+Tante Sato|hc9r|26|1|4|t6|2|1|156|513|182|1058|35|16|8|1fyyw.1fgeg.4x.1fgjt.1fgow.1g4sg.ag.1g4k0|||-17
+Sota Ishida|1rip|20|2|4|2u|4|0|43|513|380|1057|78|35|8|1fmkg.3s.ag.1fgn5.1g554.1s.1fmmw.8g|||-21
+Aoi Lorenz|hdc9|17|2|2|38|4|1|123|663|151|1057|75|37|11|1g4k0.1fg0o.1g4y0.1fgkg.8g.1fmkg.1fstc.1fylk.1g4t4.1fsw0.1fywg|||-177
+Kapitän Wendt|er6y|69|4|3|15|1|0|44|247|370|1057|18|8|4|1fg3k.3k.1fmgg.1fg8g|||223
+Kenji der Bluffer|9zw8|27|2|2|1m|1|0|100|416|420|1056|32|15|6|1fsog.1fsmp.1fsjk.1fz0w.1ffx4.1fgdc|||89
+Nanami die Klinge|icdf|43|5|2|3ac|3|1|86|311|701|1055|13|5|10|1fsq0.1fgfk.1g53k.1fmuj.1fg08.1fg75.1fmmg.1fg8h.1fgeg.d5.dc.1fgs0|||-28
+Silber-Matteo|dx4o|29|2|4|2n|3|0|36|363|390|1055|117|58|6|1g4uw.1fmnk.1g56w.1ffww.1fgdk.1fyh4|||51
+Schatten-Elif|esj1|32|2|3|v|3|1|46|444|120|1055|98|46|7|1fz3c.1fsua.88.1s.1fm74.1fyew.1fgco|||28
+Moritz der Letzte|e529|35|1|3|59|0|0|128|271|181|1054|27|11|4|1g57l.1g4js.1fgbl.1fm2h|||175
+DeckDoktor|2cjv|27|2|4|2i|5|1|148|735|281|1052|82|39|13|1fs94.9c.1g568.b4.1fg0g.20.1g59l.1g4mw.48.20.1fsjt.1fsm8|||-301
+Renate Vogel|hm7a|50|1|1|1r|3|1|145|385|241|1052|18|6|6|1g52h.3l.1fyxk.1g4zk.1fyko.1fsqo|||43
+Lady Costa|4ghz|25|2|4|22|4|1|117|453|210|1051|77|40|7|1fmjk.1fg0h.1g4oo.1ft1s.1fg4g.1ffxk.1fydk|||-9
+Falken-Makoto|2ayf|43|1|2|5w|4|0|118|298|181|1051|41|17|5|1g4pc.1g4vk.1fgrs.1fsip.1fmxt|||-35
+Regen-Malik|75k4|28|2|1|3i|4|0|52|346|240|1049|60|32|5|1fse8.7l.1g528.1g56w.7c|||95
+Wolken-Selin|67r4|29|1|0|3z|2|1|37|284|210|1049|22|12|5|1fyxs.1fmhl.1g56w.1fm7k.1fmx4|||157
+Wolken-Kurt|84zv|72|4|2|11|1|0|37|69|230|1049|17|7|2|1fgig.1fsd4|||310
+Thea die Flinke|71hj|49|3|0|l2|1|1|35|153|601|1048|17|4|8|1s.1fgjc.1fykz.1fyqo.1k.1fyj4.1g4o8.8g|||109
+Zoe die Unbeugsame|j2pi|14|0|1|h|5|1|61|363|90|1048|18|7|5|1fyu8.1fshs.3k.1fma0.1fsqo|||52
+Blitz-Oskar|1wz4|47|1|1|29|5|0|144|473|181|1048|25|9|7|8g.1fsa0.1g4pc.1ft28.20.bc.1fyp4|||-59
+Pixel-Mila|kptl|32|1|4|27|1|1|156|368|171|1048|31|15|5|1fsih.7k.1fg2g.1g4ls.1fgi0|||80
+KnickInDerKarte49|z85|37|3|3|ql|2|0|96|404|472|1048|17|9|11|1g4zk.1fs9c.1ffxk.1fgdc.1fmdk.1fgoo.1fyvt.1fgls.20.1g4xc|||65
+Tempel-Ella|enls|33|5|0|ih|4|1|38|282|630|1047|12|3|10|1fg28.1ft0o.1fgrc.1ffzs.1g514.1fyt4.1fse8.1fmg0.7l.ch.dc.1fgs0.1fgs0.1fgs0|||-259
+Glückspilz|jug6|41|3|2|93|1|1|139|400|711|1045|20|3|11|1ft1s.1fml4.1fgls.1fgkg.1ffy8.1fm7k.1fmug.1g4yo.1fz6g.1fgeo.1fgnc.1t|||-145
+Ida Nowak|fbna|10|0|5|c|5|1|150|500|141|1045|12|4|8|1fmkg.1fz0g.d4.1fmvn.9c.1fg7k.1fs9k.1fshk|||-50
+Nora die Hüterin|fs88|29|2|0|1v|2|1|89|368|120|1045|71|36|6|1fs8x.1fsig.1g54o.1g4js.b4.1g56w|||62
+Prinzessin Marx|e8c4|24|2|1|1p|3|1|113|592|171|1044|46|23|9|1fs8w.1fgoo.1g4k0.1fz34.1fspt.48.1fg88.1fs7s.7k|||-92
+Ben Matsuda|i7tp|40|5|0|3aj|2|0|44|295|601|1044|13|3|10|1fsio.7k.4p.1fsdc.1fmew.1g4ps.1g4y8.1fmp4.1s.1fg8g.d4.1fgs0|smok||-40
+Selin die Spielerin|9qbx|74|4|0|1x|0|1|76|376|170|1042|18|8|6|3k.a1.1fg7c.1g4p5.1fsxc.1fz0o|||88
+Yusuf der Schweiger|dtzu|37|2|4|1k|4|0|38|424|120|1042|38|17|7|1fme0.48.7c.1g4z4.1fz20.49.1fsqo|||-48
+Klingen-Emi|g6xk|27|2|5|2u|3|1|50|355|350|1042|108|58|5|1fm9c.1g4v5.1fsa0.1fgco.1fg74|||57
+Graf Sakai|jlkb|16|2|2|1i|2|0|150|688|301|1042|54|30|11|1g4vc.1fg9t.1fg40.1fmkx.w.1fg9s.1fm5c.1fz3c.1g4y0.1fsko|||-136
+Hanna die Klinge|7m27|21|1|5|15c|2|1|35|168|240|1041|32|17|3|1s.9k.1fgew.1fgrd.1fgq1.1fgrs.cq.ch|||-54
+Helga die Kartenhexe|embi|36|2|0|1n|5|1|156|572|291|1041|80|43|9|1fz0g.1fyi8.1fz5c.1fgds.1fsl5.1fyts.48.1fm14.1fm9d|||-130
+Madame Yilmaz|9ba7|31|2|3|6a|0|1|45|476|410|1041|38|19|7|1fyh4.1fg08.1fgm8.8o.1fykw.1ft1s.1fyuw|||2
+Drachenzungen-Riku|a0ok|28|2|0|1a|0|0|120|501|141|1040|115|53|8|1fm5c.9k.b4.1fz4x.1g57c.1fsvt.1fgeg.1fmuo|||-55
+Graf Horn|e7ur|30|5|2|33b|3|0|150|417|432|1040|17|7|11|1g500.8g.1fyxl.1g4vs.1g4mw.1fz6w.88.1fg7c.1g4vl.1fsag.dd|duell||-98
+Daichi Otte|8d3f|33|1|1|6z|0|0|66|288|260|1039|26|11|5|1fg94.1ffyg.1fgeg.2w.1ffy9|||108
+Amira Otte|dq51|33|5|2|lq|4|1|44|166|381|1039|8|1|8|1fgns.1fgdd.1fz3l.1fmio.1fmu8.1fgqo.d4.d5.ci.cy.1fgqx.d4.cq.1fgs1|||-206
+Doktor Graf|ank1|26|5|1|36o|1|0|102|407|611|1039|19|9|11|ag.1fz14.1fm40.1fsso.a0.1g4qg.1ft0g.1fmm8.1fg94.1fyqo.1fgl5.dc|||-69
+Sora Yilmaz|7zkk|16|2|2|14|2|0|67|339|120|1038|87|50|5|cw.1fmmo.1fyo0.1fsrc.1fyu0|||56
+Riku der Kartenhai|2qlp|28|1|4|1v|0|0|39|278|160|1038|32|15|4|1fgex.3k.1fmkg.1g4oo|||96
+Merle die Mondkatze|lbwc|30|2|2|1i|3|1|80|578|120|1038|71|39|9|1g4kw.48.1fyvs.40.1fyh4.1g4yw.1fyv4.1fshk.a0|||-130
+Baron Wendt|flga|28|2|5|3e|4|0|42|475|170|1037|48|23|7|ag.1fsq0.b4.1fms8.ag.1fsiw.1fms8|||11
+Baron Jansen|f4bg|28|2|1|2x|2|0|150|546|151|1037|129|80|9|1fyv4.1fgmw.1fshk.1fslc.1fym0.4w.1fmdc.1fyow|||-72
+Kurt der Rechner|c4y6|14|0|2|l|5|0|113|443|320|1037|13|5|7|5s.5t.1fsnk.1fyls.1fmgh.1g4or.1g528|||82
+Gisela die Träumerin|65e3|68|4|2|18|1|1|102|207|220|1037|27|13|3|a8.1fz8g.1fmm8|||134
+Oskar der Bluffer|dkxv|30|2|1|3z|1|0|36|384|430|1036|62|32|6|1fst4.1fgiw.1fss0.1g4ux.1g4qo.1fz54|||8
+TanteGlanz|2w58|32|1|1|50|5|1|156|364|182|1036|23|12|5|1g57k.1fg0w.1fgeg.1fyls.1fmg0|||105
+Nele Otte|dzg|25|1|5|3j|2|1|156|458|231|1036|24|11|7|1g4k0.1fyi8.1fmfs.1fyep.2w.1fm34.1fsxc.1fgcw|||9
+Gräfin Stark|j22l|25|2|3|2v|2|1|88|381|120|1035|40|23|6|4o.1fmf4.1g4o8.68.1fgg0.1fms0|||55
+Aoi Brandt|4va6|10|0|3|q|5|1|119|405|220|1035|15|6|6|1fmug.d5.1g5a0.1fmnk.1fslc.1g4so|||-52
+Paul der Ruhelose|dvm9|67|4|1|2t|2|0|115|449|360|1034|17|9|7|1fgrk.1fz1k.1fsq8.1fsps.ag.1ffvs.2o.1ffxc|||-14
+Karpfen-Uschi|1k8k|24|1|4|3o|0|1|134|499|281|1034|28|13|8|1fmdc.1fyfc.1fgrk.1fmb4.1fm7k.1k.1fsqo.9c|||-143
+Professor Mori|cf2r|28|2|4|1d|4|0|159|776|181|1033|60|31|13|1g4s8.1fsb4.1fsso.1fg7l.1fyk0.3k.1ffww.3k.ah.7c.1fmdc.48|||-307
+Samt-Selin|a0jv|24|2|4|4o|1|1|64|577|400|1032|55|34|9|1fyfl.7c.1fmvk.1g554.1fmi8.3k.1fmhc.1g4sg.1fsag|||-127
+Hina Ueda|h9mz|50|1|1|mr|2|1|146|466|361|1032|14|4|7|1fz3k.1s.1fyh4.1fg7k.7c.1g4zl.1fgkw|||4
+Doktor Brandt|3jbg|34|5|3|57u|3|0|105|451|711|1031|9|1|12|1fyls.1fg28.1fgjc.8g.1fyp4.1g4kx.b4.1fz34.1k.1fgeo.1fsm8.1fml4.1fgrs|duell||-117
+Shin Petrov|l88m|14|0|1|p|3|0|144|482|141|1031|45|24|7|1fsq8.1fmug.1fmg0.1fgiw.4o.1fss0.1g4o8|||-37
+Holofieber80|er3d|29|2|0|3q|1|0|79|419|270|1030|52|27|6|1g4r4.1fsko.1g53k.1fml4.7c.1fm9s|||-19
+Rost-Haruto|4euj|18|2|1|2y|5|0|113|692|411|1030|117|72|11|1fz4g.1fgjk.1fyfd.1fm4w.1fyt4.1ft1d.1fgkx.1fz5s|||-110
+Anton der Turm|2d7g|17|1|1|2v|2|0|86|401|321|1029|9|4|6|1fsq8.7c.1ft0o.1fsns.1fmg0.1g4k1|||152
+Kranich-Romy|i5x1|20|1|1|2j|5|1|118|272|161|1029|18|8|4|1fz0g.1k.1g4p4.1g59k|||93
+Yuto Ernst|2krq|48|5|3|nd|4|0|98|353|432|1028|12|5|10|1fmjc.1fg0p.1fmi0.20.1g560.1g4uo.1fyxk.1fsig.1fgrl.1fgr6.1fgqx.1fgs1.ch.1fgrs|leder||-278
+Arda Yilmaz|czel|24|2|1|2t|0|0|35|513|310|1028|73|43|8|b4.1fszt.1g4y1.1fm4o.b5.68.1g4o8.1fmo0|||-116
+Aoi die Spielerin|e3c2|41|1|0|72|2|1|36|175|260|1028|9|4|3|1g4mw.1g4og.1fyyw|||289
+Nachtbus3|9j36|30|2|0|1z|5|0|139|586|131|1027|55|34|9|1fm9c.1s.1fgj4.1fg14.1fyfs.1fyqo.1g4qh.1fsps.1ffyg|||-122
+Aylin Kaya|azuc|27|2|1|24|3|1|38|425|230|1027|34|20|7|1fstc.1s.w.9k.1fyxk.1fg5k.1g4q8|||49
+Rätsel-Emi|db5t|16|2|1|2d|2|1|83|437|191|1027|41|23|7|7k.1fmvl.68.1fgps.1fydk.1g4sg.1fgjk|||-32
+Gisela die Listige|80hl|26|1|0|24|0|1|35|275|220|1027|51|31|4|1fml4.1fgco.1fsr4.1fg9l|||120
+Emi Tanaka|5g6d|37|2|5|4o|2|1|126|540|430|1027|41|23|9|1fs7k.1fypc.1ffvc.1fg4g.1fsiw.1fg6o.1fyvs.1ffxk.1g4sx.1fgmg|||-68
+Wolken-Romy|bsd7|31|2|1|1h|5|1|118|634|151|1025|72|45|10|1fsd4.20.7c.1g4nk.1fmxs.1g4zc.1g4vk.1g4zc.1fgls.1fsgo|||-221
+Chrom-Diego|63s3|20|2|0|1l|5|0|104|470|160|1025|99|56|7|1fsxc.1fskp.1fmjk.1g4z4.1ft0g.1fs95.a0|||-70
+Levi der Unbeugsame|avic|18|2|5|4t|5|0|57|503|400|1024|84|52|8|1g54o.1fs9k.3k.1fmi0.1fz68.1fssg.1t.1g4nk|||-123
+Jonas Falk|9zvx|22|1|3|22|1|0|59|291|280|1024|14|7|5|1fsso.1fgq0.1g540.ag.1fgo0.1fga1|||80
+Nebel-Ben|5u1e|32|1|0|4n|4|0|67|241|411|1024|13|5|4|1g4wo.1fmg0.a0.1g4zc|||181
+Karpfen-Hanna|5p|71|4|3|1f|0|1|115|454|110|1024|11|3|7|1fmo1.1fm14.1k.1g4y8.1fym8.1g4kh.1fm4w|||29
+Eisbecher93|fscw|23|1|5|1l|4|0|56|315|180|1024|11|4|5|1fywg.48.1fs9l.5c.1fsl5|||92
+Graf Voss|b190|35|2|4|26|4|0|94|386|460|1023|49|24|6|1fz0g.1fyew.1fyq8.1g568.1fmcw.1fyxt|||16
+Takumi der Flüsterer|bnzy|47|1|5|39|2|0|138|502|281|1022|26|16|8|1fz34.1ffxk.1g4tc.4p.1fg6o.1fmwo.7d.1g4kg|||-65
+Schatten-Romy|iswd|34|5|4|km|4|1|91|351|391|1021|9|6|10|1fz7s.1g534.1fs7s.1ffxk.1fyls.1fyjt.1fmi0.1fg60.1g4z4.1fyu8|||53
+Daichi der Turm|kbjg|21|2|4|2l|3|0|85|619|260|1020|72|48|10|1fygg.1fsjl.1fg0g.1fg0p.1g4pc.1fgi0.1ft0g.1g4o8.1fz3l.1fsjk|||-140
+Oskar der Träumer|1l5h|23|2|1|4j|3|0|76|590|410|1020|44|28|9|1fmhk.1ffyg.1s.1fg08.1fmw9.1fz1k.1fmjc.1fgi0.1k|||-182
+Rätsel-Frieda|kmh3|20|2|0|u|3|1|55|556|120|1020|54|30|9|1g4rt.1fsaw.1fma0.1fyxs.8.1fyk0.1ft34.1fsq8.1fywg|||-112
+Meisterin Yilmaz|2mof|25|2|3|2h|2|1|63|448|170|1020|100|62|7|1fg7k.1fykp.1fgmg.1fz14.1g4xc.1fyxk.1fsm8|||-20
+Marlene die Flinke|gdpf|21|2|4|3v|2|1|140|661|331|1020|52|35|11|1fsko.8w.1s.1fz5s.1fsvk.1fyvs.1fmvk.1fsqo.1fsr4.1g4oh|||-168
+Zoe Rau|7lt9|18|2|0|2x|4|1|37|255|120|1019|104|63|4|1fm8o.1fg40.1fsig.1ft0g|||87
+Onkel Voss|dkxk|45|1|5|3m|4|0|58|301|390|1019|26|14|5|1g4v4.1ffw8.1fg7k.1fsgo.1fyeg|||71
+Amira die Schlaflose|e16f|25|2|3|22|0|1|66|486|200|1019|86|63|8|1fmu8.1fsts.1fgoo.1fgmw.1fymo.1fm2o.1g4sg.1fyk1|||-51
+Kartoffelheld77|fo1h|53|3|2|ii|0|1|118|377|442|1019|8|2|11|1fyeo.1fmnk.21.1g4uw.1fsvt.1fm54.1g4uw.1fmm9.1fym1.1g554|||26
+Diego der Fuchs|ceal|31|2|5|1i|3|0|41|325|230|1018|57|37|5|2o.1fsaw.9c.1g4k0.1fgnc|||45
+Doktorin Ishida|jgu9|46|3|2|194|3|1|150|420|702|1017|13|6|11|1ft1s.1fsi8.1g568.1k.1g4mo.1fswp.1fslk.20.dc.dc.dc.cy.ch.1fgrm|||-349
+Graf Lorenz|26qq|38|2|2|22|5|0|80|352|250|1016|142|96|5|1g57c.1fg7k.1g57c.1fmk8.1fyfs|||21
+Baron Graf|ggft|51|1|2|6j|1|0|137|303|301|1016|21|11|5|1fss0.1fyfk.7k.4q.1fgls.d4|||5
+Regen-Kaori|jk1q|20|1|0|2z|5|1|147|296|161|1014|41|29|5|1s.1g534.1g4mw.1g4og.1fmk8|||72
+Regen-Misaki|jx7z|37|1|3|35|2|1|39|306|200|1014|28|19|5|1fm78.1fgfd.1fmxt.1fyso.1g57k.5k|||41
+Clara die Rechnerin|cec0|27|2|2|27|4|1|61|388|230|1013|55|37|6|1g4sg.1fsvl.1fgag.1s.1fg7l.1fmex|||14
+Mondschein-Kaito|7wlx|25|2|1|3g|3|0|86|413|230|1013|62|38|6|1fgix.1fmk9.1ffyg.1fmjc.1fyo0.8w|||-60
+Mila Otte|4wn1|33|5|5|1mj|1|1|51|141|401|1013|9|2|8|1fs7k.4p.7k.1fgns.ag.1fsdk.1fg5l.1fmw8.1fgrs.1fgqh.d6.cy|leder||-95
+Amira Yilmaz|j4x|31|1|5|35|0|1|85|369|331|1012|17|10|6|1fslc.1g529.1g4pc.1fsq8.1g57k.1k|||26
+Meisterin Silva|dq3j|43|5|4|od|4|1|112|290|412|1012|14|7|9|8w.1g4t4.1g4rt.1fgdk.1fssw.1fyqw.d4.1g4oo.1ft1s|||43
+Lotte Fuchs|agg2|29|2|3|2l|3|1|153|602|311|1011|51|37|10|1fm9s.1fm9s.21.1fm2o.1fmxk.1ft0o.1fsog.1g4t5.1fma1|||-174
+Malik Reuter|f8ra|8|0|1|e|3|0|136|490|141|1011|17|10|8|1fmgg.1fz1k.1fyvs.1g4kw.1fm54.1g514.1fssg.1fmk8|||-55
+Sören der Wanderer|5t8|48|3|0|ci|1|0|47|69|531|1010|10|5|7|1fm8o.21.1fm8o.1fg68.1fyq0.1fg3c.1fmj4|||231
+Ritter Lang|dzf2|18|2|1|2h|3|0|143|499|181|1010|79|58|8|1fmu0.1fgh4.1g528.1fsg0.1fyk0.1fgfs.1fgoo.7c.1fgag|||-107
+Kometen-Arda|3jfr|33|1|4|5d|0|0|154|365|381|1010|16|9|5|8g.1fypc.bs.1fsa0.1g4zk|||64
+Regen-Daichi|hv18|13|0|1|w|5|0|36|210|170|1010|10|1|4|1fmvs.1fmgg.1g52g.1fsag|||107
+Yuna Haas|4igr|23|1|3|43|2|1|105|351|161|1009|16|7|5|1g54p.1fyww.1fgi0.1fs9k.1fm2g|||46
+Lina Kimura|hmn0|27|1|3|3l|3|1|120|461|231|1009|29|14|7|1fsy0.1ft0o.1fsgo.1g4kx.3k.1g4z4.1fyk8.1ffxc|||-100
+Rolf der Tausendsassa|d88s|24|1|4|3d|0|0|143|491|411|1009|19|9|8|1fgfc.b4.1g4l4.1g4xc.7c.1fydk.1fsdk.3k|||-72
+Ida Brandt|9o43|46|1|3|52|1|1|128|463|171|1009|23|15|7|1fgfc.7k.1fyqo.1fylt.1fm5k.1g4pc.1g4ko|||-52
+Goldzahn-Shin|4499|26|2|2|2n|4|0|57|362|260|1008|45|28|6|1g4lk.1fg29.1fyfc.1ffw8.1fydk.1fgds|||15
+Kaito Kuhn|irz7|9|0|3|k|3|0|43|289|50|1008|13|5|5|2o.1fgeg.1fm40.1fmds.1fsjs|||111
+Bambus-Emi|dxc0|48|1|2|35|5|1|156|502|291|1008|27|13|8|3s.1g4qg.1fgmg.1g548.b4.7c.1fz14.1fga8|||-53
+Renate die Nachteule|h5yp|35|1|5|u3|4|1|90|159|261|1007|12|5|3|1fg14.1g514.1fmkg.cq.1fgrc.1fgqp.1fgpt.ch|||-42
+Leyla die Mondkatze|8nrf|74|4|5|2b|2|1|42|267|330|1006|11|2|4|1fmf1.1fgj4.1fz1s.3s|||100
+Tim Fujita|5voc|26|2|1|32|5|0|98|468|340|1006|76|49|7|1fm3c.1fm9c.1fm5c.1g574.1fgfs.1s.1fgj4|||-53
+Sake-Helga|4xte|47|3|3|uo|0|1|49|305|471|1006|13|6|10|1ft1s.1fmhc.1g4js.1g4td.1fs7s.4o.1s.1fsi8.5f.1fsw0|||34
+Sternen-Helga|g0co|48|1|5|5m|2|1|87|154|231|1006|24|13|3|1fyh5.1ffy8.1fmk8|||153
+Sake-Noah|eg6e|48|5|0|2en|4|0|137|308|422|1006|6|1|10|5d.1fsa8.1fywg.1fm9s.1g4r4.1fg8g.1g4kx.1fssg.1fm7k.1fgrl.1fgrs.1fgrt|anzug||-95
+Prinzessin Kaya|c2x1|21|2|2|2l|4|1|107|477|131|1005|22|14|7|1g4z4.1fg61.1fsm8.1k.1fgoo.1fsgo.1fynd|||-87
+Levi Kaya|a44p|56|3|0|pe|0|0|152|328|552|1005|9|2|10|1s.1fsqg.1fmug.1ffxk.1fmmo.1fmhk.1fmvs.1fz15.1fyi0.1fgi2|||10
+Regenmantel24|28j3|29|1|5|bc|0|1|71|337|161|1005|33|21|5|1g528.1fmnk.1fsko.1fm5k.1ffxt.1ffy0|||24
+Rolf Petrov|gh4n|29|2|1|2t|1|0|80|347|300|1005|78|56|5|1fshk.8o.1fsgo.5c.1fstc|||-9
+Herbstlaub63|itvl|65|4|5|1a|1|1|118|295|110|1003|29|18|4|1g4ww.1fs94.1fse8.1fs9k|||57
+Mondkeks|5ygw|11|0|2|g|2|1|153|356|251|1003|8|2|5|1fshs.68.1ft3c.1fshk.1g514|||31
+Pfeffer-Paul|fkqx|35|2|5|27|5|0|98|502|140|1002|79|61|8|1g528.1fyow.1k.1fmgh.1g4s8.1ft21.1fz0g.1g540|||-61
+Akira der Träumer|2wig|63|4|5|3i|0|0|94|198|100|1001|10|5|3|1g56w.1g4t5.ah.1fgmg|||201
+Hina die Klinge|ajh4|65|4|1|61|0|1|69|328|150|1001|17|11|5|1fmf4.1fmhc.1fsyw.b4.1g4td|||69
+Ben Haas|6bcx|62|4|0|1m|3|0|90|392|100|1001|19|12|6|7l.1fm4w.1g4k0.1g4y0.1g4xc.1fg00|||18
+Anton Kobayashi|cydl|27|3|4|ry|4|0|103|217|442|1001|14|5|9|1s.1g528.1ft28.1fyvk.5c.2w.1fsvs.ag.1fgfd|||19
+Sake-Kurt|gh39|74|4|4|1h|2|0|135|467|161|1000|13|5|7|1fg9k.5c.1fyeo.1fmhc.1fsb4.68.1ft2w|||-82
+Anouk Fujita|gtdu|68|4|5|17|1|1|51|267|130|1000|19|13|4|1fgq8.1fyew.1fye0.1fmi1|||93
+Zoe die Träumerin|583e|25|1|0|38|1|1|44|48|200|1000|14|8|2|1g4vk.b4|||246
+SchnellesEnde49|in06|22|1|0|78|4|0|149|347|321|999|14|7|5|1fg74.1fyll.1fmi8.9k.b4.1fg7s|||57
+Kirsch-Karim|6ngl|17|1|0|5j|2|0|97|421|381|999|27|16|6|1fm14.1fmf4.1g568.1fgd4.1fyow.8h|||-45
+Bernd der Turm|72mk|57|3|3|df|2|0|58|144|481|999|10|3|8|5c.1g4ko.1fmg0.1fyyw.ag.20.1fyds.1fszt|||106
+Mondschein-Yuto|jn1e|35|2|1|56|2|0|141|550|380|998|39|26|9|1fsa8.1fst4.1fgco.1fm14.1fygg.1fgig.1fyep.1fgag.1fmnl|||-169
+Emi Mori|g0ip|27|1|5|88|5|1|46|317|460|997|9|3|5|1fync.1fg0o.1fsjk.1fmkw.1fypk|||90
+Yuto Busch|8byj|51|1|0|39|0|0|135|471|161|997|22|14|7|1g4yw.1k.a0.1g4qg.3l.1fz3k.20.1fgl4|||-96
+Neon-Kurt|3ens|36|2|2|1k|2|0|126|559|231|996|91|69|9|1fyh4.1fsi0.1fmfs.1fgmw.7c.1fml4.a8.1g57k.1fm5l|||-117
+Kapitänin Rossi|jtqf|33|1|2|4l|0|1|143|393|331|995|33|27|6|1fgi0.ag.1fz3l.a0.1fg95.5c.1ffzd|||-4
+Takumi der Schweiger|2okx|34|1|0|1n|4|0|136|493|161|995|37|28|7|1g514.1g4nt.1fg3c.1fsjc.1t.1g53k.1fm3k|||-44
+Rin Fujita|gv51|26|2|5|3k|1|1|111|542|200|995|84|68|9|1g4vc.1fmds.1fsa0.1fm94.1ffvt.1g4p4.1g528.1fsa8.1fmf5|||-147
+Oskar der Letzte|f87j|38|1|3|96|4|0|130|377|321|994|21|16|6|5c.1fmjl.1fgmw.1fgmw.1g4vk.1fyvs|||-4
+Rin die Hüterin|l5n9|48|3|4|h4|0|1|63|355|661|993|11|5|10|1fyjc.1fyvk.a0.1fyvk.1g4ns.1fyts.1fm2g.9c.1s|||23
+Riku der Letzte|4fgq|28|2|3|2h|4|0|55|339|240|993|64|45|5|1fm8o.1fg2g.4o.1fma0.1fz2o.1s|||14
+Thea die Wölfin|jls|45|1|0|3i|3|1|47|83|161|993|18|13|2|1fm2o.1k|||218
+Kirsch-Elif|5ros|18|1|1|3b|4|1|82|230|420|992|19|13|4|1g568.1fmf4.1fgdk.1fg00|||104
+Lady Böhm|b3zd|22|2|1|28|3|1|42|294|180|992|90|64|5|1fg8g.9c.9d.1fyj4.1g4sw|||11
+Noah der Träumer|d5e8|47|1|4|59|2|0|76|150|461|992|27|22|3|1fyh4.1fgdl.1fsl4.20|||161
+Ren der Letzte|drjj|12|0|3|b|5|0|79|220|60|992|8|6|4|1fykx.1fsts.1fse9.7c|||193
+Donner-Ingrid|g39f|17|2|1|1n|2|1|130|675|271|992|121|99|11|4w.1k.1ffvk.1g568.1fg08.1fm3k.1fyew.1fsm8.1fgi1.1fmvk|||-210
+Noah der Ruhelose|42uy|28|2|3|38|3|0|37|464|300|991|74|60|7|1fsf4.1fyqg.1g4ko.1ft1s.1fm3c.1fs7k.1g4td|||-43
+Hanna Shimizu|kaqm|27|1|2|4u|5|1|101|384|271|991|26|18|6|1g554.2o.7k.1fmjc.1g4y0.1fyh4|||-28
+Sora der Kartenhai|2p42|26|1|2|5q|2|0|57|128|221|990|29|17|3|1fgco.1g51s.1fyeo|||163
+Yuto der Blender|6n9j|37|2|1|24|1|0|83|401|240|990|75|57|6|1g5a8.1ft1s.20.7c.1fm34.1fgew|||-74
+Riku der Tausendsassa|aia|23|1|1|4q|2|0|107|243|241|990|14|9|4|1g4sh.1fyh4.1ft2g.1g4oo|||74
+FoliFee|gmxc|41|1|4|52|3|1|38|94|240|989|19|10|2|1g594.1fyk8|||167
+Pfeffer-Luis|bdhr|70|4|3|1a|5|0|37|37|350|989|7|2|2|4o.1fsao|||309
+Finn Lang|50jf|10|0|2|c|2|0|132|469|260|988|13|8|7|1fyfs.1ffy8.1ffw8.1fmcw.1fmds.1fg00.1fsig|||-27
+Thea die Klinge|yw0|40|3|1|jf|2|1|53|196|511|988|12|5|8|68.cg.1fsgo.1g57c.7c.1fz41.1fyvs.9k|||41
+Regen-Kaan|fads|30|2|4|2f|1|0|141|737|151|988|122|95|13|1fg60.1fydt.1g4ko.ag.1fmjs.1fmkw.7l.1fstc.1g57k.1fg7k.1fyt4.1fmvs|||-276
+Hiroshi Wendt|hami|30|2|2|12|5|0|137|616|161|988|77|62|10|1fyxs.1fsjk.1fg74.1fslk.1fym0.1fmio.1fsqo.1fmu1.68.1ffy0|||-205
+Fliegenpilz77|esdw|26|3|3|ha|3|0|35|148|750|987|21|10|8|1fsts.1s.8i.1g4og.cx.1fgow.1fgrt.dc.1fgr5.ci.1fgpu.1fgrk.cg.1fgpt|||-385
+Haruto Krämer|2vxm|14|0|2|a|3|0|43|227|40|987|20|12|4|b4.1g4vd.20.1fmjc|||92
+Theo der Bluffer|hbai|31|5|5|ks|4|0|94|252|432|987|11|5|9|1fgeg.1fmug.1fgnc.7c.1fgow.1g576.7k.1fsy1.dc.dc.1fgq9.1fgs0.1fgr5.d4|||-334
+Kometen-Mila|fi74|26|1|0|2p|4|1|43|97|240|986|33|20|2|1g4s8.1fz89|||122
+Onkel Kuhn|2pau|43|1|1|45|5|0|39|117|280|985|25|18|3|1k.1fyo0.1g52g|||122
+Rost-Mila|fygf|23|2|1|5d|4|1|50|339|370|985|61|48|5|1fyjt.1fg4w.1fsog.7k.1fsgp|||14
+Finn Costa|5coj|23|2|2|5g|4|0|64|468|420|984|99|76|7|1g568.1fmiw.1fse8.1fyj5.1g57k.1fgag.1g57c|||-89
+Donner-Sora|kc2u|32|2|1|1y|4|0|141|693|141|984|72|53|11|1g4sg.1fgkw.1fmjs.1fz34.1g4pc.1fyq8.1fma0.1fz1l.1g4o0.68|||-244
+Samt-Chiyo|bxhe|40|1|5|2j|0|1|45|137|220|984|28|21|3|8h.1fgcp.1g56w|||160
+Oskar der Tausendsassa|4nbh|63|4|4|11|3|0|135|457|131|984|7|1|7|1fgjk.1fs8g.1g4ps.1g4ls.9k.1g534.7k|||-10
+Akira der Schweiger|g7o9|33|5|0|3ti|2|0|81|224|711|983|6|3|9|1g4js.1fg14.1g54p.1fgco.1fz7s.1fgdc.d4.8g.dc.1fgrm.1fgrt|anzug||-124
+Graf Thiel|f5lp|29|2|3|33|0|0|90|560|160|983|104|83|9|9.1g540.1g57c.1fmuo.1fyq8.1fmnk.1fg94.1g4ko.1g4t4|||-136
+StummerZeuge19|h316|37|5|3|12f|3|0|88|277|581|983|9|6|9|1g4qg.1g4zk.1g57c.1g53e.1fync.1fyqo.1fg7c.1fm4p.1g501.1fgrl.1fgr5.d5.1fgrd|jog||-201
+Paul Aoki|3fd9|33|1|2|3i|1|0|75|337|201|982|30|26|5|1fm4o.1g4v5.1fz0o.1fgd4.1fz5c|||-3
+Rolf der Wanderer|amp|29|5|4|6tw|3|0|118|250|451|982|7|3|9|1fssg.20.1g4l4.1fync.1fsns.1fm9s.1g56w.1s.1g4tc.dd.dc|||-40
+Donner-Emi|jl3o|30|3|5|kv|5|1|40|57|441|982|14|15|7|1fsp4.1fsiw.1fg8g.cw.1fs94.1fg08.1g4kw|||177
+Renate die Listige|kp7|27|1|4|3l|5|1|68|161|240|981|16|9|3|1g4vs.1fszs.1g4zl|||151
+Sora Hoshino|1cak|57|3|3|vc|0|0|140|467|492|981|7|3|12|5s.1fg8g.68.1fg40.1ffy0.1fz34.1fsdc.1fgg0.1fyh4.1fyj4.1g4up|||-8
+Hina die Flinke|dm71|16|2|3|42|5|1|103|590|201|980|103|77|9|1fgns.1g57k.1fg94.b4.1ffvl.1g4uw.1fyvs.1fg28.1fgdk|||-205
+Doktorin Jansen|6wl2|43|1|5|4m|1|1|35|294|270|979|17|12|5|1fsw0.1fg00.b4.1ft0w.d4|||21
+Konrad Reuter|99io|72|4|3|1x|2|0|50|318|130|978|17|9|5|80.1fg40.80.1g57k.1g4sg|||43
+Tim Lang|331u|29|2|3|1s|4|0|37|434|120|978|123|108|7|1ffww.1fsoh.1g57c.1fm34.1fg88.1fgk0.1ffy8.1fgjc|||-38
+Levi Albers|h8gz|18|1|5|1x|4|0|94|164|171|977|34|29|3|1fspk.1k.1fypk|||117
+Amira die Mondkatze|3wc5|33|5|0|xv|0|1|43|105|541|977|6|4|8|1fsko.1fmp4.1fsvs.8g.1fsap.1fyk0.1fgig.1fgpu.1fgs0.1fgrt.1fgrc.d4.cx.d4|kimono||-214
+Baronin Demir|ogs|29|5|5|un|3|1|82|243|631|977|11|7|9|1fmf4.1fs94.1fshs.1fyi0.1fsug.1fmjc.1fz15.1fgrl.d6.1fgs0.1fgq1.1fgr5.1fgrk.1fgrs|jog||-395
+Konrad der Letzte|7jpp|70|4|1|13|1|0|154|478|121|977|10|5|7|1fmcw.1g4l4.1fmk0.1fmg9.1g588.1fmj4.1g57c|||-84
+Jule die Träumerin|f2m8|28|2|2|35|1|1|52|524|320|976|107|88|8|1g574.4o.1k.1fg0g.bs.1fstd.1g4oq.1g4o0.49|||-173
+Matteo der Bluffer|afni|29|2|1|2h|1|0|68|441|180|976|70|58|7|69.7f.1g588.1fyxs.1g568.1g50w.1g4ns|||-100
+Kirsch-Carla|abs4|31|1|4|5e|2|1|120|341|211|976|21|12|5|1fz55.1fg40.1ffy8.1fmuh.1g56w|||11
+Schwester Krämer|7e4b|51|1|2|4u|1|1|40|138|190|976|37|27|3|1fse9.1g57k.7l|||138
+Anouk Suzuki|d8h2|31|1|0|nl|2|1|48|188|400|976|10|5|3|1fm5e.1fml4.88.cx.d5.dc|||-28
+Tusche-Hanna|h5hj|23|2|1|37|2|1|61|437|220|976|73|71|7|1fse8.1fslk.7c.1fsvt.1g4ko.1s.1fgew|||-50
+Fabio Peters|huw5|18|2|4|2x|4|0|125|708|370|976|90|68|12|2o.1fz5c.1fsw0.1fsjs.1g4ps.5c.1fmlk.1g4oo.1g4so.1fz6o|||-325
+Levi der Träumer|k3an|33|1|0|5i|3|0|52|69|380|975|24|15|2|1fypd.4o.1fgs0|||110
+Glut-Clara|bb37|30|1|0|hx|4|1|155|293|291|974|16|11|5|1fz4w.1g57c.1fz0o.1fgls.1fyt5.1fgrd.d5.1fgrc.dc.1fgq0.d5.1fgrs|||-383
+Glocken-Ravi|8ilu|31|2|4|1s|0|0|128|695|231|974|48|40|12|1fgfc.1fywx.b4.1fgkg.1g514.1fykp.1fgfk.8g.1fs8w.1fsjs.1g4uo.1g4xd|||-247
+Nanami die Flinke|l1rt|13|0|2|d|0|1|40|184|180|974|13|6|3|1g528.1g56g.1g4rs|||115
+Haruto Kuhn|1k|16|2|5|13|5|0|105|625|280|974|153|142|10|1fm2g.1g4p4.1fm5k.1fz6g.1ft3c.3k.1g4pc.1g560.1fmdt.1fsjk|||-308
+Yuna Wolff|awyg|30|2|2|2f|2|1|35|483|190|973|70|61|8|1fmds.1fg9k.1fm2g.b4.1s.1fyew.1g4ko.1g4uw|||-118
+Neon-Ella|ffm8|33|2|3|2s|1|1|38|263|230|972|38|30|4|1fsdk.1fstc.68.1g4ps|||56
+Moritz der Flüsterer|hkuu|41|5|5|ka|3|0|85|259|421|972|14|8|9|1g568.48.1fst4.1fsqo.1fg9l.1fg7k.1fgrk.1fgqp.9e.1fgrt.d4.cy.d6.1fgrc|jog||-429
+Bodo der Nachtfalke|e8ul|37|5|3|v6|5|0|145|288|612|972|9|5|9|1fg74.1g4x5.1fg7c.1fsjs.1fz6h.1fmm8.1fsa8.1g4o1.1fm14|||16
+Ingrid Lang|h559|42|1|3|by|3|1|124|317|271|972|9|6|5|1g4qp.1fgd4.1fyi0.1fmxc.1g4uo|||-2
+Zucker-Mila|h2wu|30|2|1|u|4|1|144|504|151|972|99|82|8|1fym0.1fga9.1fyww.1g500.1g4l4.1g540.1g548.1fyls|||-105
+Misaki Horn|7peq|66|4|4|1s|1|1|65|169|330|972|13|12|3|1fsko.1g560.1fm35|||150
+Bernd der Tausendsassa|et8m|21|1|4|24|5|0|125|437|181|972|16|14|7|8o.88.1fynk.9c.1fg0w.1fm7k.1fsm8|||-29
+Hanna die Mondkatze|3vnn|41|5|4|1c6|5|1|134|402|661|972|7|4|11|1fyyw.1fyh4.1fstt.a9.1fm9c.1fmhc.1g554.cg.1fyqg.1fgrd.1fgrs.d6.d5.dd|anzug||-347
+Glocken-Aoi|iykx|18|2|5|27|1|1|47|417|390|972|41|33|6|1fsko.1g4up.1fyv4.1fg0o.1fyxk.1g4og|||-51
+Tempel-Tilda|aiod|50|1|2|x2|2|1|58|80|360|971|9|9|2|4o.1fsr5.1fgft.1fgrl.1fgrs.d5.cx.d4.1fgq1.1fgrc|||-173
+Mondschein-Ravi|7wtv|24|2|0|1b|4|0|52|325|130|970|49|45|5|1fmi8.1fmnk.1g4t5.1fmj4.1g588.1fgq0|||-77
+Jakob Jansen|3wsu|13|0|2|f|3|0|104|389|200|970|14|12|6|1ffvs.1fgjk.1fg01.1fsqg.1g4sg.1fmdk|||1
+Misaki die Leise|hit6|36|1|4|5y|1|1|52|139|201|969|22|20|3|1fmg0.1fgft.1fsfk|||148
+Aylin Costa|hy4g|35|2|3|12|1|1|105|422|131|969|29|25|6|1fmwo.7k.1g57k.1g56h.1fyeg.a0|||-105
+Hiroshi der Unbeugsame|cj0t|19|1|2|47|2|0|80|377|201|969|31|27|6|1fgk0.1fgr4.1fmcw.1fyi1.1fsjk.4p|||-85
+Wal-Diego|dw0v|37|2|5|57|5|0|74|468|370|969|86|87|7|1fmds.1fs9k.7c.1g4t4.1fmhc.1g4v5.1fmvs.1ffyh|||-115
+Uschi Matsuda|45h9|51|1|1|4l|5|1|146|526|251|969|23|14|8|20.1fsog.1fm3k.1fsjk.1fmhc.1g4k0.1fymo.1fgh4|||-126
+Rost-Ole|fix|21|1|2|2a|3|0|142|522|231|968|20|21|8|1fsaw.1fglt.1g4tc.bs.1fmdk.4o.1fsl4.1fysw|||-69
+Lina Jung|e98t|13|0|5|f|3|1|111|353|360|968|7|2|5|1fg08.1fs7k.20.1g4vk.1fmq0|||23
+Svea Fuchs|5ls7|38|5|5|ra|1|1|61|175|441|968|7|4|8|1fyew.bs.1ffxk.1fgnc.7c.1fysz.1fss0.1g4yw.1fgs2.1fgq1.d5.1fgqx.d5.dc|kimono||-284
+Konrad Otte|b8qr|12|0|4|b|3|0|35|186|100|968|10|7|3|1fmb5.1g4k0.1fst4|||138
+Ohnefurcht|an5a|56|3|2|hc|3|1|45|218|441|967|5|3|9|8h.1fgmw.1g4sg.1fsy0.1fgmw.7c.1fmi0.1fz5c.3k|||104
+Selin Albers|2eh|51|1|1|8m|4|1|45|180|430|967|11|9|3|1fz80.1fgls.1fgoo|||105
+Kaori die Kartenhexe|1qc8|20|1|5|4z|1|1|126|305|201|966|9|8|5|1g4ww.1fm2g.1g4og.1fsjc.1ft3k.1fgmp|||51
+Zwielicht-Merle|gx36|27|5|3|fd|2|1|124|487|391|966|12|10|13|1fyu8.1fsjt.1fg4w.1fmds.1fma8.1fz1s.1fsvt.1fmk0.8g.1fyfk.1fsa1.1fg9k.1ft1s|||-171
+Mei die Klinge|1vo7|36|2|1|35|3|1|116|558|141|966|87|70|9|1fmcw.1fz3c.1fyeo.a0.1ffxk.1fspk.1fs7s.3k.1g4z4|||-185
+Zucker-Jule|2ojo|25|2|4|v|2|1|39|517|220|966|78|79|8|1fsqo.1g4p4.1fyxk.9.1g4ps.20.1fyts.1g4q8|||-113
+Sternen-Sören|a6b0|8|0|1|j|5|0|143|462|41|966|14|8|7|1fgnt.1fsdk.1ffww.1fmk8.1ffvs.68.1fyi1|||-132
+Amira die Wölfin|aai2|29|1|1|51|1|1|35|284|330|965|11|10|5|1fmk1.1fsqh.1fg40.7l.1fg08|||67
+StummerZeuge|9n6f|32|3|2|ia|0|0|153|511|622|965|14|11|13|1fssw.1fm7k.1ffzs.1fsa8.1fg4g.1fmjs.1g4tc.1fsjs.1s.1fz0o.1fz34.1g528|||-170
+Pfeffer-Oskar|cx8e|40|1|4|2v|2|0|149|383|251|965|21|16|6|1g57c.1fgds.1fgfc.7c.bc.1fmi9|||-44
+Svea die Leise|aq9e|25|1|3|1z|5|1|103|385|171|964|18|14|6|1g529.1g4so.1g4xc.1fmi0.1fmeg.1fssg|||-35
+Koi-Milan|4ght|30|1|3|2j|0|0|68|268|251|964|24|25|4|1fgkw.8o.w.ch|||59
+Zoe die Sternenfängerin|d3lx|25|5|2|uv|0|1|85|146|551|964|5|0|8|1fymg.1fz3k.9d.1fsb4.1fmu8.1g4vk.1fz3k.1fs8w.1fgrl.1fgs0.1fgrk.ci.dc.dc|||-301
+Wal-Jonas|l2km|22|1|4|5u|1|0|43|284|230|964|10|8|5|1fshs.1ft1c.1fsr4.8g.1fs7k|||60
+Frost-Jakob|5x7u|28|5|1|9fa|5|0|121|425|651|964|6|4|11|1fmrs.1fyep.9c.1fmnk.1fg68.ag.1fsqg.1fsgg.1g4qg.1g514.1fylt.dd||18|-89
+Krähen-Emil|cclj|36|1|0|4g|4|0|127|346|301|963|30|31|5|1g4o0.68.1fsdk.1fsl4.1fmp4|||-2
+Anton Silva|17u3|28|5|1|m0|1|0|149|334|532|963|11|9|10|1fgox.1fsjk.1fymg.1ft0o.5c.1fz0p.1fg8h.1fg28.cx.1fgq1.1fgs0.cq.1fgs0.1fgrt|street||-393
+Bruder Sommer|5dmv|26|1|1|7k|1|0|56|341|311|962|17|12|5|1fsw0.1fm54.1fmcw.1fsa8.48|||-35
+Shin der Eiserne|2pao|27|2|2|30|0|0|75|359|190|962|20|20|5|1fg54.1fsg0.1g4tc.1g594.1fmcx|||-1
+Echo3|jmja|33|3|4|tk|2|0|71|231|461|961|10|7|9|a0.1fg3d.1fm5k.1fz0g.ag.1fsp4.1g548.1g4sw.1fsr4|||53
+Lotus-Kaito|976b|26|1|0|53|3|0|75|198|360|961|18|13|3|1k.1fyfm.1fshs|||57
+Ivo Sakai|cvll|11|0|1|d|1|0|36|297|80|961|8|6|5|1fm88.1fmdk.1fg01.1fsjk.1fmvk|||84
+Sakura Ziegler|50iq|26|5|1|68o|4|1|50|196|441|960|16|14|8|1g4vk.1fg94.1fz3l.1g4pc.1ffxs.1fmnk.1ft1s.5s.1fgrt|||-43
+Wolken-Yui|rh|36|1|1|33|1|1|109|203|161|960|15|10|3|1fss0.1g4o0.b5|||80
+Rost-Paul|e52s|14|0|4|15|3|0|42|266|300|960|33|35|4|1fsf4.1fsts.1fgjs.68|||83
+Ravi Tanaka|5evu|35|2|0|5c|4|0|48|287|390|960|56|54|5|1fmf4.1fmjc.ag.1g4z4.1fyh4|||-10
+Sternen-Yuto|kyrh|32|1|5|6p|2|0|86|240|201|960|17|11|4|1g4sh.1fslk.1fsy0.1fsjc|||47
+Blitz-Takumi|d7x3|23|1|1|2j|3|0|61|157|240|960|27|24|3|1fmxs.1fg94.1fz5c|||76
+Professor Otte|g297|49|3|4|sb|2|0|74|156|491|959|8|4|8|1fsyw.1fsld.1fgc0.1fz7k.1fg94.1fm2o.1fgqh.1g534|||23
+Tempel-Emil|2gp1|32|5|4|s2|3|0|51|295|411|959|10|7|10|3k.5s.1fm4w.9k.1fz3k.1fygg.1fgfs.1ffxk.1fgeo.1fma0|||-29
+Emil der Rechner|85vv|36|2|4|2b|1|0|151|554|131|958|53|49|9|1fync.1fmjs.1fyh5.1g4o1.1fg00.68.5d.1fyuw.1g560|||-195
+Nele die Flinke|gqj2|22|1|5|4u|2|1|41|256|160|958|32|27|4|1fg74.1fm4o.9c.1fz5k|||21
+Graf Ritter|1ihs|30|3|1|ii|2|0|111|384|462|958|11|7|11|1g4pd.1fg0g.1fszv.1fz1k.7c.1g4xc.1g534.ch.1fgns.1fstc.1fgqw|||-170
+Onkel Albers|cv1u|34|1|0|5b|5|0|61|132|190|958|17|14|3|1fsxc.7d.1g535|||141
+Mondschein-Takumi|hwzb|36|2|5|2e|0|0|132|545|181|958|107|87|9|ag.1fsko.1fmi0.68.1g4mo.1fmhk.1fm8g.1fm14|||-156
+Akira Sato|hcen|38|5|0|i3|3|0|133|405|412|957|20|22|11|1fm7k.1g4sw.4o.48.1fm5c.1g4pt.1g4y0.1fgs1.1fgpu.1fgrl.1fgr5.cq.d5.1fgs0|jog||-475
+Sota Ulrich|dd53|13|0|3|r|5|0|50|290|210|957|7|5|5|1fsmo.1g4t4.1fmds.7d.1fyxk.1fgkg|||54
+Lotus-Edda|7hs|12|0|2|g|2|1|47|186|200|956|6|3|3|1fz6w.1fsjt.8g|||125
+Baronin Costa|1zsr|33|2|2|1z|4|1|65|397|230|956|37|37|6|1fgmw.1g4vk.1fymi.7k.1fmw0.1fm4p|||-124
+Mondschein-Thea|7jfr|48|1|2|42|5|1|92|284|171|956|16|10|4|1fsyg.1fsps.1fsa8.9c|||18
+Sensei Böhm|el9e|42|1|3|2r|1|0|73|297|231|955|22|16|5|68.5d.1fyu1.1fywg.1fm88|||8
+Ivo Sommer|2gkd|61|4|3|1u|5|0|74|198|340|954|7|6|3|1fsxd.1g4qo.1fmvs|||163
+Eisfaust-Tim|csuc|14|0|1|b|0|0|103|198|40|954|6|2|3|1s.1fywx.1g4ps|||141
+Ella die Kartenhexe|3ps0|33|3|3|nn|5|1|49|127|701|953|6|2|8|1fsjs.1fmug.1g515.1fyxk.1fmdd.1fmds.ag.dc.1fgrk.d5.1fgrl.1fgrk.1fgqg.1fgrk|||-287
+Ritter Berger|cayf|56|3|4|fq|1|0|35|236|471|952|6|2|9|20.1fgo0.1fsjk.1fgm8.1fz40.1fmlk.1fm4o.1fmp5|||25
+Meister Köhler|9ifp|37|1|0|2x|2|0|37|97|300|952|22|22|2|8g.1fsow|||178
+Tempel-Moritz|jr2a|45|1|0|5p|1|0|113|447|171|952|17|15|7|1fge8.1fsts.1g56g.1fyi8.ag.1fgk0.1fmds|||-104
+Sensei Kimura|gvaf|23|2|4|2l|1|0|48|317|150|951|92|83|5|1fgls.69.1fg60.b4.1fgo0|||-41
+Milan der Letzte|g89v|25|1|0|4v|2|0|94|319|201|951|17|19|5|1fmm8.1fmi1.1ffxk.1fsq8.1g4t4|||15
+Kranich-Takumi|kj7q|10|0|3|15|1|0|37|236|290|951|7|6|4|1fsr5.1fyq0.1fsgg.7k|||137
+Zoe Matsuda|idml|67|4|2|1r|1|1|91|400|400|951|18|19|6|1fsqh.68.1fshk.8g.1ft1s.1fgbc|||-26
+Wolken-Haruto|6nuq|10|0|0|b|2|0|60|266|240|950|6|3|4|1fm4o.1fz7k.1fz40.4o|||40
+Regen-Haruto|2ffj|29|2|1|44|5|0|60|527|410|950|57|61|8|1fms0.1g560.1t.1s.1g57k.1fsxc.1fgd4.1g54o|||-167
+Lady Sander|7mc5|52|1|1|79|4|1|152|511|461|950|6|8|8|1g57c.1fmew.1fg7k.1fgmw.1fsa8.1fs7k.1fg9s.1fyt4|||-19
+Frieda die Furchtlose|6asq|18|1|5|8m|2|1|38|75|490|950|9|8|2|8o.21|||215
+Eisfaust-Henry|gp19|47|5|4|hm|0|0|100|368|471|950|13|11|11|1fyxk.1fmnk.1g4zk.1g4kw.1g541.1fgrt.1fgq9.d5.9e.1fgq9.d5.dc.1fgrs.d5|street||-505
+Goldzahn-Greta|cvc2|39|1|5|3q|3|1|81|370|191|950|16|14|6|1fsyw.1g4rs.1fgbc.1fmug.bc.a0|||8
+Clara Suzuki|2xza|35|2|5|36|4|1|56|436|330|950|44|39|7|1fyj4.1ffvk.1ffy0.1fg14.1fsoj.1g514.1fgrc|||-120
+Rolf Inoue|3q6k|28|1|5|2u|0|0|76|240|251|950|24|20|4|1fz3k.1g4qo.1fg94.1fmk8|||44
+Rätsel-Merle|csuu|20|2|3|1n|2|1|88|449|281|950|28|34|7|1ffw8.1fmuo.1ffx4.1fsog.1g4s8.1ffy8.1fg88|||-33
+Zoe die Stürmische|4nz7|41|1|0|8j|5|1|117|399|401|950|17|16|6|1ffvs.a8.cg.1g4sw.3k.1fgls|||-100
+Hugo Winter|47h|32|1|3|3e|2|0|62|347|160|949|17|20|5|1g4sw.1g568.1g4p4.1fyeg.1fyeo|||9
+Donner-Anton|c31t|63|4|0|1o|0|0|47|216|110|949|12|12|4|1fszs.1fz40.1fssg.1fmew|||116
+Papier-Arda|ednw|64|4|0|2i|1|0|39|257|230|949|4|4|4|1fyh4.1fsqo.1fss0.1fz0w|||167
+Meister Reuter|lc0w|23|2|0|3c|3|0|64|328|230|949|34|37|5|1g4sx.1fsdk.1fz0g.1fyt4.1fmq0|||11
+Wolken-Rin|ambp|50|1|4|2z|0|1|83|177|251|949|11|11|3|a0.1fse8.1g57k|||134
+Schatten-Finn|mwx|44|3|1|iw|2|0|109|425|471|949|5|1|11|1fmg0.1ft1c.1ft21.1fgds.1fgdk.1fg9l.1fs8w.1fz40.7k.8g|||-36
+Doktor Kobayashi|43m7|48|1|0|7z|2|0|35|68|480|949|18|17|2|7c.1fmp4|||159
+Zwielicht-Haruto|1vf5|26|1|2|3d|2|0|135|356|191|948|16|17|5|1fgig.1ft1s.ag.1g4t4.1fgkw|||-15
+Prinzessin Matsuda|i36v|35|1|5|58|5|1|105|421|281|947|17|17|6|1fsjs.1fz88.1g4z4.1fsow.1fgjs.1fyxk|||-93
+Prinzessin Graf|eywd|21|2|1|6h|2|1|39|455|450|947|36|35|7|1fmvk.1fs7s.1fmqo.1fslk.3s.1fstc.2w|||-60
+Goldzahn-Takumi|8111|13|0|0|i|4|0|39|267|170|947|15|12|4|1g54o.1fz0g.1fylk.1fm40|||59
+Kurt Ritter|1s8s|33|5|5|3zl|3|0|72|234|451|946|13|14|9|1g568.1fyfc.1fmi8.1fg74.1g4qg.1fyu8.1fsts.1fga8.1fg94.1fgs1.1fgrm|leder||-140
+Prinzessin Silva|ej8v|39|1|2|4m|1|1|57|147|280|946|11|7|3|1g4vs.1fyxs.1ft0o|||124
+Kaan Lorenz|6g1b|13|0|1|t|3|0|50|208|220|945|6|6|4|1fmq0.3s.1g4y0.5c|||129
+Zoe Thiel|kup6|67|4|5|s|2|1|122|267|180|945|11|8|4|1fsd4.1g557.1fynk.1fm7k|||36
+Karpfen-Lotte|5gwe|37|1|3|2v|5|1|128|486|241|944|9|10|7|8o.1fgfc.1fsf4.1fmg0.1fsxc.1fm7k.1ffy8|||-51
+Drachenzungen-Nele|7qun|27|3|1|n4|2|1|84|149|761|944|5|2|8|1g4qh.1g54o.1fsn4.1g534.4o.1fg4w.1fmi8.d4.dc.1fgrk.d4.d4.1fgr5.1fgrc|jog||-295
+Kapitänin Kimura|9yt6|22|2|5|32|3|1|40|464|190|944|61|66|7|1g554.1fm88.1fsts.1fgow.1ffzs.1g4qg.1fz1s|||-102
+Yuna Hein|k62n|73|4|4|1i|3|1|122|350|210|944|12|13|5|1fm2o.1fg6o.1fsq0.1fz68.1g568|||0
+Sakura Marx|jzvs|27|5|5|l3|0|1|62|186|411|944|8|7|8|3k.1ft0g.1g4uq.1fmgg.1fg7k.1g568.1fm9d.1fm34|||72
+Ravi der Sammlerkönig|21sf|36|3|1|fz|5|0|42|89|511|944|10|8|7|bc.1fszt.1g4m0.1fyts.1fmio.1g4q8.1ft0x|||151
+Bruder Engel|f9wd|22|1|1|6c|4|0|144|339|171|943|31|32|5|1fsr5.1fmdk.1fz5c.1fsr4.4w|||-1
+Zoe die Hüterin|9wjc|9|0|0|a|3|1|104|195|50|943|9|8|3|1s.1g56w.1g57c|||120
+Karpfen-Carla|le7n|35|5|2|s3|5|1|99|336|381|942|4|2|10|1g4t0.1fyxk.1fz2o.1fsdk.1fsts.1fmio.1fz4w.1fykw.1fgig.1fmkg|||9
+Kaito Yamada|91fw|43|1|0|4i|2|0|35|267|250|942|18|18|4|1g4wo.1fgdl.1fyyw.1fypc|||36
+Goldzahn-Yuto|de3b|27|1|4|5a|5|0|42|198|160|942|9|7|3|5c.1fyo8.48|||84
+Ingrid Inoue|cx2t|30|5|2|3n4|0|1|55|210|401|941|5|4|9|1fsvk.68.1g4ko.dc.1fyj4.7c.3k.1fmuh.1fgrs.1fgs0|duell||-117
+Krähen-Merle|h2nn|23|2|5|3q|0|1|100|600|350|941|55|72|10|1fsk0.1fyfs.1fyjs.1fs7s.1ffxs.1g5a9.4o.1fg4w.7c.1g57l|||-233
+Bodo der Sammlerkönig|iic2|69|4|3|1d|2|0|144|415|181|940|28|30|6|1g540.1fmdc.1fsk0.1fmg8.1fyeo.4o|||-61
+Selin die Nachteule|5ax1|25|1|1|2r|2|1|77|356|370|940|21|17|5|1fymg.1fgeh.1fstc.1ffxk.1g4vk|||-65
+Doktor Engel|8nwl|26|2|5|14|4|0|86|615|300|939|83|81|10|1fg28.1g4zc.1fmdc.1fsu8.1fsiw.1fsps.1fsn4.1fstc.1fg7k.1fgag|||-256
+Yui die Letzte|5iit|41|1|5|5h|5|1|62|209|160|939|14|9|4|1fm2g.2w.1fgnd.5s|||54
+Bruder Kobayashi|4s29|46|1|0|61|5|0|134|488|351|939|26|27|8|1g540.1fmjs.1fsqo.1fsvs.1fmx5.1fslc.3k.1fgeg|||-193
+Wal-Arda|7w8a|9|0|5|i|4|0|57|138|140|939|7|3|3|1fmm8.5c.1fmug|||106
+Graf Inoue|67uv|35|1|0|5s|4|0|105|362|221|939|8|5|5|1fgah.1fym0.48.1fywg.4o|||-43
+Rätsel-Lina|dreg|14|0|3|j|1|1|132|371|260|938|26|29|5|1fsvs.1fm88.1fyts.1fm5k.1fsk0|||-8
+Luis der Unbeugsame|a32k|47|5|5|l8|0|0|57|199|381|938|12|10|8|1fsug.1fyts.4o.1g514.1fg74.1g4m1.1g4ns.1fgq9.d4.d6.d6.d5.1fgs1.cq|jog||-377
+Matteo Yamada|86yw|65|4|3|u|0|0|47|207|310|938|7|4|4|1fs8w.1fmxc.1fgls.1fm2g|||41
+Edda Bauer|csle|32|1|1|7w|0|1|156|327|331|938|30|30|5|1fmg0.20.1fm2g.1g4ns.1fmog.1ffxc|||-2
+Ida die Leise|5gpp|52|1|0|4b|5|1|56|150|310|936|12|11|3|1fmdc.1fmdc.1fsgo|||68
+Professor Shimizu|j3lw|72|4|0|1u|0|0|107|381|111|936|20|16|6|1g568.1fyxs.1g4x4.9c.1fyfc.1g529|||-67
+Gräfin Hoshino|2a0l|47|3|4|v7|0|1|110|290|771|936|4|6|9|1fmvs.a0.1g4yo.ag.1g4o8.1fyxk.1fmjc.1fswo.1g4so|||66
+Falken-Paul|9da3|36|2|2|11|3|0|65|317|120|936|41|39|5|1fg4w.1g4ko.1fsjk.1fg88.1g4kp|||-4
+Tempel-Aylin|6521|36|2|3|4w|5|1|80|372|360|935|59|55|6|8g.1g4sw.1fsag.1fg8h.2w.1fz2o|||-44
+Zoe die Kartenhexe|ja8h|34|1|4|4s|5|1|49|188|450|934|7|6|3|1fsip.1g4tc.7c.1l|||98
+Schatten-Nora|hrut|39|1|4|3r|2|1|37|277|220|934|13|9|4|1fgco.1fms8.1fgkw.1fgkx.1fgaw|||31
+Runen-Ella|85hy|10|0|1|i|4|1|120|388|180|934|7|4|6|1g4o0.1fmvk.1fgk0.1g4kg.7c.1fyso|||-30
+Doktor Ulrich|hxjx|22|2|2|2l|0|0|47|303|120|933|78|92|5|1g4p5.1g4kg.1fmds.1ffvs.1fyp4|||3
+Nebel-Merle|7b5p|35|1|5|2d|0|1|48|307|161|933|28|28|5|1fgls.1fyfk.7k.1g500.1g4ns|||-23
+Onkel Ishida|6ow1|41|1|4|37|2|0|43|316|160|933|8|7|5|1g4ko.1g528.9c.1fz54.1fz0w|||23
+Elif die Unbeugsame|1cwr|12|0|1|k|1|1|45|136|40|933|4|1|3|1fs8w.1fgew.1fgn5|||209
+Mila Albers|60aj|25|1|3|6d|1|1|46|158|161|933|8|7|3|1fm9t.1fyi8.1g4mw.1fgox|||101
+Luchs-Lotte|7ex5|50|1|5|66|4|1|47|199|220|933|6|7|3|7k.1fyso.4o|||140
+Lotte die Flinke|3mg3|49|3|0|ng|2|1|61|160|701|932|13|11|8|68.1fgoo.1fsqo.1fgo0.1g4yw.1g53c.1fssp.1fs9k.1fgrs|street||-111
+Holofieber65|exwz|35|2|5|1e|2|1|64|330|260|932|40|48|5|1fm4o.1fgew.1fsps.1g4pc.9k|||-35
+Baron Novak|8dxz|62|4|4|1q|0|0|58|117|240|932|15|16|3|1fsag.1fm9s.1ft20|||140
+Klingen-Yuto|1q50|12|0|0|o|4|0|80|370|90|932|11|11|6|1fsa0.1fsts.1fgeh.1fg4x.1fsjs.1fgfc|||-52
+Nebel-Aylin|ajsn|9|0|3|n|3|1|146|273|350|931|5|4|4|1fmp4.1g4ps.1ft3s.7k|||21
+Karussell38|3jdx|43|1|1|70|5|1|36|95|240|931|6|6|2|1g4zk.48|||177
+Mondschein-Tilda|h3p7|10|0|2|j|1|1|147|295|41|931|4|3|5|1fsgg.7c.1g4yx.1fsl4.1fgjk|||94
+Ritter Otte|7bio|25|1|4|e3|1|0|147|392|161|931|14|14|6|1fsqo.1g52g.1g4nk.1g514.1fmj5.9c|||-96
+Thea Suzuki|7tmp|14|0|4|19|2|1|104|218|320|930|15|14|4|1ffvs.1fz0h.1fyfs.1fyqg|||39
+Silber-Kurt|4gwf|44|5|2|ko|1|0|66|191|491|930|9|10|8|1g53k.1fg0o.1fgc0.cg.1fz68.a0.8g.1fyh5|||0
+Goldzahn-Jakob|607g|40|1|0|53|3|0|35|222|440|930|18|20|4|1g4sg.1g4mo.1g4t4.3k|||51
+Leyla die Eiskönigin|imqg|29|2|1|14|4|1|84|369|130|930|55|62|6|1fsn4.1g57k.20.1fm5k.1fyew.1ft3c|||-79
+Zucker-Anton|7u5b|29|1|0|42|5|0|153|401|161|930|8|4|6|1fmls.1fgk0.1fyeh.1g51c.1fgjs.1g514|||-60
+Donner-Merle|16ex|12|0|1|a|2|1|96|410|100|930|10|8|6|1fsa0.1fg40.1fmw8.1fswo.1fgbc.1fmuo|||-99
+Tiger-Lina|4r6v|69|4|3|1w|2|1|71|329|100|929|14|15|5|1fmuo.1fmoh.1s.1fmj4.8w|||9
+Meisterin Thiel|cbb|48|5|5|mg|4|1|95|294|471|929|6|4|10|3k.1g4sw.1fg40.1fyqg.1fmmw.1g4mo.1fms8.1fmi0|||0
+Tusche-Hina|2dnz|21|1|4|157|0|1|44|163|270|929|14|15|3|1fsfk.1fgkw.1fgfs.5k.1fgqy.cy.1fgqp.1fgrl.1fgre|||-185
+Silber-Makoto|eong|38|5|4|u9|0|0|117|310|382|929|4|3|10|9k.1g540.1g4y0.1fmk8.1fyso.40.1fgfk.1fyvd.7d.1fg9k.1fgmh.1fgqi.1fgpt.dc|||-187
+Nora Hayashi|ko4w|28|2|2|2j|2|1|93|547|140|929|73|86|9|8g.bs.20.1g528.5c.1g4ls.1g4kw.1g4p4.1fywg|||-202
+Ole Stark|fgag|48|1|3|4p|5|0|69|196|191|929|16|14|3|1fm2o.1fsq8.1fme0|||78
+Kaugummi|hfby|23|1|5|3s|0|0|48|326|250|929|18|21|5|1fz14.1g58w.b4.1g4mw.1fg74|||-41
+Krähen-Rosa|4fb1|23|2|3|1k|0|1|41|436|420|928|65|68|7|1s.4o.1s.1fgeg.1fg08.1g568.1fg00|||-116
+Hugo der Kartenhai|b4yj|11|0|3|s|2|0|126|288|41|928|8|9|4|1g534.1fyts.3k.1fg00|||27
+Schatten-Walter|i3x8|28|1|4|43|3|0|35|118|200|928|11|11|3|ag.1fg5k.1fm40|||145
+Tusche-Tilda|hzfe|36|2|2|2s|5|1|41|468|170|928|81|98|7|1fs8w.1fyvc.1fmds.1fgfk.1fypc.1fs7l.1fgkw|||-128
+Anton Aoki|457y|10|0|4|u|4|0|83|168|230|928|8|8|3|1fyqa.1fyqw.1fsts|||121
+Falken-Karim|555u|13|0|0|q|1|0|38|265|90|927|5|2|4|1fms0.1fsa8.1fsjk.dc|||-6
+Schwester Silva|krmi|46|1|0|2d|0|1|75|180|251|927|13|13|3|1g4ll.1fm5s.1ft0x|||116
+Mitternacht22|ijgr|31|2|3|1z|4|0|77|544|120|927|101|126|9|1fgls.a8.1fszs.1g4sw.1g4xc.1fyqg.1g4zk.1g58g.1fmdk|||-211
+Walter der Rechner|c822|72|4|3|24|5|0|79|219|150|927|8|7|4|1fg09.68.20.1fmww|||31
+Yusuf Suzuki|7h2t|46|3|5|nn|3|0|48|96|531|927|5|3|7|1g4kw.1fgoo.1g56g.20.1g594.bc.68.cx.1fgs0.1fgpt.dc.d4.cq|||-281
+Carla die Klinge|64ja|27|1|2|qk|2|1|156|294|321|927|13|15|4|8w.1fg28.1fmw0.1fm8g.1fgaw|||-9
+Chiyo die Dornige|4edg|23|1|5|6o|5|1|71|199|240|927|8|10|3|1fgls.1fgbk.7k|||113
+Doktor Ritter|asx9|51|1|0|2y|5|0|114|341|181|926|16|16|5|88.1fsjk.1s.1fsa0.1fg0g.1ffzt|||-59
+Bruder Hein|6oz5|24|2|2|2h|2|0|87|368|270|926|75|100|5|b4.68.1fyfk.1ft0g.1fgg0|||-21
+Doktor Kuhn|64c5|32|3|2|wl|5|0|36|273|531|926|4|4|9|ag.1fgeg.1fg0o.21.1g4t5.1g514.1fyi9.1g4uo.1fyfs|||15
+Kartoffelheld|ij8n|44|1|3|3b|1|1|112|466|311|925|13|18|7|1fmhc.1g56w.1fmdc.1fsdl.1fmi8.1fm5c.1fswo|||-123
+Meister Costa|ai7|45|3|0|k9|2|0|81|249|591|925|4|3|9|1ft0p.ag.1fyp5.7d.1g4ls.1g4sw.1fsqo.1g4vk|jog||-9
+Ole der Rechner|8ch3|68|4|4|15|1|0|84|235|100|925|6|4|4|1fz14.20.1fmm8.3s|||62
+Haruto Hayashi|9reg|21|1|5|2y|3|0|47|53|220|925|13|14|2|1ffuw.1fyeo|||177
+Horst Yilmaz|44dt|18|2|1|1i|1|0|74|461|170|925|27|33|7|1ffy8.1g4sg.1fg00.1fmvk.1g4kw.7c.1g540|||-113
+Lotus-Helga|ha5|45|1|2|4n|1|1|77|342|281|925|7|8|5|8.1fgd4.1fssg.b4.1fz34|||-5
+Karim der Glücksritter|9v5j|14|0|4|s|5|0|151|337|191|925|18|21|5|1fgeh.1fz20.1fyvs.7k.1fyh4.1fgax|||-40
+Nebel-Oskar|dkur|47|1|4|47|3|0|97|330|491|925|20|22|5|1fgk0.1fm4o.1ffyg.1fg3l.1fslc|||-51
+Horst Köhler|848i|70|4|4|1q|0|0|94|408|130|925|7|6|6|4o.40.1g4kw.1fyxs.1g51s.1fslk|||-41
+Doktorin Novak|5oty|20|2|3|2t|5|1|40|312|340|924|46|59|5|1fydk.1g4og.3s.1fyj5.4o|||-7
+Tempel-Rolf|g5y1|30|1|1|7e|5|0|75|158|211|924|9|11|3|1fsl4.1fgco.1fz3k|||110
+Nora die Stürmische|jmod|25|1|3|4g|1|1|124|284|391|924|37|44|4|1fss0.68.1fyh4.1fsq8|||-10
+Konrad der Turm|6ulz|13|0|4|e|5|0|155|392|41|924|10|7|6|1fssg.1fmiw.1g568.1fgdk.1fm9s.a8.1ffxc|||-68
+Ravi der Tausendsassa|4zqd|20|1|5|1w|2|0|38|33|320|923|14|16|2|1fs9k.1fsr4|||156
+Pfeffer-Lina|32dr|8|0|2|9|2|1|141|525|181|923|5|3|8|1fsio.1fs7c.1fsjl.69.80.1fgps.1fgns.1fgk1|||-158
+Ben Novak|iv49|11|0|5|1a|5|0|36|275|350|923|4|5|4|1g4zc.1g56g.1g4p4.1g4ns|||83
+Falken-Henry|l7ha|42|1|3|3l|4|0|119|285|281|923|21|20|4|1fyfk.1fgd4.1fmbs.1fmcw|||-13
+Koi-Diego|1o6|25|2|0|2b|5|0|95|576|150|923|60|87|9|1fsjk.1fshk.1fs7l.1g514.1fyqg.1g4ps.48.1g549|||-208
+Elif Winter|ukh|64|4|4|24|2|1|96|243|101|922|9|8|4|1fgdc.1fsah.1g54o.1g4mw|||36
+Koi-Chiyo|b371|38|1|1|3t|3|1|123|432|301|922|21|31|7|8g.1g4o0.1fsag.1ffxs.1g4t4.1g514.1fg95|||-88
+Marlene die Spielerin|3ds9|32|2|0|35|1|1|36|435|340|922|37|52|7|ag.7k.1fgco.1fm5c.1fmfs.1g4z4.bc|||-88
+Chiyo die Eiskönigin|1tbj|46|1|1|3j|4|1|43|78|190|921|6|8|2|1fsk0.1fsq8|||194
+Chrom-Sakura|gczu|9|0|1|k|5|1|85|283|40|921|3|2|4|1fsxc.7k.7c.1fsll.1fga0|||113
+Fabio der Unbeugsame|4j9v|26|2|5|1a|4|0|150|588|151|921|83|114|9|1g4sw.4x.80.1fgqg.5c.1fsl4.1fstc.1g4qo.1fyxs|||-235
+Yuna die Furchtlose|cypn|25|1|4|61|5|1|36|55|400|921|14|17|2|1fmk8.1fmj4|||146
+Rätsel-Konrad|akwm|19|2|0|1j|1|0|136|677|171|921|42|48|11|1fstt.1fg4g.1fsio.b4.1fse8.1fss0.1fss0.bc.1g4zk.1g4sg.7c.1fgjd|||-316
+Rosa Demir|3kls|21|1|1|69|2|1|46|254|270|921|8|11|4|1fz2o.7c.1fsw1.1k|||44
+Papier-Hina|jqn6|36|3|5|gt|0|1|37|104|501|920|4|3|8|1fg9k.1g57c.1fg9k.1fs9l.1fgfs.1fsoh.1fg3c.1g54o|||70
+Onkel Dietz|638r|44|1|4|2p|1|0|80|277|331|920|21|22|4|1fz20.1g4o0.1s.8p|||-8
+Emil der Schweiger|is7a|49|1|1|5t|1|0|61|111|360|920|11|9|3|1g500.1fz0g.7c|||79
+Lina Sander|6i5k|8|0|0|n|4|1|96|332|260|919|6|5|5|1fm8p.7k.1fg4w.1fg7k.1fsvs|||-29
+Arda der Fuchs|dqg3|10|0|2|u|3|0|49|267|310|919|7|3|4|9c.1g4y1.1fyew.1g548|||-31
+Kranich-Paul|1qkn|48|1|2|77|0|0|66|238|450|918|12|12|4|1g4p4.9c.4o.1g4m1|||31
+Horst Kimura|94e6|12|0|3|u|4|0|69|213|360|918|5|2|4|1fma0.1ft1s.1fyi8.1k|||19
+Nebel-Amira|6cks|38|2|3|2z|2|1|94|412|350|917|44|61|6|1fgdc.1fmu0.1fgj4.a8.1fgm8.1fmdk|||-73
+Jule die Kartenhexe|b210|29|5|3|2bl|4|1|64|240|381|917|4|4|9|1fmug.1fs7l.1g4zc.1fsr4.1fz21.1g568.1ffy8.1fydk.1fz15.1fgrs.dc|anzug||-142
+Wal-Nele|jwwo|39|1|4|1z|4|1|157|321|261|917|11|12|5|ah.1fz1k.1g4sx.1fmwg.1fyi9.1fgmo|||-73
+Ida die Listige|12t2|14|0|1|m|3|1|110|267|80|917|15|17|4|1fsdk.1fmmw.9c.1fynk|||7
+Sternen-Takumi|97ow|10|0|2|m|3|0|100|401|360|917|6|3|6|1fsw0.1fsns.1fgjc.1ffvc.8g.b4|||-64
+Akari Brandt|adgc|48|1|5|4e|5|1|43|235|160|917|13|13|4|1g4tc.1fsko.1fsao.1fyo0|||0
+Walter Novak|ivmv|21|1|5|6w|0|0|53|278|320|917|20|19|4|1fmp4.1g4k0.1fm9s.1g4ps|||-26
+Runen-Haruto|bsri|30|1|1|3b|1|0|140|375|171|916|15|16|6|1fgkg.1fyf4.1fsyg.1fsi8.1s.1fyls|||-62
+Neon-Fabio|2yvd|8|0|0|1i|1|0|40|163|330|916|4|4|3|1g53f.a0.1fmk8|||122
+Tempel-Riku|ij1f|14|0|4|n|0|0|38|217|380|916|13|16|4|3k.1fsko.7d.1fsgh|||23
+Rost-Tim|aszz|44|5|0|uk|4|0|37|256|420|915|4|4|9|9c.1fsso.1g4ko.89.1fmuo.1fgls.1fsy0.1fsy0.cx.ch.1fgqq.d5.d4.d4|||-341
+Ravi Ogawa|dnnj|12|0|2|a|0|0|91|400|40|915|6|7|6|1g4sg.1ft0w.1fsg0.1g4tc.1fsy0.1fm2g|||-52
+Elif Krämer|ci0z|20|1|2|5u|1|1|51|146|160|915|8|7|3|1fmdd.1ffxs.1g4zl|||75
+Kirsch-Riku|9ux8|12|0|1|1a|2|0|110|292|340|914|5|3|5|1fmjc.1fms8.1fmp4.1g4wo.1fyls|||-11
+Donner-Greta|hww2|43|1|1|38|1|1|60|197|270|914|19|24|3|1fyls.68.1fm3m|||56
+Glut-Yuto|cuxb|58|3|4|g6|0|0|122|347|472|914|5|5|10|1fmhc.1fyqo.1ft28.1g4r4.8g.4p.1ft20.1fz34.1fg74.7m|||-139
+Rost-Sören|l70n|29|1|2|31|3|0|46|308|190|914|7|5|5|1fyso.1g4vc.1fsm8.1fs8w.1fsso|||-30
+Samt-Luis|jglk|37|1|2|5t|3|0|81|193|311|914|10|15|3|1fsq8.1ft0o.1fg6o|||98
+Ivo der Träumer|5xn4|36|1|3|67|2|0|120|300|351|913|13|21|5|5s.b4.2w.1g568.1ffxk|||8
+Onkel Bauer|em0z|24|2|4|3d|4|0|87|527|130|913|30|43|8|1ffww.7d.1g560.1fgkw.3k.ag.1fs94.1g514|||-211
+Sora Nakano|cvob|8|0|3|10|0|0|121|233|311|913|7|8|4|1fyfs.1fmvs.20.co|||18
+Kometen-Oskar|hzyh|42|1|4|5z|3|0|103|263|490|913|23|37|4|1fmug.1fgow.1fm5d.1fsso|||16
+Samt-Fabio|aivz|68|4|5|1l|5|0|108|278|250|912|7|7|4|1fyqo.1ft20.1fg9k.1fgbl|||20
+Hina die Nachteule|83gd|31|1|2|5k|1|1|36|237|320|912|14|22|4|1fgbc.1fm7k.1g53k.8g|||66
+Frieda Matsuda|2q3p|12|0|0|l|3|1|50|90|50|911|4|4|2|1fmxs.1fyp5|||129
+Lotus-Karim|i5n1|73|4|4|1c|4|0|41|215|250|911|8|7|4|1fs8g.1fyvs.1ft20.1fmgg|||63
+Papier-Horst|dsyu|12|0|2|9|0|0|110|432|50|911|6|7|7|1fg0h.1g4ko.1g535.1fmf4.1fysp.w.1fmt4|||-77
+Milan Haas|maa|10|0|2|x|0|0|89|409|200|911|4|2|6|1fyk8.1fmcw.1ft0w.1fma0.1fsw0.1fyts|||-42
+Bambus-Elif|t6r|10|0|1|h|1|1|108|242|140|910|3|2|4|1fmkg.2o.1fz6o.1fsps.cg|||22
+Kapitän Costa|8r3t|32|1|1|6y|3|0|114|297|441|910|10|12|5|1fstc.1fyww.1fm2g.1fgi0.1fst4|||-19
+Akira Jansen|j6fy|47|3|0|tm|1|0|142|511|532|910|11|11|13|1fgiw.9k.1fg4w.80.1fmcw.1g4kh.1fsyw.1fgls.1fg08.1fgi0.1fz3k|||-169
+Yuto Kessler|1j92|32|1|3|35|0|0|37|68|230|909|5|7|2|1fsa8.1fsrc|||187
+Ivo Winter|9fv|14|0|0|l|5|0|77|322|120|909|12|16|5|1fsq9.1ffxs.68.1g53k.1fs9k|||-29
+Wolken-Finn|a15c|18|2|0|1y|1|0|79|349|180|909|57|73|5|1fg88.1fz1k.1fm4o.1fymg.1fs8g|||-54
+Onkel Falk|k2mh|64|4|0|23|4|0|97|270|330|909|8|6|4|1fmkg.7c.1g4ps.1fm14|||-5
+Shin der Blender|je1k|35|2|3|30|3|0|62|476|160|908|20|25|7|1g4og.1fym0.1fynk.a0.88.1ft0o.1fz68|||-166
+Wal-Aoi|emzx|42|3|3|hh|1|1|40|243|650|908|5|5|9|1g4pc.1g568.1g540.1g569.d5.1fgq9.1fgii.dc.d5.1fgrk.1fgrl.ch.d5.ch|||-464
+Karussell|41qt|13|0|3|f|5|0|137|321|111|908|6|6|5|1fgeo.1fmio.1g4og.1fmfs.1fgig|||-35
+LordPommes|km0w|49|1|1|6l|2|1|54|86|290|907|18|27|2|1fgig.1ft1c.1fgpc|||128
+Elif Seidel|35rb|71|4|0|1n|3|1|79|216|220|907|6|5|4|1g4sw.1fg74.1fmkg.5c|||21
+Kirsch-Jakob|la5v|48|3|0|63|2|0|64|327|491|907|8|11|10|1fstc.3s.1fmkg.1fymg.1fsps.1fga8.1ft3k.8g.1fyj4.1fsd4|||-108
+Nanami Fujita|brky|21|2|2|x|3|1|82|420|120|906|36|50|6|1g4l4.1fstc.1fs94.1fse8.1g4og.1fgq8|||-144
+Makoto Mori|jp6g|13|0|4|8|4|0|131|381|81|906|9|11|6|1fz4g.1fz3k.1g536.1g568.1g4o0.1fss0|||-85
+Haruto der Glücksritter|a0tb|71|4|1|1m|0|0|37|205|100|906|8|14|4|1fmls.1g560.9c.1fgoo|||46
+Goldzahn-Jonas|fc0s|18|2|3|1r|5|0|36|464|130|906|21|25|7|1g580.1g4x4.20.ag.1fyls.7k.1fg4w|||-169
+Shin Otte|cyd5|19|2|3|z|5|0|51|494|200|906|11|21|8|1g4kw.1g4og.1g58o.20.1fyfc.1fge8.1g4nt.1fz54|||-145
+Donner-Pia|gvig|36|1|4|6n|2|1|62|238|500|906|14|21|4|1g4ps.bs.1g4z5.1fm4o|||24
+Thea die Listige|1mso|41|1|0|2y|0|1|159|564|261|906|19|21|9|1fysw.1fg94.1g548.1fg3c.1fm14.1fypc.1g554.1fsa8.1fgeo.20|||-226
+Kenji Bauer|a023|47|1|5|31|1|0|48|77|211|905|23|29|2|1fmm8.a9|||132
+Koi-Fabio|fdoq|14|0|5|y|5|0|99|341|201|905|11|11|5|1fg40.1fmog.1fsb4.1fm2p.1fm4o|||-57
+Schatten-Ben|edyp|30|1|5|29|4|0|116|314|171|905|21|23|5|9.1fyqg.1g4z4.1g57k.1fsa8|||-44
+Prinzessin Pohl|404f|11|0|0|n|3|1|150|554|61|905|14|19|9|1fsjk.4o.1g4y0.1fmuo.ag.1g4so.1fm9c.1fsig.1fg3c|||-236
+Yuto Sato|2c6u|25|1|1|2b|3|0|126|426|291|905|10|16|6|8w.1fstc.1fyu9.1fsr4.1g4rs.1fsf4|||-71
+Fliegenpilz|9vkv|9|0|1|o|0|0|37|107|90|904|5|8|3|1g4o8.21.4p|||139
+Ella Jung|kgn9|30|1|5|5d|2|1|137|339|171|904|14|20|5|1g53c.1fyt4.1s.1fsfk.1fg60|||-37
+Daichi Ritter|67y8|9|0|5|i|1|0|53|239|90|904|3|3|4|1fmf4.1fgns.1fm5s.4o|||74
+Sternschnuppe|3e9r|36|1|2|59|0|1|36|215|180|904|15|16|4|1fygg.1fm74.1fgiw.1g4sw|||39
+Pixel-Tim|ixvf|65|4|4|1q|5|0|68|316|180|904|4|5|5|1fssg.d5.88.1fsk8.1fmkg|||-23
+Frost-Theo|6s13|33|5|4|gk|5|0|87|347|591|904|6|7|10|1fm4o.1fyyw.8h.1k.1fst4.1fgs1.1fgrs.1fg62.d4.1fgs1.1fgrl.cx.d5.1fgih|||-531
+Horst Dietz|7wqn|33|5|1|x6|0|0|35|245|531|904|4|3|9|1fsd4.1fymg.1fypc.1fszs.1fmj4.1g4og.1fyq0.1fgns.1fyu8.1fgkh|||-57
+Jakob Suzuki|d25w|12|0|1|y|5|0|36|273|250|903|8|10|4|1g5a0.1fypd.1fz1s.1g4kx|||-40
+Matteo Jansen|3gaj|39|1|4|69|2|0|35|226|190|902|11|11|4|1g4xc.1fg7k.1g4kw.1fsd4|||8
+Sake-Elif|88f9|9|0|2|x|5|1|101|271|360|902|6|5|4|1g4vs.1fsns.1fgew.1g528|||11
+Kaori die Flinke|g0ny|9|0|1|n|3|1|148|426|51|901|10|12|6|1fgk0.1fm2o.4p.1fmvs.b4.1fgc0|||-94
+Jonas Busch|g5yk|20|1|4|89|0|0|38|39|310|901|6|9|2|bs.1fgr4|||140
+Moos-Finn|38g|11|0|1|f|3|0|46|226|40|901|6|6|4|1fmdk.1fsy0.1fg28.1g4oo|||-18
+Glut-Karim|9uc|12|0|4|8|3|0|107|278|170|900|5|4|4|1fsdl.w.1fm40.1fstc|||22
+Kenji Graf|azlz|10|0|3|i|3|0|36|285|310|900|4|4|5|7c.1fmgg.1fm5l.1fz61.68|||4
+Professor Franke|51hy|31|1|5|69|0|0|46|66|230|900|14|20|2|1g51s.1fszs.1ffy9|||134
+Bambus-Sakura|9r7j|36|2|3|2r|3|1|107|513|160|900|24|35|8|1fsw0.1fmb4.5c.1fsts.1fgew.4w.1fs8g.1fgew|||-167
+Tilda Suzuki|is7r|13|0|1|12|3|1|110|446|331|899|12|18|7|a0.1fyh5.1fmfk.4o.1fmnl.1fm5c.1fmvk|||-108
+Jonas der Fuchs|dnwq|37|2|3|3n|3|0|35|404|270|899|105|145|6|9c.1fsjs.1fg88.1ft2w.1g4pc.20.1ffy1|||-170
+Neon-Anton|5waf|39|1|0|nm|2|0|148|364|201|899|11|16|5|1g4uw.1ffw8.1fgew.7k.21|||-60
+Tante Winter|f8pp|20|1|0|5o|3|1|121|248|181|899|4|5|4|1fyxk.48.8g.1g534|||31
+Moos-Karim|dkgc|9|0|2|l|4|0|127|236|350|899|8|9|4|1fm9c.3s.1fmqg.1fsk8|||47
+Ida Demir|4t4q|65|4|4|6d|5|1|143|492|161|899|6|8|8|1g4pc.1fmi0.1fgls.1fsjk.1fgig.4o.1fyfd.1g528|||-176
+Nachtbus33|1k6x|8|0|1|h|5|0|36|236|190|898|4|5|4|1ffy8.1fyfs.1fsug.1fmnk|||37
+Regen-Chiyo|kyof|9|0|4|e|3|1|159|387|51|898|5|5|6|ag.1fyiw.1fmjs.1fyo0.1g4yw.1fmbt|||-87
+Kranich-Yuto|bko3|13|0|2|c|4|0|40|257|110|898|5|5|4|4o.1fsb4.1g4uo.1fz4g|||38
+Kranich-Kenji|1b7x|12|0|1|x|5|0|142|383|181|897|5|6|6|1fgdk.1g4k0.1fswo.1s.1fyfs.1fmcw|||-56
+Prinzessin Arnold|rp8|10|0|1|m|0|1|148|296|351|897|5|2|5|4o.1fgdk.48.1g4k0.1fz1s|||-61
+Luchs-Rosa|98va|30|3|2|o7|4|1|43|47|481|897|9|13|7|1fmg0.a8.1fz0o.9l.1g4ps.b5.cx.cq.1fgr4.1fgs0.cx.1fgs0.d5.d4|||-362
+Meisterin Franke|9rgv|65|4|4|58|5|1|41|97|100|896|12|17|2|1fsjs.1fyh4|||115
+Kometen-Greta|eeta|34|2|0|38|4|1|47|284|310|896|94|136|5|1fz0o.1fym0.1fg0o.1fyqg.8g|||-52
+Sota der Fuchs|hm1t|12|0|3|h|0|0|117|222|70|894|7|10|4|1fg68.1ffzs.1ffxk.1s|||9
+Ren Yamada|6nc5|13|0|3|n|3|0|143|437|280|894|8|9|7|4o.1fgfs.1g4t4.1g540.8.1fmk8.1g568.1fgjd|||-160
+Luchs-Ravi|9gw9|12|0|2|c|2|0|64|103|60|894|4|4|2|1fg8g.1fywg|||132
+Moos-Kurt|fxdp|24|1|0|3p|3|0|65|193|180|894|9|13|3|5d.1fsq0.68|||48
+Glut-Edda|20fx|21|1|1|2z|2|1|152|340|181|894|25|36|5|8w.1g4mo.4w.1g4s8.1fynk|||-27
+Theo der Träumer|ctzy|27|1|2|3g|5|0|64|246|400|894|10|12|4|1fywg.8g.1fstc.1g4sx|||1
+Nora Mori|2giw|23|2|2|14|3|1|107|640|150|894|54|96|10|1fydk.1fs8w.1g568.1g4o8.1fslc.1fm34.1fmog.1fz0g|||-221
+Gräfin Adler|5iub|63|4|0|j|5|1|42|220|100|894|12|16|4|1fslc.1ffwx.1fg3c.1fyp4|||26
+Klingen-Tim|e82|35|5|4|35p|2|0|117|407|432|893|7|16|11|20.8w.1fgi8.7k.1fsa2.1fml5.1g528.1fms8.1fgd5.1fz5c.1fyeg.1fgrt.1fgs0.1fgs0|anzug||-367
+Blitz-Mei|2kz6|45|3|0|83|2|1|118|464|582|893|5|6|12|1fz1k.1fs9c.1fg8h.1fsjk.1fyp4.1fz14.1fyvc.1fyqo.1s.1fshk.1fg94.1fg0p|||-233
+Meister Bauer|ktdm|30|1|1|5p|0|0|98|341|161|893|10|12|5|1fslc.a9.1fszs.1g4nt.1fync.1t|||-71
+Jakob der Turm|3fgu|32|2|1|3d|2|0|55|473|400|893|18|29|7|1fmw0.1ffxs.1fsq0.a0.1fg9l.1g4qp.1fslk|||-159
+Doktor Hein|5tvz|27|1|1|3x|4|0|66|110|210|892|12|16|3|1fse9.1fymo.1fgn4|||101
+Yui die Spielerin|lb69|40|1|2|6h|1|1|82|333|340|892|7|11|5|1fsgg.1g4og.1fgop.1fyft.1fsyw|||-18
+Aoi Yamada|77fc|50|1|4|5u|0|1|40|144|180|892|11|15|3|1fmjk.4p.1fmds|||68
+Aoi Horn|471k|11|0|2|z|1|1|123|376|300|891|7|7|6|1fsaw.1g4kw.1g548.1fgig.1fmvk.1fz3k|||-101
+Fliegenpilz92|fbji|47|5|5|iy|2|1|39|191|471|891|2|3|8|1fg08.1fsk8.1g4uw.1fyxl.1fyfs.1g4pc.1fynk.1g57c|||41
+Rolf der Sammlerkönig|b8v7|44|5|2|nb|2|0|148|419|383|890|5|4|11|1fyxk.7f.1fg4g.1fm40.1fm9c.1g51s.1fsvs.1fmg1.1fgow.7l|jog||-155
+Kaori Marx|cwp6|74|4|2|2k|4|1|38|57|200|890|9|15|2|b4.1fsm8|||141
+Carla Hein|swh|10|0|4|q|1|1|44|99|110|890|3|2|2|1fsd4.1s|||132
+Jule die Unbeugsame|vcv|33|3|5|q4|4|1|76|192|571|890|3|3|8|1fmk8.1fs94.1fsag.1fsr4.1g4xc.1k.1fma8.1g4pc|||-41
+Malik der Sammlerkönig|d8y8|8|0|0|r|5|0|50|70|150|890|5|4|2|1fmkg.1g4qg|||109
+Zucker-Henry|5mjd|38|1|4|45|4|0|52|167|360|890|10|20|3|1ffxs.1fysw.7k|||91
+Koboldking|1cmb|22|1|0|3g|0|0|153|458|461|889|13|20|7|1fsq8.1fg28.1fgew.1fsaw.1fsps.1fynk.1fshk|||-169
+Emi die Träumerin|8w4j|13|0|0|n|5|1|111|243|60|889|5|3|4|1fgg0.1fg28.1fsq0.1fyso.1fgmg|||-23
+Hiroshi der Sture|j7wo|38|1|3|1j|2|0|40|226|180|889|18|27|4|1g54o.1fmjc.1fsdl.1g569.1fgr4|||-69
+Clara Köhler|awra|12|0|1|t|0|1|47|146|60|889|3|2|3|1fsyg.9c.1ft1s|||85
+Kaan der Letzte|hvj4|11|0|3|o|3|0|35|262|60|889|6|8|4|1fgkw.1fmnk.1fmkh.1fywg|||3
+Kometen-Sören|5z5u|32|2|4|2f|5|0|35|353|120|889|44|75|5|1fg7l.1fg3c.1fyeo.1fs9k.1fm3k|||-81
+Luchs-Bodo|9c3h|45|3|4|bg|4|0|54|119|511|889|8|15|8|1fyfs.1fyfs.1fywg.1fmg8.a0.1g4pc.1ft1s.1fg9k.80|||30
+Theo Hoshino|f8i2|12|0|0|u|1|0|159|305|211|889|5|5|5|ag.1ffw8.1fyp5.1fsa0.1g534|||-51
+Luis Ziegler|dlyc|12|0|1|j|2|0|47|219|90|889|5|4|4|3k.1fma0.b4.1fm54|||-33
+Gisela Silva|j7sj|20|1|5|1q|1|1|118|294|171|888|13|20|5|1g52g.1fgfs.1fg0o.1fm14.1g4yw|||-86
+Baron Inoue|bkhi|67|4|0|2g|5|0|81|164|280|888|8|10|3|1fmo9.1fmlc.1fsjk.1fgkh|||37
+Glut-Nora|ctvv|14|0|5|b|3|1|105|199|40|887|13|19|3|1g4mo.1g4kw.1g4pc|||23
+Edda Shimizu|8sp8|42|1|4|2s|4|1|158|302|161|887|11|14|5|1fm9s.1fmu0.1fgdt.7k.1fym8|||-64
+Glocken-Yui|l5ja|13|0|3|q|2|1|128|334|251|886|4|6|5|8o.1k.1fm5c.1fsns.1g4kw|||-37
+Moritz der Wanderer|2ur1|9|0|0|o|5|0|36|263|80|886|6|8|4|1g4kw.1g4kw.1fykw.1g4q8|||-7
+Theo Demir|ei7d|8|0|5|b|5|0|127|282|81|886|2|2|4|1fm14.4o.7k.1g57c|||54
+Lotus-Shin|y3a|33|1|0|3u|0|0|47|78|210|885|18|16|2|1fg40.1fyq0|||74
+Horst Peters|heom|73|4|3|1l|5|0|37|278|240|885|9|12|4|1fgco.1g56g.1fmdl.1fyt4|||-41
+Blitz-Renate|j0t6|9|0|4|p|1|1|147|458|41|885|2|3|7|1g4m0.1fsa0.4w.1g588.1g4uo.9k.1fg00|||-99
+Glocken-Kenji|dox3|43|1|5|25|4|0|97|265|161|885|13|20|4|1fz14.1fyf5.1fsxc.1fg8g|||-3
+Ingrid die Dornige|8j1g|27|1|0|58|2|1|35|157|170|884|7|10|3|1fgjs.1g56g.1fsr4|||60
+Wolken-Bodo|c4fh|13|0|5|j|1|0|85|366|50|884|6|10|6|1fgkg.1fgoo.1fsa0.1fg4g.1fmg1.1fss0|||-109
+Levi der Glücksritter|d39d|36|2|1|1z|0|0|54|339|230|883|31|52|5|9k.1fgd4.1fmm8.1fyww.1g4tc|||-66
+Walter Otte|f9t3|19|1|0|5s|2|0|140|327|201|883|16|30|5|1fyq8.1s.8w.1g4qg.8h|||-26
+Sake-Thea|3o22|29|1|2|5b|2|1|45|80|160|883|15|26|2|1fm9s.1fyo8|||125
+Kaori die Furchtlose|kte3|8|0|5|d|4|1|104|347|40|883|3|5|5|1ffzs.1fgeg.1g4nk.1ft0w.1fm2o|||-21
+Baron Peters|5w2s|36|1|2|4f|4|0|130|306|411|883|14|22|5|ag.1g4yw.1fszt.1fmx4.1ffvc|||-87
+Sensei Marx|h08v|68|4|1|19|4|0|74|229|100|882|11|21|4|1fgdd.1g4sw.1g54o.1fsoh|||24
+Zucker-Thea|augh|9|0|1|o|1|1|35|107|40|882|3|2|3|1ffxs.1g4y0.1fg7k|||84
+Lotus-Mila|jf49|67|4|5|1h|0|1|67|345|290|882|8|11|5|1s.1g4lk.1fgoo.1ft1s.1fmk8.1fgmg|||-83
+Kurt Horn|hov2|27|1|2|2p|4|0|41|111|190|881|9|13|3|1fg9k.3s.1fg0w|||95
+Falken-Sören|66dh|18|2|4|2m|4|0|91|399|130|881|62|123|6|1fm4o.1g4qh.1g4s8.1fg08.1g514.68|||-104
+Samt-Lina|azp8|35|1|1|pn|1|1|48|187|500|881|16|21|3|1fz0g.1fgeg.7l.1fgaw|||20
+Karpfen-Diego|43b7|51|1|1|6c|3|0|116|321|461|880|16|29|5|1fyqo.1fyqg.1fshk.3k.1g574|||-87
+Rätsel-Hina|e1tn|47|5|1|ov|4|1|128|289|562|880|7|11|9|9c.1fsl4.1fsu8.40.1g4k0.1fmnk.1fyk0.1fmm8.48.1fgrs.1fgs0.1fgrl.1fgs1.d6|street||-423
+Pixel-Ella|ai9|28|1|5|b7|5|1|36|127|170|880|8|12|3|1fg94.1fyeg.48|||40
+Lotte die Rechnerin|avbk|35|2|1|27|1|1|79|438|130|880|54|97|7|1fsog.1g4kg.ag.1fm14.1fg95.1g4kg.1ffvk|||-115
+KnickInDerKarte|fl2d|9|0|1|i|3|1|36|87|50|879|3|6|2|1g554.1g4tc|||153
+Tilda Sato|h1yf|10|0|5|o|3|1|35|109|50|879|3|3|3|7c.1fyls.1fsvs|||102
+Karim Adler|5k9a|19|2|4|3z|5|0|98|612|460|879|75|108|10|5c.1fm2o.1ffy8.7c.1fgag.3s.1g568.1g500.8i.1fyfs|||-341
+Mei die Flinke|5wxl|70|4|2|o|3|1|86|287|110|878|3|7|4|1fm8o.w.1fgag.1ffy8|||3
+Tim Ernst|7uft|35|1|1|58|4|0|56|349|180|878|25|34|5|1fgls.1g514.1fmio.1fsns.1fync.80|||-99
+Donner-Fabio|g9gy|41|1|1|4u|0|0|93|410|241|878|11|18|6|1g4mq.1fsjc.1fyvs.1ft1c.1fmhc.1g57c|||-96
+Tante Kimura|bbll|65|4|0|1r|1|1|126|350|381|877|12|24|5|1fypc.1fg15.1fmwg.68.1fgdk|||-80
+Akira der Blender|c8xq|8|0|3|o|0|0|85|391|310|877|6|10|6|1fgd4.1fmxk.1fg9k.1fmlk.1ft28.1fmio|||-178
+Helga die Letzte|evv9|21|1|4|8l|3|1|87|249|491|876|29|48|4|1fg9k.8o.1fse8.1g4ns|||-6
+Gisela die Hüterin|1e5b|12|0|2|o|4|1|125|267|170|876|6|8|4|1fszs.1fmf4.1fsjs.1fg4w.1fg14|||-41
+Kenji der Schweiger|degf|11|0|0|f|4|0|35|96|220|876|7|9|2|1fyew.5c|||71
+Kaori Shimizu|1tir|9|0|2|q|4|1|73|237|50|876|5|11|4|1fgjd.1fgeg.1fmcw.1ffy8|||42
+Arda der Schweiger|itjw|13|0|1|k|5|0|78|268|110|876|5|5|4|1fysw.1fyew.1fz0g.1fyqg|||-20
+Herbstlaub|d8wm|12|0|2|q|3|0|159|511|191|875|6|8|8|1g51c.3k.1fyvk.1fsa8.48.1fsvk.1g4p4.b4|||-195
+Hanna die Hüterin|d30k|13|0|5|8|0|1|147|440|151|874|3|9|7|1g4ps.1fg88.1fyfs.9.1fgns.1fmi0.1fmfs|||-68
+Leyla Costa|6wc|12|0|2|x|0|1|104|198|200|874|4|8|3|1fg74.1fz14.1fsxc|||64
+Zucker-Shin|la9s|14|0|3|d|4|0|137|406|201|874|4|6|6|1fm3k.1fgjk.1g4ps.1fsiw.1fg74.8p|||-71
+Drachenzungen-Thea|6cl5|45|1|5|6m|2|1|141|287|481|874|24|38|4|1fml4.1l.1g4oo.20|||-72
+Anton der Eiserne|brid|35|1|4|6i|3|0|91|299|361|874|13|24|5|1fypk.1fgo0.ag.1g53d.1g59k|||-109
+Lotus-Ida|fz98|12|0|3|a|4|1|101|363|110|873|7|9|5|1fgft.7k.1fz1s.8g.1fs7c|||-92
+Chrom-Frieda|kv0|9|0|2|10|1|1|138|336|181|873|5|5|5|1ffuw.1fsig.ag.a0.1g4nk|||-67
+Arda der Bluffer|1l00|52|3|0|a8|4|0|67|277|601|873|9|17|9|1fyso.1g4ps.1fm74.1fsjt.1fsih.1fmvk.1fz0o.1fsdk|||-68
+Lady Wolff|sou|26|2|1|1g|2|1|51|537|130|873|32|61|9|1fshs.ag.1fs8w.1fym8.1fyvs.1g4vk.1fsaw.1g4vk.1fsrd|||-247
+Chrom-Ella|9eae|10|0|0|w|2|1|66|244|170|872|5|8|4|1fg4w.4o.1fmui.1g4k0|||-5
+Sakura die Rechnerin|kefw|30|1|5|25|1|1|52|300|200|872|9|17|5|1fgi0.b4.1g4sg.1ffy8.1g4ns|||-39
+Fabio der Bluffer|j347|10|0|0|l|3|0|101|319|101|872|5|5|5|1fmvk.1fsy0.1fg74.1fmdk.20|||-98
+Paul Ritter|gvp2|67|4|1|1n|0|0|52|121|180|872|5|6|3|1g4nk.4o.7k|||68
+Nele Ishida|9uwj|26|1|1|25|5|1|78|134|181|872|13|20|3|1ffzs.1g4uw.1fmdt|||18
+Diego der Sammlerkönig|1fug|40|1|0|3x|0|0|103|208|271|871|8|19|3|1g540.1fgfc.1fm9c|||50
+Kirsch-Edda|hzpn|9|0|2|k|3|1|119|345|281|871|7|11|5|1g4x4.1fmgg.1g4y0.1g4kw.1fslc|||-76
+Klingen-Lotte|g8jy|12|0|1|t|5|1|113|436|51|871|2|3|7|4o.1ft0g.2o.1g540.1g4o8.1fsaw.1g4og.1fgfs|||-100
+Baron Sander|4snr|69|4|4|1v|2|0|80|284|260|870|7|9|4|1fglc.1g4mw.1fsa9.1fym0|||-38
+Lina Falk|add8|11|0|4|s|3|1|38|76|100|870|3|3|2|1g4zc.1fyt4|||107
+Sternen-Milan|aib2|29|1|4|7r|3|0|38|238|410|870|18|23|4|1fg6o.1g4zl.1fm9s.1fm34|||-19
+Akira Seidel|hbm9|9|0|1|q|0|0|50|178|60|870|4|5|3|1g4vc.1fmjc.1g4so|||11
+Tiger-Walter|lcn9|45|1|4|7b|4|0|54|81|470|869|6|10|2|1fz14.1fmwh|||68
+Arda der Ruhelose|7hgg|10|0|1|o|3|0|86|182|330|869|5|7|3|1ffxs.1fsl4.1fsjs|||27
+Uschi Voss|gv4n|13|0|4|o|1|1|141|312|101|869|4|5|5|1fsdk.1fsgg.8g.1fmnk.1g568|||-55
+Regen-Luis|6tpy|28|3|5|ij|3|0|48|57|501|869|5|9|7|1fyts.1fmf4.5s.1ft0o.1fsgo.1fykw.1fmhc|||19
+Schwester Yilmaz|2zmm|25|1|2|3l|0|1|36|208|370|869|10|19|4|1fs8w.1fz3k.1g4y0.1fyfl|||-7
+Mondschein-Edda|fo6|46|5|3|vt|0|1|113|308|631|869|7|9|10|1fyp4.1g4ps.1fyu8.1fyo0.1fsl4.1fgnc.1fmi8.bc.1fgrl.1fgr5.1fgqa.d4.1fgrl.d4|leder||-503
+Schatten-Nanami|86c0|8|0|0|r|3|1|37|53|160|869|6|8|2|1fmjk.1fmg0|||98
+Samt-Sakura|k7ni|9|0|3|k|2|1|66|209|240|869|4|6|4|1fyi0.1ft0o.1fma0.1fgco|||-6
+Yusuf der Ruhelose|j42h|23|1|2|8c|1|0|72|130|310|868|13|20|3|1fgfc.1fsug.1fsq8|||26
+Anton der Fuchs|59kf|26|1|5|7m|4|0|127|345|461|868|26|54|5|1fgk0.1fslk.1fysp.1fz1k.1fyls|||-73
+Walter der Letzte|377o|44|1|1|44|2|0|43|315|380|867|7|12|5|1ffw8.1fg08.1fyew.1fyt4.1fgkw|||-56
+Makoto der Nachtfalke|ilij|31|2|5|34|0|0|65|382|150|866|46|87|6|1fm2g.1fyvs.1ft1s.1fsxc.1fsgg.1ft1c|||-99
+Sternen-Paul|bkzx|17|2|2|5n|5|0|88|449|370|866|58|107|7|80.1fsw0.1fsjt.1fgrc.1fsog.1fgig.1ft1s|||-222
+Romy Voss|k1q1|20|1|5|71|1|1|38|186|320|866|7|11|3|80.1fm4w.1fgdl|||36
+Graf Conrad|gwy9|37|2|5|2g|5|0|43|377|120|866|26|57|6|1fgkw.7c.8g.1fgds.1fm7k.1g4p4|||-92
+Kometen-Svea|45qn|12|0|1|u|3|1|67|174|270|866|5|10|3|7k.1fmew.1fg01|||60
+Samt-Walter|hk2b|48|1|4|8l|4|0|39|264|420|866|3|6|4|1fyvs.1fgjc.1fstc.b4|||11
+Malik Shimizu|br91|13|0|3|8|2|0|139|322|81|865|3|2|5|1fsq8.1g554.1fmu8.1g528.1g4qg|||-106
+Sora der Unbeugsame|3jyc|30|5|4|f4|3|0|132|460|382|865|3|6|12|1ft40.1fmg0.2p.1fmdc.1fz4g.1fse9.1g4sg.1fyjc.1fm9s.1fz1k.1fmi1.1fg08|||-237
+Drachenei|z7i|30|1|5|32|1|1|111|363|261|865|8|21|5|1fyqg.1fgjc.4w.1fyt5.1fz20.1fg34|||-61
+Lady Rau|dx91|70|4|2|o|3|1|68|177|130|865|13|21|3|1fg0o.1fmk0.1g4ps|||-2
+Nanami Costa|7yjn|12|0|5|r|3|1|100|259|100|865|5|13|4|1fsa0.1fgi0.1fmuo.1fs7k|||-10
+Emi die Wölfin|kfux|44|1|1|5w|1|1|110|238|161|864|14|22|4|ag.1fgmw.1fmhc.1fyt4|||-33
+Gräfin Ritter|5ql0|37|3|3|ld|0|1|37|126|441|863|4|10|8|1fmvk.1fyp4.1g4p4.7k.1fsnk.1fyeo.1fz5c.1fgd4|||24
+Donner-Oskar|ke6c|13|0|1|v|1|0|145|417|161|863|10|16|6|1fgiw.5s.1ffux.1fs9d.1fm5c.7d|||-112
+Ben Böhm|5hrv|11|0|4|t|4|0|78|236|70|863|6|12|4|1fz5c.1fz6o.1fs7c.68|||-32
+Schwester Kessler|cud|11|0|3|w|1|1|35|86|250|863|6|14|2|cg.9c|||61
+Zucker-Ella|15mo|8|0|2|h|5|1|60|333|180|863|2|4|5|1fs94.1fshn.48.1fz0o.1fg74|||-112
+Rolf Engel|fpt0|10|0|3|p|1|0|142|347|61|862|2|3|5|b4.4o.1fm4p.1fymg.1ffvc.1ffy0|||-69
+Svea die Wölfin|hrvz|11|0|3|d|5|1|51|199|100|862|4|4|3|1fg0w.1fg28.1g4ps|||-15
+Jule Berger|b5ks|9|0|4|f|5|1|125|326|41|862|5|10|5|1g4uo.1fmjc.1fsns.1fsog.1g4pc|||-100
+Takumi der Sture|aeq1|43|1|0|3s|2|0|80|159|161|861|10|12|3|1fgow.1fsdd.1fsgh|||15
+Milan der Schweiger|7dmp|11|0|0|d|5|0|41|265|50|861|3|2|4|1fmuo.1fz3l.1fsih.1g528|||-57
+Schatten-Kaan|7pm1|11|0|1|16|1|0|64|266|280|861|4|6|4|1fz2p.1g528.1fyq8.1fgjk|||-12
+Tilda die Eiskönigin|eehs|11|0|0|18|2|1|35|285|300|861|4|6|5|1fyyw.1fm5k.1fyls.1fg94.1fszs|||-79
+Mondkeks44|8tw7|8|0|0|r|2|0|89|244|50|861|6|13|4|1fm8o.1fsp4.1fsxc.1fmnk.1fggo|||-20
+Schatten-Frieda|7m8p|41|1|5|77|1|1|66|267|320|861|9|19|4|a0.2w.1fmio.1fshk|||-34
+Emil Wendt|cpgb|48|1|2|41|2|0|40|246|170|861|10|27|4|1fm9c.1fm7k.1g4ps.7k|||5
+Chrom-Helga|kltw|10|0|3|m|2|1|50|199|210|860|5|11|3|1fyxk.1fmcw.7c|||26
+Meisterin Inoue|5ttw|64|4|0|1f|5|1|116|282|110|860|6|9|4|1fg7k.1fmfs.1fyfk.68|||-58
+Diego Horn|cld5|25|1|1|6m|5|0|55|235|281|860|18|40|4|1fsmo.cg.1g4mo.1fm4o|||-44
+Renate die Dornige|kgp6|9|0|5|u|1|1|111|448|340|859|4|4|7|1s.1fydk.1fygg.1fslc.1g4k0.1fyvl.1g4sg|||-178
+Prinzessin Conrad|bnti|11|0|0|h|5|1|61|113|80|859|8|13|3|1g540.1fgds.1fs7c|||53
+Kirsch-Frieda|48je|11|0|4|g|0|1|149|275|151|858|2|3|4|a0.1fyei.bs.1g54p|||-36
+Nebel-Ole|6gig|44|5|5|su|0|0|86|211|551|858|3|7|8|1fgco.1fmog.1ffy9.1g4o1.1fyso.a0.1fylt.1fgag|||-39
+Goldzahn-Kenji|6ifk|12|0|4|u|0|0|123|270|61|858|3|5|4|1fsig.1fsgo.1fz1s.1fsa0|||-54
+Selin Matsuda|7ms0|10|0|5|v|3|1|54|246|250|857|5|5|4|1fg7k.1fg28.1fmbk.b4|||-70
+Takumi der Eiserne|5z6b|8|0|3|m|0|0|152|473|91|857|3|10|7|bc.1g4ps.1fz0w.1g4m0.80.1g548.1g4k0|||-86
+Kaori die Klinge|47zo|31|1|0|5z|4|1|136|257|171|857|17|24|4|1fg0o.1fywg.1fmdk.1fmbk|||-53
+Sake-Emi|cgwi|46|1|5|3y|5|1|87|281|341|856|12|25|4|1fz4w.1fmio.3k.1fgbk.1fggo|||-42
+Runen-Hana|j9vo|18|1|0|61|0|1|78|184|181|856|12|26|3|1g540.1fsts.1fz80|||-22
+Karim der Bluffer|jhkv|20|1|1|7q|4|0|99|370|361|856|15|31|6|1fmjk.1fmug.1fmeg.1fgcp.1fyfc.3k|||-124
+Doktorin Hoshino|2vbw|22|2|0|3b|4|1|160|679|371|854|16|34|11|9c.1fmm8.1fgns.1g4kw.1g535.1g4vk.3k.b4.1fsvt.1fsjk.7k|||-386
+Bruder Jung|17bb|61|4|1|1x|2|0|72|248|190|854|5|10|4|1g4zd.1g51c.1g57c.5c|||-28
+Tusche-Pia|27aa|12|0|5|w|2|1|106|260|290|853|5|11|4|1fsgg.1ffvc.1fge8.8w|||14
+Sota der Turm|6t1o|9|0|5|h|3|0|52|188|280|853|4|11|3|1fgo0.1fz74.1fmk8|||-18
+Tim Sakai|cxwq|29|1|0|5i|1|0|100|209|411|852|7|17|4|1fym8.1fyex.1fz4g.1fsso|||8
+Rosa die Unbeugsame|3xi3|13|0|4|8|1|1|109|314|40|852|5|11|5|1fz4w.1fg41.1fmk0.1fsdc.1fsu8|||-54
+Oskar Demir|geq|9|0|4|a|0|0|108|250|111|852|7|14|4|1g4ko.1fgag.1ffvc.1ffxs|||-38
+Koi-Ivo|3jxu|12|0|5|b|0|0|47|247|320|851|3|6|4|1fmqo.1fyts.1fmu8.4o|||-24
+Sora Lindner|ir3b|13|0|4|w|5|0|114|384|161|851|2|4|6|1fsb4.1fyqo.1g4so.1fym8.1fyk0.1fsns|||-113
+Gummibärin|4yos|30|2|4|3r|2|0|44|366|380|851|67|127|6|1g4zk.1fgi0.1fz5k.1fyxm.1fz3c.1fsvc|||-107
+Baron Böhm|h1sm|40|1|3|38|5|0|36|165|310|851|8|18|3|1fmb4.1g4ko.1fgds|||46
+Tante Silva|gmcb|70|4|0|k|3|1|139|437|131|851|11|22|7|1fmw9.1fmdc.1fgow.1fgo0.1fsq9.b4.1g4xc|||-235
+Karpfen-Kaori|ciqh|21|1|2|3s|5|1|135|312|281|850|8|15|5|1s.1fmjl.1fsag.1fmvs.1fsvs|||-84
+Koboldking61|fu6x|28|1|4|7d|1|0|94|222|401|849|13|27|4|1fgig.1fsa8.1g4sg.1ffxu|||-44
+Taschenlampe23|d2kj|12|0|2|f|2|0|38|247|50|849|4|7|4|1fsk0.1fsa8.8.1fmug|||-15
+Moritz der Sture|8qi4|12|0|5|a|4|0|82|260|50|849|4|5|4|co.8g.1fssw.7k|||-87
+KnickInDerKarte59|h1mf|9|0|3|a|2|1|59|171|140|848|2|4|3|1g4ps.1g4xd.1fg0w|||47
+Mei Sommer|l8ku|20|1|0|5p|1|1|149|274|371|848|3|8|4|b4.1fz3k.1fsjt.1fsq8.1fgs0|||-93
+Meister Vogel|bjvt|34|1|1|7y|1|0|78|287|371|848|23|42|5|1fsig.1ffvs.1g4y8.7c.1g56w|||-84
+Moos-Hana|e3yz|8|0|2|k|0|1|53|285|50|848|4|11|5|1g4sg.1fm88.4o.1fyj4.9c|||-47
+Papier-Luis|jbrs|10|0|0|9|1|0|83|330|80|848|6|16|5|8p.1fynk.20.1fsvs.1fsso|||-74
+Lina Hein|csev|10|0|2|c|3|1|150|431|141|848|4|14|6|1g4ns.1fgjk.7k.1fgjs.1fmkg.1ffy0|||-81
+Graf Engel|g9zv|44|1|1|5y|4|0|55|318|400|848|10|21|5|88.1g4ps.1fymg.1fz0g.ag|||-71
+Selin die Leise|i8g7|11|0|4|h|1|1|40|239|110|847|2|4|4|7c.1fma4.1g4so.1fsio|||-42
+Yuna Demir|k6p0|42|1|3|4e|2|1|57|268|351|846|10|15|4|1fg69.1g4rt.1fmnk.1fmo1|||-70
+Helga Petrov|dnl7|13|0|0|n|4|1|84|355|150|845|3|3|5|1fgeg.5c.1fz60.1fmw0.1fsd4|||-199
+Prinzessin Ernst|2fst|17|1|1|7r|0|1|36|105|320|845|12|27|3|1fm5t.1fyso.1fm2o|||65
+Tempel-Ivo|2pm|12|0|5|a|3|0|43|216|320|845|5|7|4|1fym8.1fmbt.1fyh4.1fm9c|||-23
+Schwester Conrad|k8n2|71|4|0|2c|5|1|96|185|250|844|6|12|3|1fg0o.1fsqg.1fmdk|||17
+Runen-Akari|fcbr|32|1|1|62|0|1|49|200|380|844|4|11|3|8g.1g514.1fz60|||7
+Runen-Tilda|h9bp|32|1|1|4n|4|1|39|156|430|843|6|12|3|1fmm9.1g4v4.1fma0|||31
+Walter der Kartenhai|6pg5|13|0|0|e|4|0|60|113|270|842|2|2|3|40.1fz6w.b4|||13
+Ben Marx|3yux|38|1|4|53|2|0|37|96|440|842|16|30|2|1fg7k.1fmvs|||58
+Tante Demir|93iw|21|1|2|5t|5|1|79|168|411|842|12|22|3|1fstc.1fmkg.1fz14|||7
+Takumi der Unbeugsame|il1f|34|1|2|4j|3|0|35|175|400|842|13|25|3|1g4r4.1g4z4.1g4sw|||-9
+Thea die Schlaflose|gpnh|11|0|3|14|1|1|130|358|341|841|2|4|5|1fmu8.1fgoo.1fmvk.20.5d|||-125
+Luchs-Aylin|j1ho|11|0|1|f|3|1|38|189|70|841|5|8|3|1fmfk.x.1fync|||9
+Sora der Sammlerkönig|emgh|45|1|5|fn|1|0|75|214|231|841|14|30|4|1fz40.1g540.1g4ps.1fz14|||-10
+Tempel-Kaito|5rbz|9|0|1|8|3|0|113|439|50|841|4|8|7|1fgft.1fgdc.1g58x.1ft1s.1fmw8.1fgfk.1fg68|||-239
+Tiger-Frieda|chkl|35|1|0|4d|2|1|38|197|170|840|5|7|3|1fg68.1fs9l.a0|||-32
+Regen-Arda|1pvh|34|1|3|59|3|0|101|181|191|840|12|25|3|1fge8.1fm14.1fmk2|||-7
+Ida die Rechnerin|e9wm|9|0|2|g|5|1|101|380|130|840|4|7|6|1fyh4.8w.1fmw0.1fm5l.1g554.2o|||-153
+Ritter Kessler|gq0v|11|0|5|q|0|0|131|329|101|839|2|6|5|1fsts.2w.1g53c.1fmj4.1g4so|||-58
+Graf Ishida|8cz|20|1|3|56|3|0|104|188|161|839|9|16|3|1fyi0.68.1g541|||-29
+Tusche-Bernd|5zaj|11|0|4|p|0|0|66|203|160|839|2|7|3|1fge8.1fg6o.x|||69
+Bernd der Kartenhai|dwvn|8|0|1|t|1|0|47|274|80|838|2|6|4|1fsio.1fml4.1fm54.1fgk0|||-39
+Leyla Otte|j16p|69|4|1|10|1|1|118|248|110|838|2|7|4|1fyo0.1fsm8.1g4og.1g4nt|||-13
+DieNummerEins|ffu0|12|0|3|s|5|0|51|269|270|838|9|18|4|1g4l4.1fsug.1fmlc.1g54o|||-54
+Drachenzungen-Haruto|5p0i|72|4|3|1g|5|0|65|315|180|838|11|22|5|1g528.7k.1fywg.1g554.1fm2g|||-92
+PackRatte|ghs9|11|0|1|g|2|1|50|66|170|837|3|12|2|1g4up.9d|||113
+Donner-Bernd|geqg|9|0|0|c|3|0|135|259|71|837|2|5|4|1fg8g.1fgj4.1fszs.1g4yx|||-35
+Kaan der Ruhelose|82eo|22|2|3|12|2|0|123|437|121|837|14|26|7|1fz60.1fml4.1ffxk.1fgls.b5.1fgep.7k|||-227
+Greta Fuchs|bl0y|8|0|0|t|2|1|89|243|161|837|5|8|4|1fs7k.1k.1fsug.1fsr4|||-93
+Amira die Sternenfängerin|hfln|10|0|3|h|4|1|115|290|311|837|2|4|5|1g4og.8o.1fsvc.1fgls.1g4y8|||-45
+Wolken-Helga|f34t|12|0|0|e|5|1|106|365|90|836|5|15|5|1fs94.1fsa0.68.1g501.1fm3c|||-133
+Frost-Haruto|snr|28|1|4|69|5|0|40|197|280|836|13|28|3|1fsag.1fg9k.1fgmh|||6
+Frieda die Kartenhexe|hnl0|11|0|2|i|4|1|70|243|340|836|3|8|4|1ft0g.1g514.8g.1fmuo|||-17
+Milan der Fuchs|l90j|41|1|3|6r|2|0|78|272|380|836|6|18|4|1fmjs.1fg28.7k.1fz3k.1ffy8|||-60
+Akari Thiel|1xta|64|4|4|q|1|1|41|69|110|835|4|9|2|1fgfs.1fyww|||68
+Sternen-Merle|e1r3|14|0|5|e|1|1|48|171|180|835|3|9|3|1fspt.1g4yx.1fypc|||13
+Rätsel-Matteo|52z8|35|1|4|28|4|0|159|349|251|835|2|9|5|1fszs.1fg5k.1fmuo.2w.40|||-28
+Kurt der Kartenhai|59aw|11|0|1|t|5|0|38|117|70|834|4|9|3|1fyow.68.1fyp4|||45
+Sota Lorenz|2159|11|0|5|8|5|0|36|50|40|834|3|5|2|1fyh4.1ffuz|||67
+Anouk die Dornige|hwsj|10|0|4|n|2|1|57|224|50|834|2|5|4|1fyso.1g4so.bc.1g4zk|||-33
+Fabio Sato|l285|69|4|2|16|2|0|108|325|100|833|9|22|5|7l.1fmjc.1g4og.1fgk0.7c|||-111
+Glocken-Nanami|emsf|67|4|2|1o|4|1|128|365|260|832|14|29|5|1fsb4.1g4ow.1fsip.1fsjl.1fstc|||-112
+Zwielicht-Selin|5gaa|22|1|3|3j|4|1|103|378|401|832|13|32|6|1fyh4.1fm7k.7k.1fye1.ah.20|||-125
+Riku Ziegler|aipi|8|0|0|s|2|0|46|278|350|831|3|6|4|1fyts.1fgdt.1g4o0.1fm54|||-90
+Kranich-Edda|7ktk|30|1|2|5y|5|1|39|285|250|831|5|14|5|8.68.1ft0o.2w.7c|||-47
+Falken-Ingrid|hfqq|25|2|0|13|1|1|88|373|130|830|47|104|6|1g54o.1g54o.1fg14.1g4q8.1fsi0.1fyi8|||-130
+Holofieber|gpae|10|0|2|1c|0|0|38|49|360|830|2|2|2|8g.7k|||45
+Konrad der Schweiger|dx5k|10|0|1|s|0|0|58|230|370|830|3|6|4|7c.1g4ow.1fyp7.48|||-67
+Samt-Anton|3gnb|47|1|2|5a|0|0|44|237|280|829|4|9|4|1fyts.1fsio.8x.1ft0w|||-29
+Blitz-Ravi|f7dk|9|0|4|10|0|0|58|198|160|829|5|12|3|1fyeg.1g4t4.1fz1k|||-25
+Jakob Lang|aoth|11|0|1|v|3|0|40|109|350|827|1|3|3|1fgdk.1fg3k.1fgls|||63
+Bodo Fujita|c5v1|19|2|0|11|1|0|100|501|170|827|11|30|8|1g4rs.1fsqo.1fz3k.1g4o0.1g58g.1fgds.1g4lt.1g554|||-282
+Meister Silva|a0h2|47|1|0|65|3|0|59|93|180|827|11|23|2|1fm34.1fygg|||60
+Emi die Stürmische|ao2q|12|0|1|x|4|1|99|253|230|827|3|10|4|68.b4.1fg3c.1fszs|||-30
+Ingrid die Flinke|4sef|8|0|1|h|3|1|50|161|100|827|2|5|3|1fyvt.5c.68.bc|||-12
+Moos-Uschi|16rx|34|5|4|oq|3|1|95|241|711|826|2|5|9|1g501.1fsxc.1fyxs.1g4ko.1g529.1g4uw.1g4sx.dd.1fgrt.1fgs1.d4.cp.1fgrc.1fgq0|||-523
+Bruder Petrov|8ssm|12|0|4|d|0|0|114|361|380|825|5|10|5|1fgdk.1fms0.a0.1fsw1.1fgds|||-130
+Pixel-Uschi|l9fa|33|3|4|nl|3|1|37|110|690|825|6|17|8|80.1fgrk.1fmq0.1fyu8.1fyds.1fg14.1fst4.1fyep|||-63
+Nudelkaiser|l5zx|26|1|3|8v|4|0|133|287|401|825|5|12|5|1fm74.68.1fmds.1fm14.1fg95|||-79
+Karussell86|gl7w|26|3|3|cw|1|0|107|384|452|824|10|19|11|1fyeo.1fynk.1g51c.1g57k.1fmjc.1fsgo.1fyfk.a0.1fssg.1fsvs|||-244
+Rosa die Hüterin|4ic|14|0|1|s|3|1|139|348|191|823|7|22|5|1fgeo.7k.1fmfs.1g57l.1fyi0|||-116
+Chrom-Luis|6p9v|51|1|3|49|4|0|54|202|190|823|13|32|3|1fg4x.1fmrs.1s|||-7
+Walter der Sture|bqko|32|2|3|20|3|0|67|316|300|822|50|125|5|1fsvl.a0.1fm14.1ffy8.1g4o8|||-88
+Tim Hartmann|cyvy|9|0|1|d|0|0|45|222|180|822|9|17|4|48.1fmgg.1fsug.1g4k0|||-86
+Akira der Nachtfalke|eepg|30|1|5|3n|1|0|59|328|191|822|8|21|5|1s.1fgdk.1fgdc.1fymg.1fstd|||-104
+Kaito der Schweiger|iy0q|19|1|4|36|0|0|41|144|400|822|10|29|3|1fyvs.68.1fyew|||27
+Diego Brandt|l014|11|0|0|l|3|0|73|331|330|821|3|6|5|1g56g.1fsi8.4o.1fsdk.1fyft|||-142
+Onkel Ernst|kxcx|18|1|4|4u|3|0|130|484|371|821|16|46|7|1g4mo.1fgew.1g4t4.1fsjs.1fg9s.1fsu8.1fmi0|||-177
+Luis der Fuchs|kuud|13|0|4|12|3|0|75|133|320|821|5|12|3|8g.88.1fsox|||27
+Sternen-Clara|ayk9|9|0|5|a|5|1|59|168|40|819|2|3|3|8o.b4.1g54o|||-26
+Sternen-Jakob|l6re|9|0|3|t|1|0|79|139|140|819|6|13|3|1ffuw.1fg40.20|||10
+Prinzessin Novak|l7vb|33|2|3|4k|2|1|72|360|450|819|13|35|5|1fydk.1ffvc.1fmsp.5c.1g4nk|||-115
+Jule die Letzte|lczi|11|0|1|w|0|1|56|73|200|819|5|12|2|1g4mw.1ffyg|||33
+Wal-Kaan|eg49|14|0|4|t|0|0|90|203|101|818|10|31|3|7d.1fmkw.1fz1k|||3
+Yusuf der Rechner|jnsx|11|0|4|f|5|0|117|352|90|818|3|9|5|1fmds.1fsts.ag.1fgoo.1fszt|||-119
+Zoe die Mondkatze|7uu8|13|0|2|h|0|1|73|180|50|818|1|3|3|1fydk.4o.1fsxc|||-14
+Neon-Kenji|9ry3|13|0|0|i|1|0|102|237|190|817|4|11|4|1fgmw.1fm4o.1fmhc.a0|||-69
+Makoto der Wanderer|3jiv|12|0|4|o|0|0|77|233|260|817|7|18|4|1g4r4.1fmfs.1ffxs.1g4x4|||-61
+Karpfen-Pia|gj73|19|1|0|7h|5|1|85|262|341|817|15|48|4|1fsht.1fg00.1fmmg.1fz0g|||-54
+Ingrid die Mondkatze|9a55|63|4|3|2t|2|1|37|108|330|817|4|11|3|1fss0.1fmf4.1fz21|||-26
+Aylin die Hüterin|ceum|13|0|3|16|4|1|110|302|370|817|1|3|5|1fsg0.1fsmo.1g4qh.1fyeg.1fynk|||-105
+Falken-Frieda|hvjy|9|0|4|r|2|1|53|104|110|816|2|5|2|1fmio.1fsm8.1fg7s|||19
+Luchs-Sören|il3h|25|1|1|4v|1|0|52|178|440|816|6|15|3|1g4kw.1fmuo.1fyi0|||-36
+Lotte Kessler|b13z|40|5|3|x4|0|1|37|98|460|816|1|6|7|1g568.1fmfs.1fgnt.1fmf4.b4.1g4x4.1fs95|||-13
+Papierkrieger|brzr|9|0|5|r|1|1|139|360|141|816|3|10|5|1fslc.1fmjl.1fsip.1fm8g.4p|||-114
+Regen-Kenji|jfd9|70|4|0|1d|1|0|147|453|141|816|8|18|7|1fsg1.1fgls.1fg40.1fsvc.1fmo8.1fsr4.1fmxk|||-239
+Yuto der Wanderer|e1om|10|0|2|r|3|0|122|242|41|815|3|7|4|1fmi8.8o.1fyls.1fszt|||-86
+Taschenlampe|ftai|63|4|5|95|0|0|137|407|300|814|12|27|6|21.1fs8w.1fspk.1fmbk.1g58o.1g4ps|||-199
+Ravi der Nachtfalke|apbm|13|0|4|b|4|0|84|224|40|814|3|11|4|7c.1g4o8.1ffzs.bs|||-40
+Onkel Adler|8oii|23|2|0|28|1|0|108|482|140|813|39|100|7|1fm40.1fz8g.1fmf4.1fmog.1fmeg.1fyew.1fg0o|||-273
+Emil der Eiserne|jpb2|50|1|1|32|3|0|78|190|171|813|17|47|3|1g548.1fmhc.1g4m0|||2
+Ren Kessler|56ua|11|0|5|16|5|0|68|168|300|813|4|9|3|1ffux.1g540.1fsdk.1ffwp|||-21
+Ingrid die Klinge|2sws|12|0|3|j|1|1|52|177|100|812|3|8|3|1fmu0.1fgft.1fypc|||-55
+Chrom-Haruto|khda|13|0|1|i|0|0|36|205|230|811|2|5|4|1fyqp.1fsq0.1g4mo.1g4ww|||-49
+Jakob Fuchs|dh39|12|0|1|o|4|0|107|447|80|811|1|7|7|1g4mw.1fssw.a8.1fms8.1fym0.1ft1c.1fz08|||-121
+Jakob der Sammlerkönig|5f9x|11|0|4|s|4|0|35|165|150|811|6|12|3|1fss0.1fsjs.1fsgo|||-68
+Zoe die Listige|53oy|12|0|0|u|4|1|109|199|270|811|3|8|3|1fsw1.1fs8x.1fsdl|||-41
+Hugo Franke|22ev|30|2|0|1t|3|0|132|607|121|810|37|106|10|1fmiw.7c.1fmuo.1fz08.1ft28.b4.20.1g4o0.1fz60.68|||-355
+Levi Bauer|2w5p|11|0|5|o|3|0|138|513|141|810|4|13|8|1fz0g.1fz6o.7c.1s.1fgnd.1g4vk.1g540.1fz6h|||-349
+Samt-Kaito|60fv|30|2|4|2s|3|0|35|435|170|808|33|80|7|1fgk0.1g4kw.1fg0o.1fyt4.1fgoo.1fg5k.1fsd4|||-198
+Ivo der Wanderer|ihse|21|1|2|3j|2|0|55|304|291|807|11|35|5|1fsa0.1fsmo.1fm5c.1k.1fg9k|||-120
+Kenji der Letzte|7yts|8|0|1|p|5|0|63|265|130|806|3|10|4|1fyyw.1fypc.1fmhc.1fsvk|||-79
+Kometen-Elif|jac1|10|0|5|t|0|1|77|238|90|806|2|6|4|1g4x4.1g56w.20.1g4lk|||-57
+Nudelkaiser6|fevn|12|0|3|z|3|0|95|231|161|806|2|5|4|1fga8.1fg7l.1ffww.1fsdk|||-60
+Pechvogel|1dt5|29|5|1|ui|2|1|38|36|481|806|0|4|7|1g58w.1fswo.1g4ko.1fg3c.1fyyw.1fgow.1fszs|||15
+Ritter Brandt|g47c|13|0|2|o|1|0|154|355|141|806|1|6|5|1s.1fmew.1g51c.80.1g4yw|||-100
+Gisela Hein|6y79|67|4|4|2r|3|1|38|255|200|804|4|11|4|1fyqh.7d.1fslk.1g4zk|||-85
+Jakob Köhler|4qik|22|2|3|22|4|0|91|466|190|804|43|119|7|b4.1fstc.1fs7k.1fslc.w.1g535.1g57k|||-208
+Karpfen-Ella|19sq|11|0|3|x|5|1|117|402|291|804|5|17|6|1fsjl.1g4pc.1s.1fm94.1fsig.1fsq1|||-166
+Silber-Zoe|dvyx|38|5|0|vr|4|1|38|136|480|802|3|8|8|1fsmp.1fyo0.1fmfs.1ft1t.1g4z4.1fsag.1ffvk.5c.1fgaw|street||-95
+Frieda Thiel|frit|9|0|1|t|4|1|59|125|90|801|4|10|3|1ft0g.1g4ko.1fydk.1fgl4|||-5
+Wolken-Jonas|2r9b|30|5|2|kc|3|0|42|95|381|800|3|13|7|1g4vs.48.1fsb4.2w.a0.1fg8g.1fz5k|||9
+Chrom-Rolf|6me1|9|0|5|j|4|0|69|344|110|800|3|10|5|1fgj4.3s.1fmjs.3k.1fssw|||-125
+Pfeffer-Bodo|3pm4|9|0|0|g|4|0|153|452|51|799|2|5|7|1fgdc.1fgeo.1fyp4.1fypk.1fyjs.1fsog.1fmvs|||-255
+Ritter Krämer|d16z|10|0|4|i|4|0|36|239|50|799|2|8|4|1fyeo.1g4kw.1fmso.1fmjs|||-60
+Daichi Vogel|gbhz|26|1|1|3c|4|0|67|143|170|799|2|8|3|1fg68.1ft2w.1fm74|||-21
+Wal-Hanna|imar|8|0|4|g|1|1|43|137|90|798|3|11|3|1fm3c.1fg8g.1g534|||10
+Kometen-Rolf|gxnr|9|0|0|p|1|0|37|98|140|798|2|9|2|4o.7c.1ffzs|||8
+Tilda Hartmann|le6m|10|0|3|v|2|1|48|176|140|798|2|4|3|1fs8g.1fmug.1fmi0|||-60
+Oskar der Blender|d41c|10|0|2|r|2|0|48|230|40|797|4|15|4|1fm2g.1fsr4.1g4mx.1fml5.1fg7s|||-60
+Akari die Leise|cj6r|13|0|1|1a|5|1|54|129|350|796|3|11|3|1fgo1.1fg8g.8g|||-15
+Samt-Romy|3cw9|8|0|0|x|1|1|93|394|260|796|2|5|6|1g4zk.1g4xc.1s.1k.5s.1fmdc|||-237
+Renate Ishida|3hjp|49|1|4|5b|3|1|51|197|261|796|9|27|3|1fmkg.1fsy0.1fmi0|||-58
+Ritter Sakai|9if|11|0|0|i|4|0|54|70|70|795|2|8|2|1fmjs.8o|||45
+Karim Jung|jyiu|50|1|0|54|1|0|83|268|370|794|10|29|4|1fyt5.1fs94.1fyq0.1fgi0|||-103
+Regen-Oskar|emqk|41|1|1|3j|5|0|152|299|181|794|5|20|5|1g4ps.1fglc.1fmvk.1fslk.1fg74|||-96
+Paul der Sammlerkönig|69ep|10|0|1|n|5|0|86|382|130|793|0|5|6|1fmdk.9k.1fsgo.1fm95.1fz80.1fgk0|||-175
+Noah der Turm|ibl4|35|1|1|4k|2|0|64|229|270|792|5|13|4|1g589.1g4z4.1g4kw.1g52g|||-137
+Emil Kobayashi|cimz|64|4|4|u|1|0|156|421|131|792|2|8|6|1g4pc.1fmcw.1g548.1fg2h.1fmkx.1g4ns|||-190
+Leyla die Rechnerin|9q35|36|2|5|6r|3|1|39|256|450|792|14|51|4|b5.1g57c.1fmp4.1g58o|||-122
+Bambus-Rolf|dply|13|0|0|a|5|0|116|295|70|791|5|14|5|1fsig.1fma0.1fm94.1fsk8.1fz1k|||-111
+Krähen-Ingrid|4pvc|11|0|3|j|2|1|44|147|280|791|3|10|3|1fsgo.1fz4w.1g4ns|||-34
+Amira die Stürmische|egh9|11|0|2|z|2|1|147|301|360|790|2|6|5|1g4qg.1g540.8h.1fg0o.1ffy0|||-143
+Jule die Spielerin|79qj|12|0|5|t|2|1|53|101|300|790|1|3|2|1fgq0.1fgmw|||-65
+Frost-Zoe|7prq|12|0|3|k|2|1|43|239|40|789|6|16|4|1fz4g.1g4qg.1g4yw.1g57c|||-99
+Glut-Sota|820z|19|1|0|5i|2|0|115|268|311|788|10|31|4|1fsqo.8p.1fsqo.1g4yw|||-139
+Tempel-Carla|gn23|11|0|5|d|2|1|50|180|290|788|1|5|3|1fyh4.1fmug.5s.1ffzs|||-67
+Karpfen-Daichi|7hpp|10|0|4|l|0|0|39|155|60|787|1|7|3|1fsyg.21.3t|||2
+Arda der Träumer|l0n0|10|0|3|g|3|0|46|108|100|787|1|5|3|8g.1fsw0.1ffyh|||-34
+Samt-Amira|91uh|69|4|3|1a|3|1|112|313|350|786|4|18|5|1g4vc.1g560.1g4x4.1fsfk.1fgqg|||-139
+Pfeffer-Kurt|h79e|8|0|0|p|5|0|54|126|40|784|3|14|3|a0.1fsq8.1fz5s|||6
+Amira die Träumerin|5v6j|12|0|0|c|5|1|50|164|90|784|2|6|3|1fglc.1fyxk.1fsqo|||-71
+Misaki Lang|fh2n|9|0|4|b|5|1|106|191|140|783|1|7|3|1fsvs.1fsm8.1fyts|||-41
+Bernd der Flüsterer|84x1|12|0|5|f|2|0|37|237|180|783|2|7|4|1fme0.1fgds.1g4vc.1fg5k|||-80
+RamenRächer|7jji|12|0|3|8|1|0|60|268|120|781|2|8|4|1g4xc.1fsr4.1s.4o|||-119
+Nanami die Rechnerin|dcla|9|0|2|d|2|1|40|264|60|781|1|7|4|a8.1fs7k.1g4ox.20|||-82
+Rost-Greta|jx6c|44|1|4|5s|5|1|71|121|261|777|2|10|3|1fyfs.1fsr4.1g4yw|||-31
+Regen-Akira|fkn|13|0|1|y|0|0|55|308|240|777|2|9|5|1fgeh.1g54o.3s.1ffx4.1fs8x|||-128
+Ella Silva|588l|13|0|3|9|5|1|44|158|110|776|3|10|3|1g4oi.1fs94.1fgns|||-82
+Matteo Ihde|6qgw|10|0|5|b|0|0|143|277|161|775|1|8|4|1fsfk.20.1g52g.1g4ko|||-110
+Feuer-Marlene|i249|10|0|0|b|0|1|94|219|40|771|1|8|4|ag.40.1ffy8.7d|||-64
+Drachenzungen-Noah|f1hc|25|1|3|8p|1|0|80|251|401|769|2|12|4|1fsko.1fz3l.4o.5c|||-119
+Horst Ueda|3pd4|50|1|0|6g|5|0|49|208|280|769|6|15|4|1g56g.1fmqg.1fgfl.1fm2o|||-104
+Hiroshi Marx|87y7|10|0|3|h|1|0|36|106|40|768|4|15|3|1fmhc.1fg3d.1fsso|||-41
+Meister Horn|5n2a|66|4|3|1q|3|0|35|213|220|768|3|12|4|1g4wp.1fsqg.1g53k.a0|||-65
+Silber-Walter|5xjf|9|0|4|p|3|0|36|239|320|767|2|9|4|1fs7k.1fg4w.b4.1ft1s|||-109
+Luchs-Nele|c0pg|68|4|5|40|0|1|45|205|410|766|2|9|4|1fyu8.1fyyw.1g4rs.1fz14|||-117
+Nebel-Noah|6pl6|35|3|3|e6|4|0|133|280|442|766|3|16|9|1fgdl.1g53c.1fymg.1fyj4.1g4oo.b4.1fyqg.1fz3l.1fgq0|||-209
+Chrom-Shin|5x9y|13|0|5|a|3|0|80|262|60|766|1|8|4|1fgmw.1fm8o.b4.1g514|||-122
+Sakura Kaya|i77|51|1|4|2a|2|1|63|130|300|765|10|36|3|1fyxk.1g4pc.1g4o8|||-47
+Paul Berger|7b8i|11|0|0|9|3|0|60|130|60|765|1|5|3|9c.1fyeo.1fga8|||-80
+NullPunkt87|iebi|9|0|0|i|1|1|82|250|60|764|0|4|4|1fgex.a8.bc.1fgeo|||-116
+Moritz der Eiserne|kqux|12|0|1|m|2|0|36|49|60|763|2|10|2|1fz14.1fslk|||15
+Theo Kuhn|hnyw|8|0|1|t|3|0|46|86|90|760|4|10|2|1fz40.1g4ow|||-22
+Feuer-Chiyo|csb4|13|0|3|a|0|1|57|222|70|760|2|8|4|1fypc.1g4z4.1fm54.1fs8w|||-147
+Leyla Köhler|51m0|10|0|5|c|4|1|47|177|160|760|0|5|3|1fslk.1fsxc.1g4so|||-81
+Frost-Ravi|ff5w|11|0|1|g|3|0|65|138|60|758|1|5|3|1fmio.1fsdk.1fm4o|||-104
+Regen-Paul|dvwe|9|0|5|m|0|0|36|103|40|758|2|10|3|1g4vk.1fg3c.1fse8|||-48
+Falken-Yui|63n3|8|0|5|a|4|1|119|441|180|758|3|18|7|1g4qo.1g4rs.1fmjk.1g4x4.20.1fm2g.1fyj5|||-203
+Bodo der Fuchs|aasq|25|1|4|2r|4|0|40|284|190|757|5|25|5|1fsw0.1fmfs.1fm2g.80.1fyk0|||-111
+Theo der Sammlerkönig|1btw|10|0|0|v|5|0|60|195|100|755|2|8|3|7k.1fgnc.1fg40|||-128
+Misaki Hayashi|gkib|11|0|4|9|0|1|42|138|90|753|2|9|3|1fmp4.1g4o8.1fm55|||-111
+Malik Ogawa|abqo|10|0|3|q|5|0|125|467|340|751|3|14|7|1fgdk.4o.1fz5c.1fsjs.1ffy8.1ft0p.1fg9k|||-280
+Runen-Horst|2ysk|13|0|3|e|5|0|42|259|50|746|4|16|4|1fmj4.1fm5k.1g4q9.1fg28|||-154
+Daichi der Nachtfalke|70te|13|0|0|o|4|0|53|168|60|746|1|6|3|1fmg0.8g.1g56w|||-110
+Ravi Wendt|9yp3|48|1|4|6z|5|0|122|233|281|744|7|36|4|1g4o0.1k.9d.1fg74|||-137
+Tim der Eiserne|ywg|11|0|4|n|3|0|63|183|370|739|0|5|3|1g568.1fg9s.1fgeo|||-106
+Schwester Fuchs|d7ri|13|0|0|b|0|1|94|402|40|739|1|13|6|1fgkw.1fg0g.7c.1fgep.1fmvs.b4|||-191
+Greta Horn|8ywu|13|0|3|g|3|1|39|105|310|736|1|6|3|1g4jt.1g4zk.1fgfc|||-88
+Neon-Oskar|ft4w|8|0|0|l|3|0|128|371|41|735|3|16|5|1fsns.1g4uo.1fm94.1fgdc.1fz14|||-203
+Sake-Kaori|2crk|13|0|2|b|2|1|79|350|150|733|1|8|5|1fsld.1fyko.1g4pc.1fm9s.1fgkw|||-239
+Prinzessin Albers|799i|10|0|5|n|4|1|70|151|170|733|1|11|3|1fsdk.1g54o.1fsi0|||-50
+Luis der Sture|c5pn|27|1|5|3a|3|0|63|265|260|732|5|29|4|1fsa9.1g4x4.2o.80.1fgjc|||-106
+Diego Franke|ijod|13|0|1|k|2|0|51|103|310|730|2|15|3|1fg4g.1fsio.1fsps|||-43
+Aoi Fuchs|jcbh|11|0|3|b|3|1|102|198|160|728|1|9|3|1fyqo.ag.1g4sg|||-141
+Tusche-Horst|drop|11|0|5|k|1|0|70|132|140|727|2|13|3|1fmjk.1fsag.1fmso|||-72
+Aylin Lorenz|6t8v|8|0|1|1b|4|1|83|249|280|725|2|17|4|1g4yo.1g4tc.1ft1s.1g4zl|||-116
+Pfeffer-Yuna|1w8h|14|0|1|19|0|1|50|255|370|722|2|20|4|1fgk0.1g4ko.1fmkh.1ffy0|||-110
+Hana die Dornige|istg|32|1|5|7s|2|1|43|156|480|719|7|48|3|1fml5.1fg3k.68|||-52
+Mondschein-Clara|k2vo|12|0|5|i|2|1|76|133|190|718|2|15|3|1fsgo.1g4ss.20|||-139
+Tante Kessler|4xf1|28|1|0|59|3|1|65|152|180|717|3|22|3|1g4oa.1fgag.1fyso|||-106
+Drachenzungen-Ingrid|i6ge|62|4|3|23|3|1|118|266|290|717|1|11|4|1fsjk.1fsi0.1fg74.1fg08|||-170
+Selin die Mondkatze|g6jt|23|2|5|40|3|1|53|306|380|715|10|52|5|1g54o.1fm5c.1fsf5.1fm2g.1fm35|||-171
+Schatten-Tilda|235g|9|0|0|s|4|1|43|186|340|714|1|11|3|1fz14.1fym0.1fsko|||-149
+Renate Winter|3q9t|12|0|0|x|0|1|135|457|300|709|2|18|7|1g53l.1fsvs.1fg61.1g4k0.1fsig.1fg94.1fyep|||-314
+Horst Lorenz|7yh3|29|1|2|3m|1|0|47|147|160|708|2|19|3|8g.1fz14.1fyxk|||-87
+Tusche-Lina|ddz4|13|0|2|y|2|1|45|170|320|702|0|14|3|40.1fmjk.5c|||-76
+Madame Seidel|8s0l|51|3|3|fg|0|1|52|93|611|695|3|17|7|1fz0g.1fgoo.1fsxd.1fmsp.1fmqo.1fm2o.1g4so|||-172
+Schatten-Hugo|6a89|9|0|1|f|0|0|68|228|50|687|1|13|4|1fm2h.7c.68.7k|||-182
+Ben der Sammlerkönig|1uc0|36|1|1|5z|3|0|40|108|400|687|10|57|3|1fma0.1fz1s.1fz14|||-77
+Sternen-Finn|l4g5|11|0|0|u|1|0|105|224|350|663|0|11|4|1fyjc.1fsih.20.1fsd4|||-171`;
+
+;
+/* vorzeit.js */
+/* ---------- Die Rangliste hat eine Vorgeschichte und lebt weiter ----------
+   Vor dem Bau wurde sie einmal wirklich gespielt (tools/vorzeit.sh, vorzeit.js in tools): Jeder der tausend Leute trat mit seinem Deck gegen alle anderen an, immer bis zwei Siege.
+   2 zu 0 gibt 3 Punkte, 2 zu 1 gibt 2, 1 zu 2 noch einen. Daraus kommen Stärke, Platz und Siegquote in vorzeitdaten.js.
+   Danach heruntergerechnet: Jeder hat nur so viele Spiele auf dem Zettel, wie er nach Alter, Eifer und Zeit in der Stadt geschafft hat.
+   a.w Siege, a.v Niederlagen (zählen über Saisons weiter), a.z Wertung, a.q Zuschlag auf kraft(a), damit die Rechnung zur gespielten Stärke passt. S.vzr 1: Vorgeschichte ist da */
+'use strict';
+/* Spiele am Tag: Kind, Sammler, Spieler, Händler, Rentner, Spekulant. Dazu Eifer und Eigenart */
+const VZG=[.65,.8,2.4,.4,.5,.35],vzRate=a=>VZG[typA(a)]*(.45+1.3*ldEifer(a))*(.55+.9*zlH(a.s|0,613)),vzTage=a=>(ageA(a)<14?12:20)+zlH(a.s|0,617)*(ageA(a)<14?25:50),vzN=a=>Math.max(4,Math.round(vzRate(a)*vzTage(a)));
+const bilT=a=>`${num(a.w||0)} : ${num(a.v||0)}`;
+/* Siegquote nach Platz, u von 0 (ganz oben) bis 1 */const vzQ=u=>{const L=typeof VZK!=='undefined'?VZK:[.97,.85,.75,.66,.58,.5,.43,.36,.28,.19,.03],x=cl(u,0,1)*(L.length-1),i=Math.min(L.length-2,Math.floor(x));return L[i]+(L[i+1]-L[i])*(x-i)};
+/* Siege und Niederlagen aus Siegquote und Zahl der Spiele, mit etwas Glück und Pech */
+const vzWV=(p,n,R)=>{const g=Math.sqrt(-2*Math.log(R()+1e-9))*Math.cos(TAU*R());return cl(Math.round(n*p+g*Math.sqrt(n*p*(1-p))*.7),0,n)};
+/* ===== 1. Ein neuer Spielstand beginnt mit den tausend Leuten von damals ===== */
+const vzAlt=mkCity;
+function vzPop(){if(typeof VZD==='undefined')return null;const i36=x=>parseInt(x,36),P=VZD.trim().split('\n').map(z=>{const x=z.split('|'),a={n:x[0],s:i36(x[1]),a:+x[2],y:mon_(),t:+x[3],e:+x[4],m:i36(x[5]),l:+x[6],z:+x[11],h:0,c:x[15]?x[15].split('.').map(i36).filter(k=>card(k>>3)):[],f:+x[7],g:x[8]/100,k:x[9]/10,r:0,p:+x[14],w:+x[12],v:+x[13],hs:x[10]/10,q:+x[18]||0};if(x[16])a.of=x[16];if(x[17])a.ru=+x[17];return a});return P.length>900&&P.every(a=>a.n&&a.s>0&&a.z>0)?P:null}
+mkCity=function(){let P=null;try{P=vzPop()}catch(e){console.error('Vorzeit',e)}if(!P)return vzAlt();S.pop=P;for(const a of P)NSET.add(a.n);S.riv=RNAMES.map((r,i)=>({q:[70,60,45,38,52][i],f:[.96,1.2,1.05,1.12,1.02][i],s:.17,g:0,lg:0,d:1,m:2000}));S.szk=1;S.vzr=1;S.vzn=1;S.ev=[];RLd=-1;const L=rang();L.forEach((a,i)=>a.r=Math.max(1,i+1+Math.round((zlH(a.s|0,41)-.5)*(3+i*.08))))};
+/* ===== 2. Laufende Spielstände bekommen sie einmal nachgetragen. Wertung und Plätze bleiben, wie sie sind ===== */
+function vzErg(){const L=[...S.pop].sort((a,b)=>b.z-a.z),N=Math.max(1,L.length-1);L.forEach((a,i)=>{const R=rng((a.s|0)*17+3),q=vzQ(i/N),x=lgt(cl(q,.01,.99))+(R()-.5)*.7,n=Math.max(4,Math.round(vzRate(a)*(vzTage(a)+Math.min(60,S.d/4)))),w=vzWV(lgi(x),n,R);a.w=(a.w||0)+w;a.v=(a.v||0)+n-w;a.q=Math.round(cl(a.z-kraft(a),-260,260))});S.vzr=1;RLd=-1}
+/* Zugezogene haben schon anderswo gespielt */
+const vzZu=()=>{const N=S.pop.length;for(const a of S.pop)if(!(a.w||a.v)){const R=rng((a.s|0)*17+5),n=3+Math.floor(R()*12),w=vzWV(vzQ((platz(a)-1)/N),n,R);a.w=w;a.v=n-w;if(a.q==null)a.q=Math.round(cl(a.z-kraft(a),-200,200))}};
+/* Spitznamen der Bekannten, sobald alles geladen ist */const vzNam=()=>{if(S?.vzn&&S.hdl&&S.pop?.length){delete S.vzn;kiName(1)}};
+{const r0=rangH;rangH=function(){try{vzNam()}catch(e){console.error('Namen',e)}return r0()}}
+{const s0=start_;start_=function(){const x=s0.apply(this,arguments);try{if(S?.pop?.length){if(!S.vzr)vzErg();vzNam();if(!S.vzs)S.vzs=nowSets().slice()}}catch(e){console.error('Vorzeit',e)}return x}}
+{const c0=cityMonth;cityMonth=function(){c0();try{vzZu()}catch(e){console.error('Zugezogen',e)}}}
+/* Siege und Niederlagen zählen ein Leben lang, nur die Wertung rückt am Saisonende zusammen */
+{const s0=saison;saison=function(){const M=S.pop.map(a=>[a,a.w,a.v]),wl=[...(S.wl||[0,0])];s0();for(const[a,w,v]of M){a.w=w;a.v=v}S.wl=wl}}
+/* ===== 3. Die Stadt spielt jeden Tag. Es entscheidet, was im Deck steckt ===== */
+/* Wertungsabstand je Zehnfaches an Siegen: 240, so passt die Wertung zu den gespielten Quoten */
+const vzE=(a,b)=>1/(1+Math.pow(10,(b-a)/240)),vzSt=a=>kraft(a)+(a.q||0);
+let vzB=0,vzBt=-1e9;const vzSeite=s=>{const d=s.deck.slice();for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)),x=d[i];d[i]=d[j];d[j]=x}return{...s,vor:0,deck:d,hand:[],f:[],tot:[],tr:[],dz:[]}};
+/* Zwei Leute wirklich spielen lassen, bis zwei Siege. Gibt null, wenn gerade keine Rechenzeit übrig ist, dann entscheidet die Rechnung */
+function vzEcht(a,b){const t=performance.now();if(t-vzBt>5000){vzBt=t;vzB=60}if(vzB<=0||DV||ZALT||typeof mkBau!=='function')return null;const f=mkBau();if(!f)return null;try{const A=foeSide(a),B=foeSide(b);let x=0,y=0,g=Math.random()<.5?0:1;while(x<2&&y<2){const q=vzSeite(A),r=vzSeite(B);r.anf=g;g=1-g;f(q,r)===0?x++:y++}return x>y}catch(e){console.error('Stadtduell',e);vzB=-1e9;return null}finally{vzB-=performance.now()-t}}
+duellZu=function(a,b){const w=vzEcht(a,b)??Math.random()<vzE(vzSt(a),vzSt(b)),x=w?a:b,y=w?b:a,d=18*(1-vzE(x.z,y.z));if(y.z-x.z>190&&y.z>1180)ereig(`${x.n} schlägt überraschend ${y.n}`,'duell',x);x.z=Math.round(x.z+d);y.z=Math.round(y.z-d);x.w=(x.w||0)+1;y.v=(y.v||0)+1;for(const[q,f]of[[x,.16],[y,.24]])q.k=+Math.min(100,(q.k||0)+f*(q.g||.7)*(1-(q.k||0)/104)).toFixed(2);return x};
+/* Sechs Stunden in der Stadt: Wer Lust hat, spielt. Die einen gegen ihresgleichen, die anderen gegen irgendwen */
+function vzRunde(){const X=[];for(const a of S.pop){let r=vzRate(a)/4;while(r>0){if(Math.random()<r)X.push(a);r--}}const N=[],I=[];for(const a of X)(Math.random()<.55?N:I).push(a);let n=0;const paar=L=>{for(let i=0;i+1<L.length;i+=2)if(L[i]!==L[i+1]){duellZu(L[i],L[i+1]);n++}};
+ /* Zuerst die Spitze und die Leute um deinen Platz: Dort wird wirklich gespielt, solange Rechenzeit da ist */const me=S.elo||800;N.sort((a,b)=>b.z-a.z);const Z=N.map(a=>[a,a.z+rnn()*45]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]),P=[];for(let i=0;i+1<Z.length;i+=2)P.push([Z[i],Z[i+1]]);P.sort((a,b)=>Math.min(1400-a[0].z,Math.abs(a[0].z-me)*1.5)-Math.min(1400-b[0].z,Math.abs(b[0].z-me)*1.5));for(const[a,b]of P)if(a!==b){duellZu(a,b);n++}
+ paar(I.sort(()=>Math.random()-.5));return n}
+/* ===== 4. Neue Booster: Die Starken und die Reichen haben die besten neuen Karten zuerst und bauen sie sofort ein ===== */
+/* S.vzs bekannte Sets, S.vzw laufende Wellen [{m Set, d Schritt, n versorgt}] */
+function vzEinbau(a,m,viel){foeDeck(a);const k=a.dk;if(!k?.L?.length)return 0;const el={},zaehl=id=>k.L.filter(x=>x===id).length;for(const id of k.L){const c=card(id);if(c)el[c.el]=(el[c.el]||0)+1}
+ const C=setOf(m).L.map((_,i)=>m*100+i+1).map(id=>[id,card(id)]).filter(x=>x[1]&&lim(x[0])>0).map(([id,c])=>[id,c,krZ(c,0)+(el[c.el]>5?.8:el[c.el]?0:-3)]).sort((x,y)=>y[2]-x[2]).slice(0,40),W=k.L.map((id,i)=>[krZ(card(id),0),i]).sort((x,y)=>x[0]-y[0]).slice(0,12);let n=0;
+ for(const[w,i]of W){if(n>=viel)break;const o=card(k.L[i]),e=C.find(([id,c,z])=>z>w+.6&&(c.plan==='relikt')===(o.plan==='relikt')&&Math.abs(c.cost-o.cost)<2&&zaehl(id)<Math.min(2,lim(id))&&val(id,0)<=Math.max(a.m*.4,ldMaxP(a)*1.5));if(!e)continue;a.m=Math.max(0,a.m-val(e[0],0));if(!ldHat(a,e[0]))hold(a,K(e[0],0));ldTausch(k,i,e[0],S.d);n++}return n}
+function vzNeuheit(){const L=nowSets();if(!S.vzs){S.vzs=L.slice();return}for(const m of L)if(!S.vzs.includes(m))(S.vzw=S.vzw||[]).push({m,d:S.d,n:0});S.vzs=L.slice();if(!S.vzw?.length)return;
+ const R=rang(),V=new Map([...S.pop].sort((a,b)=>b.m-a.m).map((a,i)=>[a,i]));for(const w of S.vzw){const Q=R.map((a,i)=>[Math.min(i,V.get(a)*1.4),a]).sort((x,y)=>x[0]-y[0]).slice(0,240).map(x=>x[1]).filter(a=>a.nbs!==w.m).slice(0,16);for(const a of Q){a.nbs=w.m;const n=vzEinbau(a,w.m,w.n<60?5:3);w.n++;if(n>1&&w.n<4)ereig(`${a.n} spielt schon ${mz(n,'neue Karte','neue Karten')} aus ${setOf(w.m).n}`,'deck',a)}/* Baut jemand von der Spitze später um, kommen die neuen Karten wieder hinein */for(let i=0;i<10;i++){const a=R[ri(0,Math.min(99,R.length-1))];if(a?.nbs===w.m&&a.dk?.L&&!a.dk.L.some(id=>Math.floor(id/100)===w.m))vzEinbau(a,w.m,4)}if(S.d-w.d>160)w.aus=1}S.vzw=S.vzw.filter(w=>!w.aus)}
+{const c0=cityDay;cityDay=function(...x){const r=c0.apply(this,x);try{vzNam();S.du=(S.du||0)+vzRunde();vzNeuheit();RLd=-1}catch(e){console.error('Stadtspiele',e)}return r}}
+
+;
 /* version.js */
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.2.48','28. Dezember 2026',['In Hanazaka ist Leben: Freunde schlendern und reden, Eltern gehen mit ihren Kindern an der Hand, morgens wird gefegt, auf dem Platz picken Tauben.','Bei Duellen in der Stadt bilden sich Zuschauergruppen, die mitfiebern. Kunden kommen mit Tüten aus den Läden, manche öffnen ihr Pack gleich vor der Tür.','Die Rangliste ist jetzt echt: Alle tausend Leute haben ihre Duelle wirklich gegeneinander gespielt, mit eigenem Deck, Können und Alter. Siege, Niederlagen und Punkte passen zusammen, und die Stadt spielt jeden Tag weiter.','Starke und reiche Sammler bauen neue Karten zuerst in ihre Decks ein.','Stadt, Laden und Porträts laden flüssiger. Unter Einstellungen, Grafik kannst du eine kleine Messung einschalten.']],
 ['0.2.47','28. Dezember 2026',['Handkarten: Am Ende des Zugs darf jeder höchstens 6 Karten behalten. Hast du mehr, tippst du die an, die gehen soll. Alle Karten auf der Hand sind immer zu sehen.','In der Stadt verdecken Namensschilder keine echten Schilder mehr. „Neues“ ist nur noch ein kleiner runder Knopf und nur da, wenn es wirklich etwas Neues gibt.']],
 ['0.2.46','28. Dezember 2026',['Alle Gegner spielen jetzt mit Verstand: Wer mit einem Wesen nichts Gutes erreicht, geht in Verteidigung, statt sinnlos anzugreifen. Das gilt schon für die allerersten Gegner und auch für deine Automatik.','Die Kartenmeister haben stärkere Decks, und jeder hat in der Stadt ein eigenes, unverwechselbares Gesicht.']],
 ['0.2.45','28. Dezember 2026',['Die Kamera steht in der Stadt jetzt immer auf derselben Höhe. Du drehst nur noch nach links und rechts, nichts wackelt mehr hoch und runter.','Häuser und Bäume vor dir werden durchsichtig, damit du immer etwas siehst.','Jeder läuft anders: Kinder hüpfen und trippeln, Leute im Kimono machen kleine Schritte, manche schlendern mit den Händen in den Taschen. Wer viel gekauft hat, trägt sichtbar daran.']],
@@ -9290,7 +10353,7 @@ const jetzt=()=>{const n=laeuft();return n?`Gerade läuft „${LIED[n][0]}“`:m
   return`<p>Was du ausschaltest, läuft nie wieder.</p>${[...RUH,...GRO.map(x=>x[0])].some(eiL)?`<h3>Deine Lieder</h3><p class="eih">Sie laufen zuerst. Jedes wird beim ersten Mal geladen und bleibt dann auf deinem Handy.</p>${RUH.filter(eiL).map(n=>z(n,LIED[n][3])).join('')}${GRO.filter(x=>eiL(x[0])).map(([n,s])=>z(n,s)).join('')}`:''}<h3>Ruhige Stücke</h3><p class="eih">Laufen im Laden, in der Stadt, beim Öffnen und in einfachen Duellen. Welches kommt, richtet sich nach Uhrzeit, Jahreszeit und Wetter. Dazwischen ist es ein bis drei Minuten still.</p>${ra?'<p class="eiw_">Alle sind aus. Dort bleibt es jetzt still.</p>':''}${RUH.filter(n=>!eiL(n)).map(n=>z(n,LIED[n][3]||'')).join('')}<h3>Große Duelle</h3>${ga?'<p class="eiw_">Alle sind aus. In großen Duellen laufen dann einfach die ruhigen Stücke weiter.</p>':''}${GRO.filter(x=>!eiL(x[0])).map(([n,s])=>z(n,s)).join('')}`},
  duell:()=>`${imDu()&&DV?`<div class="eid"><strong>Dein Duell wartet auf dich</strong><small>Es geht weiter, sobald du dieses Fenster schließt.</small><div class="btns"><button class="go" data-x="cl">Weiterspielen</button><button class="alt" data-du="log">Verlauf ansehen</button></div>${DV.e.classList.contains('ra')?'':`<div class="btns"><button class="alt" data-du="${DV.e.classList.contains('man')?'idle">Automatisch spielen':'selbst">Selbst spielen'}</button><button class="alt" data-du="skip">Zum Ende</button></div>`}</div>`:''}<h3>Tempo</h3><p class="eih">Gilt ab sofort für jedes Duell.</p>${wahl(TMP.map(([a,b])=>`${b}<small>${a}</small>`),Math.max(0,SPD.indexOf(S.dsp||1)),'tempo',' style="--n:4"')}<h3>Klang im Duell</h3>${wahl(KLA.map(x=>x[0]),S.duK||0,'klang',' style="--n:3"')}<p class="eih" id="eik">${KLA[S.duK||0][1]}. Große Auftritte bleiben immer laut.</p>`,
  kart:()=>bhEinst(wahl),
- bild:()=>{const g=S.gf,q=gfx('q'),k=gfx('karten');return`<h3>Beim Laufen</h3>${zeile('Kamera folgt mir','Du schaust immer dorthin, wohin du läufst. Aus: Du drehst selbst, indem du zur Seite wischst.',sw(kmFolgt(),'kmf','Kamera folgt mir'))}${zeile('Laufen, wo der Daumen liegt','Zieh irgendwo in der unteren Hälfte der Stadt, links oder rechts. Oben drehst du die Kamera.',sw(S.fsj!==0,'fsj','Laufen, wo der Daumen liegt'))}<h3>Grafik</h3>${zeile('Automatisch',`Das Spiel wählt, was dein Gerät gut schafft.${g.auto?` Gerade: ${QT[q][0]}.`:''}`,sw(g.auto,'auto','Grafik automatisch wählen'))}<div class="eiq" role="radiogroup" aria-label="Grafik">${QT.map(([t,s],i)=>`<button role="radio" aria-checked="${i===q}" class="${i===q?'an':''}" data-ei="q,${i}"><i></i><span><strong>${t}</strong><small>${s}</small></span></button>`).join('')}</div>${zeile('Schatten','Häuser und Leute werfen Schatten, in der Stadt und in den Läden.',sw(gfx('schatten'),'schatten','Schatten'))}<h3>Kartenbewegung</h3>${wahl(['Aus','Normal','Voll'],k,'karten',' style="--n:3"')}<p class="eih">${calm?'Dein Gerät ist auf „Bewegung reduzieren“ gestellt. Deshalb bleiben die Karten ruhig.':KT_[k]}</p>`},
+ bild:()=>{const g=S.gf,q=gfx('q'),k=gfx('karten');return`<h3>Beim Laufen</h3>${zeile('Kamera folgt mir','Du schaust immer dorthin, wohin du läufst. Aus: Du drehst selbst, indem du zur Seite wischst.',sw(kmFolgt(),'kmf','Kamera folgt mir'))}${zeile('Laufen, wo der Daumen liegt','Zieh irgendwo in der unteren Hälfte der Stadt, links oder rechts. Oben drehst du die Kamera.',sw(S.fsj!==0,'fsj','Laufen, wo der Daumen liegt'))}<h3>Grafik</h3>${zeile('Automatisch',`Das Spiel wählt, was dein Gerät gut schafft.${g.auto?` Gerade: ${QT[q][0]}.`:''}`,sw(g.auto,'auto','Grafik automatisch wählen'))}<div class="eiq" role="radiogroup" aria-label="Grafik">${QT.map(([t,s],i)=>`<button role="radio" aria-checked="${i===q}" class="${i===q?'an':''}" data-ei="q,${i}"><i></i><span><strong>${t}</strong><small>${s}</small></span></button>`).join('')}</div>${zeile('Schatten','Häuser und Leute werfen Schatten, in der Stadt und in den Läden.',sw(gfx('schatten'),'schatten','Schatten'))}<h3>Kartenbewegung</h3>${wahl(['Aus','Normal','Voll'],k,'karten',' style="--n:3"')}<p class="eih">${calm?'Dein Gerät ist auf „Bewegung reduzieren“ gestellt. Deshalb bleiben die Karten ruhig.':KT_[k]}</p>${typeof flmH==='function'?flmH(zeile):''}`},
  ver:()=>{/* je Punkt nur der erste Satz, ausführlich steht es unter „Alle anzeigen“ */const[n,d,L]=VERS[0],K=L.slice(0,4).map(x=>x.replace(/([.!?]) .*$/,'$1'));return`<div class="eiv"><b>${n}</b><span><strong>Version ${n}</strong><small>vom ${d}${window.APPV?`, hochgeladen am ${window.APPV}`:''}</small></span></div><h3>Neu</h3><ul class="hl">${K.map(t=>`<li>${t}</li>`).join('')}</ul><div class="btns"><button class="alt" data-ei="alle">Alle anzeigen</button><button class="alt" data-ei="plan">Was noch kommt</button></div>${imDu()?'':glH()}<h3>Dein Spiel</h3>${zeile('Spielzeit',`${zeitT(S.sec||0)}, heute ${zeitT(S.spt?.[zTag()]||0)}`,imDu()?'':'<button class="alt" data-spt="">Ansehen</button>')}${imDu()?'':`${zeile('Einführung','Alle Schritte noch einmal. Dein Laden bleibt, wie er ist.','<button class="alt" data-ei="lehre">Wiederholen</button>')}${kpH()}${window.APP?zeile('Spielstand','Als Datei aufheben oder zurückholen','<div class="eib"><button class="alt" data-app="sichern">Sichern</button><button class="alt" data-app="laden">Laden</button></div>'):''}${zeile('Neues Spiel','Dein jetziger Laden wird aufgehoben','<button class="alt" data-x="neu">Beginnen</button>')}`}`}};
 /* ===== Fenster ===== */
 function malen_(oben){const b=$('eib');if(!b)return;const y=b.scrollTop;b.innerHTML=IN[tab_]();b.scrollTop=oben?0:y;for(const x of $('eit').children){const an=x.dataset.ei==='t,'+tab_;x.classList.toggle('an',an);x.setAttribute('aria-selected',an)}}
@@ -10224,6 +11287,11 @@ function fsKlapp(m){if(calm||document.hidden||$('fsk_')||S.intro)return;const s=
 {const m0=mkDeal;mkDeal=function(...a){let d=m0(...a);for(let i=0;i<8&&d&&/^(such|tausch)$/.test(d.k)&&d.id>530000&&d.id<530020&&tot(d.id)<2;i++)d=m0(...a);return d};
  const s0=showDeal;showDeal=function(c,...a){const r=s0(c,...a);try{const d=c?.deal,B=$('dlg');if(B&&d&&/^(such|tausch)$/.test(d.k)&&tot(d.id)<2){const j=B.querySelector('.btns [data-d="ja"]'),n=B.querySelector('.btns [data-d="no"]');if(j?.classList.contains('go')&&n&&!(d.k==='such'&&d.p>val(d.id,d.v)*1.6)){j.classList.replace('go','alt');n.classList.replace('alt','go')}}}catch(e){console.error('Letzte',e)}return r}}
 
+/* ===== 23. Sparen sieht man ===== Ist genug im Regal, leuchtet „Regal auffüllen“ nicht mehr. Darunter steht, wie viel zum nächsten Ausbau fehlt */
+{const r0=render;render=function(top){r0(top);if(page!=='laden'||tab.laden!=='lager'||!frei('laden:ausbau'))return;try{const b=fsM().querySelector('[data-ora]'),w=b?.closest('.btns'),p=bauP(),n=LV0[S.lvl+1];if(b&&shelf()>=nsZiel()*.9){b.classList.replace('go','alt');w.insertAdjacentHTML('afterend','<p class="fsrg">Gerade ist genug da. Du kannst dein Geld auch sparen.</p>')}
+ if(!n||!(p>0))return;const g=S.money+(typeof sparG==='function'?sparG():0),f=p-g,z=fsM().querySelector('.fsrg')||w||fsM().querySelector('.wrap>p');z?.insertAdjacentHTML('afterend',`<button class="fsbz" data-gl="laden:ausbau"><span>${f>0?`Bis zum Ausbau fehlen noch <b>${eur(f)}</b>`:'<b class="pos">Das Geld für den Ausbau ist da</b>'}</span><i>›</i><u><s style="width:${cl(g/p*100,3,100).toFixed(0)}%"></s></u></button>`)}catch(e){console.error('Sparen',e)}}
+ const st=document.createElement('style');st.textContent='.fsrg{margin:8px 2px 0!important;font-size:14.5px;opacity:.85}.fsbz{display:grid;grid-template-columns:1fr auto;gap:7px 10px;width:100%;margin:12px 0 4px;padding:11px 14px;border-radius:14px;text-align:left;font-size:15px;color:#f0dcc8;background:#ffffff0a;box-shadow:inset 0 0 0 1px #c98f3c44}.fsbz i{font-style:normal;color:#ffd98a}.fsbz u{grid-column:1/-1;height:6px;border-radius:3px;background:#0007;overflow:hidden;text-decoration:none}.fsbz s{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#e8b95a,#ffe2a0)}';document.head.append(st)}
+
 ;
 /* raumbild.js */
 /* ---------- Innenräume in einem Zug: Wand, Boden, Möbel und Leute kommen aus demselben 3D-Feld ----------
@@ -10239,7 +11307,7 @@ precision highp float;in vec2 t;flat in float m;in vec4 c;out vec4 O;uniform sam
 function rbNeu(g){const s=(a,q)=>{const s=g.createShader(a);g.shaderSource(s,q);g.compileShader(s);return s},p=g.createProgram();g.attachShader(p,s(g.VERTEX_SHADER,RBV_));g.attachShader(p,s(g.FRAGMENT_SHADER,RBF_));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS)){if(!g.isContextLost()){RB.aus=1;console.error('Raumbild',g.getProgramInfoLog(p))}return 0}
  Object.assign(RB,{g,p,T:new Map(),t:null,u:Object.fromEntries(['R','T','f','e'].map(n=>[n,g.getUniformLocation(p,n)])),va:g.createVertexArray(),vb:g.createBuffer(),an:g.getExtension('EXT_texture_filter_anisotropic')});g.bindVertexArray(RB.va);g.bindBuffer(g.ARRAY_BUFFER,RB.vb);g.bufferData(g.ARRAY_BUFFER,RB.D.byteLength,g.DYNAMIC_DRAW);[[2,0],[3,8],[4,20]].forEach(([n,o],i)=>{g.enableVertexAttribArray(i);g.vertexAttribPointer(i,n,g.FLOAT,false,36,o)});g.bindVertexArray(null);return 1}
 /* Ein gemaltes Bild in den Grafikspeicher. Danach darf die Leinwand selbst leer sein */
-function rbTex(q){if(!q)return null;let e=RB.T.get(q);if(!e){if(!(q.width>1))return null;const g=RB.g,T=g.TEXTURE_2D,t=g.createTexture();g.activeTexture(g.TEXTURE0);g.bindTexture(T,t);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);g.texImage2D(T,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,q);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.generateMipmap(T);for(const[p,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(T,p,v);if(RB.an)g.texParameterf(T,RB.an.TEXTURE_MAX_ANISOTROPY_EXT,4);RB.t=null;RB.T.set(q,e={t})}e.at=RB.fz;return e.t}
+function rbTex(q){if(!q)return null;let e=RB.T.get(q);if(!e){if(!(q.width>1))return null;const g=RB.g,T=g.TEXTURE_2D,t=g.createTexture();g.activeTexture(g.TEXTURE0);g.bindTexture(T,t);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);g.texImage2D(T,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,q);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.generateMipmap(T);for(const[p,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(T,p,v);if(RB.an)g.texParameterf(T,RB.an.TEXTURE_MAX_ANISOTROPY_EXT,4);RB.t=null;RB.T.set(q,e={t,mb:q.width*q.height*5.3e-6})}e.at=RB.fz;return e.t}
 function rbLos(){const g=RB.g,n=RB.n;if(!n)return;RB.n=0;g.useProgram(RB.p);g.bindVertexArray(RB.va);g.bindBuffer(g.ARRAY_BUFFER,RB.vb);g.bufferSubData(g.ARRAY_BUFFER,0,RB.D,0,n*54);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,RB.t);g.drawArrays(g.TRIANGLES,0,n*6)}
 /* Rechteck anhängen. t null: ohne Bild, Koordinaten gehen von -1 bis 1 */
 function rbQ(t,m,x0,y0,x1,y1,r=1,g=1,b=1,a=1,u0=t?0:-1,v0=t?0:-1,u1=1,v1=1){if(t&&t!==RB.t){rbLos();RB.t=t}if(RB.n>=690)rbLos();const D=RB.D;let o=RB.n++*54;for(const i of RBI_){D[o]=i&1?x1:x0;D[o+1]=i&2?y1:y0;D[o+2]=i&1?u1:u0;D[o+3]=i&2?v1:v0;D[o+4]=m;D[o+5]=r;D[o+6]=g;D[o+7]=b;D[o+8]=a;o+=9}}
@@ -10276,6 +11344,32 @@ function rbLuft(W,H,t){const P=(x,y,r,k,a,b,c)=>rbQ(null,2,x-r,y-r,x+r,y+r,k*a,k
 /* Lange nicht im Raum (anderer Reiter, App im Hintergrund): Flächen freigeben. Beim Zurückkommen werden sie neu gemalt */
 setInterval(()=>{if(RB.T.size&&performance.now()-RB.at>15e4){rbFrei();if(IN3?.pb)IN3.pb=null}},2e4);
 {const st=document.createElement('style');st.textContent='#pn3g{position:absolute;inset:0;width:100%;height:100%;z-index:0;background:#12070b}#pn3.gl{background:none}';document.head.append(st)}
+/* ===== Der Laden von der Seite: Leute und Theke direkt im 3D-Feld =====
+   Drei Lagen übereinander: unten #sc mit dem Raum, darüber das 3D-Feld #lag mit allem ab der ersten Person (Leute, Theke, Tische, Blasen), oben #sc2 mit Schrift, Licht und Staub.
+   Alle Module malen weiter mit g wie bisher. g ist hier eine Weiche: Bilder zwischen den Leuten werden Flächen im 3D-Feld, alles andere geht nach unten oder oben */
+const LAG={b:null,t:null,c:null,n:0,ich:0,ob:0,dr:0,L:[],z(){if(!this.ich)return this.b;this.ob=this.dr=1;return this.t},
+ start(c){let q=this.c;if(!q){q=this.c=document.createElement('canvas');q.id='sc2';this.t=q.getContext('2d')}if(q.width!==c.width||q.height!==c.height){q.width=c.width;q.height=c.height;this.dr=0}this.b=c.getContext('2d');this.sc=c;this.n=this.ich=this.ob=0;this.L.length=0;if(this.dr){this.t.setTransform(1,0,0,1,0,0);this.t.clearRect(0,0,q.width,q.height);this.dr=0}return this.w},
+ mensch(e){const M=this.t.getTransform();this.n++;if(e.p===S.me)this.ich=1;this.ob=0;this.L.push({e,x:e.nx*M.a+M.e,y:e.ny*M.d+M.f,k:M.a})},
+ bild(a){const t=this.t,i=a[0];if(!this.n)return this.b.drawImage(...a);if(this.ob||t.shadowBlur>0&&!/^(#0{4}|#0{8}|rgba\(0, 0, 0, 0\)|transparent)$/.test(t.shadowColor)||!/^(source-over|lighter)$/.test(t.globalCompositeOperation))return this.z().drawImage(...a);const W=i.width,H=i.height;if(!(W>1))return;const M=t.getTransform(),n=a.length,[x,y,w,h]=n>5?a.slice(5):[a[1],a[2],a[3]??W,a[4]??H],u=n>5?[a[1]/W,a[2]/H,(a[1]+a[3])/W,(a[2]+a[4])/H]:[0,0,1,1];this.L.push({i,M,x,y,w,h,u,al:t.globalAlpha,li:t.globalCompositeOperation==='lighter'})}};
+{const P=CanvasRenderingContext2D.prototype,mal=/^(fill|stroke|fillRect|strokeRect|fillText|strokeText|clearRect|putImageData)$/,nur=/^(create|measureText|get|isPoint|isContextLost)/,o={};for(const k of Object.getOwnPropertyNames(P)){const d=Object.getOwnPropertyDescriptor(P,k);if(k==='constructor')continue;if(k==='canvas')Object.defineProperty(o,k,{get(){return LAG.sc}});else if(k==='drawImage')o[k]=(...a)=>LAG.bild(a);else if(typeof d.value==='function')o[k]=mal.test(k)?(...a)=>LAG.z()[k](...a):nur.test(k)?(...a)=>LAG.t[k](...a):(...a)=>{LAG.b[k](...a);return LAG.t[k](...a)};else if(d.get)Object.defineProperty(o,k,{get:()=>LAG.t[k],set:v=>{LAG.b[k]=v;LAG.t[k]=v}})}LAG.w=o}
+const laAn=()=>{if(RB.aus||LAG.aus)return 0;try{return!gr3Welt().g.isContextLost()}catch{LAG.aus=1;return 0}};
+/* Viereck mit beliebiger Lage: linke obere Ecke x y, Kanten über die Matrix */
+function rbQm(t,M,x,y,w,h,u,al,li){if(t!==RB.t){rbLos();RB.t=t}if(RB.n>=690)rbLos();const D=RB.D;let o=RB.n++*54;for(const i of RBI_){const X=i&1?x+w:x,Y=i&2?y+h:y;D[o]=M.a*X+M.c*Y+M.e;D[o+1]=M.b*X+M.d*Y+M.f;D[o+2]=i&1?u[2]:u[0];D[o+3]=i&2?u[3]:u[1];D[o+4]=0;D[o+5]=D[o+6]=D[o+7]=al;D[o+8]=li?0:al;o+=9}}
+/* f: Schärfe der Leute, wenn das Gerät nicht nachkommt (flott.js) */
+function laBild(dt,d0){const t00=performance.now();LA3.L=[];LA3.m.clear();LA3.fz=(LA3.fz||0)+1;LA3.gl=LAG;LA3.an=1;let r;LAG.sc=null;try{r=d0(dt)}finally{LA3.an=0;LA3.gl=null}if(!LAG.sc||LAG.sc!==$('sc'))return r;
+ try{const Z=gr3Welt(),g=Z.g,c=GR3.c,sc=LAG.sc,W=sc.width,H=sc.height,f=flStf('laden'),w=Math.round(W*f),h=Math.round(H*f);G3.Z=Z;if(RB.g!==g&&!rbNeu(g))return r;if(c.width!==w||c.height!==h){c.width=w;c.height=h}if(c.id!=='lag'){$('lag')?.remove();c.id='lag'}if(sc.nextSibling!==c){sc.after(c);c.after(LAG.c)}GR3.at=RB.at=performance.now();GR3.m.clear();RB.fz++;
+  const klar=g3Klar(Z),X=new Map();if(klar){const q0=performance.now();while(Z.Q.length&&performance.now()-q0<3){const M=Z.Q.shift();if(!Z.buf.has(M))g3Hoch(M)}const V=la3Leute(LA3.L).slice(0,30);G3.zeit=TM;G3.n=0;G3.rl=[1,1,1];const K={eye:[0,0,0]};for(const v of V){const a=v;a.s*=f;a.f=1;a.li*=f;a.b+=.2;a.w=Math.ceil(a.b*a.s);a.h=Math.ceil(2.4*a.s);K.eye=[a.cx,a.cy,a.cz];const i=G3.n;a.z=g3Neu(a.n,a.P,K,{fa:1})?i:-1;X.set(a.e,a)}if(G3.n)gr3Vor(Z);const j=performance.now();for(const[k,e]of LA3.P)if(j-e.at>6e3)LA3.P.delete(k)}
+  g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,w,h);g.disable(g.SCISSOR_TEST);g.disable(g.DEPTH_TEST);g.disable(g.CULL_FACE);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.useProgram(RB.p);g.uniform2f(RB.u.R,W,H);g.uniform1i(RB.u.T,0);
+  for(const l of LAG.L){if(l.i){const t=rbTex(l.i);if(t)rbQm(t,l.M,l.x,l.y,l.w,l.h,l.u,l.al,l.li);continue}const a=X.get(l.e);if(!a||a.z<0)continue;const q=l.e.n.s*l.e.sk*l.k,al=.34*(a.n.g3a??1);rbQ(null,2,l.x-18*q,l.y-5*q,l.x+18*q,l.y+5*q,.078*al,.024*al,.039*al,al);rbLos();const x=l.x*f-a.w/2,y=h-l.y*f-.16*a.s,fx=Math.floor(x),fy=Math.floor(y);g.useProgram(Z.pr.f.p);g.enable(g.DEPTH_TEST);g.enable(g.SCISSOR_TEST);gr3Ein(Z,a,fx,fy,[x-fx,y-fy,0]);g.disable(g.DEPTH_TEST);g.disable(g.SCISSOR_TEST);g.viewport(0,0,w,h)}
+  rbLos();g.bindVertexArray(null);g.disable(g.BLEND);flGut('laden',performance.now()-t00,g,22);if(RB.fz%240===0)for(const[k,e]of RB.T)if(e.at<RB.fz-600){g.deleteTexture(e.t);RB.T.delete(k)}
+ }catch(e){LAG.aus=1;console.error('Laden im 3D-Feld',e);laWeg()}finally{G3.zeit=null}return r}
+/* zurück zum alten Weg */
+function laWeg(){const c=GR3.c;if(c?.id==='lag'){c.remove();c.id='';c.width=c.height=16}LAG.c?.remove();GR3.m.clear()}
+/* Tische am Abend: ihre Bilder gehören zwischen die Leute, nicht über alle */
+{const l0=ladenLuft;ladenLuft=function(...a){LAG.ob=0;return l0.apply(this,a)}}
+{const st=document.createElement('style');st.textContent='#sz>#lag,#sz>#sc2{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}';document.head.append(st)}
+/* Leute der Nebenräume: ihre Kleider liegen schon bereit, bevor man hinübergeht */
+function laHol(P){const z=G3.Z;try{if(GR3.Z?.bereit){G3.Z=GR3.Z;g3Hol(P)}}catch{}finally{G3.Z=z}return 1}
 
 ;
 /* innenlauf.js */
@@ -10307,7 +11401,7 @@ function ilKam(dt){const p=P3,[a,b]=ilRand(),st=ST3.jx||ST3.jy;pnZx=null;
 /* ---- Ein Bild: Kamera, dann alles in einem Zug (raumbild.js). Geht das nicht, malt das alte pnBild ---- */
 {const b0=pnBild;pnBild=function(){const I=IN3,c=pnBuehne();if(!I?.pn||!c||!PN)return b0();const n=performance.now(),dt=cl((n-IL.l)/1000,0,.25);IL.l=n;if(IL.an&&IL.I!==I){IL.an=2;ilAb()}const W=PNW=c.clientWidth,H=PNH=c.clientHeight;if(!W||!H)return;ilKam(dt);T3.K_=pnVP();
  /* Schweres nur, wenn das Bild gerade steht: neue Tageszeit, nachgeladene Karten */const ru=IL.an===1||!IL.an&&!(ST3.jx||ST3.jy)&&P3.v<.1&&Math.abs(PN.vx||0)<.05;IL.ru=ru?IL.ru+dt:0;if(!I.pb||(IL.an===1||IL.ru>.6)&&(I.pb.n!==rnN()||I.pb.m.length&&n-I.pb.zt>900))pnKomp();
- const q=pnQ(),D=Math.min(devicePixelRatio||1,q<1?1.5:q>1?2.5:2.25);let ok=0;try{ok=I.pb?rbBild(W,H,D,IL.an===1):0}catch(e){RB.aus=1;console.error('Raumbild',e)}
+ const q=pnQ(),D=Math.min(devicePixelRatio||1,q<1?1.5:q>1?2.5:2.25)*flStf('raum');let ok=0;const j0=performance.now();try{ok=I.pb?rbBild(W,H,D,IL.an===1):0;if(ok&&!IL.an)flGut('raum',performance.now()-j0,RB.g,13)}catch(e){RB.aus=1;console.error('Raumbild',e)}
  if(ok){if(!c.classList.contains('gl')){c.classList.add('gl');c.width=c.height=1;PN.bk=null}blasen(Math.min(dt,.06));ilRueck(Math.min(dt,.05));pnLeiste();return}
  if(c.classList.contains('gl')){c.classList.remove('gl');if(GR3.c)GR3.c.remove()}if(I.pb?.gl)I.pb=null;const f=PN.frei,v=PN.v;PN.frei=1;PN.v=0;b0();if(PN){PN.frei=f;PN.v=v}}}
 /* Wer still steht, rückt ein wenig zur Seite, damit niemand verdeckt ist */
@@ -10332,6 +11426,224 @@ let ilN=null;{const s0=schritt;schritt=function(dt){const pn=IN3?.pn,q=pn?ilLenk
   const k=b?(b.npc||b.a?.n||''):'';if((ilN?.k||'')!==k||b&&!nah&&!$('ak3')?.firstChild){ilN=b?{n:b,k}:null;const e=$('ak3');if(e&&!nah){e.innerHTML=b&&k?`<div><strong>${esc(b.npc?(b.npc==='bes'?ortN(IN3.o):wirt(b.npc).n):b.a.n)}</strong></div><button class="go" data-ilm="1">Ansprechen</button>`:''}}return r}}
 document.addEventListener('click',e=>{if(!e.target.closest?.('[data-ilm]')||!ilN||!IN3)return;const n=ilN.n,I=IN3;kl('klick',.6);ziel=null;if(n.npc){if(I.o.k==='ich')return freundDlg(n.npc);return n.npc==='bes'?ldD(I.o.ld):chefDlg(n.npc)}if(n.c)return zuLeut(n);n.red=5;leutKarte(n)});
 {const st=document.createElement('style');st.textContent=`#ak3 *{touch-action:none}#jo3,#pl3{transition:opacity .4s}body.ilf #jo3,body.ilf #pl3,body.ilf #ak3{opacity:0}body.ilf #ak3 *{pointer-events:none!important}body.pn #jo3{display:block;width:112px;height:112px;left:12px;bottom:62px;z-index:3}body.pn #jo3 i{left:28px;top:28px}body.pn #ak3{left:auto;right:12px;bottom:62px;width:min(58%,260px);margin:0;grid-template-columns:1fr;padding:8px;gap:6px}body.pn #ak3 div{padding:2px 8px;pointer-events:none}body.pn #ak3 small{display:none}body.pn #ak3 strong{font-size:18px}body.pn #ak3 .go{padding:8px 14px}`;document.head.append(st)}
+
+;
+/* strasse.js */
+/* ---------- Leben auf der Straße: Jeder draußen hat einen Grund, dort zu sein ----------
+   menge.js kennt Wege, Plätze und den Tageslauf. Hier kommt dazu, was man davon sieht: wer mit wem geht, was jemand an seinem Platz tut, wohin er schaut, wie Zuschauer mitfiebern.
+   n.sg Begleitung {l wer führt, m wer mitgeht, elt Eltern mit Kind}, n.sf 1 geht neben dem anderen her, 2 geht ihm durch die Tür nach. n.sl das Blatt am Platz: k Art, t Zeit, gn bis zur nächsten Geste, bl Blick, g Geste auf Zuruf.
+   Plätze mit eigener Kennung (psl…) kommen zu denen aus menge.js dazu. Keine Texte, keine Sprechblasen */
+'use strict';
+const SL={t:0,G:[],X:[],ev:new Map(),TB:[],BA:[],sb:null,sbz:120,pz:0,aus:0,zt:0};
+const slR=(a,b)=>a+Math.random()*(b-a),slA=(x,z,X,Z)=>Math.atan2(X-x,Z-z),slD=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),slW=a=>{a%=TAU;return a>Math.PI?a-TAU:a<-Math.PI?a+TAU:a},slDa=n=>n.st==='sitz'||n.st==='steh',slTr=()=>{const o=wetter();return o.fall<.12||o.art==='schnee'&&o.fall<.55},slKalt=()=>wetter().temp<4;
+/* ===== Gesten, nur auf Zuruf. geh: auch im Gehen ===== */
+{const G=(k,o)=>{GEB[k]={h:1,d:[2,3],P:()=>0,...o}};
+G('sl_red',{geh:1,si:1,an:.4,R:[.03,-.21,.30,.45,-.85,-.3,[112,-12,0]],os:[.05,.06,.03,.85],mu:1,kn:-.02});
+G('sl_red2',{h:2,geh:1,si:1,an:.45,R:[.0,-.20,.29,.55,-.8,-.25,[106,-20,0]],L:[.0,-.22,.28,.55,-.8,-.25,[106,-20,0]],os:[-.05,.05,.02,.7],ol:[-.05,.04,.02,.7],mu:1});
+G('sl_jubel',{h:2,an:.22,ab:.45,R:[-.03,.44,.05,.9,0,-.25,[176,0,-6]],L:[-.03,.44,.05,.9,0,-.25,[176,0,-6]],os:[.02,.035,0,2.3],ol:[.02,.035,0,2.3],kn:-.12,ne:-.05,mu:2,f:(E,t,w)=>{E.ze=Math.max(E.ze,w*.55*Math.abs(Math.sin(t*6.2)))}});
+G('sl_faust',{an:.18,ab:.4,R:[.02,.10,.20,.55,-.8,-.1,[150,20,0]],os:[0,.07,.02,2.6],mu:2,ne:.04});
+G('sl_klatsch',{h:2,si:1,an:.28,ab:.4,R:[.148,-.13,.275,.65,-.72,-.2,[122,58,0]],L:[.148,-.14,.275,.65,-.72,-.2,[122,58,0]],os:[.030,.006,0,3.1],ol:[.030,.006,0,3.1],mu:1});
+G('sl_zuck',{h:2,an:.10,ab:.6,R:[.07,-.03,.21,.6,-.75,-.1,[148,24,8]],L:[.09,-.05,.20,.6,-.75,-.1,[148,24,8]],ne:-.13,kn:.13,mu:2});
+G('sl_reiss',{an:.35,R:[.155,-.105,.275,.6,-.75,-.15,[112,40,0]],os:[.035,.015,.01,1.5],kn:.20});
+G('sl_streu',{si:1,an:.5,R:[-.01,-.24,.40,.5,-.82,-.2,[62,-24,0]],os:[.07,.03,.04,.95],kn:.16,ne:.05});
+G('sl_bueck',{an:.35,ab:.3,ho:.70,R:[.04,-.52,.34,.4,-.7,-.4,[28,8,0]],ne:.38,kn:.02});
+G('sl_hol',{an:.22,ab:.10,R:[-.10,.26,-.14,.8,-.1,-.5,[172,0,24]],dr:-.30,ne:-.08});
+G('sl_werf',{an:.09,ab:.35,R:[.05,.03,.50,.4,-.8,-.1,[96,10,0]],dr:.34,ne:.20,mu:2});
+G('sl_wink',{an:.3,R:[-.15,.25,.09,.8,-.6,-.1,[176,0,-10]],os:[.06,.01,0,1.9],mu:1,ze:.2})}
+/* Besen: beide Hände am Stiel, unten schwingt er hin und her */
+GT.besen={fr:{C:[.02,-.40,.27],r:[0,-.46,0],hw:.012,gy:0,h:2,hy:[.20,-.14],sw:[.24,.62]},kn:.22,ne:.13};
+/* ===== Plätze, die es nur hier gibt ===== */
+/* x z ist der Punkt, zu dem der Weg führt: die Mitte der Stehplätze. mx mz ist das, was man dort ansieht */
+const slQ=(k,x,z,art,S_,w,o={})=>({k:'psl'+k,x:S_.reduce((s,q)=>s+q[0],0)/S_.length,z:S_.reduce((s,q)=>s+q[1],0)/S_.length,mx:x,mz:z,art,w,sl:1,S:S_.map(q=>({x:q[0],z:q[1],a:q[2]??slA(q[0],q[1],x,z),sitz:q[3]||0,ge:0,n:null})),...o});
+const slTuer=(x,z,r)=>ORT.some(o=>Math.hypot(o.x-x,o.z-z)<r);
+function slBauPl(){const L=[],h9=h=>h>8&&h<22?1:.15,hell=h=>h>7.5&&h<20?1:.1;
+ /* Zuschauer an den Spieltischen: ein Halbkreis auf der Seite ohne Laterne, die Kleinen vorn */
+ DKTI.forEach(([x,z],i)=>L.push(slQ('ti'+i,x,z,'zuschau',[[-.62,1.62],[.62,1.62],[0,1.70],[-1.12,1.86],[1.12,1.86]].map(([a,r])=>[x+Math.sin(a)*r,z+Math.cos(a)*r]),h=>h>9.5&&PZ.find(q=>q.k==='pti'+i)?.S.every(s=>s.n?.st==='sitz')?3.2:0,{ti:i,vorn:1})));
+ /* Duellkreis: zwei Reihen im Halbkreis, die Mitte bleibt frei für dich */
+ {const[x,z]=DKRI,P=(a,r)=>[x+Math.sin(a)*r,z+Math.cos(a)*r];for(const s of[-1,1])for(const[i,W]of[[[.30,4.05],[.55,4.05],[.43,4.80]],[[.80,4.05],[1.05,4.05],[.68,4.80],[.93,4.80]],[[1.30,4.05],[1.18,4.80]]].entries())L.push(slQ('du'+(s<0?'l':'r')+i,x,z,'zuschau',W.map(([a,r])=>P(a*s,r)),()=>stDuell()?[14,9,4][i]:0,{ti:-1,vorn:1}))}
+ /* Tafeln und Wegweiser lesen */
+ for(const[i,[x,z,a]]of[[-4.40,17.53,0],[-17.73,4.60,-Math.PI/2],[17.36,-4.62,Math.PI/2]].entries()){const u=Math.sin(a),v=Math.cos(a);L.push(slQ('pl'+i,x,z,'plakat',[-.36,.36].map(e=>[x+u*1.45+v*e,z+v*1.45-u*e,a+Math.PI]),h=>.75*h9(h)))}
+ for(const[i,[x,z]]of DKW.entries()){const a=i*2.1+.6;L.push(slQ('wg'+i,x,z,'plakat',[[x+Math.sin(a)*1.35,z+Math.cos(a)*1.35],[x+Math.sin(a+.6)*1.45,z+Math.cos(a+.6)*1.45]],h=>.3*h9(h),{hoch:1}))}
+ /* Laternen, an denen man sich wärmt: niedrige Lampen, um die herum Platz ist */
+ {const P=[];for(const l of SD.lamp){const[x,y,z]=l;if(y<.9||y>2.5||l[3]<.5||Math.hypot(x,z)<8||slTuer(x,z,2.6)||P.some(p=>Math.hypot(p[0]-x,p[1]-z)<9))continue;const S_=[];for(let k=0;k<8&&S_.length<2;k++){const a=k*Math.PI/4,X=x+Math.sin(a)*.95,Z=z+Math.cos(a)*.95;if(frei(X,Z)&&!S_.some(s=>Math.hypot(s[0]-X,s[1]-Z)<.62))S_.push([X,Z])}if(S_.length){P.push([x,z]);L.push(slQ('la'+P.length,x,z,'waerm',S_,h=>slKalt()?(h>16.5||h<9?1.7:.7):0));if(P.length>8)break}}}
+ /* Tauben füttern, stehend, wo freie Fläche ist */
+ for(const[i,[x,z,a]]of[[-6.2,-1.4,-2.0],[6.4,1.2,1.1],[-1.6,-7.4,3.0],[-34,-.4,1.57],[1.2,36,0]].entries())L.push(slQ('tb'+i,x,z,'taube',[[x,z,a]],h=>hell(h)>.5&&slTr()?.8:0));
+ /* Morgens wird vor den Türen gefegt, nach Schnee auch länger */
+ for(const o of ORT)if(o.riv!=null||['caf','kle','ver','auk','gra'].includes(o.k)){const q=slVor(o);if(q)L.push(slQ('fe'+o.k,o.x,o.z,'fegen',[[q[0],q[1],q[2]]],h=>slTr()&&(h>6.2&&h<9.8||wetter().schnee>.3&&h<12&&h>6.2)?2.2:0,{al:[19,70],w2:q[2],ort:o}))}
+ return L.filter(q=>{q.S=q.S.filter(s=>frei(s.x,s.z)&&!(q.art!=='fegen'&&slTuer(s.x,s.z,1.6)));return q.S.length&&!(q.art==='zuschau'&&q.S.length<2)})}
+/* Freie Stelle vor einer Tür, seitlich versetzt, dazu die Richtung weg vom Haus */
+function slVor(o){const c=freiNah(o.x,o.z);let b=null,bd=-1;for(let k=0;k<8;k++){const a=k*Math.PI/4;let d=0;while(d<5&&frei(c[0]+Math.sin(a)*d,c[1]+Math.cos(a)*d))d+=.5;if(d>bd){bd=d;b=a}}if(b==null||bd<2)return null;for(const s of[1,-1])for(const e of[1.9,1.5]){const x=c[0]+Math.sin(b)*.9+Math.cos(b)*e*s,z=c[1]+Math.cos(b)*.9-Math.sin(b)*e*s;if(frei(x,z)&&frei(x+Math.cos(b)*.7*s,z-Math.sin(b)*.7*s))return[x,z,b]}return null}
+{const s0=stPlaetze;stPlaetze=function(){const l0=PZ;s0();if(PZ===l0&&PZ.sl)return;PZ=PZ.filter(q=>q.art!=='zuschau'&&q.art!=='ring'||q.sl);const alt=SL.X;let L=[];try{L=slBauPl()}catch(e){slFehl(e)}SL.X=L;for(const q of L){PZ.push(q);const a=alt.find(o=>o.k===q.k);if(a)for(const s of a.S){const n=s.n,t=n&&q.S.find(o=>!o.n&&Math.hypot(o.x-s.x,o.z-s.z)<.3);if(t){t.n=n;n.pz=t;n.gr_=q;if(n.sl){n.st=s.sitz?'sitz':'steh'}}}}PZ.sl=1}}
+const slFehl=e=>{if(!SL.aus){console.error('Straße',e);SL.aus=1}};
+/* ===== Platz suchen: wer zu zweit kommt, braucht zwei. Allein stellt sich niemand in die leere Mitte ===== */
+mgPlatz=function(n,weit=60){const G=n.sg?.l===n?n.sg:null,k=G?G.m.length:0,h=uhrH(),C=[],nass=!slTr(),al=ageA(n.a);if(G)for(const f of G.m)if(f.pz&&f.sf)mgFrei(f);
+ for(const q of PZ){let fr=0,da=0;for(const s of q.S)if(s.n){if(slDa(s.n))da++}else fr++;if(!fr)continue;if(q.al&&(al<q.al[0]||al>q.al[1]||k))continue;let w=q.w(h);if(w<=0)continue;const d=Math.hypot(q.x-n.x,q.z-n.z);if(d>weit&&!q.tu)continue;
+  if(k&&fr<k+1){if(q.S.length>2||fr<q.S.length)continue;w*=.4}if(q.art==='gruppe'){if(!k&&!da)w*=.35;else w*=k?1.9:1.6;if(nass)w*=.3}else if(nass&&/zuschau|stand|taube|plakat/.test(q.art))w*=.4;if(k&&q.art==='bank'&&fr>k)w*=1.8;if(q.art==='zuschau'&&q.ti>=0&&da>2)w*=.5;if(LEN.some(l=>Math.hypot(l.x-q.x,l.z-q.z)<1.4&&q.art!=='zuschau'))continue;
+  C.push([q,w*(q.S.length>fr&&q.S.length>1?2.6:1)*(weit>900?q.tu?.35:1:Math.max(Math.exp(-d/22),q.tu?.035:0))])}
+ if(!C.length)return 0;const q=wpick(C,c=>c[1])[0],F=q.S.filter(s=>!s.n);/* Kinder nach vorn, sonst wo gerade Platz ist */const s=n.kid&&q.vorn?F[0]:pick(F),nim=(m,s)=>{s.n=m;m.pz=s;m.gr_=q;m.nahr=0};nim(n,s);n.st='geh';if(G){F.splice(F.indexOf(s),1);for(const f of G.m){if(!f.sf||!F.length)continue;F.sort((a,b)=>Math.hypot(a.x-s.x,a.z-s.z)-Math.hypot(b.x-s.x,b.z-s.z));nim(f,F.shift())}}return 1};
+/* ===== Wer geht mit wem? ===== */
+function slBund(n){if(n.sg||n.c||n.fest||n.le)return;const L=MG.A,mit=L.reduce((s,f)=>s+(f.sg&&f.sg.l!==f?1:0),0);if(mit>L.length*.42+1)return;const g=ageA(n.a),r=Math.random();let q=null,zahl=1;if(g<13)q=r<.58?[26,46,1]:r<.95?[Math.max(6,g-2),13,0]:null;else if(g<20){q=r<.62?[g-2,g+2,0]:null;if(r<.2)zahl=2}else if(g<48)q=r<.27&&g>25?[5,12,1]:r<.50?[g-7,g+7,0]:null;else q=r<.15?[5,11,1]:r<.42?[g-9,g+9,0]:null;if(!q)return;if(q[2]&&g>13&&r<.07)zahl=2;const M=[];for(let i=0;i<260&&M.length<zahl;i++){const m=MG.L[Math.floor(Math.random()*MG.L.length)];if(m===n||m.st!=='drin'||m.sg||m.le||m.c||m.fest||M.includes(m))continue;const y=ageA(m.a);if(y>=q[0]&&y<=q[1])M.push(m)}if(!M.length)return;let l=n;/* den Weg bestimmt der Erwachsene */if(q[2]&&g<13){l=M[0];M[0]=n;/* er kommt an derselben Tür heraus */l.zi=n.zi;l.x=n.x;l.z=n.z}const G={l,m:M,elt:q[2],s:Math.random()<.5?1:-1,sp:0,sn:0};l.sg=G;for(const m of M)m.sg=G;SL.G.push(G);return G}
+function slLos(G){for(const n of[G.l,...G.m]){if(n.sg===G){n.sg=null;if(n!==G.l){n.fest=0;if(n.sf&&MG.A.includes(n)&&n.st!=='drin'){n.sf=0;n.st='geh';n.tx=null;if(!n.pz){n.zi=n.zi||wo(null,n.a);if(!n.zi?.k)n.zi=wo(null,n.a)}}n.sf=0}n.hd=null;n.vr=null}}const i=SL.G.indexOf(G);if(i>=0)SL.G.splice(i,1)}
+/* Jemand kommt dazu: hinter dem anderen aus derselben Tür */
+function slRaus(l,f,ein=0){f.st='geh';f.sf=1;f.fest=1;f.x=l.x+slR(-.15,.15);f.z=l.z+slR(-.15,.15);f.a_=l.a_;f.v=0;f.vx=f.vz=0;f.t=0;f.ein=ein;f.red=0;f.zi=l.zi;f.lk=null;f.sv=null;f.pz=null;f.gr_=null;f.nahr=0;f.auf=0;f.it=0;f.kf=null;f.g3a=0;if(f.g3)f.g3.neu=1;if(!MG.A.includes(f))MG.A.push(f)}
+{const r0=mgRaus;mgRaus=function(n){try{const G=n.sg;if(G&&G.l!==n){if(G.l.st==='drin')n=G.l;else if(MG.A.includes(G.l)&&slD(G.l,P3)>9)return slRaus(G.l,n);else return}}catch(e){slFehl(e)}const o=n.zi;n.sl=null;r0(n);try{slKauf(n,o);if(!n.sg)slBund(n);const G=n.sg;if(G){if(G.l!==n&&G.l.st==='drin'){/* das Kind war zuerst dran */const l=G.l;mgFrei(n);l.zi=wo(o,l.a);l.x=n.x;l.z=n.z;l.a_=n.a_;l.st='geh';l.v=0;l.t=0;l.ein=0;l.lk=null;l.sv=null;MG.A.push(l);slRaus(l,n)}for(const f of G.m)if(f.st==='drin')slRaus(G.l,f)}}catch(e){slFehl(e)}}}
+{const d0=mgDrin;mgDrin=function(n){const o=n.zi,G=n.sg;slEnde(n);n.sf=0;n.hd=null;n.vr=null;d0(n);n.kf=null;if(G?.l===n)for(const f of G.m)if(f.st!=='drin'&&MG.A.includes(f)){mgFrei(f);f.sl=null;f.st='geh';f.sf=2;f.auf=0;f.zi=o;f.tuz=0;const c=freiNah(o.x,o.z);f.tux=c[0];f.tuy=c[1]}}}
+/* ===== Aus dem Laden: Tüte, Pack, und mancher reißt es gleich auf ===== */
+function slKauf(n,o){n.kf=null;if(!o||n.it!==1){if(o?.k==='kle'&&Math.random()<.3){const D=dbSatz();n.kf={art:'karte',id:D[Math.floor(Math.random()*D.length)],v:0};n.it=0}return}const r=Math.random();n.it=0;n.kf={art:'pack',m:gsSet(Math.floor(Math.random()*4)),n:r<.34?1:r<.60?2+Math.floor(Math.random()*3):r<.84?6:r<.96?12:24};if(slTr()&&Math.random()<(r<.34?.72:.28)&&slD(n,P3)<46&&!n.kid|0)slAuf(n);else if(n.kid&&slTr()&&Math.random()<.6)slAuf(n)}
+function slAuf(n){for(let i=0;i<24;i++){const a=Math.random()*TAU,d=slR(1.9,2.5),x=n.x+Math.sin(a)*d,z=n.z+Math.cos(a)*d;if(!frei(x,z)||!sicht(n.x,n.z,x,z)||slTuer(x,z,1.7)||MG.A.some(m=>m!==n&&Math.hypot(m.x-x,m.z-z)<1.1)||!frei(x+.5,z)||!frei(x-.5,z)||!frei(x,z+.5)||!frei(x,z-.5))continue;mgFrei(n);const q=slQ('au'+Math.round(x*2)+'_'+Math.round(z*2),x,z,'auf',[[x,z,a]],()=>0);q.S[0].n=n;n.pz=q.S[0];n.gr_=q;n.nahr=1;n.st='geh';return 1}return 0}
+/* ===== Nebeneinander gehen ===== */
+/* Der Zweite hält seinen Platz an der Seite. Wird es eng, geht er einen Schritt dahinter */
+function slFolge(G,l,f,i,dt){f.ph+=dt*(f.v>.1?takt(f.v,f.s):2.2);if(f.ein<1)f.ein=Math.min(1,(f.ein??1)+dt*1.6);const s=G.s*(i%2?-1:1),lv=l.v||0,u=Math.sin(l.a_),w=Math.cos(l.a_),R=v=>[l.x+w*v,l.z-u*v];let tx,tz,a=l.a_,vm=3.0;
+ if(f.sf===2){/* durch dieselbe Tür */f.tuz+=dt;const d=Math.hypot(f.tux-f.x,f.tuy-f.z);if(d<.55||f.tuz>5){mgDrin(f);return}tx=f.tux;tz=f.tuy;a=slA(f.x,f.z,tx,tz);vm=1.7}
+ else if(f.vr){const v=f.vr,d=Math.hypot(v.x-f.x,v.z-f.z),r=slD(f,l);v.t+=dt;if(!v.da){tx=v.x;tz=v.z;a=slA(f.x,f.z,tx,tz);vm=2.9;if(d<.35||v.t>5){v.da=1;v.t=0;f.g_=Math.random()<.6?['sl_wink',1.9]:null}}else{tx=f.x;tz=f.z;a=slA(f.x,f.z,l.x,l.z);if(r<1.25||r>8||v.t>7||lv<.1&&v.t>2.5)f.vr=null}}
+ else{const b=(f.kid||l.kid?.50:.60)*(1+(i>1?.95:0));let q;if(l.st==='sitz'){/* vor der Bank, dort wo man wirklich stehen kann */if(f.qp!==l.pz){f.qp=l.pz;const p=[l.x+u*1.05+w*s*.45,l.z+w*1.05-u*s*.45];f.qf=frei(...p)?p:freiNah(...p)}q=f.qf}else if(l.pz&&l.gr_?.sl&&l.gr_.S.length>1&&slDa(l))q=[l.x-u*.62+w*s*.42,l.z-w*.62-u*s*.42];/* kein Platz mehr daneben: schräg dahinter */else{/* neben dem anderen, wenn dort Platz ist. Geprüft wird nur ab und zu */if((f.sz_=(f.sz_||0)-dt)<0){f.sz_=.16;q=R(s*b);f.se=1;if(!frei(...q)||!sicht(l.x,l.z,...q)){q=R(-s*b);f.se=i>0||!frei(...q)||!sicht(l.x,l.z,...q)?0:-1}}q=f.se?R(f.se*s*b):[l.x-u*.85,l.z-w*.85]}tx=q[0]+u*lv*.10;tz=q[1]+w*lv*.10;
+  /* Kinder laufen vor und warten */if(f.kid&&G.elt&&lv>.7&&!l.pz){f.vz_=(f.vz_??slR(4,14))-dt;if(f.vz_<0){f.vz_=slR(11,26);const F=MG.OF.get(l.zi?.k)?.R;if(F&&l.zd>9&&mgSteuer(F,l.x,l.z,9)>0){const d=Math.hypot(MGQ[0]-l.x,MGQ[1]-l.z);if(d>2.6&&Math.hypot(MGQ[0]-P3.x,MGQ[1]-P3.z)>1.6)f.vr={x:MGQ[0]+slR(-.4,.4),z:MGQ[1]+slR(-.4,.4),t:0,da:0}}}}}
+ let ex=tx-f.x,ez=tz-f.z,d=Math.hypot(ex,ez),nx=0,nz=0;if(f.sf===2||f.vr){const v=d>.05?Math.min(vm,.5+d*2.2):0;nx=ex/(d||1)*v;nz=ez/(d||1)*v}else if(d>.07||lv>.05){nx=u*lv+ex*2.1;nz=w*lv+ez*2.1;const v=Math.hypot(nx,nz);if(v>vm){nx*=vm/v;nz*=vm/v}}
+ /* niemanden anrempeln */if(f.nah){if((f.nz_=(f.nz_||0)-dt)<0){f.nz_=.12;f.ne=null;let b=.42;const L=T3.L,x=f.x,z=f.z;for(let j=0;j<L.length;j++){const m=L[j],X=x-m.x;if(X>.65||X<-.65||m===f||m===l)continue;const Z=z-m.z,q=X*X+Z*Z;if(q<b){b=q;f.ne=m}}}const m=f.ne;if(m){const X=f.x-m.x,Z=f.z-m.z,q=X*X+Z*Z;if(q<.42&&q>1e-5){const e=Math.sqrt(q),k=(.65-e)*3;nx+=X/e*k;nz+=Z/e*k}}}
+ const k=1-Math.exp(-dt*6);f.vx=(f.vx||0)+(nx-(f.vx||0))*k;f.vz=(f.vz||0)+(nz-(f.vz||0))*k;let v=Math.hypot(f.vx,f.vz);if(v<.05&&lv<.05){f.vx=f.vz=v=0}f.x+=f.vx*dt;f.z+=f.vz*dt;if(f.nah&&v>.05&&((f.sc=(f.sc||0)+1)%3===0||!frei(f.x,f.z)))schieb(f,.26);f.v=v;f.st='geh';
+ if(v>.35){const h=Math.atan2(f.vx,f.vz);a=!f.vr&&f.sf===1&&d<.7&&lv>.35?l.a_+cl(slW(h-l.a_),-.45,.45):h}else if(!f.vr&&f.sf===1&&lv<.1)a=l.pz&&l.st!=='sitz'?l.a_:slA(f.x,f.z,l.x,l.z);f.a_=drehZu(f.a_,a,1-Math.exp(-dt*(v>.35?7:4)));
+ const dp=Math.hypot(f.x-P3.x,f.z-P3.z);if(dp<.7&&dp>1e-3){const q=(.7-dp)*6*dt;f.x+=(f.x-P3.x)/dp*q;f.z+=(f.z-P3.z)/dp*q}
+ /* Hand in Hand */const h=G.elt&&f.kid&&i<2&&!f.vr&&f.sf===1&&slD(f,l)<.80&&(lv>.2||!l.pz)&&ageA(f.a)<10.5;f.hd=h?l:null;if(!i)l.hd=h?f:null}
+function slBegl(dt0){SL.bn=(SL.bn||0)+1;for(let g=SL.G.length-1;g>=0;g--){const G=SL.G[g],l=G.l;/* weit weg genügt jedes dritte Bild */G.dt=(G.dt||0)+dt0;if(!l.nah&&(SL.bn+g)%3)continue;const dt=Math.min(.1,G.dt);G.dt=0;if((G.pz=(G.pz||0)-dt)<0&&(G.pz=2)&&(!MG.m.has(l.a)||G.m.some(f=>!MG.m.has(f.a)))||l.gr_?.art==='duell'||l.fest&&l.gr_?.art!=='schnee'){slLos(G);continue}if(l.st==='drin'){for(let i=0;i<G.m.length;i++)if(G.m[i].sf===2)slFolge(G,l,G.m[i],i,dt);if(G.m.every(f=>f.st==='drin')&&Math.random()<dt*.004)slLos(G);continue}if(l.st==='raum')continue;
+  for(let i=0;i<G.m.length;i++){const f=G.m[i];if(f.st==='drin'||f.st==='raum')continue;if(f.heim){f.heim=0;f.t=9;l.heim=1;l.t=Math.min(l.t,0)}
+   if(!f.sf){if(f.pz&&l.pz&&f.gr_===l.gr_)f.t=Math.max(f.t||0,4);else if(f.gr_?.art==='schnee');else if(!(f.auf>0)){const sz=f.st==='sitz';mgFrei(f);if(slDa(f)){f.auf=sz?.9:0;f.aa=f.a_;f.st='geh';f.geste=0}slEnde(f);f.sf=1}}
+   else if(f.pz&&l.pz&&f.gr_===l.gr_&&(l.nahr||slDa(l))){f.sf=0;f.nahr=0;f.zd=9;f.tx=null;f.hd=null;if(!i)l.hd=null;f.vr=null}
+   if(f.sf&&!(f.auf>0))slFolge(G,l,f,i,dt)}
+  /* unterwegs reden sie: einer erzählt mit den Händen, der andere schaut hin */
+  const f=G.m[0];if(f&&f.sf===1&&!f.vr&&l.nah){G.sn-=dt;if(G.sn<0){G.sn=slR(2.6,5.5);G.sp^=1;const n=G.sp?f:l,r=Math.random();if(!(G.elt&&Math.random()<.45)&&!l.sl)n.g_=[r<.55?'sl_red':r<.85?'sl_red2':'lachen',slR(1.8,3.2)]}const T=(SL.t+l.off*9)%6;for(const[a,b,q]of[[l,f,G.sp],[f,l,!G.sp]])a.bw=!a.sl&&T<(q?4.2:2.2)?a.a_+cl(slW(slA(a.x,a.z,b.x,b.z)-a.a_),-.85,.85)-(a.kid?0:0):null}else{l.bw=null;if(f)f.bw=null}}}
+/* ===== Was man am Platz tut ===== */
+function slEnde(n){if(n.sl){n.sl=null;n.zeig=null;n.bw=null}}
+const slKarte=(n)=>{if(!n.zid){const L=n.a.c?.filter?.(k=>card(k>>3)&&(k>>3)<5e5)||[];if(L.length){const k=L[Math.floor(Math.random()*L.length)];n.zid=k>>3;n.zv=k&7}else{const D=dbSatz();n.zid=D[Math.floor(Math.random()*D.length)];n.zv=0}}n.zeig='karte'};
+const slDauer={gruppe:[60,170],turnier:[60,180],zuschau:[60,150],plakat:[12,26],waerm:[30,80],taube:[40,100],fegen:[70,160],schau:[14,34],stand:[16,40],schlange:[25,60]};
+function slAn(n){const q=n.gr_,k=q.art==='brunnen'?'bank':q.art;n.sl={k,pz:n.pz,t:0,gn:slR(.3,1.4),bl:null,g:null,p:0,m:null};if(slDauer[k]&&!n.fest&&!(n.sg&&n.sg.l!==n))n.t=slR(...slDauer[k]);if(k==='auf')n.t=99;if(k==='fegen'){n.zeig='besen';n.kf=null}if(k==='taube'&&!SL.fut)slFut(n,1.7)}
+const slFut=(n,d)=>{SL.fut=n;SL.kr=[n.pz.x+Math.sin(n.pz.a)*d,n.pz.z+Math.cos(n.pz.a)*d]};
+const slNach=(q,n)=>{let b=null,d=9;for(const s of q.S)if(s.n&&s.n!==n&&slDa(s.n)){const e=slD(s.n,n);if(e<d){d=e;b=s.n}}return b};
+/* Ereignisse am Duell: wer greift an, was zerspringt, wer gewinnt. Aus duelle3.js und menge.js gelesen */
+function slEv(q){let e=SL.ev.get(q.k);if(!e)SL.ev.set(q.k,e={n:0,art:'',t:-9,m:new WeakSet(),b:new WeakSet(),s:0,x:q.mx,z:q.mz});const neu=(art,x)=>{e.n++;e.art=art;e.t=SL.t;e.x=x};if(q.ti>=0){const T=DU3.T?.[q.ti];if(!T||DU3.aus)return e;for(const s of[0,1])for(const u of T.F[s]){if(u.at&&!e.m.has(u.at)){e.m.add(u.at);if(u.at.t<.4)neu('an',q.mx+(s?-.3:.3))}if(u.de>0&&!e.b.has(u)){e.b.add(u);if(T.L[0]>-9)neu('bruch',q.mx+(s?.2:-.2))}}const z=T.L[0]===-9?1:0;if(z&&!e.s)neu('sieg',q.mx);e.s=z}else{const D=MG.du;if(!D){e.s=0;e.d=null;return e}if(e.d!==D){e.d=D;e.s=0;e.v=[0,0]}for(const i of[0,1]){if(D.an[i]>e.v[i]+.3)neu('an',q.mx+(i?-1.2:1.2));e.v[i]=D.an[i]}if(D.ende&&!e.s){e.s=1;neu('sieg',q.mx+(D.sieg?1.4:-1.4))}}return e}
+function slMach(n,dt){const l=n.sl,q=n.gr_,s=n.pz,R=Math.random(),T=l.t+=dt,ki=n.kid,kalt=slKalt();l.gn-=dt;l.bl=null;const frei_=l.gn<=0,los=(k,d,i)=>{l.g=[k,d,i];l.gn=d+slR(.8,3)},o=slNach(q,n),zu=(m,k=1)=>{l.bl=n.a_+cl(slW(slA(n.x,n.z,m.x,m.z)-n.a_),-1.15,1.15)*k};
+ switch(l.k){
+ case'zuschau':{const e=slEv(q);l.bl=slA(n.x,n.z,e.x,e.z);if(l.en!==e.n){if(l.en!=null&&SL.t-e.t<.5)l.re=[SL.t+slR(.04,.5),e.art];l.en=e.n}if(l.re&&SL.t>l.re[0]){const a=l.re[1];l.re=null;const k=a==='an'?R<.34?'sl_zuck':R<.46?'zeigen':R<.56?'sl_faust':'':a==='bruch'?R<.36?'sl_jubel':R<.56?'ll_staun':R<.76?'sl_klatsch':R<.86?'sl_faust':'':R<.55?'sl_klatsch':'sl_jubel';if(k){los(k,k==='sl_zuck'?.95:k==='sl_klatsch'?slR(2.2,3.6):k==='sl_jubel'?slR(1.5,2.3):1.5);break}}
+  if(o&&(T+n.off*5)%9>7.2)zu(o);if(frei_&&SL.t-e.t>1.6){const k=R<.24?'ll_hin':R<.40?'kinn':R<.52&&o?'nachbar':R<.64?ki?'zehen':'gewicht':R<.76?'zeigen':R<.84&&kalt?'reiben':R<.92?'nicken':'umschauen';los(k,k==='nicken'?4:slR(2.6,4.6))}break}
+ case'gruppe':case'turnier':case'cafe':{const L=q.S.map(x=>x.n).filter(m=>m&&slDa(m)),C=l.k==='cafe';if(L.length<2){/* wartet auf jemanden, aber nicht ewig */l.al=(l.al||0)+dt;n.zeig=C&&T>2?'karten':null;if(frei_)los(C?'ll_leg':R<.4?'uhr':R<.7?'umschauen':kalt?'reiben':'gewicht',3.4);if(l.al>(C?70:11)&&!n.fest&&!n.sg){n.t=0;l.al=0}break}l.al=0;
+  if(L[0]===n&&(q.sn=(q.sn||0)-dt)<0){q.sn=slR(3.2,6.2);q.sp=((q.sp||0)+1+Math.floor(Math.random()*(L.length-1)))%L.length;const m=L[q.sp];for(const x of L)if(x.zeig&&(x!==m||Math.random()<.5))x.zeig=null;if(!C&&!m.zeig&&Math.random()<.38&&!m.kf)slKarte(m);if(m.sl)m.sl.gn=Math.min(m.sl.gn,.25)}
+  const sp=L[(q.sp||0)%L.length],z=sp===n?L[(L.indexOf(n)+1+Math.floor(T/4)%Math.max(1,L.length-1))%L.length]:sp;if(z&&z!==n)zu(z);else if(o)zu(o);
+  if(frei_){if(sp===n){const k=n.zeig?'ll_hin':R<.5?'sl_red':R<.8?'sl_red2':'lachen';los(k,k==='lachen'?2.4:slR(2.2,3.4))}else{const k=sp.zeig&&R<.4&&!C?'ll_karte':R<.42?'nicken':R<.62?'lachen':R<.74&&sp.zeig&&!C?'ll_staun':kalt&&!C&&R<.88?'reiben':C?'nicken':ki?'zehen':'gewicht';los(k,k==='nicken'?4.5:2.6)}}break}
+ case'bank':{if(o&&o.gr_===q){if(!q.md||q.mz<SL.t-90){q.md=Math.random()<.6?'tausch':'reden'}q.mz=SL.t;if(q.md==='tausch'){n.zeig=q.S[0].n===n&&q.S.length?'buch':'karten';if((T+n.off*4)%7<3)zu(o);if(frei_&&n.zeig==='karten')los(R<.55?'ll_leg':R<.8?'nicken':'lachen',2.3)}else{n.zeig=null;const e=Math.floor(SL.t/4.6+q.x)%2===(q.S[0].n===n?0:1);if((T+n.off*4)%8<6)zu(o);if(frei_)los(e?R<.5?'sl_red':R<.8?'sl_red2':'lachen':R<.6?'nicken':'lachen',e?slR(2.2,3.4):3)}break}
+  if(!l.p){l.p=1;l.m=n.kf||R<.42?'buch':R<.72&&slHell()&&slTr()?'taube':'ruht';if(l.m==='buch')n.zeig=R<.2?'karten':'buch';if(l.m==='taube'&&!SL.fut)slFut(n,1.5);else if(l.m==='taube')l.m='ruht'}
+  if(l.m==='taube'){l.bl=n.a_+.2*Math.sin(T*.6);if(frei_){los('sl_streu',slR(1.6,2.6))}}else if(l.m==='ruht'){if(frei_)los(R<.5?'umschauen':R<.7&&(uhrH()>19||uhrH()<9)?'gaehnen':kalt?'reiben':'kratzen',R<.5?5.5:3);if(l.gn>3)l.gn+=2}break}
+ case'schau':case'stand':{if(o&&(T+n.off*3)%7>5)zu(o);if(frei_){const k=ki?(R<.45?'ll_nase':R<.7?'ll_tipp':'zehen'):R<.34?'ll_hin':R<.52?'zeigen':R<.70?'kinn':R<.82?'ll_beug':o?'nachbar':'gewicht';los(k,k==='ll_nase'?slR(3.5,5.5):k==='ll_hin'?slR(3,5):2.8)}break}
+ case'plakat':{l.bl=n.a_+.14*Math.sin(T*.8);if(o&&(T+n.off*3)%8>6)zu(o);if(frei_){const k=R<.4?'ll_hoch':R<.62?'ll_oben':R<.84?'kinn':'gewicht';los(k,k==='ll_hoch'?slR(3.5,6):3)}break}
+ case'waerm':if(frei_){const k=l.p?'reiben':'ll_warm';l.p^=1;los(k,k==='reiben'?2.6:slR(4.5,8));l.gn=l.g[1]+.5}if(o&&(T+n.off*5)%9>6)zu(o);break;
+ case'taube':l.bl=n.a_+.25*Math.sin(T*.5);if(frei_){los('sl_streu',slR(1.6,2.8))}break;
+ case'fegen':{/* ein Stück fegen, zwei kleine Schritte weiter */l.w=(l.w??3)-dt;if(l.w<0){l.w=slR(3.2,5.4);l.r=l.r||1;l.sx=(l.sx||0)+l.r;if(Math.abs(l.sx)>2)l.r=-l.r;l.gx=.34*l.r}if(l.gx){const v=Math.sign(l.gx)*Math.min(Math.abs(l.gx),.30*dt);l.gx-=v;if(Math.abs(l.gx)<.005)l.gx=0;const u=Math.cos(q.w2),w=-Math.sin(q.w2);if(frei(s.x+u*v*8,s.z+w*v*8)){s.x+=u*v;s.z+=w*v}else l.gx=0}break}
+ case'schlange':if(frei_)los(R<.25?'uhr':R<.5?'gewicht':R<.68?'umschauen':R<.84?ki?'zehen':'wippen':kalt?'reiben':'ruecken',3.4);break;
+ case'auf':{const gib=n.kf||(n.kf={art:'pack',m:gsSet(0),n:1});if(l.p===0){n.zeig='pack';n.zm=gib.m;if(T>1.1){l.p=1;l.g=['sl_reiss',1.5]}}else if(l.p===1){if(T>2.35){l.p=2;n.zeig='karten';l.gut=R<.42;if(n.nah)for(let i=0;i<9;i++)funke(n.x+Math.sin(n.a_)*.32*n.s,1.18*n.s,n.z+Math.cos(n.a_)*.32*n.s,i%2?'#ffe9a8':'#ffffff',.9,.014,i%3?0:2,{d:rnd(.3,.7),g:2})}}
+  else if(l.p===2){if(T>4.6&&!l.b){l.b=1;l.g=['ll_leg',1.4]}if(T>5.9){l.p=3;if(l.gut){n.zid=0;const D=dbSatz();n.zid=D[Math.floor(Math.random()*D.length)];n.zv=0;n.zeig='karte';l.g=[R<.5?'sl_faust':'ll_hin',2.2];if(n.nah)for(let i=0;i<14;i++)funke(n.x+rnd(-.2,.2),1.3*n.s,n.z+rnd(-.2,.2),pick(['#ffd36b','#fff4c8','#ffb0d8']),1.1,.018,2,{d:rnd(.6,1.3),g:1.2})}else l.g=['kinn',2.4]}}
+  else{if(l.gut&&T>7.6&&!l.c){l.c=1;n.zeig=null;l.g=['sl_jubel',1.7];const G=n.sg;if(G)for(const f of G.m)f.g_=['sl_klatsch',2]}if(T>(l.gut?9.8:8.6)){n.zeig=null;if(gib.n<2)n.kf=l.gut?{art:'karte',id:n.zid,v:0}:null;n.t=0}}break}
+ case'schnee':break}}
+const slHell=()=>{const h=uhrH();return h>7.5&&h<(wetter().temp<8?17.5:20)};
+/* ===== Schneeballschlacht: selten, nur bei liegendem Schnee und Tageslicht ===== */
+function slSchnee(dt){const B=SL.sb;if(!B){if((SL.sbz-=dt)>0)return;SL.sbz=slR(35,70);const o=wetter();if(!(SL.sbj||o.schnee>.3&&o.temp<2.5&&slHell()&&o.fall<.6&&Math.random()<.16))return;const K=MG.A.filter(n=>n.kid&&!n.c&&!n.fest_&&n.st!=='drin'&&n.gr_?.art!=='duell'&&Math.hypot(n.x,n.z)<24&&(!n.sg||n.sg.l!==n)&&(!n.pz||n.st==='steh')).slice(0,4);while(K.length<3){const n=MG.L.find(n=>n.kid&&n.st==='drin'&&!n.sg&&!n.le&&!K.includes(n)&&Math.hypot(n.zi.x-0,n.zi.z)<26);if(!n)break;const o_=n.zi;n.sl=null;mgRausAlt(n,o_);K.push(n)}if(K.length<3)return;
+  let P=null;for(let i=0;i<60&&!P;i++){const x=slR(-13,13),z=slR(-13,13);if(Math.hypot(x,z)<7.6||Math.hypot(x-P3.x,z-P3.z)<4||slTuer(x,z,5)||PZ.some(q=>q.art!=='schnee'&&Math.hypot(q.x-x,q.z-z)<2.9)||Math.hypot(x-DKRI[0],z-DKRI[1])<5.5&&stDuell())continue;let ok=1;for(let k=0;k<12&&ok;k++)for(const r of[1.2,2.3])if(!frei(x+Math.sin(k*.5236)*r,z+Math.cos(k*.5236)*r))ok=0;if(ok)P=[x,z]}if(!P)return;
+  const q=slQ('sn'+Math.round(P[0])+'_'+Math.round(P[1]),P[0],P[1],'schnee',K.map((_,i)=>{const a=i/K.length*TAU+.4;return[P[0]+Math.sin(a)*1.95,P[1]+Math.cos(a)*1.95]}),()=>0);SL.sb={q,K,t:0,d:slR(38,60)};SL.sbz=slR(420,900);K.forEach((n,i)=>{if(slDa(n))n.geste=0;mgFrei(n);slEnde(n);n.sf=0;n.vr=null;n.hd=null;if(n.sg)n.sg.l.hd=null;n.fest=1;n.fest_=1;n.st='geh';n.auf=0;n.pz=q.S[i];q.S[i].n=n;n.gr_=q;n.nahr=0;n.tx=null;n.kf=null;n.it=0;n.w_={p:0,t:slR(0,1.6)}});return}
+ B.t+=dt;const da=B.K.filter(n=>n.st==='steh'&&n.gr_===B.q);if(B.t>B.d+(da.length<2?-20:0)&&B.t>25||B.K.some(n=>n.st==='drin')){for(const n of B.K){n.fest_=0;if(n.gr_===B.q){mgFrei(n);n.sl=null;n.st='geh';n.g_=['lachen',2];if(n.sg){n.sf=1}else{n.fest=0;mgWeiter(n)}}}SL.sb=null;return}
+ if(da.length<2)return;for(const n of da){const w=n.w_,s=n.pz;w.t-=dt;if(!w.z||!da.includes(w.z)||w.z===n)w.z=pick(da.filter(m=>m!==n));s.a=slA(n.x,n.z,w.z.x,w.z.z);if(n.sl)n.sl.bl=s.a;if(w.t>0)continue;if(w.p===0){n.g_=['sl_bueck',.95];w.p=1;w.t=1.05}else if(w.p===1){n.g_=['sl_hol',.48];w.p=2;w.t=.50}else if(w.p===2){n.g_=['sl_werf',.6];w.p=3;w.t=.12}else{const z=w.z,g=Math.random()<.7,h=1.25*n.s,x=n.x+Math.sin(s.a)*.35,zz=n.z+Math.cos(s.a)*.35,X=z.x+(g?0:slR(.35,.6)*(Math.random()<.5?-1:1)),Z=z.z+(g?0:slR(-.4,.4)),T=.46;SL.BA.push({x,y:h,z:zz,vx:(X-x)/T,vz:(Z-zz)/T,vy:(1.0*z.s-h)/T+4.9*T,t:0,T,n:g?z:null});/* mal zur Seite springen */if(Math.random()<.4){const a=s.a+Math.PI/2*(Math.random()<.5?1:-1),X=s.x+Math.sin(a)*.42,Z=s.z+Math.cos(a)*.42;if(frei(X,Z)&&Math.hypot(X-B.q.x,Z-B.q.z)<2.5&&Math.hypot(X-B.q.x,Z-B.q.z)>1.5&&!da.some(m=>m!==n&&Math.hypot(m.x-X,m.z-Z)<1.1)){w.sx=X;w.sz=Z}}w.p=0;w.t=slR(.8,2.6);w.z=null}}
+ for(const n of da){const w=n.w_,s=n.pz;if(w.sx!=null){const d=Math.hypot(w.sx-s.x,w.sz-s.z),v=Math.min(d,1.1*dt);if(d<.01)w.sx=null;else{s.x+=(w.sx-s.x)/d*v;s.z+=(w.sz-s.z)/d*v}}}}
+const mgRausAlt=(n,o)=>{const F=freiNah(o.x,o.z);n.x=F[0];n.z=F[1];n.st='geh';n.v=0;n.t=0;n.ein=0;n.sv=null;n.lk=null;n.a_=Math.atan2(-n.x,-n.z);n.kf=null;n.it=0;MG.A.push(n)};
+function slBaelle(dt){for(let i=SL.BA.length-1;i>=0;i--){const b=SL.BA[i];b.t+=dt;b.x+=b.vx*dt;b.z+=b.vz*dt;b.vy-=9.8*dt;b.y+=b.vy*dt;const tr=b.n&&b.t>=b.T;if(tr||b.y<.05||b.t>1.6){if(!IN3)for(let k=0;k<(tr?11:6);k++)funke(b.x+rnd(-.06,.06),Math.max(.06,b.y),b.z+rnd(-.06,.06),k%3?'#ffffff':'#dfeaff',tr?1.1:.7,rnd(.012,.03),0,{d:rnd(.3,.8),g:5,a:.9});if(tr)b.n.g_=[Math.random()<.55?'sl_zuck':'lachen',1.1];SL.BA.splice(i,1)}}}
+/* ===== Tauben: eine kleine Schar, picken, weichen aus, fliegen auf ===== */
+function slTauben(dt){const T=SL.TB;if((SL.az=(SL.az||0)-dt)<0){SL.az=.5;SL.an=slHell()&&slTr()&&wetter().wind<.8}const an=SL.an&&!(T3.kx>.4);SL.tn=(SL.tn||0)+1;if(SL.fut&&(!slDa(SL.fut)||!(SL.fut.sl?.k==='taube'||SL.fut.sl?.m==='taube')))SL.fut=null;const kr=SL.fut?SL.kr:null;if(!SL.nest||(SL.nz=(SL.nz||0)-dt)<0){SL.nz=slR(60,140);SL.nest=pick([[-5.6,-3.6],[6.9,-2.4],[-3.2,8.9],[5.4,8.6],[-27,.6],[29,.4]].filter(q=>frei(...q)))||[0,-9]}
+ const m=kr||SL.nest;if(an&&T.length<9){if(Math.hypot(m[0]-P3.x,m[1]-P3.z)<42&&Math.random()<dt*2){const a=Math.random()*TAU;T.push({x:m[0]+Math.sin(a)*7,z:m[1]+Math.cos(a)*7,y:5,a:a+Math.PI,v:0,fl:1,t:0,zx:m[0]+slR(-.9,.9),zz:m[1]+slR(-.9,.9),y0:5,T:1.6,x0:m[0]+Math.sin(a)*7,z0:m[1]+Math.cos(a)*7,p:0,pt:slR(0,2),f:0,h:Math.random()})}}
+ for(let i=T.length-1;i>=0;i--){const b=T[i];if(b.fl){b.t+=dt;const u=Math.min(1,b.t/b.T),w=u*u*(3-2*u);b.x=b.x0+(b.zx-b.x0)*w;b.z=b.z0+(b.zz-b.z0)*w;b.y=b.y0*(1-w)+(b.weg?6*w*w:(b.hh||1.1)*Math.sin(u*Math.PI)*(b.y0<.1?1:.2));b.a=slA(b.x0,b.z0,b.zx,b.zz);b.f=1;if(u>=1){if(b.weg){T.splice(i,1);continue}b.fl=0;b.y=0;b.f=0;b.t=0}continue}
+  if(!an||Math.hypot(b.x-P3.x,b.z-P3.z)>50){Object.assign(b,{fl:1,weg:1,t:0,T:2.2,x0:b.x,z0:b.z,y0:0,zx:b.x+slR(-9,9),zz:b.z+slR(-9,9)});continue}
+  /* irgendwo gibt es Futter: die Schar zieht um, einer nach dem anderen */const dm=Math.hypot(m[0]-b.x,m[1]-b.z);if(dm>5){if(Math.random()<dt*.9){const a=Math.random()*TAU,r=slR(.2,1.2);Object.assign(b,{fl:1,weg:0,t:0,T:1.4+dm/9,hh:Math.min(6,1+dm*.16),x0:b.x,z0:b.z,y0:0,zx:m[0]+Math.sin(a)*r,zz:m[1]+Math.cos(a)*r});continue}}
+  /* zu nah: auf und davon, ein paar Meter weiter wieder herunter */let auf=0;const nah_=(x,z,v)=>{const d=Math.hypot(b.x-x,b.z-z);if(d<(v>1.6?1.7:v>.3?1.05:.45))auf=1};nah_(P3.x,P3.z,P3.v);if(!auf&&(SL.tn+i)%4===0)for(const n of T3.L){nah_(n.x,n.z,n.v||0);if(auf)break}if(auf){for(let k=0;k<8;k++){const a=Math.random()*TAU,d=slR(3,6),X=m[0]+Math.sin(a)*d*.6,Z=m[1]+Math.cos(a)*d*.6;if(frei(X,Z)&&Math.hypot(X-P3.x,Z-P3.z)>2||k>6){Object.assign(b,{fl:1,weg:0,t:0,hh:1.1,T:slR(1.1,1.7),x0:b.x,z0:b.z,y0:0,zx:X,zz:Z});break}}continue}
+  b.pt-=dt;if(b.pt<0){const r=Math.random(),d=Math.hypot(m[0]-b.x,m[1]-b.z);if(r<.55&&d<1.6){b.g=2;b.pt=slR(.5,1.6)}else{b.g=1;b.pt=slR(.5,1.4);b.za=slA(b.x,b.z,m[0]+slR(-1.2,1.2),m[1]+slR(-1.2,1.2))}}
+  if(b.g===1){b.a+=slW(b.za-b.a)*Math.min(1,dt*6);const X=b.x+Math.sin(b.a)*.42*dt,Z=b.z+Math.cos(b.a)*.42*dt;if(frei(X,Z)&&!T.some(o=>o!==b&&!o.fl&&Math.hypot(o.x-X,o.z-Z)<.2&&Math.hypot(o.x-b.x,o.z-b.z)>Math.hypot(o.x-X,o.z-Z))){b.x=X;b.z=Z;b.w=(b.w||0)+dt}else b.pt=0;b.p+=(.0-b.p)*Math.min(1,dt*10)}else{const z=Math.max(0,Math.sin(SL.t*9+b.h*20));b.p+=(z-b.p)*Math.min(1,dt*16)}}}
+const SLTV=`#version 300 es
+precision highp float;layout(location=0) in vec3 q;layout(location=1) in vec3 n;layout(location=2) in vec2 k;layout(location=3) in vec4 a;layout(location=4) in vec4 b;layout(location=5) in vec3 l;uniform mat4 VP;uniform float lin;out vec3 P,N,C;flat out vec3 Li;
+void main(){vec3 p=q,m=n;int t=int(k.x+.5);if(t==1){float w=b.x*1.9,s=sin(w),c=cos(w);vec2 z=p.yz-vec2(.115,.045);z=mat2(c,-s,s,c)*z;p.yz=z+vec2(.115,.045);m.yz=mat2(c,-s,s,c)*m.yz;p.z+=b.w*(1.-b.x);}else if(t==2){float r=sign(p.x),w=b.y*b.z,s=sin(w),c=cos(w);float x=abs(p.x)-.034;if(b.y>.5){p=vec3(r*(.034+x*c*3.2),p.y+x*s*3.2+.02,p.z*1.15);}}
+ p+=m*lin;float s=sin(a.w),c=cos(a.w);p.xz=mat2(c,-s,s,c)*p.xz;m.xz=mat2(c,-s,s,c)*m.xz;P=a.xyz+p*1.12;N=m;float h=fract(b.w*7.+a.w*0.);C=k.y<.5?vec3(.50,.53,.60):k.y<1.5?vec3(.20,.24,.34):k.y<2.5?vec3(.25,.42,.40):k.y<3.5?vec3(.86,.42,.34):vec3(.30,.32,.40);Li=l;gl_Position=VP*vec4(P,1.);}`;
+const SLTF=()=>`#version 300 es
+#define SPR 1
+#define SGR 0.
+precision highp float;precision highp int;precision highp sampler2D;in vec3 P,N,C;flat in vec3 Li;out vec4 O;uniform float lin;${GC}
+void main(){vec3 n=normalize(N);if(lin>0.){O=vec4(.03,.03,.05,1.);return;}vec3 K=pow(C,vec3(2.2))*(.55+.60*step(-.1,dot(n,normalize(vec3(L.x,.9,L.z)))));O=vec4(aus(nebel(K*(Li*(.85+.2*n.y)+sunC*schat(P,n)*.34)+K*himmel(vec3(0.,.4,0.))*.1,P),0.).rgb,0.);}`;
+function slTbau(w){const g=w.g,V=[],z=t=>t.replaceAll('@@S@@',SUNV.map(x=>x.toFixed(4)).join());/* Ringe um die Längsachse z: [z, Höhe, Radius x, Radius y] */const ro=(R,k,f,m=6)=>{for(let i=0;i<R.length-1;i++)for(let j=0;j<m;j++){const p=(r,a)=>{const[c,y,u,v]=r,s=Math.sin(a),o=Math.cos(a);return[s*u,y+o*v,c,...v3n([s*Math.max(u,.004),o*Math.max(v,.004),(R[0]===r?-.8:R[R.length-1]===r?.8:0)*.02]),k,f]},a=j/m*TAU,b=(j+1)/m*TAU,A=p(R[i],a),B=p(R[i],b),C=p(R[i+1],a),D=p(R[i+1],b);V.push(...A,...C,...B,...B,...C,...D)}};
+ ro([[-.075,.078,.002,.002],[-.05,.078,.030,.026],[0,.076,.044,.040],[.040,.088,.036,.038],[.060,.105,.018,.020]],0,0);ro([[-.150,.068,.022,.003],[-.05,.078,.020,.008]],0,1,4);ro([[.040,.105,.017,.018],[.052,.130,.016,.017],[.066,.146,.017,.017],[.082,.148,.010,.011],[.088,.147,.003,.003]],1,2);ro([[.085,.146,.005,.005],[.108,.140,.001,.001]],1,1,4);
+ for(const s of[-1,1]){const W=[[.030,.098,.030],[.046,.092,.012],[.050,.080,-.035],[.036,.082,-.098]].map(q=>[q[0]*s,q[1],q[2]]),n=[s*.9,.4,0];for(let i=1;i<3;i++){V.push(...W[0],...n,2,4,...W[i],...n,2,4,...W[i+1],...n,2,1)}for(const x of[.012])for(const[y0,y1]of[[.045,.0]]){const B=[[s*x-.003,y0,.004],[s*x+.003,y0,.004],[s*x,y1,.008]];for(const q of B)V.push(...q,0,.3,1,0,3)}}
+ const G={w,g,p:g3Prog(g,SLTV,z(SLTF())),fr:0,n:V.length/8,D:new Float32Array(11*11)};G.va=g.createVertexArray();g.bindVertexArray(G.va);G.b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,G.b);g.bufferData(g.ARRAY_BUFFER,new Float32Array(V),g.STATIC_DRAW);for(const[i,s,o]of[[0,3,0],[1,3,12],[2,2,24]]){g.enableVertexAttribArray(i);g.vertexAttribPointer(i,s,g.FLOAT,false,32,o)}G.i=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,G.i);g.bufferData(g.ARRAY_BUFFER,G.D.byteLength,g.DYNAMIC_DRAW);for(const[i,s,o]of[[3,4,0],[4,4,16],[5,3,32]]){g.enableVertexAttribArray(i);g.vertexAttribPointer(i,s,g.FLOAT,false,44,o);g.vertexAttribDivisor(i,1)}g.bindVertexArray(null);SL.TG=G}
+function slTmal(g,all){const T=SL.TB;if(!T.length||T3.kx>.4)return;if(SL.TG?.w!==T3.w||SL.TG.g!==g)slTbau(T3.w);const G=SL.TG;if(++G.fr===14)g3Fertig(g,G.p);if(G.fr<15)return;const li=T3.li;let n=0;for(const b of T){if(n>10)break;const l=b.l&&Math.abs(b.lx-b.x)+Math.abs(b.lz-b.z)<.8?b.l:(b.lx=b.x,b.lz=b.z,b.l=lkAt(b.x,b.z)),o=n++*11;G.D.set([b.x,b.y,b.z,b.a,b.p,b.fl?1:0,Math.sin(SL.t*(26+b.h*6)+b.h*9)*.95+.15,b.g===1&&!b.fl?.010*Math.sin(b.w*24):0,...[0,1,2].map(k=>Math.min(l[k],1.5)*li.kD[k]+Math.min(l[3+k],1.7)*li.kN[k]+.03)],o)}
+ const q=G.p;g.useProgram(q.p);all(q.u);g.bindVertexArray(G.va);g.bindBuffer(g.ARRAY_BUFFER,G.i);g.bufferSubData(g.ARRAY_BUFFER,0,G.D,0,n*11);g.disable(g.CULL_FACE);g.uniform1f(q.u.lin,0);g.drawArraysInstanced(g.TRIANGLES,0,G.n,n);g.uniform1f(q.u.lin,.0045);g.enable(g.CULL_FACE);g.cullFace(g.FRONT);g.drawArraysInstanced(g.TRIANGLES,0,G.n,n);g.cullFace(g.BACK);g.disable(g.CULL_FACE);g.bindVertexArray(null)}
+/* ===== Ein Schritt ===== */
+function slTick(dt){SL.t+=dt;if((SL.nr=(SL.nr||0)-dt)<0){SL.nr=.6;/* Wer zusammen hineingeht, fehlt draußen gleich doppelt: es kommen etwas schneller neue heraus */if(MG.A.length<stN()*.97)for(let i=0;i<14;i++){const m=MG.L[Math.floor(Math.random()*MG.L.length)];if(m.st==='drin'&&!m.le&&!whDa(m.a)&&Math.hypot(m.zi.x-P3.x,m.zi.z-P3.z)>5&&(!m.sg||m.sg.l===m)){mgRaus(m);break}}}slBegl(dt);for(const n of MG.A){if(slDa(n)&&n.pz&&n.gr_&&n.gr_.art!=='tisch'&&n.gr_.art!=='duell'){if(n.sl?.pz!==n.pz)slAn(n);if(n.nah&&(n.dd<34||n.sl.k==='auf')||n.sl.k==='auf')slMach(n,dt)}else if(n.sl)slEnde(n)}slSchnee(dt);slBaelle(dt);slTauben(dt)}
+{const s0=mgStart;mgStart=function(){for(const q of PZ)for(const s of q.S)s.n=null;for(const n of MG.L){n.pz=null;n.gr_=null;n.nahr=0}SL.G.length=0;SL.TB.length=0;SL.BA.length=0;SL.sb=null;for(const n of MG.L){n.sg=null;n.sf=0;n.sl=null;n.hd=null;n.vr=null;n.fest_=0;n.fest=0}s0();/* auch beim ersten Blick sind manche schon zu zweit */try{for(const n of[...MG.A]){if(Math.random()<.75&&n.st==='geh'&&!n.pz&&!n.sg){const G=slBund(n);if(!G)continue;if(G.l!==n){const l=G.l;l.st='geh';l.zi=n.zi;l.v=0;l.t=0;l.ein=1;l.lk=null;l.x=n.x;l.z=n.z;l.a_=n.a_;MG.A.push(l);mgFrei(n)}for(const f of G.m){slRaus(G.l,f,1);const u=G.l.a_;f.x=G.l.x+Math.cos(u)*.55*G.s;f.z=G.l.z-Math.sin(u)*.55*G.s;if(!frei(f.x,f.z)){f.x=G.l.x;f.z=G.l.z}}}}while(MG.A.length>stN()+5){const i=MG.A.findIndex(n=>!n.sg&&!n.pz);if(i<0)break;const n=MG.A[i];n.st='drin';n.x=n.zi.x;n.z=n.zi.z;MG.A.splice(i,1)}}catch(e){slFehl(e)}}}
+{const l0=leuteTick;leuteTick=function(dt){const r=l0(dt);if(!SL.aus)try{slTick(dt)}catch(e){slFehl(e);for(const G of[...SL.G])slLos(G)}return r}}
+/* ===== Anschluss an die Figuren ===== */
+/* Zwei Hände, die sich halten: der Punkt dazwischen, von der Schulter aus gesehen */
+function slHand(n,o,g,H){const dx=o.x-n.x,dz=o.z-n.z,d=Math.hypot(dx,dz),ca=Math.cos(g.a),sa=Math.sin(g.a),s=n.s||1,lx=(dx*ca-dz*sa)/s*.5,lz=(dx*sa+dz*ca)/s*.5;if(d>.9||Math.abs(lx)<.08)return 0;const gr=Math.max(s,o.s||1),kl=Math.min(s,o.s||1),y=Math.min(.80*gr,1.42*kl)/s-1.33;H.i=lx<0?1:0;const R=H.tr.R;R[0]=Math.max(-.34,.17-Math.abs(lx));R[1]=cl(y,-.52,.16);R[2]=cl(lz,-.14,.24)+.03;R[6][0]=s<(o.s||1)?120:24;return 1}
+{const t0=gsTakt;gsTakt=function(n,P,g,ort,uhr,dt,o){if(ort!==0||n===sfME||!(n.sl||n.sg||n.g_))return t0(n,P,g,ort,uhr,dt,o);const l=n.sl,s=g.gs||(g.gs={ru:null,rt:0,rui:1,L:[],nx:9,ge:null,te:1}),steht=!g.mo&&(n.v||0)<.12;s.rt-=dt;if(s.rt<0||!s.ru){s.ru=gsRuhe(P,g,0,n.x,n.z);s.rui=Math.random()<.5?1:0;s.rt=slR(14,40)}o.reden=0;
+  if(n.hd&&!o.tr){const H=n.H_||(n.H_={i:1,tr:{R:[0,-.4,.05,.3,-.7,-.55,[30,10,0]]}});if(slHand(n,n.hd,g,H)){if(!(H.i&&o.hand)){o.tr=H.tr;o.tri=H.i}}}
+  const eine=o.tr||o.hand||o.schirm>.1,zwei=o.tr===GT.buch||o.tr===GT.faecher2||o.tr===GT.besen||o.schirm>.1&&o.tr;if(s.gg==null)s.gg=Math.random()<.5?1:0;o.ru=eine||n.g_||n.sg&&!l&&g.mo?null:GH[s.ru];o.rui=s.rui;o.rug=0;
+  const bl=l?l.bl:n.bw;if(bl!=null&&(steht||!l))o.blick=bl;
+  const c=n.g_||l?.g;if(c){n.g_=null;if(l)l.g=null;const[k,d,i]=c,D=GEB[k];if(D&&!(zwei&&D.h)&&!(eine&&D.h>1)&&!(o.sitz&&!D.si&&D.h)&&(steht||D.geh))s.ge={D,k,t:0,d,an:(D.an||.5)*slR(.9,1.15),ab:D.ab||.6,gr:1,sp:slR(.92,1.1),i:eine?(o.tr&&o.tri===0||!o.tr&&!o.hand?1:0):i??(Math.random()<.68?1:0)}}
+  if(s.ge){s.ge.t+=dt;if(s.ge.t>=s.ge.d||!steht&&!s.ge.D.geh&&s.ge.t>.3&&g.mo)s.ge=null}o.ge=s.ge;return s.ge}}
+/* Tauben nach den Leuten, Bälle und Krümel mit den Teilchen */
+{const m0=sfMal;sfMal=function(g,uni,art,nei,gr=1){m0(g,uni,art,nei,gr);if(art===0&&!SL.aus&&!IN3)try{slTmal(g,uni)}catch(e){slFehl(e)}}}
+{const w0=wtTeil;wtTeil=function(P,t,e,K,g){for(const b of SL.BA)P(b.x,b.y,b.z,.050,[.97,.98,1],.35+.65*Math.max(.25,1-(T3.li?.nacht||0)),1,7,0);for(const b of SL.TB)if(!b.weg&&b.y<1.5)P(b.x,.02,b.z,.10,[0,0,0],0,.30*(1-b.y/1.5),5,0);return w0(P,t,e,K,g)}}
+
+;
+/* flott.js */
+/* ---------- Flott: nichts darf das Bild anhalten ----------
+   Große Sammelbilder (Laden, Tauschecke, Galerie) brauchen auf einen Schlag viele Karten, Packs und Figuren. Was noch nicht fertig gemalt ist, kommt auf eine Liste und wird
+   Bild für Bild nachgeholt, statt alles in einem einzigen langen Bild zu malen. flB: bis dahin darf in diesem Bild noch gemalt werden, 0 = ohne Grenze (keep in bilder.js fragt danach) */
+'use strict';
+var flB=0;const FLQ=new Map(),FLL=new Map(),FLN=new Map();let flR=0,flA=0;
+/* leere Stellvertreterin im richtigen Seitenverhältnis */
+function flLeer(w,h){const k=w+'x'+h;let c=FLL.get(k);if(!c){c=document.createElement('canvas');c.width=Math.max(1,Math.round(w/12));c.height=Math.max(1,Math.round(h/12));FLL.set(k,c)}return c}
+const flName=M=>{let n=FLN.get(M);if(!n)FLN.set(M,n='~'+FLN.size+'_');return n};
+/* Auf die Liste setzen. Der Platzhalter im Bilderspeicher sorgt dafür, dass alle, die warten, danach von selbst neu malen */
+function flSpaet(n,f){if(!IMG.get(n)||IMG.get(n).ok)IMG.set(n,{i:{width:0,height:0},r:null,ok:false,bad:false,n:0});if(MISS)MISS.push(n);if(!FLQ.has(n)){FLQ.set(n,f);flLos()}}
+function flLos(){if(!flR&&FLQ.size){flR=1;requestAnimationFrame(()=>setTimeout(flLauf,0))}}
+function flLauf(){flR=0;/* Packs und Duelle gehen vor */if(OP||DV&&$('du')){flR=1;setTimeout(flLauf,400);return}const t0=performance.now(),b=flB;flB=0;try{while(FLQ.size&&performance.now()-t0<7){const[n,f]=FLQ.entries().next().value;FLQ.delete(n);let L=[];try{L=need(f)}catch(e){console.error('Nachmalen',e)}const e=IMG.get(n),fehlt=L.filter(p=>{const x=IMG.get(p);return x&&!x.ok&&!x.bad});if(fehlt.length&&flA<400){flA++;PEND.set(()=>{FLQ.set(n,f);flLos()},fehlt)}else if(e){e.ok=true;wake()}}}finally{flB=b}if(!FLQ.size)flA=0;flLos()}
+/* Leute, die nur stehen, brauchen kein Laufbild: ein Neuntel der Arbeit und des Speichers. null: hier nicht zuständig, 0: kommt gleich */
+const FGST=new Map();function fgStand_(P){const k=prK(P),B=fgBild(P);if(!B)return;const F=bkF(P),K=fgKopf(P,B),U=bkBau(P),c=fgC(240,480),g=c.getContext('2d'),x=120,st=bkFarb(B.k,B.km,fgPose(P)*480+BKR[0],480+BKR[1],BKR[2]/2,BKR[3]/2,F,null,fgC(240,480),BKR[0]/2,BKR[1]/2,2);g.imageSmoothingQuality='high';bkSetz(g,K.h,x,.5,U,0,0,-1,1);g.save();g.translate(x,457);g.transform(U.x,0,-U.s,U.y,0,0);g.drawImage(st,-120,-457,240,480);g.restore();bkSetz(g,K.v,x,.5,U,0,0,-1,0);FGST.set(k,c);while(FGST.size>(handy()?24:48)){const a=FGST.keys().next().value,o=FGST.get(a);FGST.delete(a);o.width=o.height=0}}
+function figStand(P){if(P.hk||typeof FGAN==='undefined'||!FGAN)return null;const k=prK(P);let c=FGST.get(k);if(c){FGST.delete(k);FGST.set(k,c);return c}if(FGS.has(k))return null;flSpaet('~st_'+k,()=>fgStand_(P));return 0}
+/* Im Laden gilt die Grenze für jedes Bild, auch beim Vorbereiten der Nebenräume */
+{const d0=drawScene;drawScene=function(...a){flB=performance.now()+6;try{return d0.apply(this,a)}finally{flB=0}}}
+{const r0=rwBau;rwBau=function(v){flB=performance.now()+6;try{return r0(v)}finally{flB=0}}}
+/* ===== Ruhe: Schweres im Hintergrund wartet, solange gespielt wird ===== */
+let flTch=-1e9,flFi=0;for(const n of['pointerdown','pointermove'])addEventListener(n,e=>{flTch=performance.now();if(n==='pointerdown')flFi=1},{passive:true,capture:true});for(const n of['pointerup','pointercancel'])addEventListener(n,()=>{flFi=0;flTch=performance.now()},{passive:true,capture:true});
+const flRuhig=()=>!flFi&&performance.now()-flTch>700&&!OP&&!(DV&&$('du'))&&!(page==='stadt'&&(ST3.jx||ST3.jy||ziel||IL.an));
+/* Die Stadt lädt nur dann mit voller Kraft, wenn man auf sie wartet */
+const flWart=()=>page!=='stadt'&&(performance.now()-flTch<900||flFi||!!OP||!!(DV&&$('du')));
+const flPause=()=>new Promise(r=>{const f=()=>flWart()?setTimeout(f,220):r();setTimeout(f,220)});
+/* ===== Stadt vorbereiten, sobald es irgendwo anders ein paar Sekunden ruhig ist. Dann öffnet sie sich ohne Ladebild ===== */
+let flSt=0;setInterval(()=>{if(T3||T3l||T3err||!S||S.intro||document.hidden||page==='stadt'){flSt=0;return}if(!flRuhig()||FLQ.size||PEND.size>3){flSt=0;return}if(++flSt<5)return;flSt=0;try{if(!C3){C3=document.createElement('canvas');C3.id='c3';C3.setAttribute('aria-label','Die Stadt. Ziehen zum Umsehen, tippen zum Hinlaufen.')}const da=()=>{const e=$('la3');if(e)e.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'}).onfinish=()=>e.remove();if(page==='stadt'&&$('jo3')){bind3();lauf3()}};T3l=stadtStart(C3,x=>{const e=$('lz3');if(e)e.style.width=Math.max(2,x*100)+'%'}).then(da).catch(e=>{console.error('Stadt vorbereiten',e);T3l=null;if(!T3)C3=null;if(page==='stadt'){const s=$('st3');if(s&&!T3){s.replaceChildren();welt()}else da()}})}catch(e){console.error('Stadt vorbereiten',e);T3l=null}},1000);
+/* ===== Von selbst anpassen =====
+   Gemessen wird, wie lange Prozessor und Grafikkarte an einem Bild arbeiten, nicht der Abstand der Bilder: So zählt auch ein Gerät richtig, das im Stromsparmodus nur 30 Bilder zeigt.
+   Dauert es länger als erlaubt, werden Leute und Räume in kleinen Schritten etwas weicher gezeichnet. Nach oben geht es erst, wenn lange viel Luft ist, und jeder Fehlversuch verlängert die Wartezeit */
+const FLS=[1,.9,.8,.7,.62],FLG={};const flSt_=k=>FLG[k]||(FLG[k]={s:0,n:0,W:[],gut:0,war:4,hoch:0,ms:0}),flStf=k=>FLS[flSt_(k).s];
+function flGut(k,js,g,soll){const A=flSt_(k);if(++A.n%12||A.lauf||document.hidden)return;const s=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0),t=performance.now();if(!s)return;A.lauf=1;g.flush();const p=()=>{if(g.isContextLost()){A.lauf=0;return}const d=performance.now()-t;if(d<120&&g.getSyncParameter(s,g.SYNC_STATUS)!==g.SIGNALED)return setTimeout(p,1);g.deleteSync(s);A.lauf=0;A.W.push(js+d);if(A.W.length<9)return;const m=A.ms=A.W.sort((a,b)=>a-b)[4];A.W=[];if(m>soll){A.gut=0;if(A.hoch){A.hoch=0;A.war=Math.min(60,A.war*2)}if(A.s<FLS.length-1)A.s++}else if(m<soll*.55&&A.s){if(++A.gut>=A.war){A.gut=0;A.hoch=1;A.s--}}else if(A.hoch&&++A.gut>8){A.hoch=0;A.gut=0}};setTimeout(p,1)}
+/* Der Laden läuft mit 30 Bildern. Geht jemand umher und das Gerät hat Luft, werden es 60 */
+function flTakt(){if(page!=='laden'||$('op')||$('du')||!gfx('q')||LAG.aus||$('dlg'))return .028;const A=flSt_('laden');if(A.s||!(A.ms>0&&A.ms<9))return .028;return CU.some(c=>c.wk||c.sl)?.0135:.028}
+/* ===== Messung: Einstellungen, Grafik, ganz unten. Klein am Rand, zum Abfotografieren. S.mes 1 an ===== */
+const FLM={L:{},R:[],j:0,t:0,an:0,st:0};
+const flLage=()=>OP?'Packs öffnen':DV&&$('du')?'Duell':page==='stadt'?!T3?'Stadt lädt':IN3?'Innenraum':window.DU3?.an?'Stadt mit Hologramm':(ST3.jx||ST3.jy||ziel)?'Stadt laufen':'Stadt stehen':{laden:'Laden',packs:'Packs',ordner:'Ordner',markt:'Markt',decks:'Decks',spiel:'Spielen'}[page]||page;
+/* Eigene Arbeit: alles, was das Spiel in einem Bild selbst rechnet. Nur bei eingeschalteter Messung wird mitgezählt */
+function flMes(){if(FLM.an)return;FLM.an=1;const r=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>r(t=>{const a=performance.now();try{f(t)}finally{if(FLM.an)FLM.j+=performance.now()-a}});let la=0,h=0;const f=n=>{if(!S?.mes){$('flm')?.remove();FLM.an=0;window.requestAnimationFrame=r;return}r(f);if(document.hidden){la=0;return}const d=n-la,j=FLM.j;FLM.j=0;const w=la;la=n;if(!w||d>4000)return;const k=flLage(),A=FLM.L[k]||(FLM.L[k]={n:0,t:0,m:0,j:0,jm:0,l:0});A.n++;A.t+=d;A.j+=j;if(d>A.m)A.m=d;if(j>A.jm)A.jm=j;if(d>50)A.l++;FLM.R.push([n,d,j]);while(FLM.R.length&&FLM.R[0][0]<n-1e4)FLM.R.shift();if(n-h>600){h=n;flMz()}};r(f)}
+/* Speicher, geschätzt aus allem, was das Spiel selbst angelegt hat */
+function flSp(){const c=q=>q&&q.width>1?q.width*q.height*4e-6:0,M=L=>{let s=0;for(const x of L)for(const q of x.values())s+=c(q?.i||q);return s},w=T3?.w,b=M([CIM,CBG,PKC,SIM,FGST,FGS,FGG].filter(x=>x?.values));let i=0,e=0,g=0;for(const x of IMG.values())i+=bMB(x);for(const q of document.getElementsByTagName('canvas'))e+=c(q);for(const q of RB.T.values())g+=(q.mb||0);return{i,b,e,g,s:w?56+(w.sm?.s||0)**2*4e-6+(w.fb?.w||C3?.width||0)*(w.fb?.h||C3?.height||0)*3e-5+45:0}}
+const flGrk=()=>{if(FLM.gk!=null)return FLM.gk;let s='';try{const g=(GR3.Z||T3?.w)?.g,e=g?.getExtension('WEBGL_debug_renderer_info');if(!g)return'';s=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)}catch{}return FLM.gk=String(s).replace(/ANGLE \(|\)$/g,'').slice(0,34)};
+const flFps=()=>{const R=FLM.R;if(R.length<2)return[0,0,0,0];let t=0,m=0,j=0,jm=0;for(const[,d,q]of R){t+=d;j+=q;if(d>m)m=d;if(q>jm)jm=q}return[Math.round(R.length/t*1e3),Math.round(m),j/R.length,Math.round(jm)]};
+const flBild=()=>{const c=page==='stadt'?IN3?GR3.c:C3:page==='laden'?$('sc'):null;return c?`${c.width}×${c.height}`:''};
+function flMz(){let e=$('flm');if($('eib')){e?.remove();return}if(!e){e=document.createElement('div');e.id='flm';e.setAttribute('aria-hidden','true');document.body.append(e)}const[f,m,j,jm]=flFps(),s=flSp(),k=page==='laden'?'laden':IN3?'raum':'';e.innerHTML=`<b>${f}</b> Bilder/s, längstes ${m} ms<br>${flLage()}: Arbeit ${j.toFixed(1)}, höchstens ${jm} ms<br>Grafik ${gfx('q')}, Stufe ${k?flSt_(k).s:AQ.s}, ${flBild()}<br>Speicher etwa ${Math.round(s.i+s.b+s.e+s.g+s.s)} MB`}
+function flmH(zeile){const an=!!S.mes,L=Object.entries(FLM.L).filter(x=>x[1].n>20).sort((a,b)=>b[1].t-a[1].t).slice(0,12);let t='';if(an&&L.length){const s=flSp();t=`<table class="flt"><tr><th>Wo</th><th>Bilder/s</th><th>Längstes</th><th>Hänger</th><th>Arbeit</th></tr>${L.map(([k,a])=>`<tr><td>${k}</td><td>${Math.round(a.n/a.t*1e3)}</td><td>${Math.round(a.m)}</td><td>${a.l}</td><td>${(a.j/a.n).toFixed(1)} / ${Math.round(a.jm)}</td></tr>`).join('')}</table><p class="eih">Start ${FLM.st?(FLM.st/1e3).toFixed(1)+' s':'?'}, Stadt ${FLM.sb?(FLM.sb/1e3).toFixed(1)+' s':'noch nicht geladen'}. Speicher: Bilder ${Math.round(s.i)}, Karten ${Math.round(s.b)}, Seite ${Math.round(s.e)}, Flächen ${Math.round(s.g)}, Stadt ${Math.round(s.s)} MB. ${innerWidth}×${innerHeight}, ${devicePixelRatio}-fach, ${esc(flGrk())}, Version ${VERS[0][0]}.</p>`}
+ return`<h3>Für den Entwickler</h3>${zeile('Messung',an?'Spiel ein paar Minuten, komm hierher zurück und mach ein Foto von dieser Tabelle.':'Zeigt klein am Rand, wie flüssig das Spiel läuft.',`<button class="eisw" role="switch" aria-checked="${an}" aria-label="Messung" data-flm="1"><i></i></button>`)}${t}`}
+document.addEventListener('click',e=>{if(!e.target.closest?.('[data-flm]')||!S)return;S.mes=S.mes?0:1;if(!S.mes)delete S.mes;else{FLM.L={};FLM.R=[];flMes()}kl('klick',.6);save();einst('bild');const b=$('eib');if(b)b.scrollTop=b.scrollHeight});
+addEventListener('load',()=>{const f=()=>{if(!S)return setTimeout(f,200);if($('m')?.children.length)FLM.st=FLM.st||performance.now();else return setTimeout(f,50);if(S.mes)flMes()};f()});
+{const s0=stadtStart;stadtStart=async function(...a){const t=performance.now(),r=await s0.apply(this,a);FLM.sb=performance.now()-t;return r}}
+{const st=document.createElement('style');st.textContent=`#flm{position:fixed;left:6px;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:70;pointer-events:none;padding:4px 7px;border-radius:7px;font:600 11px/1.3 ui-monospace,Menlo,monospace;color:#d8ffe9;background:#000a}#flm b{font-size:13px;color:#7affd6}.flt{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 8px}.flt th,.flt td{text-align:right;padding:4px 3px;border-bottom:1px solid #ffffff1c}.flt th:first-child,.flt td:first-child{text-align:left}.flt th{color:var(--dim);font-weight:600}`;document.head.append(st)}
 
 ;
 /* lehre.js */
