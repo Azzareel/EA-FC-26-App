@@ -505,8 +505,8 @@ const add=(id,v=0,n=1)=>{/* Nie eine Karte anlegen, die es nicht gibt */if(!Numb
 
 /* ---------- Laden, Ausbau ---------- */
 /* Maß des Geldes (geld.js): Größere Läden leben von mehr Kundschaft (v), nicht davon, dass jeder das Vielfache kauft (x). rent gilt je Schritt, also viermal am Tag */
-/* v Besuche am Tag, x Packs je Kunde. Mit dem Eckhaus wird aus dem kleinen Laden ein richtiger: spürbar mehr Leute. Gemessen auf 20 Minuten am Abend: Eckhaus nach rund einer Woche, Sammlerhaus nach drei bis vier */
-const LV=[{n:'Holzladen',c:0,rent:2,v:13,x:1,vit:4,reg:80},{n:'Kartenladen',c:100,rent:6,v:15,x:1.1,vit:8,reg:200},{n:'Eckhaus',c:1600,rent:16,v:28,x:1.35,vit:14,reg:400},{n:'Sammlerhaus',c:9000,rent:32,v:29,x:1.35,vit:22,reg:800},{n:'Kaufhaus',c:32000,rent:62,v:30.5,x:1.35,vit:34,reg:1400},{n:'Meisterhaus',c:95000,rent:135,v:36,x:1.36,vit:50,reg:2200}];
+/* v Besuche am Tag, x Packs je Kunde. Reingewinn am Tag mit voller Ausstattung, ohne dass jemand spielt: Eckhaus rund 900 €, Sammlerhaus 1.250, Kaufhaus 1.600, Meisterhaus 1.900 */
+const LV=[{n:'Holzladen',c:0,rent:2,v:13,x:1,vit:4,reg:80},{n:'Kartenladen',c:100,rent:6,v:15,x:1.1,vit:8,reg:200},{n:'Eckhaus',c:1600,rent:16,v:18.8,x:1.2,vit:14,reg:400},{n:'Sammlerhaus',c:9000,rent:32,v:20,x:1.3,vit:22,reg:800},{n:'Kaufhaus',c:32000,rent:62,v:21,x:1.36,vit:34,reg:1400},{n:'Meisterhaus',c:95000,rent:135,v:30,x:1.45,vit:50,reg:2200}];
 /* Ab dem Kartenladen wird in vier Bauabschnitten ausgebaut, jeder bringt sofort etwas */
 const LV0=LV.map(x=>({...x})),BSH=[.12,.2,.28,.4],BNA=['Pläne und Anzahlung','Rohbau','Einrichtung','Eröffnung'];let lvK='';
 function lvNeu(){const k=S.lvl+'_'+(S.bau||0)+'_'+(S.t0||0);if(lvK===k)return;lvK=k;LV.forEach((o,i)=>Object.assign(o,LV0[i]));const o=LV[S.lvl],a=LV0[S.lvl],n=LV0[S.lvl+1],q=[0,.18,.4,.66][S.bau||0];if(!n||!q)return;for(const z of['v','vit','reg'])o[z]=Math.round(a[z]+(n[z]-a[z])*q);o.x=a.x*Math.pow(n.x/a.x,q);o.rent=+(a.rent+(n.rent-a.rent)*q*.55).toFixed(1)}
@@ -532,7 +532,7 @@ function val(id,v=0,g){const c=card(id);if(!c)return 0;if(c.own)return(c.val||20
 const GM=g=>({11:15,10:4.5,9.5:1.9,9:1.2,8:1,7:.8,6:.6,5:.45}[g]||1);
 const push=(id,f)=>{const x=cl((S.px[id]||1)*f,.25,6);if(Math.abs(x-1)<.02)delete S.px[id];else S.px[id]=x};
 const pval=m=>window.ndPv?.(m)||pval0(m)*(S?.lh?pK(m):1),pval0=m=>{const s=setOf(m),P=(s.P||(s.main?4.5:3.2))*Math.pow(1.02,relM(m)/12);const a=rUhr()-relM(m),e=pE(m);return rUhr()<=e?P*(a<1?1.05:1):P*1.1*altF(rUhr(),e,(1.45+.35*s.q)*1.08)*S.g*idx(m)};
-const inPrint=m=>S.re?.m===m||rUhr()<=pE(m),/* Einkaufspreis als Teil des Ladenpreises: Beim Eckhaus gibt der Großhändler am meisten Nachlass, damit es sich lohnt. Danach wächst der Laden über Ausstattung und Leute, nicht über die Spanne: sonst werden es Millionen */EKFS=[.66,.66,.62,.63,.64,.65],ekf=()=>EKFS[S?.lvl]??.72,whole=m=>(window.ndEk?.(m)||pval(m))*ekf()*(1-S.vipL*.005)*(1-frW('hana'))*(window.lzF?.('ein')??1);
+const inPrint=m=>S.re?.m===m||rUhr()<=pE(m),/* Einkaufspreis: zwei Drittel des Ladenpreises. Daran hängt der ganze Verdienst, wer hier dreht, muss jedes Haus neu messen */EKF=.66,whole=m=>(window.ndEk?.(m)||pval(m))*EKF*(1-S.vipL*.005)*(1-frW('hana'))*(window.lzF?.('ein')??1);
 const nowSets=()=>relSets().filter(m=>inPrint(m));
 const MK=[{n:'Günstig',f:.92,b:1.3},{n:'Normal',f:1.05,b:1},{n:'Teuer',f:1.22,b:.68}],light=()=>1+upW('licht');
 /* Der Markt rechnet jeden Abend nach: Preise wandern zurück zur Mitte, Beliebtes steigt, Überangebot fällt */
@@ -556,7 +556,7 @@ function rollPack(m,o={}){const s=setOf(m),by=r=>s.L.map((c,i)=>[c,i+1]).filter(
 /* Karton: 24 versiegelte Packs. Garantiert mindestens eine Ultra oder besser, fünf Holos und obenauf eine Glanzkarte obenauf mit Glanz */
 function rollDisplay(m){const s=setOf(m),L=[],by=r=>s.L.map((c,i)=>[c,i+1]).filter(x=>x[0].r===r).map(x=>m*100+x[1]),z=()=>pick(by(2)),fr=()=>{const Q=[];for(let i=n-1;i<L.length;i+=n)if(card(L[i].id).r===2&&!L[i].v)Q.push(i);return pick(Q)};let n=0;for(let i=0;i<24;i++){const p=rollPack(m);n=p.length;L.push(...p)}const zahl=r=>L.filter(x=>card(x.id).r>=r).length;if(!zahl(4)){const i=fr();if(i!=null){let x=Math.random();const r=x<.72?4:x<.93?5:6;L[i]={id:pick(by(r).length?by(r):by(4)),v:0}}}while(L.filter(x=>card(x.id).r===3).length<5){const i=fr();if(i==null)break;L[i]={id:pick(by(3)),v:0}}return{L,top:{id:pick(by(Math.random()<.35?3:2)),v:1}}}
 /* Eigenbedarf: einzeln, zu zehnt oder als Karton. Das Karton ist am günstigsten */
-const selbst=(m,n)=>whole(m)/ekf()*(n>=24?.85:n>=10?.87:.88)*n;
+const selbst=(m,n)=>whole(m)/EKF*(n>=24?.85:n>=10?.87:.88)*n;
 const rollV=(id,L=1)=>{const x=Math.random()/L;return x<.00005&&!S.u1[id]?5:x<.0003?4:x<.0007?3:x<.002?2:x<.030?1:0};
 const packN=m=>S.packs[m]||0,packs=(m,n)=>{S.packs[m]=packN(m)+n;if(S.packs[m]<=0)delete S.packs[m];window.ndPk?.('np',m,n)},own_=m=>S.mine[m]||0,mine=(m,n)=>{S.mine[m]=own_(m)+n;if(S.mine[m]<=0)delete S.mine[m];window.ndPk?.('nmp',m,n)},shelf=()=>Object.values(S.packs).reduce((a,b)=>a+b,0);
 
@@ -1417,6 +1417,7 @@ let vsHalt=(me,op,R_,z)=>{if(!R_.dv)return[];const L=me.f.filter(u=>!u.df&&!u.ne
 /* Lieber verdeckt in Verteidigung legen? Ja, wenn das Wesen offen gleich fallen würde, ohne dass es jemanden abschreckt */
 let vsLeg=(me,op,c,b,R_)=>{if(!R_.dv||b.ev>=0||b.ov)return 0;const k=c.kw;if(k.hint&&me.f.filter(q=>q.vd).length<3)return Math.random()<.85?1:0;if(k.eile||k.art||k.kette||k.boss||k.schild||c.th&&(k.segen||k.ruft||k.klon||k.bund)||me.f.filter(q=>q.vd).length>2)return 0;let T=0,ab=0;for(const e of op.f){if(e.vd||e.fr)continue;const a=atkOf(op,e)+(BEATS[e.c.el]===c.el?BON:0);if(a>T)T=a;if(e.h<=c.atk&&a>=c.hp)ab=1}
  if(!T||T<c.hp)return 0;/* Schüsse, Heilen und Wellen wirken sofort, wenn das Wesen offen kommt */if((k.funke||k.welle)&&op.f.length&&Math.random()<.7||k.heil&&me.life<L0*.5)return 0;return Math.random()<(ab?.45:.92)?1:0};
+/* Karten, die nur zusammen mit anderen Sinn haben (Rituale, Urahnen, drei Teile): einzeln weder tauschen noch einbauen */const nurZus=c=>!!c&&(typeof isRi==='function'&&isRi(c)||!!c.kw?.teil);
 /* Große Wesen verlangen Opfer: Mehr als drei davon machen ein Deck unspielbar. Ist im Deck D an Stelle i noch Platz für die Karte id? */const opfV=(D,id,i=-1,mx=3)=>!!card(id)?.opf&&D.filter((x,j)=>j!==i&&card(x?.id??x)?.opf).length>=mx;
 /* Volle Hand: Die Karte mit dem kleinsten Nutzen geht. Was bald bezahlbar ist, was passt und was selten ist, bleibt */
 const vsAb=(me,op)=>{let b=0,bw=1e9;const n={};for(const x of me.hand)n[x.id]=(n[x.id]||0)+1;me.hand.forEach((x,i)=>{const c=card(x.id),co=xc(x),R=c.plan==='relikt';let w=R?(isF(c)?4.5:5):(c.atk+c.hp)*.55+Object.keys(c.kw).length*1.2;w-=Math.max(0,co-me.mx-1)*1.6;if(co<=me.mx+1)w+=1.5;w-=(n[x.id]-1)*1.2;if(x.id===me.tk||x.id===me.sig?.id)w+=9;if(c.fam)w+=me.f.some(u=>u.c.fam===c.fam)?3:me.hand.some(y=>card(y.id).fam===c.fam&&y.id!==x.id)?1:0;if(w<bw){bw=w;b=i}});return b};

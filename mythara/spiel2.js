@@ -1448,14 +1448,14 @@ const zahlS=p=>{if(S.gems<p){say(`Dafür fehlen dir noch ${num(p-S.gems)} Splitt
 /* --- Wunschkarte: alles mit Preis, das Wertvollste zuerst --- */
 const WB={so:'w',ra:2,set:-1,fe:1,n:30};
 const WRA=[[2,'Bis Selten'],[3,'Holo'],[4,'Ultra'],[5,'Geheim'],[6,'Krone']];
-function wbL(){const L=[];for(const m of nowSets()){if(WB.set>=0&&WB.set!==m)continue;const s=setOf(m);for(let i=0;i<s.L.length;i++){const r=s.L[i].r;if(WB.ra===2?r>2:r!==WB.ra)continue;const id=m*100+i+1;if(WB.fe&&tot(id))continue;const c=card(id);L.push({id,c,w:val(id,0),s:staerke(c)})}}return L.sort(WB.so==='w'?(a,b)=>b.w-a.w:(a,b)=>b.s.n-a.s.n||b.s.s-a.s.s||b.w-a.w)}
+function wbL(){const L=[];for(const m of nowSets()){if(WB.set>=0&&WB.set!==m)continue;const s=setOf(m);for(let i=0;i<s.L.length;i++){const r=s.L[i].r;if(WB.ra===2?r>2:r!==WB.ra)continue;const id=m*100+i+1;if(WB.fe&&tot(id))continue;const c=card(id);L.push({id,c,w:val(id,0),s:staerke(c)})}}return L.sort(WB.so==='w'?(a,b)=>b.w-a.w:(a,b)=>skP(b.id)-skP(a.id)||b.w-a.w)}
 function wunschH(){const ms=nowSets(),L=wbL(),hi=L.reduce((a,x)=>Math.max(a,x.w),0);
  return`<p>Such dir genau die Karte aus, die du willst. Unter jeder Karte steht, was sie auf dem Markt wert ist und wie stark sie im Duell ist.</p>
  <div class="tabs">${WRA.map(([r,n])=>`<button data-bs="wr,${r}" class="${WB.ra===r?'an':''}">${n}<small>${r===2?`${SPP[0]} bis ${SPP[2]}`:num(SPP[r])} ${ic('gem')}</small></button>`).join('')}</div>
  <div class="bsw"><button data-bs="wso,w" class="${WB.so==='w'?'an':''}">Wertvollste</button><button data-bs="wso,s" class="${WB.so==='s'?'an':''}">Stärkste</button><button data-bs="wfe" class="${WB.fe?'an':''}">Fehlt mir</button><select data-bsel="set" aria-label="Set"><option value="-1">Alle Sets</option>${ms.map(m=>`<option value="${m}" ${WB.set===m?'selected':''}>${esc(setOf(m).n)}</option>`).join('')}</select></div>
- ${L.length?`<div class="cg wbg">${L.slice(0,WB.n).map((x,i)=>`<button class="k" data-bs="wk,${x.id}" aria-label="${esc(x.c.n)}, ${eur(x.w)}"><canvas data-c="${x.id},0"></canvas>${WB.so==='w'&&i<3?`<span class="n">${i+1}</span>`:''}<b class="${x.w>=hi*.5?'gold':''}">${eur(x.w)}</b>${krP(x.s.n)}${tot(x.id)?'<small>hast du</small>':''}</button>`).join('')}</div>${L.length>WB.n?`<div class="btns"><button class="alt" data-bs="wmehr">Mehr zeigen, noch ${L.length-WB.n}</button></div>`:''}`:'<p>In dieser Auswahl hast du schon alles.</p>'}`}
+ ${L.length?`<div class="cg wbg">${L.slice(0,WB.n).map((x,i)=>`<button class="k" data-bs="wk,${x.id}" aria-label="${esc(x.c.n)}, ${eur(x.w)}"><canvas data-c="${x.id},0"></canvas>${WB.so==='w'&&i<3?`<span class="n">${i+1}</span>`:''}<b class="${x.w>=hi*.5?'gold':''}">${eur(x.w)}</b>${skB(skRa(x.id),'in')}${tot(x.id)?'<small>hast du</small>':''}</button>`).join('')}</div>${L.length>WB.n?`<div class="btns"><button class="alt" data-bs="wmehr">Mehr zeigen, noch ${L.length-WB.n}</button></div>`:''}`:'<p>In dieser Auswahl hast du schon alles.</p>'}`}
 function wunschD(id){const c=card(id),s=staerke(c),w=val(id,0),r=wRang(id),p=spP(id),n=tot(id);dlg(`${X_}<div style="height:34px"></div><div class="big" id="tilt"><div><canvas data-c="${id},0" data-big="1"></canvas><div class="gl"></div></div></div><h2>${esc(c.n)}</h2><p>${RAR[c.r].n}, ${esc(card(id).s.n)}. ${n?`Hast du ${n}-mal`:'<b class="gold">Fehlt dir noch</b>'}</p>
- <div class="krk"><span><small>Marktwert</small><b class="pos">${eur(w)}</b><small>Platz ${r[0]} von ${r[1]}</small></span><span><small>Im Duell</small><b>${KRN[s.n-1]}</b>${krP(s.n)}</span></div><p class="krt">${gross0(s.w)}${s.t?`. Am besten im Themendeck ${esc(thOf(c.th).n)}`:''}</p>
+ <div class="krk"><span><small>Marktwert</small><b class="pos">${eur(w)}</b><small>Platz ${r[0]} von ${r[1]}</small></span><span><small>Im Duell</small>${skB(skRa(id),'mi')}</span></div><p class="krt">${gross0(s.w)}${s.t?`. Am besten im Themendeck ${esc(thOf(c.th).n)}`:''}</p>
  <div class="btns"><button class="gem" data-bs="wok,${id}" data-wk="0" ${S.gems<p?'disabled':''}>Holen für ${num(p)} ${ic('gem')}</button><button class="alt" data-x="cl">Zurück</button></div>${S.gems<p?`<p class="krt">Dir fehlen noch ${num(p-S.gems)} Splitter</p>`:''}`);tilt()}
 wunsch=function(){BTb='wunsch';page='markt';tab.markt='splitter';closeDlg();render()};
 
@@ -1463,10 +1463,10 @@ wunsch=function(){BTb='wunsch';page='markt';tab.markt='splitter';closeDlg();rend
 function samt(){const w=kWo();if(S.sam?.w===w&&S.sam.L)return S.sam;const R=rng(w*31+(S.nr0=S.nr0||ri(1,1e6))),ms=nowSets(),alt=relSets().filter(m=>!inPrint(m)),L=[],z=(r,v,f)=>{const A=[];for(const m of ms){const s=setOf(m);s.L.forEach((c,i)=>{if(c.r===r)A.push(m*100+i+1)})}const B=A.filter(id=>!tot(id)&&!L.some(x=>x.id===id)),Q=B.length&&R()<.85?B:A;if(!Q.length)return;const id=Q[Math.floor(R()*Q.length)];L.push({id,v,p:Math.round(spP(id,v)*(f+R()*.16)/5)*5})};
  z(2,R()<.5?1:0,.6);z(3,0,.6);z(3,R()<.5?1:0,.62);z(4,0,.62);z(R()<.7?5:6,0,.66);if(vipL().l>=4)z(4,1,.6);if(vipL().l>=8)z(3,2,.6);
  {const m=alt.length&&R()<.7?alt[Math.floor(R()*alt.length)]:ms[0],n=alt.includes(m)?1:3,w=pval(m)*n;L.push({pk:m,n,p:Math.max(40,Math.round(40+Math.pow(w,.8)*9/5)*5)})}return S.sam={w,L}}
-function samtH(){const s=samt(),rest=(7-wt_())*4-KQ();return`<p>Sechs besondere Stücke, jede Woche neu und billiger als eine Wunschkarte. Noch ${dau(rest)}.</p><div class="sam">${s.L.map((x,i)=>{if(x.pk!=null){const w=pval(x.pk)*x.n;return`<button data-bs="sam,${i}" class="${x.x?'weg':''}"><span class="pk"><canvas data-pk="${x.pk}"></canvas></span><span><strong>${x.n>1?`${x.n} Packs`:'Altes Pack'} ${esc(setOf(x.pk).n)}</strong><small>${inPrint(x.pk)?'gerade im Handel':'wird nicht mehr gedruckt'}</small><b class="glwe">Wert ${eur(w)}</b></span><i>${x.x?'Verkauft':`${num(x.p)} ${ic('gem')}`}</i></button>`}const c=card(x.id),k=staerke(c,x.v),w=val(x.id,x.v);return`<button data-bs="sam,${i}" class="r${c.r} ${x.x?'weg':''}"><span class="k"><canvas data-c="${x.id},${x.v}"></canvas></span><span><strong>${esc(kn(c))}</strong><small>${RAR[c.r].n}${x.v?' '+VAR[x.v].n:''}${tot(x.id)?'':' · <b class="gold">fehlt dir</b>'}</small><b class="glwe">Wert ${eur(w)}</b>${krP(k.n)}</span><i>${x.x?'Verkauft':`${num(x.p)} ${ic('gem')}`}</i></button>`}).join('')}</div>`}
+function samtH(){const s=samt(),rest=(7-wt_())*4-KQ();return`<p>Sechs besondere Stücke, jede Woche neu und billiger als eine Wunschkarte. Noch ${dau(rest)}.</p><div class="sam">${s.L.map((x,i)=>{if(x.pk!=null){const w=pval(x.pk)*x.n;return`<button data-bs="sam,${i}" class="${x.x?'weg':''}"><span class="pk"><canvas data-pk="${x.pk}"></canvas></span><span><strong>${x.n>1?`${x.n} Packs`:'Altes Pack'} ${esc(setOf(x.pk).n)}</strong><small>${inPrint(x.pk)?'gerade im Handel':'wird nicht mehr gedruckt'}</small><b class="glwe">Wert ${eur(w)}</b></span><i>${x.x?'Verkauft':`${num(x.p)} ${ic('gem')}`}</i></button>`}const c=card(x.id),k=staerke(c,x.v),w=val(x.id,x.v);return`<button data-bs="sam,${i}" class="r${c.r} ${x.x?'weg':''}"><span class="k"><canvas data-c="${x.id},${x.v}"></canvas></span><span><strong>${esc(kn(c))}</strong><small>${RAR[c.r].n}${x.v?' '+VAR[x.v].n:''}${tot(x.id)?'':' · <b class="gold">fehlt dir</b>'}</small><b class="glwe">Wert ${eur(w)}</b>${skB(skRa(x.id),'in')}</span><i>${x.x?'Verkauft':`${num(x.p)} ${ic('gem')}`}</i></button>`}).join('')}</div>`}
 function samtD(i){const x=samt().L[i];if(!x||x.x)return;const ok=S.gems>=x.p,kn_=`<div class="btns"><button class="gem" data-bs="samok,${i}" ${ok?'':'disabled'}>Nehmen für ${num(x.p)} ${ic('gem')}</button><button class="alt" data-x="cl">Zurück</button></div>${ok?'':`<p class="krt">Dir fehlen noch ${num(x.p-S.gems)} Splitter</p>`}`;
  if(x.pk!=null)return dlg(`${X_}<div class="pk" style="width:150px;height:232px;margin:6px auto"><canvas data-pk="${x.pk}"></canvas></div><h2>${esc(setOf(x.pk).n)}</h2><p>${inPrint(x.pk)?`${x.n} Packs für dich selbst`:'Ein Pack aus einer Auflage, die es nicht mehr gibt. Öffnen oder ins Lagerhaus legen?'}</p>${kn_}`);
- const c=card(x.id),s=staerke(c,x.v),r=wRang(x.id);dlg(`${X_}<div style="height:34px"></div><div class="big" id="tilt"><div><canvas data-c="${x.id},${x.v}" data-big="1"></canvas>${c.r>2||x.v?'<div class="fo"></div>':''}<div class="gl"></div></div></div><h2>${esc(c.n)}</h2><p>${RAR[c.r].n}${x.v?' '+VAR[x.v].n:''}. ${tot(x.id)?`Hast du ${tot(x.id)}-mal`:'<b class="gold">Fehlt dir noch</b>'}</p><div class="krk"><span><small>Marktwert</small><b class="pos">${eur(val(x.id,x.v))}</b><small>Platz ${r[0]} von ${r[1]}</small></span><span><small>Im Duell</small><b>${KRN[s.n-1]}</b>${krP(s.n)}</span></div><p class="krt">${gross0(s.w)}</p>${kn_}`);tilt()}
+ const c=card(x.id),s=staerke(c,x.v),r=wRang(x.id);dlg(`${X_}<div style="height:34px"></div><div class="big" id="tilt"><div><canvas data-c="${x.id},${x.v}" data-big="1"></canvas>${c.r>2||x.v?'<div class="fo"></div>':''}<div class="gl"></div></div></div><h2>${esc(c.n)}</h2><p>${RAR[c.r].n}${x.v?' '+VAR[x.v].n:''}. ${tot(x.id)?`Hast du ${tot(x.id)}-mal`:'<b class="gold">Fehlt dir noch</b>'}</p><div class="krk"><span><small>Marktwert</small><b class="pos">${eur(val(x.id,x.v))}</b><small>Platz ${r[0]} von ${r[1]}</small></span><span><small>Im Duell</small>${skB(skRa(x.id),'mi')}</span></div><p class="krt">${gross0(s.w)}</p>${kn_}`);tilt()}
 
 /* ===== 4. GÄSTE EINLADEN: morgen stehen sie wirklich im Laden ===== */
 const GAST=[['mio','Ein süchtiger Millionär','Räumt das Regal leer. Hab genug Packs da.',90,1],['lady','Eine reiche Sammlerin','Kauft die teuerste Einzelkarte und handelt nicht.',80,1],['knirps','Eine Schulklasse','Neun Kinder mit Taschengeld. Es wird laut.',50,9],['profi','Turnierspieler','Fünf Spieler auf der Suche nach starken Karten.',70,5],['bunt','Kostümtreffen','Sieben Verkleidete. Alle machen Fotos von deiner Vitrine.',60,7],['kenner','Ein Sammlerabend','Vier Kenner mit gutem Geschmack und dicker Brieftasche.',110,4]];
@@ -1619,7 +1619,7 @@ function lwAbend(){const l=S.lh;let ein=0;for(const k of LEIN)ein+=Math.max(0,S.
  l.f=l.f||{a:1,p:1};if(LKm?.s===S){const z=(M,w)=>{let o=0,n=0;for(const[k,[x,c]]of M){const y=w(k);if(y>0){o+=x*c;n+=y*c}}return o>0&&n>0?n/o:1};
   l.f.a/=z(LKm.a,k=>{if(k[0]==='g'){const[i,v,g]=k.slice(1).split('_');return val(+i,+v,+g)}return val(k>>3,k&7)});l.f.p/=z(LKm.p,k=>pval(+k))}
  for(const k of['a','p']){l.f[k]=cl(l.f[k],.4,2.5);l.f[k]*=1+cl((1/l.f[k]-1)*.10,-.018,.018)}LKm=lwKorb();LWc=null}
-let LWc=null;function ladenW(){const l=S.lh,k=S.d+'_'+Math.round(S.money)+'_'+S.st.uni+'_'+S.st.packs+'_'+lhN()+'_'+S.vit.length+'_'+S.gq.length+'_'+S.sell.length+'_'+S.gr.length;if(LWc?.k===k&&LWc.s===S)return LWc.v;const fa=l?.f?.a||1,fp=l?.f?.p||1,P=q=>{let w=0;for(const m in q||{})w+=pval(+m)*q[m];return w*fp};let sam=0;for(const q in S.own)sam+=val(q>>3,q&7)*S.own[q];const gr=S.gr.reduce((a,g)=>a+val(g.id,g.v,g.g),0),un=S.gq.reduce((a,q)=>a+val(q.id,q.v),0)+S.sell.reduce((a,q)=>a+val(q.id,q.v,q.g),0),T=[['Kasse',S.money,'Bargeld'],['Zur Seite gelegt',sparG(),'dein Erspartes'],['Packs im Regal',P(S.packs)*ekf(),'zum Einkaufspreis'],['Lagerhaus',P(S.lh?.p)*.585,'was der Großhandel zahlt'],['Eigene Packs und Kartons',P(S.mine)*ekf()+Object.keys(S.dp||{}).reduce((a,m)=>a+dispW(+m)*S.dp[m]*.8,0)*fp,'verschlossen, zum Einkaufspreis'],['Sammlung',sam*fa,'Marktwert, Schwankungen geglättet'],['Bewertete Karten',gr*fa,'Marktwert mit Note'],['Karten unterwegs',un*fa,'bei der Bewertung oder in der Auktion'],['Einzelkarten zum Verkauf',S.vit.reduce((a,q)=>a+val(q>>3,q&7),0)*fa,'liegen auf der Theke'],['Einrichtung und Ausbau',einrW(),'60 % von dem, was du bezahlt hast'],['Guter Name',nameW(),'aus den Einnahmen der letzten Wochen']],g=T.reduce((a,t)=>a+t[1],0);LWc={k,s:S,v:{T,g}};return LWc.v}
+let LWc=null;function ladenW(){const l=S.lh,k=S.d+'_'+Math.round(S.money)+'_'+S.st.uni+'_'+S.st.packs+'_'+lhN()+'_'+S.vit.length+'_'+S.gq.length+'_'+S.sell.length+'_'+S.gr.length;if(LWc?.k===k&&LWc.s===S)return LWc.v;const fa=l?.f?.a||1,fp=l?.f?.p||1,P=q=>{let w=0;for(const m in q||{})w+=pval(+m)*q[m];return w*fp};let sam=0;for(const q in S.own)sam+=val(q>>3,q&7)*S.own[q];const gr=S.gr.reduce((a,g)=>a+val(g.id,g.v,g.g),0),un=S.gq.reduce((a,q)=>a+val(q.id,q.v),0)+S.sell.reduce((a,q)=>a+val(q.id,q.v,q.g),0),T=[['Kasse',S.money,'Bargeld'],['Zur Seite gelegt',sparG(),'dein Erspartes'],['Packs im Regal',P(S.packs)*EKF,'zum Einkaufspreis'],['Lagerhaus',P(S.lh?.p)*.585,'was der Großhandel zahlt'],['Eigene Packs und Kartons',P(S.mine)*EKF+Object.keys(S.dp||{}).reduce((a,m)=>a+dispW(+m)*S.dp[m]*.8,0)*fp,'verschlossen, zum Einkaufspreis'],['Sammlung',sam*fa,'Marktwert, Schwankungen geglättet'],['Bewertete Karten',gr*fa,'Marktwert mit Note'],['Karten unterwegs',un*fa,'bei der Bewertung oder in der Auktion'],['Einzelkarten zum Verkauf',S.vit.reduce((a,q)=>a+val(q>>3,q&7),0)*fa,'liegen auf der Theke'],['Einrichtung und Ausbau',einrW(),'60 % von dem, was du bezahlt hast'],['Guter Name',nameW(),'aus den Einnahmen der letzten Wochen']],g=T.reduce((a,t)=>a+t[1],0);LWc={k,s:S,v:{T,g}};return LWc.v}
 const WST=[[0,'Hinterhofladen'],[400,'Geheimtipp'],[1500,'Bekannter Laden'],[6000,'Erste Adresse'],[30000,'Wahrzeichen'],[200000,'Institution'],[1500000,'Handelshaus'],[12000000,'Imperium']],wst=g=>{let i=0;for(let j=0;j<WST.length;j++)if(g>=WST[j][0]*inf())i=j;return i};
 function wertD(){const{T,g}=ladenW(),i=wst(g),n=WST[i+1],w=[...(S.lh?.w||[]),g],mx=Math.max(...w,1),v=w.length>1?w[w.length-2]:0,vt=S.lh?.wt;dlg(`${X_}<small>So viel ist dein Laden wert</small><h1 style="margin:2px 0 0" class="pos">${eur(g)}</h1><p><b class="gold">${WST[i][1]}</b>${n?`. Ab ${eur(n[0]*inf())} bist du ${n[1]==='Erste Adresse'||n[1]==='Institution'?'eine ':'ein '}${n[1]}`:''}${v>0?`. Seit Montag ${g>=v?'+':'−'}${eur(Math.abs(g-v))} (${g>=v?'+':'−'}${Math.abs(Math.round((g/v-1)*100))} %)`:''}</p>${w.length>2?`<svg class="lhl" viewBox="0 0 300 76" preserveAspectRatio="none" role="img" aria-label="Wert im Lauf der Zeit"><path d="M0 76${w.map((x,j)=>`L${(j/(w.length-1)*300).toFixed(1)} ${(72-x/mx*66).toFixed(1)}`).join('')}L300 76z" fill="#5fe6cc33" stroke="#5fe6cc" stroke-width="2.4" vector-effect="non-scaling-stroke"/></svg>`:''}<h3>Woraus er besteht</h3><div class="lwt">${T.map((t,i)=>[...t,vt?t[1]-(vt[i]||0):0]).filter(t=>t[1]>.004||t[3]<-1).sort((a,b)=>b[1]-a[1]).map(t=>`<div><span>${t[0]}<small>${t[2]}</small></span><span class="bar"><i style="width:${Math.max(2,t[1]/g*100)}%"></i></span><b>${eur(t[1])}${vt&&Math.abs(t[3])>=1?`<small class="${t[3]>0?'pos':'neg'}">${t[3]>0?'+':'−'}${eur(Math.abs(t[3]))}</small>`:''}</b></div>`).join('')}</div><p>Rechts klein: was sich seit Montag geändert hat. Kaufst du Karten oder Packs, wandert Geld nur von der Kasse in die Sammlung. Öffnest du Packs, zählt, was darin war. Marktpreise schlagen nur langsam durch, höchstens knapp 2 % am Tag.</p>`)}
 const wertK=()=>{const{g}=ladenW(),w=S.lh?.w||[],v=w[w.length-1]||0,i=wst(g);return`<button class="lwk" data-lh="wert"><span><small>Wert deines Ladens</small><b>${eur(g)}</b></span><span><small>${WST[i][1]}</small>${v?`<b class="${g>=v?'pos':'neg'}">${g>=v?'▲':'▼'} ${eur(Math.abs(g-v))}</b><small>seit Montag</small>`:''}</span></button>`};
@@ -1831,7 +1831,7 @@ function mTrios(n,D=[]){const L=[];for(const m of relSets().slice(0,16))for(cons
 /* Ein Deck nach einer Idee bauen. zu: wie stark der Zufall mitredet */
 function mBau(a,zu=1){const th=thOf(a),f=MART[a]?.[2],L=[];for(const id of mPool()){const c=card(id),t=th&&c.th===a;let w=mWert(id,th?1:0)+rnn()*2.2*zu+(t?7:0)+(f?f(c)*2.4:0);if(c.plan==='relikt')w-=.6;L.push([w,id,c])}L.sort((x,y)=>y[0]-x[0]);const D=[],n={},kz={};let fa=0,za=0;if(a==='trio')for(const t of mTrios(ri(2,3)))for(const id of t.I){D.push(id,id);n[id]=2;const k=card(id).cost;kz[k]=(kz[k]||0)+2}for(let r=0;r<3&&D.length<20;r++)for(const[,id,c]of L){if(D.length>19)break;const m=Math.min(2,lim(id)),h=n[id]||0,F=c.plan==='relikt'&&isF(c),Z=c.plan==='relikt'&&!F;if(h>=m||c.opf&&(h||D.filter(i=>card(i).opf).length>2)||(kz[c.cost]||0)>=(MKU[c.cost]||1)+r*2||F&&fa>=(a==='fallen'?5:3)||Z&&za>=3)continue;const q=Math.min(m-h,r===0&&Math.random()<.45?2:1,20-D.length);for(let i=0;i<q;i++)D.push(id);n[id]=h+q;kz[c.cost]=(kz[c.cost]||0)+q;if(F)fa+=q;if(Z)za+=q}return D}
 const mArten=()=>{const r=new Set(relSets());return[...THEMEN.filter(t=>r.has(t.set)).map(t=>t.k),...Object.keys(MART)]};
-const mSeite=D=>side('',D.map(id=>({id,v:0})),1,null,1),mDuell=(A,B)=>{S.meta.n++;return runD(mSeite(A),mSeite(B))===0};
+const mSeite=D=>side('',D.map(id=>({id,v:0})),1,null,1),mDuell=(A,B)=>{S.meta.n++;const a=mSeite(A),b=mSeite(B),da=a.deck.slice(),db=b.deck.slice(),s=runD(a,b)===0;skLern(da,db,s);return s};
 function mLern(A,B,s){const c=mt().c;for(const[D,w]of[[A,s],[B,!s]])for(const id of D){const q=c[id]=c[id]||[0,0];q[0]++;if(w)q[1]++}}
 const mPr=(a,b,s)=>{const k=a<b?a+'|'+b:b+'|'+a,q=mt().m[k]=mt().m[k]||[0,0];q[0]++;if(a<b?s:!s)q[1]++;if(q[0]>90){q[0]=Math.round(q[0]*.6);q[1]=Math.round(q[1]*.6)}};
 const mQuote=(a,b)=>{const k=a<b?a+'|'+b:b+'|'+a,q=mt()?.m?.[k];if(!q||q[0]<8)return null;const w=q[1]/q[0];return a<b?w:1-w};
@@ -7359,8 +7359,8 @@ const KRSP=100,krStufe=a=>{const p=platz(a);return p<=KRSP?p:0};
 function krDeck(a,p){const m=mt();if(!m?.P?.length)return null;const w=Math.floor((S.d+(a.s|0)%56)/56),k=a.dk;if(k?.mt===w&&k.L?.length>19&&k.L.every(id=>card(id)&&lim(id)>0))return k;
  const R=rng((a.s|0)*29+w*131+5),T=[...m.P].filter(q=>q.D.every(id=>card(id)&&lim(id)>0)).sort((x,y)=>(y.w||.5)-(x.w||.5));if(!T.length)return null;
  /* Je weiter oben, desto öfter eines der besten Decks. Trotzdem spielt nicht jeder dasselbe */const n=Math.min(T.length,p<11?5:p<41?8:12);let b=T[0],bw=-9;for(let i=0;i<n;i++){const q=T[i],x=((q.w||.5)-.5)*(p<41?5:3)+R()*1.2+(thOf(q.a)?.el===ELK[a.e]?.45:0);if(x>bw){bw=x;b=q}}
- const D=[...b.D],eig=new Set((a.c||[]).map(q=>q>>3)),W=D.map((id,i)=>[krZ(card(id),0)+R()*3,i]).sort((x,y)=>x[0]-y[0]).slice(0,3+(p>40?2:0));
- for(const[,i]of W){const c=card(D[i]);let e=0;for(const id of eig){const x=card(id);if(x&&x.el===c.el&&lim(id)>0&&!D.includes(id)&&(x.plan==='relikt')===(c.plan==='relikt')&&Math.abs(x.cost-c.cost)<2&&krZ(x,0)>=krZ(c,0)-1&&!opfV(D,id,i)){e=id;break}}if(!e)e=ldSuch(D,i,1e9,R,-1);if(e)D[i]=e}
+ const D=[...b.D],eig=new Set((a.c||[]).map(q=>q>>3)),W=D.map((id,i)=>[krZ(card(id),0)+R()*3,i]).filter(x=>!nurZus(card(D[x[1]]))).sort((x,y)=>x[0]-y[0]).slice(0,3+(p>40?2:0));
+ for(const[,i]of W){const c=card(D[i]);let e=0;for(const id of eig){const x=card(id);if(x&&!nurZus(x)&&x.el===c.el&&lim(id)>0&&!D.includes(id)&&(x.plan==='relikt')===(c.plan==='relikt')&&Math.abs(x.cost-c.cost)<2&&krZ(x,0)>=krZ(c,0)-1&&!opfV(D,id,i)){e=id;break}}if(!e)e=ldSuch(D,i,1e9,R,-1);if(e)D[i]=e}
  const o=a.dk||{};a.dk={...o,L:D,t:S.d,n:(o.n||0)+1,b:S.d,h:[[S.d,0,0]],mt:w};a.mk=b.a;return a.dk}
 /* Erst nach dem Laden aller Module einhängen, damit nichts die Decks der Spitze wieder überschreibt */
 {const s0=start_;start_=function(){start_=s0;const f0=foeDeck;foeDeck=function(a){try{const p=a?.s!=null&&Array.isArray(a.c)&&S.pop.includes(a)?krStufe(a):0;if(p&&krDeck(a,p)){const B={};for(const q of a.c)B[q>>3]=Math.max(B[q>>3]||0,q&7);return a.dk.L.map(id=>({id,v:B[id]||0}))}}catch(e){console.error('Spitze',e)}return f0(a)};const x=s0.apply(this,arguments);/* Einmalig: Offene Stufen im Zweiten Buch werden nach den neuen Regeln frisch auf dein Deck abgestimmt */try{const k=S?.k2;if(S&&!S.krx){S.krx=1;if(k?.x)for(const i in k.x)if(+i>=(k.n||0))delete k.x[i]}}catch(e){console.error('Abgleich',e)}return x}}
@@ -8872,11 +8872,11 @@ function kmwBau(i,q,st=1,o={}){const M=KMD[i],N=DG(),F=N/20,zu=.5+4.6*(1-q),L=[]
  /* Seine eigene Karte ersetzt die schwächste mit ähnlichen Kosten */const x=card(kmKid(i));let b=0,bw=1e9;D.forEach((id,j)=>{const c=card(id);if(c.plan==='relikt')return;const w=krZ(c,0)+Math.abs(c.cost-x.cost)*2.5;if(w<bw){bw=w;b=j}});D[b]=x.id;return D}
 /* Reicht das nicht, nimmt er ein erprobtes Deck der Szene, das zu ihm passt, und mischt ein Viertel eigene Lieblingskarten hinein */
 function kmwErpr(i,j){const M=KMD[i];try{mStart()}catch{}const P=(S.meta?.P||[]).filter(p=>p.D.every(id=>card(id)&&lim(id)>0));if(!P.length)return null;const R=P.map(p=>[(j>7?0:p.D.reduce((a,id)=>a+Math.max(-1,M.kf(card(id))),0)/p.D.length*3)+((p.w||.5)-.5)*5+Math.random()*.1,p]).sort((a,b)=>b[0]-a[0]),D=(R[j%Math.min(8,R.length)][1].D).slice(),N=DG();const E=kmwBau(i,1,1).filter(id=>!istKM(id)&&!D.includes(id));while(D.length>N)D.pop();while(D.length<N&&E.length)D.push(E.shift());
- const W=D.map((id,k)=>[krZ(card(id),0)+M.kf(card(id)),k]).sort((a,b)=>a[0]-b[0]).slice(0,Math.round(N/(j>7?10:4)));for(const[,k]of W){const c=card(D[k]),e=E.findIndex(id=>{const x=card(id);return(x.plan==='relikt')===(c.plan==='relikt')&&Math.abs(x.cost-c.cost)<2&&!opfV(D,id,k)});if(e>=0)D[k]=E.splice(e,1)[0]}
- const x=card(kmKid(i));let b=0,bw=1e9;D.forEach((id,k)=>{const c=card(id);if(c.plan==='relikt')return;const w=krZ(c,0)+Math.abs(c.cost-x.cost)*2.5;if(w<bw){bw=w;b=k}});D[b]=x.id;return D.length===N?D:null}
+ const W=D.map((id,k)=>[krZ(card(id),0)+M.kf(card(id)),k]).filter(x=>!nurZus(card(D[x[1]]))).sort((a,b)=>a[0]-b[0]).slice(0,Math.round(N/(j>7?10:4)));for(const[,k]of W){const c=card(D[k]),e=E.findIndex(id=>{const x=card(id);return(x.plan==='relikt')===(c.plan==='relikt')&&Math.abs(x.cost-c.cost)<2&&!opfV(D,id,k)});if(e>=0)D[k]=E.splice(e,1)[0]}
+ const x=card(kmKid(i));let b=0,bw=1e9;D.forEach((id,k)=>{const c=card(id);if(c.plan==='relikt'||nurZus(c))return;const w=krZ(c,0)+Math.abs(c.cost-x.cost)*2.5;if(w<bw){bw=w;b=k}});D[b]=x.id;return D.length===N?D:null}
 const kmwSeite=(i,D)=>{const M=KMD[i],s=side(M.n,D.map(id=>({id,v:0})),1,CHAR[M.k].P,1);s.life=L0;s.tk=kmKid(i);s.el=M.el;s.ti=M.ti;s.f_=CHAR[M.k];s.mst=i;return s};
 /* Vorteil durch das Denken, gemessen im Schnelllauf mit tools/meistermess.sh: Quote der Probeduelle (alte Zugwahl auf beiden Seiten) minus Quote eines gut spielenden Menschen gegen den denkenden Meister, als Logit je Spiel. Reihen: erstes, zweites, ab dem dritten Zeitalter. KMWA: um so viel schwächer spielt deine Automatik als ein guter Spieler */
-const KMWV=[[.5,.5,.25,.65,.3,.5,.45,.3],[.5,.5,.25,.65,.3,.5,.45,.3],[.5,.5,.25,.65,.3,.5,.45,.3]],KMWA=1.1,kmwVor=i=>KMWV[Math.min(2,zaI())][i],lgt=p=>Math.log(p/(1-p)),lgi=x=>1/(1+Math.exp(-x));
+const KMWV=[[.5,.5,.25,.65,.3,.5,.45,.3],[.55,.3,.5,.4,.45,.35,.4,.4],[.5,.4,.4,.5,.4,.4,.4,.35]],KMWA=1.1,kmwVor=i=>KMWV[Math.min(2,zaI())][i],lgt=p=>Math.log(p/(1-p)),lgi=x=>1/(1+Math.exp(-x));
 /* Sucht ein Deck, das zu deiner Stärke passt: Ziel ist die Quote zk aus meisterdaten.js, gemeint für einen Menschen, der gut spielt. Schwächer oder stärker als die Karten der Stadt es hergeben, wird es nie. In Häppchen */
 function*kmwSuch(i){const M=KMD[i],K=kmwS(),alt=K.dk[i],ziel=lgi(lgt(M.zk)+kmwVor(i)),C=[];let st=1,re={};const probe=(c,n)=>{for(let j=0;j<n;j++){const A=ichS();A.probe=1;c.n++;if(runD(A,kmwSeite(i,c.D))===0)c.w++}},p=c=>(c.w+1)/(c.n+2),neu=q=>{const c={q:cl(q,i<2?-2.4:-1,1),D:null,n:0,w:0};c.D=kmwBau(i,c.q,st,re);C.push(c);return c};
  for(const q of i<2?[-2.2,-1.4,-.7,-.1,.4,.9]:[-.8,-.4,0,.3,.65,1]){const c=neu(q);for(let k=0;k<6;k++){probe(c,4);yield C.length/14}}
@@ -9237,1014 +9237,1014 @@ ZA[0].R.push(['Urahnen','Drei alte Familien haben ein Oberhaupt. Es kommt, wenn 
 
 ;
 /* vorzeitdaten.js */
-/* Erzeugt von tools/vorzeit.sh, nicht von Hand ändern: 163.005 gespielte Duelle, jeder gegen jeden bis zwei Siege. Reihen: Name, Nummer, Alter, Art, Element, Geld, Laden, Frau, Begabung, Können, Handel, Wertung, Siege, Niederlagen, Packs, Karten, Kleidung, Rücken, Zuschlag */
+/* Erzeugt von tools/vorzeit.sh, nicht von Hand ändern: 480.520 gespielte Duelle, jeder gegen rund 400 andere, immer bis zwei Siege. Reihen: Name, Nummer, Alter, Art, Element, Geld, Laden, Frau, Begabung, Können, Handel, Wertung, Siege, Niederlagen, Packs, Karten, Kleidung, Rücken, Zuschlag */
 'use strict';
-const VZK=[0.872,0.77,0.731,0.701,0.669,0.64,0.611,0.581,0.553,0.529,0.505,0.474,0.448,0.421,0.395,0.371,0.341,0.307,0.269,0.204,0.103];
-const VZD=`Carla die Wölfin|1mey|19|2|4|37|2|1|159|646|201|1333|83|11|11|1fyvs.1fg28.1fz2o.1fz20.be.1fz5c.1fsn4.1fm2g.1fg9k.1g4yw|||85
-Tante Aoki|fdgh|38|2|4|3c|2|1|150|738|181|1278|113|14|13|1fslk.1fmcx.1g4ko.1fsug.1fs9k.1g4s8.1fgnc.1g588.1fsq8.1fg9k.1fsl5.1g56x.1g528|||-100
-Ben Arnold|5kow|39|1|5|2z|5|0|44|320|180|1278|38|4|5|1fydl.1fsfk.1fm9c.1fsts.5c|||396
-Gisela die Klinge|dbrg|23|2|1|3e|2|1|140|477|331|1271|205|29|7|1fsaw.1g4sp.1fsf4.1fgig.8w.1fgdc.1fs8w|||177
-Bruder Ishida|87zm|24|2|5|49|4|0|149|572|271|1246|91|13|9|1g57k.1fma8.1fyxs.1fgco.1fmjc.1fsug.a0.1fg3c|||123
-Haruto Stark|12qn|35|2|4|2j|3|0|113|454|191|1239|118|18|7|1fg94.1g50w.1fz0h.b4.1fyfc.1fg7k.1fss0|||207
-Sora Aoki|4k6r|26|2|0|2x|3|0|83|624|170|1226|176|33|10|9c.1fmdc.1fsps.1fmvs.1fglc.1g59c.1fsps.1fz14.1fmwo.20|||-29
-Rin Rossi|4mmq|42|1|2|tf|2|1|64|194|401|1219|40|7|3|9k.1fg8h.4o.1fgrc.cx.1fgq9.1fgs0.1fgr4.ch.d4.cx.d4.1fgrm|kimono||-83
-Rätsel-Oskar|g4db|32|2|3|2c|5|0|116|695|191|1219|173|24|12|1fz14.1fmk0.1fyk9.1fsb4.1g59s.1fsf4.1fmog.68.1g4og.2p.1fg60.1s|||-84
-Haruto Falk|3g9j|37|2|0|2t|0|0|117|612|171|1218|99|21|10|1fg3c.1k.ag.1g4lk.1fshk.1k.48.20.1fgkw.1fgo0|||52
-Finn Tanaka|efjt|31|2|5|2j|0|0|108|480|161|1197|110|19|7|1fypk.1fg2g.1fmu8.1fma8.1g594.1fsr4.1k|||93
-Hanna die Eiskönigin|dxc7|29|2|4|5a|5|1|136|676|380|1192|125|24|11|49.1fmk0.1g4qh.1fmo0.1g4ww.1fsig.1ffzs.9l.8h.1g4p5.1fg08|||-55
-Walter der Sammlerkönig|fbx6|32|2|5|33|3|0|69|536|440|1187|88|19|9|1g4l4.1fstc.1g59c.1fz0g.1fgls.1g57k.b4.1ft41.1fyls|||16
-Bodo der Sture|ius3|17|2|4|1n|3|0|42|466|280|1179|81|13|7|1fmu0.1fsvs.1fsa0.1fshs.cw.1fml4.1g4rs|||54
-Doktorin Otte|6wvr|33|1|2|3w|5|1|158|500|281|1178|66|9|8|3k.1fs7k.4o.1fgh4.1fsig.1fz5c.1fszs.1fmw0.bc|||34
-Rätsel-Sota|5btn|48|1|1|46|1|0|104|283|361|1176|49|7|4|1g4uo.1g4ko.2w.1g4o0|||276
-Kranich-Emi|90o0|20|2|5|2v|3|1|112|570|180|1175|111|21|9|1fypk.1fmg0.1fmjc.1fgns.4o.1fmio.cw.1fmeg.1fssg|||-13
-Regenmantel71|glql|48|1|0|3e|5|1|134|340|161|1174|41|8|5|1l.1fsy0.1fse8.1g53c.1fyp4|||254
-Kapitän Kobayashi|6l2f|40|1|2|30|0|0|50|89|250|1169|24|2|2|1fg40.1fmgg|||411
-Bambus-Helga|bfqm|29|2|1|27|2|1|113|570|230|1168|179|45|9|1g4y0.ag.1g568.bs.1g4mw.1fsg0.1g4o0.1fmj5|||51
-Graf Rossi|epwg|26|2|4|1q|3|0|55|438|350|1165|136|36|7|1fz14.1g4xc.1fmnk.1fmbs.1fsgo.1g500.1fm5k|||109
-Merle die Flinke|iz84|41|5|1|oy|2|1|39|225|411|1164|17|1|9|5c.1fstc.1fgi0.1fsso.1fsjk.1g4y0.ch.1fgrl.d4.1fgrt.ch.1fgr5.1ffvu.1fgr4|||-178
-Runen-Selin|ec2n|30|2|5|3u|1|1|127|628|341|1163|78|19|10|1g4kg.1fgs0.1fsag.1fmo8.1fsio.a0.1fse8.1fz20.1fm4p|||-79
-Greta Otte|8776|23|2|0|28|1|1|84|576|181|1161|56|14|9|1fz14.1fmi0.1fst4.40.8g.68.1fm14.1g4yw.1fgfs|||-14
-Kenji der Nachtfalke|3r9m|51|1|5|25|0|0|39|218|200|1161|30|4|4|9c.1fmu0.b4.1fynk|||240
-Pfeffer-Helga|5oez|19|2|5|2n|1|1|36|463|280|1159|133|39|7|1fssw.1fgjs.8g.1fyvs.1g534.1fsb4.1g56g|||110
-Graf Suzuki|2d23|28|1|1|1x|3|0|80|269|350|1155|50|13|4|1fm8g.1g528.1fyt4.1g4lt|||246
-Goldzahn-Emil|ci19|36|1|2|60|2|0|44|304|440|1153|34|6|5|1g4rs.1fsjc.1fsi8.1g56w.1fg28|||219
-Hiroshi der Eiserne|k9lp|22|2|1|1t|5|0|67|535|120|1150|169|46|9|1fst4.1fmu8.1fsy0.1fymg.1g574.1fg40.1fmmo.1fync.1fyi0|||-36
-Selin die Eiskönigin|gh08|36|2|2|3u|4|1|86|586|191|1149|147|45|9|1fgjc.dc.1fmm8.1fm9s.1fm89.1fywg.1fm9s.bs.1fmo0|||-50
-Rolf der Fuchs|btwh|17|2|2|6n|5|0|145|658|441|1147|107|33|11|1fz5c.1fmug.1fmfs.1fmdk.1fshs.1fm9t.1fgls.1fyeo.1g4qg.1fsa0.1g4kw|||-92
-Blitz-Helga|hwxt|22|2|5|1d|4|1|140|569|201|1144|183|48|9|1fsdk.1fysw.1g4zl.1g568.a0.1fg9k.1fylk.1fgns.1fg7l|||1
-Sören der Blender|3gd7|34|1|0|3c|0|0|159|497|201|1140|26|6|8|1fgd7.1g4wo.1fsg0.7c.1fsvs.1fmso.1fyk0.bs.1fgr4|||71
-Frost-Hanna|29nl|23|2|5|1b|4|1|124|710|131|1140|66|20|12|1fslk.1fmnl.9c.bt.1fg88.1fslk.1fg61.1fg9k.1fmfl.1g54o|||-66
-Tempel-Jule|5wm8|47|3|3|g4|5|1|149|433|512|1140|21|3|11|5c.1ffvs.1fs8w.2w.8h.1g534.1fgj4.1fssg.1fssg.1fgdk|||94
-Matteo Lindner|ezsh|16|2|4|49|5|0|67|556|370|1139|166|51|9|1fsxc.1fmjk.1fsr5.1g528.1fsjk.1fyu8.1fyls.1ffyg.9c.1ffxd|||-49
-Selin Jung|ag8i|18|2|4|1o|1|1|40|287|120|1137|72|22|5|1fs94.1g4tc.1fsdl.1g568.1g500|||175
-Krähen-Mei|3gg1|40|1|4|rz|5|1|110|422|381|1137|26|6|6|1fshk.8w.1ffyg.1fgig.1fyso.1g4kw.d4.d5.d4.1fgs0.cx.1ffxm|||-209
-Mondkeks75|7er5|20|2|1|32|2|1|83|561|180|1136|111|39|9|1g4xc.1fydk.9l.1ffzt.68.1fssw.1fmdk.1fynk.1fgds|||18
-Marlene die Leise|l3gu|32|2|0|2p|0|1|160|559|161|1136|107|30|9|1fyi0.1fm54.9c.1fg40.8g.1fmbk.1fgah.1fmll.9c|||-77
-Gisela die Schlaflose|go6q|32|2|1|3t|5|1|144|668|221|1135|112|34|11|1fywy.1fgig.1fsps.1g59k.1g4o0.1g4op.1fsgg.1g4sw.1fmw8.4q.1ffzs|||-213
-Bruder Nowak|gwm6|17|2|3|3j|5|0|37|404|190|1135|70|26|6|1fmwg.8g.1fykw.1fyi1.1k.1g4l4.5k|||74
-Frost-Helga|3ggn|37|2|0|1x|4|1|37|515|220|1135|41|16|8|1fyyx.9k.1g500.4o.1fgfc.1fyh4.1fyls.1g4oi|||68
-Riku Kessler|ekb2|21|2|2|41|4|0|89|411|440|1132|72|23|6|1fgk0.1g4yy.1g4l4.1fgoo.1fgoo.1fmo1|||94
-Lotus-Rosa|h3wt|17|2|0|42|0|1|127|642|341|1130|51|15|10|1fsf4.4o.b5.1g4ko.1fslc.1fs9k.1fmi1.1fsw0.1fz09.1fsw0|||-40
-Jonas Ishida|5p2z|74|4|2|2k|1|0|130|360|211|1128|29|5|5|1fmjc.1fmnk.1g4mw.1fg0o.1ffzs|||122
-Frost-Matteo|k7t3|67|4|1|2j|3|0|140|408|230|1124|30|7|6|1g514.1fynk.1fsjc.1fmug.1fm14.1fm7k|||153
-Selin die Rechnerin|65ik|25|2|5|1m|3|1|117|446|161|1123|84|25|7|1fsjk.1g4mo.3k.1g4xc.1fmjc.1ffww.8o|||70
-Mondschein-Nora|5q8c|33|2|3|20|0|1|109|558|121|1122|155|46|9|1g57k.1fm2g.1fz14.1fshs.1fssg.1g4o8.1fz7c.1fssg.ag|||-81
-Lotte die Eiskönigin|h0oj|37|2|5|4m|3|1|146|748|431|1122|162|53|13|1g4xc.1fgps.1fmlc.1fyi1.1fsug.1fmwg.1g4sg.1fsxc.1fynd.1fm7k.1g500.1fmup.68|||-271
-Koi-Akira|bi9m|21|2|1|3d|4|0|37|505|160|1122|102|33|8|1fmxk.1fm4o.1ffvk.1g4uo.7k.1g4m0.3t.1k|||-17
-Nanami Yamada|bgty|37|2|4|2c|0|1|43|505|120|1121|102|30|8|69.1fyi8.1fgih.1fsag.68.89.1fyfc.1fmex|||0
-Rätsel-Haruto|l0pu|27|2|4|3i|3|0|40|463|250|1118|112|37|7|1fz3k.1fs9k.1fmwo.1fmcw.1fmw0.1fgqo.ag|||-63
-Doktorin Ziegler|mpv|18|1|3|4y|3|1|69|268|161|1118|55|17|4|1fgk0.2w.1fs7k.cg|||188
-Yuna die Letzte|hylx|32|2|2|2p|2|1|124|499|181|1118|79|26|8|1fg40.cw.1fgi0.4w.1fgns.1fz0o.88.1fypc|||10
-Tante Hein|ghjc|43|1|5|2b|0|1|89|271|191|1117|18|5|4|1ft0g.1fgn4.d4.1g4qg|||260
-Riku der Ruhelose|80bj|27|2|4|1y|2|0|114|527|310|1116|140|56|8|1g4so.8.4o.1fgew.1ft34.1fsvs.20.1fmds|||-17
-Fabio Böhm|gxfj|32|1|1|3e|0|0|92|384|241|1116|35|14|6|1fg0o.7c.a0.1g568.1g53c.1g4v5|||192
-Sternen-Greta|dh8g|70|4|5|1i|1|1|126|230|120|1116|21|4|4|b4.1fye1.1fm4o.1fgs0|||185
-Ben Ihde|enn7|18|2|5|1l|5|0|61|338|190|1115|109|39|5|88.1s.1fmrs.1fml4.1fsr5|||166
-Baronin Dietz|gt39|31|2|4|66|5|1|50|463|430|1114|78|27|7|8g.4o.7c.1fm14.1fm3c.8g.1fz1t|||79
-Mondschein-Ben|crn|23|2|0|1r|1|0|155|772|301|1112|165|68|13|1fm8g.1ffxs.1fsnt.1fgdk.a8.1fyeo.1fmg0.9k.1fyj5.1fyi8.1fyp4.1fgpc|||-133
-Bernd Kuhn|2q21|35|2|3|3w|0|0|146|718|301|1109|103|40|12|1fywg.1fmfs.cg.b4.7k.1fgns.1fz4w.1g51c.1fm5c.1fgew.1fgq8.1fg9k.1ffwo|||-176
-Ritter Falk|ecuz|19|2|4|3e|0|0|71|547|130|1106|60|22|9|1fgmw.1fg9k.1fyeo.1fz5s.3k.1fg9t.1g4so.1ffx4.1fml4|||-1
-Donner-Levi|bufo|16|2|3|41|0|0|113|436|271|1106|102|30|7|8g.1g57c.1fgdl.1fz40.7k.1fgeg.1g4wp|||53
-Feuer-Jonas|5hy7|24|2|3|1c|0|0|77|544|210|1105|63|21|9|1fg4w.w.1g53k.1fge9.5c.1fgow.4o.1fg2g.1g4zl|||11
-Frieda Berger|d0e9|26|2|0|38|1|1|138|590|241|1105|102|32|9|1fg7c.1g4s9.1g4ps.1fz3k.1fyvs.8g.1g56w.1fmuo.1fsag|||-45
-Pia die Nachteule|kdyi|29|2|2|10|4|1|41|534|160|1103|180|58|9|1fmmg.1g57k.1g4og.ag.1fm14.1fgmw.48.1g59s|||-82
-Noah der Kartenhai|6jxv|23|2|5|1o|4|0|152|674|141|1102|68|22|11|b4.1fywh.1fsjs.1g4z4.1g528.1g528.1fsvs.1fs8y.4p.a0|||-114
-Ren Otte|ilxc|18|2|0|2s|2|0|98|488|350|1102|197|73|8|1fsps.1fml4.1fywh.20.1fm5k.1g4pc.1ft40.4o.a0|||-65
-Paul Shimizu|gkeh|8|0|4|d|5|0|114|427|120|1100|17|3|7|7l.1fse8.1fz4g.1fyfs.7c.1g580.1fsow|||97
-Nora Krämer|8rnl|17|1|5|3k|0|1|152|527|291|1100|43|14|8|1g4p4.1ft1s.1g4k0.1fm5k.1g4qg.1fmhd.1g569.1fz1k|||23
-Baronin Peters|ebw7|28|1|1|66|3|1|97|391|301|1100|21|6|6|1g4tc.1fyq1.1fsig.1fshk.1fsmd.1ft3s|||80
-Tiger-Ravi|3rvr|21|2|4|1s|3|0|137|627|271|1100|74|28|10|20.1fm2g.a0.1fmlc.1fse8.1g4kq.1fs7k.3k.1fyfk.1fsd4|||-79
-Schwester Rau|1fid|23|2|4|1o|4|1|106|626|331|1099|119|45|10|1fz4g.1fgjk.1g4xc.1g4uw.1fgc0.1fz0g.1fshl.ag.1fshk.1g52g.1fgq0|||-177
-Glocken-Aylin|bffj|34|2|5|3v|5|1|159|778|321|1099|71|29|13|1fg08.1fssg.1fsw0.1fm94.1g528.1g4xc.1fyls.1g4k0.1fg7d.1fslk.1fma0.ag.1g4z4|||-154
-Papier-Walter|8nut|28|2|4|1p|5|0|106|463|160|1098|86|33|7|1g528.1fsig.1fse8.1g56g.co.1g57c.1fspt.1ffzc|||-4
-Jakob der Schweiger|iz06|49|1|0|3p|0|0|142|307|171|1097|30|9|5|1fsvk.2o.1fm8o.1fsy0.1fymg|||159
-Mondschein-Shin|joe|28|2|4|2z|0|0|68|348|240|1097|155|56|5|1fs8w.1fsvs.1fsvs.1fgkw.1fg60|||91
-Kapitän Kuhn|1rml|45|1|1|56|5|0|74|193|181|1097|22|6|3|1g4sg.1fm3c.1fmbk|||297
-Emil Falk|b129|28|2|2|2j|2|0|88|410|120|1096|107|48|6|1fsqo.1fm8o.1fmj5.1g4qg.1fm5c.1fm3k|||61
-Kometen-Ren|3ayl|17|2|1|36|3|0|142|483|161|1096|93|36|7|1fyfc.1fg7c.1fg0g.1g4og.1fz0o.1g56w.1fmxk|||-25
-Romy die Klinge|b5am|37|2|2|17|3|1|100|483|130|1094|55|17|7|7k.1fsag.1fgdc.9c.1fgeg.1g4qo.1g4sg|||2
-Tim der Nachtfalke|7ykw|58|3|3|fm|0|0|99|394|452|1093|16|6|11|1g4so.1fsjs.1fyxk.1fynk.1fm5c.1g52g.1g4og.1fyow.1fydk.1g4qg|||120
-Misaki die Klinge|ksgv|22|2|4|3o|5|1|68|411|230|1092|102|40|6|ag.1fmo0.1g4o0.1fsq8.1g4y1.1fyfl|||34
-Mitternacht55|j4bh|25|2|1|24|5|0|94|481|230|1092|145|67|7|1fgeo.1ft48.1s.1ffy0.1fg0o.1fgg0.4w|||-4
-Moos-Nanami|2nar|50|1|1|4i|2|1|114|383|181|1092|15|2|6|1fypk.1g534.1fm9s.1fz14.1fyvd.1fsi0|||113
-Gräfin Hartmann|94hd|62|4|0|24|5|1|37|119|150|1092|33|10|3|1fz4w.1ft40.1fg0o|||240
-Nele die Sternenfängerin|2jzf|33|2|1|4q|0|1|57|496|390|1090|49|19|8|1fsrc.1g4js.1fg0o.1fyxs.1fg40.d4.1fyvs.1fm3k|||-11
-Frost-Pia|xu4|48|5|1|x7|4|1|121|364|401|1089|16|3|10|1fz5s.1fyi8.1fml4.1g4js.40.1fs9c.1ffzt.1fg60.a0|||97
-Sören Peters|cgfg|29|5|0|1lh|0|0|43|58|571|1089|15|2|7|1g4wx.1fsdk.1fysw.1fmk0.1fyu8.d4.1fg14.1fgs0.1fgrl.ci.1fgrs.1fgqa|||-84
-Sören Kessler|c0s4|34|2|0|1e|2|0|42|484|360|1088|82|37|8|1g4nk.b5.1ffvs.4o.1fypc.7c.1g4s9.1fmmg|||34
-Malik der Flüsterer|c2ag|31|2|1|3t|2|0|41|275|450|1088|81|36|4|1fsa9.1ft0o.1g57d.1fgoo|||177
-Mei die Leise|18e1|44|1|2|7j|1|1|114|372|401|1088|16|5|6|cg.1fyyx.8w.1fyi1.1fz5c.1fg3k|||135
-Sternen-Kaan|ii5u|44|1|4|1m|5|0|123|411|191|1087|60|26|6|1g56w.a0.1fmlc.21.1fyi8.1fyfd.9l|||74
-Marlene Nakano|84ib|24|2|4|2l|1|1|40|424|200|1087|56|21|7|1fms8.1g4o0.1fgm8.ai.1fgkh.1fz6x.3k|||-10
-Selin die Dornige|9uho|25|2|5|2s|3|1|52|312|150|1085|89|38|5|1g57c.7k.1fyll.1fsqo.7c|||122
-Papier-Konrad|8xiy|16|2|1|2p|0|0|35|423|120|1085|53|21|7|1fg8g.1fmdd.1fgkg.68.1g5a8.4p.a0|||-44
-Milan Fuchs|l2vb|25|2|3|1o|5|0|141|563|331|1084|120|53|9|7c.1fmj5.1fg40.1ft1s.1g4qg.1fgmw.1fsl4.1fslk.1fmug|||-54
-Uschi Kato|hule|37|1|4|3l|2|1|47|247|270|1084|16|7|4|bc.1g4js.1fs7k.1fsi0|||314
-Onkel Kimura|5jrc|23|2|1|2l|0|0|83|446|180|1083|94|38|7|1fmnk.1fmf4.1fgdk.1fywg.1fym0.1fmdt.1fz0g|||8
-Amira Wolff|8t5g|32|5|1|2f5|4|1|138|491|382|1081|13|5|13|1g4t4.1fmo0.1fslk.1ft0o.1fsvt.1fgdk.9d.1fg3c.dc.1fgrs.dd.1fgrs.dc.1fgrt|duell||-318
-Luis der Rechner|hxa0|26|2|5|34|5|0|90|462|261|1080|115|50|7|1fgex.ag.1fsnl.1fyxk.1fs8w.1g56g.1fyso|||12
-Hanna die Unbeugsame|4f0m|50|1|4|2c|1|1|65|346|480|1079|26|9|5|1fmdc.1fmnk.1fsmo.1k.1fyo8|||134
-Haruto der Tausendsassa|fm68|35|2|5|2y|4|0|61|435|150|1079|107|44|7|1fmvs.8x.1g4mw.1fynl.1fm14.1fz54.1fslc|||41
-Tempel-Hanna|bqew|24|1|1|1s|4|1|103|387|191|1079|32|13|6|1fsts.1fm3c.1g4tc.1g4ww.68.1fm9s|||127
-Ole Marx|bfmo|30|2|4|3y|4|0|97|628|380|1078|123|52|10|1fmjk.1g4zc.7c.1k.1ffw9.1fgco.2o.1g4so.1fmkg.1g4uo|||-132
-Schwester Kuhn|25wp|20|2|4|2h|5|1|128|473|201|1077|69|34|7|1fyxk.1g4vs.1fsk8.4o.1fsio.1fg00.dd|||-20
-Rosa Mori|ausx|47|1|5|2e|4|1|42|266|180|1077|23|9|4|1g4ko.a1.ag.5c|||195
-Lady Engel|duzp|21|2|5|3o|1|1|41|296|280|1076|52|19|5|1fyls.1fgh4.1fsr4.1ft0g.1fyi0|||120
-Henry der Leise|fxgl|38|2|0|2o|4|0|104|514|221|1076|50|24|8|1fz20.1fgi0.1fmfl.1fsnt.1fs94.1fsq1.1fse8.ah|||-24
-Bodo der Blender|cqot|27|5|1|1hw|0|0|39|68|581|1076|15|4|7|1fsdd.1g540.b5.1fgk0.1fgk0.1g4o0.48.1fgs0.1fgs0.1fgs1.1fgqh.d5.dc.d5|anzug||-157
-Akira der Bluffer|bmkw|24|2|1|1b|1|0|118|477|191|1075|101|53|7|1fz0o.1fz21.1fgag.1s.1fsa0.1fsjk.1g514|||-48
-Rolf der Letzte|2s1k|42|3|5|k4|3|0|86|248|491|1075|24|9|9|8g.1fsps.3k.1fz0o.b4.1ffxk.1fgep.d4.1fgs0.1fgq9.1fgs0.1fgs1.1fgqh.1fgs0|||-307
-Carla die Flinke|9wt6|17|2|2|2d|1|1|85|596|140|1075|42|18|10|1fmqg.1fm9s.ag.1fyfs.1ffvk.20.1fsiw.1fmdl.1g4xc|||-40
-Onkel Brandt|8b52|31|1|5|dx|5|0|102|374|321|1074|19|7|6|1fg00.1fyt5.1g54o.ag.1fsps.1fmf4.1fgs1.1fgrl.1fgrc.dc.1fgqa.1fgre.d5|||-312
-Nele die Eiskönigin|e37r|42|5|0|1uk|4|1|155|478|422|1073|15|3|12|80.1fsgg.a1.1fsko.1fm4w.1fyfl.9c.1ft1c.1fgeo.1fym0.1fsqo.1fgrl.dc.1fgrl|jog||-200
-Rätsel-Svea|ciog|73|4|1|23|5|1|143|450|310|1071|24|8|7|1fmjs.1fmg0.5s.1ffxs.7c.1fmuh.1g5a1|||-8
-Takumi Kaya|iz8w|23|2|2|4p|0|0|43|385|370|1071|55|23|6|8o.w.1fml4.1fyew.1fg40.1fsl4|||85
-Prinzessin Ishida|hgld|36|2|5|2h|0|1|102|504|190|1070|89|38|8|1fyo0.1fyp4.1fg5k.1fms0.4o.1fmk9.1g4wo.1fmeh|||-30
-Eisfaust-Takumi|av4o|31|1|4|fa|1|0|35|146|500|1070|32|10|3|5c.1fyqo.1fmvk|||190
-Noah Tanaka|fu8e|34|2|3|2b|5|0|146|582|451|1069|79|36|9|1fym0.1fz60.4o.1fz7s.1fmdk.1ffxs.1fsfk.1fg3c.1ffy8|||-131
-Samt-Akira|2lpd|31|2|0|2p|3|0|86|551|250|1068|90|43|9|1fm5c.1fse8.49.1g4y0.1fsgg.20.1fypc.1fyk8.1fstc.1fgqo|||-121
-Onkel Otte|kaa|21|2|5|1g|1|0|41|316|120|1066|74|33|5|1fslk.1fsg0.1fypc.1fm5s.b4|||128
-Tiger-Kurt|1tay|70|4|4|1e|5|0|53|306|110|1065|18|3|5|1fsw0.1g4m1.1ffy8.9k.1fsso.1fgag|||84
-Frieda Demir|45k9|33|2|3|17|4|1|159|516|151|1065|120|58|8|1fz0g.1fmmw.1fm4w.1fyp4.7k.1g534.5c.1fg8g.1fgfs|||-59
-Nele die Träumerin|4zw8|66|4|5|1o|4|1|106|372|310|1063|24|10|6|1fgft.1fz0p.ag.1fg00.1fyex.1fmo8.1fgq0|||44
-Tante Ihde|hfmd|31|5|3|xa|0|1|38|218|451|1062|19|4|9|1fss0.1fypk.a1.a0.7k.1fs7k.1fyfl.1fync.1fgrk.1fgs0.cx.1fgrs.1fgs0.d4|||-265
-Meisterin Kato|3tuu|27|2|4|3b|4|1|120|552|201|1062|160|78|9|5c.1fmnk.1fyp4.1fyew.1fsw0.68.1fmhc.1fygg.1fsxc|||-76
-Tim der Bluffer|8m4f|51|1|4|51|2|0|150|551|221|1061|22|8|9|1fgcp.1fmgg.1fse8.1fm2o.1fgi0.1g4nk.1g4so.7c.1fmio|||-22
-Jule die Flinke|fcf0|28|2|3|1e|5|1|138|631|161|1061|149|80|10|1fyfs.1fgo0.7c.1fymo.1fgd4.1fstc.a8.1g540.1fstc|||-115
-Bernd Voss|5eze|21|2|5|4h|2|0|52|404|240|1060|55|24|6|1fgk0.1fyyw.1g56g.1fgeg.1fmj4.1g540|||20
-Tempel-Zoe|a5gv|51|1|0|8b|5|1|136|464|491|1060|17|7|7|1fsvc.1fg0g.9d.1k.1g4q8.1fync.1g4ow.1s|||77
-Rin die Leise|75mh|44|1|1|82|5|1|140|329|301|1059|26|9|5|1fg2g.1fmxk.1fsao.1fyj5.1s|||86
-Hiroshi Petrov|i69k|35|2|2|2n|2|0|37|485|120|1059|26|13|8|1fyyw.1fmdk.1g58w.1ft1d.1fsdk.b5.1fz5s.1fym0|||-6
-Meister Yilmaz|5g17|43|5|4|5ax|5|0|36|58|391|1058|18|7|7|1fsaw.1fm2g.8g.1fsko.1fyq8.4o.4o.1fgrs.dc|smok||130
-Koi-Rolf|7azm|28|2|5|2p|0|0|37|514|150|1058|83|42|8|1fspk.1ffzs.1fgd4.4w.2o.1g4pc.1fm54.1fsgo.1fgd5|||-118
-Tante Sato|hc9r|26|1|4|t6|2|1|156|513|182|1058|35|16|8|1fyyw.1fgeg.4x.1fgjt.1fgow.1g4sg.ag.1g4k0|||-17
-Sota Ishida|1rip|20|2|4|2u|4|0|43|513|380|1057|78|35|8|1fmkg.3s.ag.1fgn5.1g554.1s.1fmmw.8g|||-21
-Aoi Lorenz|hdc9|17|2|2|38|4|1|123|663|151|1057|75|37|11|1g4k0.1fg0o.1g4y0.1fgkg.8g.1fmkg.1fstc.1fylk.1g4t4.1fsw0.1fywg|||-177
-Kapitän Wendt|er6y|69|4|3|15|1|0|44|247|370|1057|18|8|4|1fg3k.3k.1fmgg.1fg8g|||223
-Kenji der Bluffer|9zw8|27|2|2|1m|1|0|100|416|420|1056|32|15|6|1fsog.1fsmp.1fsjk.1fz0w.1ffx4.1fgdc|||89
-Nanami die Klinge|icdf|43|5|2|3ac|3|1|86|311|701|1055|13|5|10|1fsq0.1fgfk.1g53k.1fmuj.1fg08.1fg75.1fmmg.1fg8h.1fgeg.d5.dc.1fgs0|||-28
-Silber-Matteo|dx4o|29|2|4|2n|3|0|36|363|390|1055|117|58|6|1g4uw.1fmnk.1g56w.1ffww.1fgdk.1fyh4|||51
-Schatten-Elif|esj1|32|2|3|v|3|1|46|444|120|1055|98|46|7|1fz3c.1fsua.88.1s.1fm74.1fyew.1fgco|||28
-Moritz der Letzte|e529|35|1|3|59|0|0|128|271|181|1054|27|11|4|1g57l.1g4js.1fgbl.1fm2h|||175
-DeckDoktor|2cjv|27|2|4|2i|5|1|148|735|281|1052|82|39|13|1fs94.9c.1g568.b4.1fg0g.20.1g59l.1g4mw.48.20.1fsjt.1fsm8|||-301
-Renate Vogel|hm7a|50|1|1|1r|3|1|145|385|241|1052|18|6|6|1g52h.3l.1fyxk.1g4zk.1fyko.1fsqo|||43
-Lady Costa|4ghz|25|2|4|22|4|1|117|453|210|1051|77|40|7|1fmjk.1fg0h.1g4oo.1ft1s.1fg4g.1ffxk.1fydk|||-9
-Falken-Makoto|2ayf|43|1|2|5w|4|0|118|298|181|1051|41|17|5|1g4pc.1g4vk.1fgrs.1fsip.1fmxt|||-35
-Regen-Malik|75k4|28|2|1|3i|4|0|52|346|240|1049|60|32|5|1fse8.7l.1g528.1g56w.7c|||95
-Wolken-Selin|67r4|29|1|0|3z|2|1|37|284|210|1049|22|12|5|1fyxs.1fmhl.1g56w.1fm7k.1fmx4|||157
-Wolken-Kurt|84zv|72|4|2|11|1|0|37|69|230|1049|17|7|2|1fgig.1fsd4|||310
-Thea die Flinke|71hj|49|3|0|l2|1|1|35|153|601|1048|17|4|8|1s.1fgjc.1fykz.1fyqo.1k.1fyj4.1g4o8.8g|||109
-Zoe die Unbeugsame|j2pi|14|0|1|h|5|1|61|363|90|1048|18|7|5|1fyu8.1fshs.3k.1fma0.1fsqo|||52
-Blitz-Oskar|1wz4|47|1|1|29|5|0|144|473|181|1048|25|9|7|8g.1fsa0.1g4pc.1ft28.20.bc.1fyp4|||-59
-Pixel-Mila|kptl|32|1|4|27|1|1|156|368|171|1048|31|15|5|1fsih.7k.1fg2g.1g4ls.1fgi0|||80
-KnickInDerKarte49|z85|37|3|3|ql|2|0|96|404|472|1048|17|9|11|1g4zk.1fs9c.1ffxk.1fgdc.1fmdk.1fgoo.1fyvt.1fgls.20.1g4xc|||65
-Tempel-Ella|enls|33|5|0|ih|4|1|38|282|630|1047|12|3|10|1fg28.1ft0o.1fgrc.1ffzs.1g514.1fyt4.1fse8.1fmg0.7l.ch.dc.1fgs0.1fgs0.1fgs0|||-259
-Glückspilz|jug6|41|3|2|93|1|1|139|400|711|1045|20|3|11|1ft1s.1fml4.1fgls.1fgkg.1ffy8.1fm7k.1fmug.1g4yo.1fz6g.1fgeo.1fgnc.1t|||-145
-Ida Nowak|fbna|10|0|5|c|5|1|150|500|141|1045|12|4|8|1fmkg.1fz0g.d4.1fmvn.9c.1fg7k.1fs9k.1fshk|||-50
-Nora die Hüterin|fs88|29|2|0|1v|2|1|89|368|120|1045|71|36|6|1fs8x.1fsig.1g54o.1g4js.b4.1g56w|||62
-Prinzessin Marx|e8c4|24|2|1|1p|3|1|113|592|171|1044|46|23|9|1fs8w.1fgoo.1g4k0.1fz34.1fspt.48.1fg88.1fs7s.7k|||-92
-Ben Matsuda|i7tp|40|5|0|3aj|2|0|44|295|601|1044|13|3|10|1fsio.7k.4p.1fsdc.1fmew.1g4ps.1g4y8.1fmp4.1s.1fg8g.d4.1fgs0|smok||-40
-Selin die Spielerin|9qbx|74|4|0|1x|0|1|76|376|170|1042|18|8|6|3k.a1.1fg7c.1g4p5.1fsxc.1fz0o|||88
-Yusuf der Schweiger|dtzu|37|2|4|1k|4|0|38|424|120|1042|38|17|7|1fme0.48.7c.1g4z4.1fz20.49.1fsqo|||-48
-Klingen-Emi|g6xk|27|2|5|2u|3|1|50|355|350|1042|108|58|5|1fm9c.1g4v5.1fsa0.1fgco.1fg74|||57
-Graf Sakai|jlkb|16|2|2|1i|2|0|150|688|301|1042|54|30|11|1g4vc.1fg9t.1fg40.1fmkx.w.1fg9s.1fm5c.1fz3c.1g4y0.1fsko|||-136
-Hanna die Klinge|7m27|21|1|5|15c|2|1|35|168|240|1041|32|17|3|1s.9k.1fgew.1fgrd.1fgq1.1fgrs.cq.ch|||-54
-Helga die Kartenhexe|embi|36|2|0|1n|5|1|156|572|291|1041|80|43|9|1fz0g.1fyi8.1fz5c.1fgds.1fsl5.1fyts.48.1fm14.1fm9d|||-130
-Madame Yilmaz|9ba7|31|2|3|6a|0|1|45|476|410|1041|38|19|7|1fyh4.1fg08.1fgm8.8o.1fykw.1ft1s.1fyuw|||2
-Drachenzungen-Riku|a0ok|28|2|0|1a|0|0|120|501|141|1040|115|53|8|1fm5c.9k.b4.1fz4x.1g57c.1fsvt.1fgeg.1fmuo|||-55
-Graf Horn|e7ur|30|5|2|33b|3|0|150|417|432|1040|17|7|11|1g500.8g.1fyxl.1g4vs.1g4mw.1fz6w.88.1fg7c.1g4vl.1fsag.dd|duell||-98
-Daichi Otte|8d3f|33|1|1|6z|0|0|66|288|260|1039|26|11|5|1fg94.1ffyg.1fgeg.2w.1ffy9|||108
-Amira Otte|dq51|33|5|2|lq|4|1|44|166|381|1039|8|1|8|1fgns.1fgdd.1fz3l.1fmio.1fmu8.1fgqo.d4.d5.ci.cy.1fgqx.d4.cq.1fgs1|||-206
-Doktor Graf|ank1|26|5|1|36o|1|0|102|407|611|1039|19|9|11|ag.1fz14.1fm40.1fsso.a0.1g4qg.1ft0g.1fmm8.1fg94.1fyqo.1fgl5.dc|||-69
-Sora Yilmaz|7zkk|16|2|2|14|2|0|67|339|120|1038|87|50|5|cw.1fmmo.1fyo0.1fsrc.1fyu0|||56
-Riku der Kartenhai|2qlp|28|1|4|1v|0|0|39|278|160|1038|32|15|4|1fgex.3k.1fmkg.1g4oo|||96
-Merle die Mondkatze|lbwc|30|2|2|1i|3|1|80|578|120|1038|71|39|9|1g4kw.48.1fyvs.40.1fyh4.1g4yw.1fyv4.1fshk.a0|||-130
-Baron Wendt|flga|28|2|5|3e|4|0|42|475|170|1037|48|23|7|ag.1fsq0.b4.1fms8.ag.1fsiw.1fms8|||11
-Baron Jansen|f4bg|28|2|1|2x|2|0|150|546|151|1037|129|80|9|1fyv4.1fgmw.1fshk.1fslc.1fym0.4w.1fmdc.1fyow|||-72
-Kurt der Rechner|c4y6|14|0|2|l|5|0|113|443|320|1037|13|5|7|5s.5t.1fsnk.1fyls.1fmgh.1g4or.1g528|||82
-Gisela die Träumerin|65e3|68|4|2|18|1|1|102|207|220|1037|27|13|3|a8.1fz8g.1fmm8|||134
-Oskar der Bluffer|dkxv|30|2|1|3z|1|0|36|384|430|1036|62|32|6|1fst4.1fgiw.1fss0.1g4ux.1g4qo.1fz54|||8
-TanteGlanz|2w58|32|1|1|50|5|1|156|364|182|1036|23|12|5|1g57k.1fg0w.1fgeg.1fyls.1fmg0|||105
-Nele Otte|dzg|25|1|5|3j|2|1|156|458|231|1036|24|11|7|1g4k0.1fyi8.1fmfs.1fyep.2w.1fm34.1fsxc.1fgcw|||9
-Gräfin Stark|j22l|25|2|3|2v|2|1|88|381|120|1035|40|23|6|4o.1fmf4.1g4o8.68.1fgg0.1fms0|||55
-Aoi Brandt|4va6|10|0|3|q|5|1|119|405|220|1035|15|6|6|1fmug.d5.1g5a0.1fmnk.1fslc.1g4so|||-52
-Paul der Ruhelose|dvm9|67|4|1|2t|2|0|115|449|360|1034|17|9|7|1fgrk.1fz1k.1fsq8.1fsps.ag.1ffvs.2o.1ffxc|||-14
-Karpfen-Uschi|1k8k|24|1|4|3o|0|1|134|499|281|1034|28|13|8|1fmdc.1fyfc.1fgrk.1fmb4.1fm7k.1k.1fsqo.9c|||-143
-Professor Mori|cf2r|28|2|4|1d|4|0|159|776|181|1033|60|31|13|1g4s8.1fsb4.1fsso.1fg7l.1fyk0.3k.1ffww.3k.ah.7c.1fmdc.48|||-307
-Samt-Selin|a0jv|24|2|4|4o|1|1|64|577|400|1032|55|34|9|1fyfl.7c.1fmvk.1g554.1fmi8.3k.1fmhc.1g4sg.1fsag|||-127
-Hina Ueda|h9mz|50|1|1|mr|2|1|146|466|361|1032|14|4|7|1fz3k.1s.1fyh4.1fg7k.7c.1g4zl.1fgkw|||4
-Doktor Brandt|3jbg|34|5|3|57u|3|0|105|451|711|1031|9|1|12|1fyls.1fg28.1fgjc.8g.1fyp4.1g4kx.b4.1fz34.1k.1fgeo.1fsm8.1fml4.1fgrs|duell||-117
-Shin Petrov|l88m|14|0|1|p|3|0|144|482|141|1031|45|24|7|1fsq8.1fmug.1fmg0.1fgiw.4o.1fss0.1g4o8|||-37
-Holofieber80|er3d|29|2|0|3q|1|0|79|419|270|1030|52|27|6|1g4r4.1fsko.1g53k.1fml4.7c.1fm9s|||-19
-Rost-Haruto|4euj|18|2|1|2y|5|0|113|692|411|1030|117|72|11|1fz4g.1fgjk.1fyfd.1fm4w.1fyt4.1ft1d.1fgkx.1fz5s|||-110
-Anton der Turm|2d7g|17|1|1|2v|2|0|86|401|321|1029|9|4|6|1fsq8.7c.1ft0o.1fsns.1fmg0.1g4k1|||152
-Kranich-Romy|i5x1|20|1|1|2j|5|1|118|272|161|1029|18|8|4|1fz0g.1k.1g4p4.1g59k|||93
-Yuto Ernst|2krq|48|5|3|nd|4|0|98|353|432|1028|12|5|10|1fmjc.1fg0p.1fmi0.20.1g560.1g4uo.1fyxk.1fsig.1fgrl.1fgr6.1fgqx.1fgs1.ch.1fgrs|leder||-278
-Arda Yilmaz|czel|24|2|1|2t|0|0|35|513|310|1028|73|43|8|b4.1fszt.1g4y1.1fm4o.b5.68.1g4o8.1fmo0|||-116
-Aoi die Spielerin|e3c2|41|1|0|72|2|1|36|175|260|1028|9|4|3|1g4mw.1g4og.1fyyw|||289
-Nachtbus3|9j36|30|2|0|1z|5|0|139|586|131|1027|55|34|9|1fm9c.1s.1fgj4.1fg14.1fyfs.1fyqo.1g4qh.1fsps.1ffyg|||-122
-Aylin Kaya|azuc|27|2|1|24|3|1|38|425|230|1027|34|20|7|1fstc.1s.w.9k.1fyxk.1fg5k.1g4q8|||49
-Rätsel-Emi|db5t|16|2|1|2d|2|1|83|437|191|1027|41|23|7|7k.1fmvl.68.1fgps.1fydk.1g4sg.1fgjk|||-32
-Gisela die Listige|80hl|26|1|0|24|0|1|35|275|220|1027|51|31|4|1fml4.1fgco.1fsr4.1fg9l|||120
-Emi Tanaka|5g6d|37|2|5|4o|2|1|126|540|430|1027|41|23|9|1fs7k.1fypc.1ffvc.1fg4g.1fsiw.1fg6o.1fyvs.1ffxk.1g4sx.1fgmg|||-68
-Wolken-Romy|bsd7|31|2|1|1h|5|1|118|634|151|1025|72|45|10|1fsd4.20.7c.1g4nk.1fmxs.1g4zc.1g4vk.1g4zc.1fgls.1fsgo|||-221
-Chrom-Diego|63s3|20|2|0|1l|5|0|104|470|160|1025|99|56|7|1fsxc.1fskp.1fmjk.1g4z4.1ft0g.1fs95.a0|||-70
-Levi der Unbeugsame|avic|18|2|5|4t|5|0|57|503|400|1024|84|52|8|1g54o.1fs9k.3k.1fmi0.1fz68.1fssg.1t.1g4nk|||-123
-Jonas Falk|9zvx|22|1|3|22|1|0|59|291|280|1024|14|7|5|1fsso.1fgq0.1g540.ag.1fgo0.1fga1|||80
-Nebel-Ben|5u1e|32|1|0|4n|4|0|67|241|411|1024|13|5|4|1g4wo.1fmg0.a0.1g4zc|||181
-Karpfen-Hanna|5p|71|4|3|1f|0|1|115|454|110|1024|11|3|7|1fmo1.1fm14.1k.1g4y8.1fym8.1g4kh.1fm4w|||29
-Eisbecher93|fscw|23|1|5|1l|4|0|56|315|180|1024|11|4|5|1fywg.48.1fs9l.5c.1fsl5|||92
-Graf Voss|b190|35|2|4|26|4|0|94|386|460|1023|49|24|6|1fz0g.1fyew.1fyq8.1g568.1fmcw.1fyxt|||16
-Takumi der Flüsterer|bnzy|47|1|5|39|2|0|138|502|281|1022|26|16|8|1fz34.1ffxk.1g4tc.4p.1fg6o.1fmwo.7d.1g4kg|||-65
-Schatten-Romy|iswd|34|5|4|km|4|1|91|351|391|1021|9|6|10|1fz7s.1g534.1fs7s.1ffxk.1fyls.1fyjt.1fmi0.1fg60.1g4z4.1fyu8|||53
-Daichi der Turm|kbjg|21|2|4|2l|3|0|85|619|260|1020|72|48|10|1fygg.1fsjl.1fg0g.1fg0p.1g4pc.1fgi0.1ft0g.1g4o8.1fz3l.1fsjk|||-140
-Oskar der Träumer|1l5h|23|2|1|4j|3|0|76|590|410|1020|44|28|9|1fmhk.1ffyg.1s.1fg08.1fmw9.1fz1k.1fmjc.1fgi0.1k|||-182
-Rätsel-Frieda|kmh3|20|2|0|u|3|1|55|556|120|1020|54|30|9|1g4rt.1fsaw.1fma0.1fyxs.8.1fyk0.1ft34.1fsq8.1fywg|||-112
-Meisterin Yilmaz|2mof|25|2|3|2h|2|1|63|448|170|1020|100|62|7|1fg7k.1fykp.1fgmg.1fz14.1g4xc.1fyxk.1fsm8|||-20
-Marlene die Flinke|gdpf|21|2|4|3v|2|1|140|661|331|1020|52|35|11|1fsko.8w.1s.1fz5s.1fsvk.1fyvs.1fmvk.1fsqo.1fsr4.1g4oh|||-168
-Zoe Rau|7lt9|18|2|0|2x|4|1|37|255|120|1019|104|63|4|1fm8o.1fg40.1fsig.1ft0g|||87
-Onkel Voss|dkxk|45|1|5|3m|4|0|58|301|390|1019|26|14|5|1g4v4.1ffw8.1fg7k.1fsgo.1fyeg|||71
-Amira die Schlaflose|e16f|25|2|3|22|0|1|66|486|200|1019|86|63|8|1fmu8.1fsts.1fgoo.1fgmw.1fymo.1fm2o.1g4sg.1fyk1|||-51
-Kartoffelheld77|fo1h|53|3|2|ii|0|1|118|377|442|1019|8|2|11|1fyeo.1fmnk.21.1g4uw.1fsvt.1fm54.1g4uw.1fmm9.1fym1.1g554|||26
-Diego der Fuchs|ceal|31|2|5|1i|3|0|41|325|230|1018|57|37|5|2o.1fsaw.9c.1g4k0.1fgnc|||45
-Doktorin Ishida|jgu9|46|3|2|194|3|1|150|420|702|1017|13|6|11|1ft1s.1fsi8.1g568.1k.1g4mo.1fswp.1fslk.20.dc.dc.dc.cy.ch.1fgrm|||-349
-Graf Lorenz|26qq|38|2|2|22|5|0|80|352|250|1016|142|96|5|1g57c.1fg7k.1g57c.1fmk8.1fyfs|||21
-Baron Graf|ggft|51|1|2|6j|1|0|137|303|301|1016|21|11|5|1fss0.1fyfk.7k.4q.1fgls.d4|||5
-Regen-Kaori|jk1q|20|1|0|2z|5|1|147|296|161|1014|41|29|5|1s.1g534.1g4mw.1g4og.1fmk8|||72
-Regen-Misaki|jx7z|37|1|3|35|2|1|39|306|200|1014|28|19|5|1fm78.1fgfd.1fmxt.1fyso.1g57k.5k|||41
-Clara die Rechnerin|cec0|27|2|2|27|4|1|61|388|230|1013|55|37|6|1g4sg.1fsvl.1fgag.1s.1fg7l.1fmex|||14
-Mondschein-Kaito|7wlx|25|2|1|3g|3|0|86|413|230|1013|62|38|6|1fgix.1fmk9.1ffyg.1fmjc.1fyo0.8w|||-60
-Mila Otte|4wn1|33|5|5|1mj|1|1|51|141|401|1013|9|2|8|1fs7k.4p.7k.1fgns.ag.1fsdk.1fg5l.1fmw8.1fgrs.1fgqh.d6.cy|leder||-95
-Amira Yilmaz|j4x|31|1|5|35|0|1|85|369|331|1012|17|10|6|1fslc.1g529.1g4pc.1fsq8.1g57k.1k|||26
-Meisterin Silva|dq3j|43|5|4|od|4|1|112|290|412|1012|14|7|9|8w.1g4t4.1g4rt.1fgdk.1fssw.1fyqw.d4.1g4oo.1ft1s|||43
-Lotte Fuchs|agg2|29|2|3|2l|3|1|153|602|311|1011|51|37|10|1fm9s.1fm9s.21.1fm2o.1fmxk.1ft0o.1fsog.1g4t5.1fma1|||-174
-Malik Reuter|f8ra|8|0|1|e|3|0|136|490|141|1011|17|10|8|1fmgg.1fz1k.1fyvs.1g4kw.1fm54.1g514.1fssg.1fmk8|||-55
-Sören der Wanderer|5t8|48|3|0|ci|1|0|47|69|531|1010|10|5|7|1fm8o.21.1fm8o.1fg68.1fyq0.1fg3c.1fmj4|||231
-Ritter Lang|dzf2|18|2|1|2h|3|0|143|499|181|1010|79|58|8|1fmu0.1fgh4.1g528.1fsg0.1fyk0.1fgfs.1fgoo.7c.1fgag|||-107
-Kometen-Arda|3jfr|33|1|4|5d|0|0|154|365|381|1010|16|9|5|8g.1fypc.bs.1fsa0.1g4zk|||64
-Regen-Daichi|hv18|13|0|1|w|5|0|36|210|170|1010|10|1|4|1fmvs.1fmgg.1g52g.1fsag|||107
-Yuna Haas|4igr|23|1|3|43|2|1|105|351|161|1009|16|7|5|1g54p.1fyww.1fgi0.1fs9k.1fm2g|||46
-Lina Kimura|hmn0|27|1|3|3l|3|1|120|461|231|1009|29|14|7|1fsy0.1ft0o.1fsgo.1g4kx.3k.1g4z4.1fyk8.1ffxc|||-100
-Rolf der Tausendsassa|d88s|24|1|4|3d|0|0|143|491|411|1009|19|9|8|1fgfc.b4.1g4l4.1g4xc.7c.1fydk.1fsdk.3k|||-72
-Ida Brandt|9o43|46|1|3|52|1|1|128|463|171|1009|23|15|7|1fgfc.7k.1fyqo.1fylt.1fm5k.1g4pc.1g4ko|||-52
-Goldzahn-Shin|4499|26|2|2|2n|4|0|57|362|260|1008|45|28|6|1g4lk.1fg29.1fyfc.1ffw8.1fydk.1fgds|||15
-Kaito Kuhn|irz7|9|0|3|k|3|0|43|289|50|1008|13|5|5|2o.1fgeg.1fm40.1fmds.1fsjs|||111
-Bambus-Emi|dxc0|48|1|2|35|5|1|156|502|291|1008|27|13|8|3s.1g4qg.1fgmg.1g548.b4.7c.1fz14.1fga8|||-53
-Renate die Nachteule|h5yp|35|1|5|u3|4|1|90|159|261|1007|12|5|3|1fg14.1g514.1fmkg.cq.1fgrc.1fgqp.1fgpt.ch|||-42
-Leyla die Mondkatze|8nrf|74|4|5|2b|2|1|42|267|330|1006|11|2|4|1fmf1.1fgj4.1fz1s.3s|||100
-Tim Fujita|5voc|26|2|1|32|5|0|98|468|340|1006|76|49|7|1fm3c.1fm9c.1fm5c.1g574.1fgfs.1s.1fgj4|||-53
-Sake-Helga|4xte|47|3|3|uo|0|1|49|305|471|1006|13|6|10|1ft1s.1fmhc.1g4js.1g4td.1fs7s.4o.1s.1fsi8.5f.1fsw0|||34
-Sternen-Helga|g0co|48|1|5|5m|2|1|87|154|231|1006|24|13|3|1fyh5.1ffy8.1fmk8|||153
-Sake-Noah|eg6e|48|5|0|2en|4|0|137|308|422|1006|6|1|10|5d.1fsa8.1fywg.1fm9s.1g4r4.1fg8g.1g4kx.1fssg.1fm7k.1fgrl.1fgrs.1fgrt|anzug||-95
-Prinzessin Kaya|c2x1|21|2|2|2l|4|1|107|477|131|1005|22|14|7|1g4z4.1fg61.1fsm8.1k.1fgoo.1fsgo.1fynd|||-87
-Levi Kaya|a44p|56|3|0|pe|0|0|152|328|552|1005|9|2|10|1s.1fsqg.1fmug.1ffxk.1fmmo.1fmhk.1fmvs.1fz15.1fyi0.1fgi2|||10
-Regenmantel24|28j3|29|1|5|bc|0|1|71|337|161|1005|33|21|5|1g528.1fmnk.1fsko.1fm5k.1ffxt.1ffy0|||24
-Rolf Petrov|gh4n|29|2|1|2t|1|0|80|347|300|1005|78|56|5|1fshk.8o.1fsgo.5c.1fstc|||-9
-Herbstlaub63|itvl|65|4|5|1a|1|1|118|295|110|1003|29|18|4|1g4ww.1fs94.1fse8.1fs9k|||57
-Mondkeks|5ygw|11|0|2|g|2|1|153|356|251|1003|8|2|5|1fshs.68.1ft3c.1fshk.1g514|||31
-Pfeffer-Paul|fkqx|35|2|5|27|5|0|98|502|140|1002|79|61|8|1g528.1fyow.1k.1fmgh.1g4s8.1ft21.1fz0g.1g540|||-61
-Akira der Träumer|2wig|63|4|5|3i|0|0|94|198|100|1001|10|5|3|1g56w.1g4t5.ah.1fgmg|||201
-Hina die Klinge|ajh4|65|4|1|61|0|1|69|328|150|1001|17|11|5|1fmf4.1fmhc.1fsyw.b4.1g4td|||69
-Ben Haas|6bcx|62|4|0|1m|3|0|90|392|100|1001|19|12|6|7l.1fm4w.1g4k0.1g4y0.1g4xc.1fg00|||18
-Anton Kobayashi|cydl|27|3|4|ry|4|0|103|217|442|1001|14|5|9|1s.1g528.1ft28.1fyvk.5c.2w.1fsvs.ag.1fgfd|||19
-Sake-Kurt|gh39|74|4|4|1h|2|0|135|467|161|1000|13|5|7|1fg9k.5c.1fyeo.1fmhc.1fsb4.68.1ft2w|||-82
-Anouk Fujita|gtdu|68|4|5|17|1|1|51|267|130|1000|19|13|4|1fgq8.1fyew.1fye0.1fmi1|||93
-Zoe die Träumerin|583e|25|1|0|38|1|1|44|48|200|1000|14|8|2|1g4vk.b4|||246
-SchnellesEnde49|in06|22|1|0|78|4|0|149|347|321|999|14|7|5|1fg74.1fyll.1fmi8.9k.b4.1fg7s|||57
-Kirsch-Karim|6ngl|17|1|0|5j|2|0|97|421|381|999|27|16|6|1fm14.1fmf4.1g568.1fgd4.1fyow.8h|||-45
-Bernd der Turm|72mk|57|3|3|df|2|0|58|144|481|999|10|3|8|5c.1g4ko.1fmg0.1fyyw.ag.20.1fyds.1fszt|||106
-Mondschein-Yuto|jn1e|35|2|1|56|2|0|141|550|380|998|39|26|9|1fsa8.1fst4.1fgco.1fm14.1fygg.1fgig.1fyep.1fgag.1fmnl|||-169
-Emi Mori|g0ip|27|1|5|88|5|1|46|317|460|997|9|3|5|1fync.1fg0o.1fsjk.1fmkw.1fypk|||90
-Yuto Busch|8byj|51|1|0|39|0|0|135|471|161|997|22|14|7|1g4yw.1k.a0.1g4qg.3l.1fz3k.20.1fgl4|||-96
-Neon-Kurt|3ens|36|2|2|1k|2|0|126|559|231|996|91|69|9|1fyh4.1fsi0.1fmfs.1fgmw.7c.1fml4.a8.1g57k.1fm5l|||-117
-Kapitänin Rossi|jtqf|33|1|2|4l|0|1|143|393|331|995|33|27|6|1fgi0.ag.1fz3l.a0.1fg95.5c.1ffzd|||-4
-Takumi der Schweiger|2okx|34|1|0|1n|4|0|136|493|161|995|37|28|7|1g514.1g4nt.1fg3c.1fsjc.1t.1g53k.1fm3k|||-44
-Rin Fujita|gv51|26|2|5|3k|1|1|111|542|200|995|84|68|9|1g4vc.1fmds.1fsa0.1fm94.1ffvt.1g4p4.1g528.1fsa8.1fmf5|||-147
-Oskar der Letzte|f87j|38|1|3|96|4|0|130|377|321|994|21|16|6|5c.1fmjl.1fgmw.1fgmw.1g4vk.1fyvs|||-4
-Rin die Hüterin|l5n9|48|3|4|h4|0|1|63|355|661|993|11|5|10|1fyjc.1fyvk.a0.1fyvk.1g4ns.1fyts.1fm2g.9c.1s|||23
-Riku der Letzte|4fgq|28|2|3|2h|4|0|55|339|240|993|64|45|5|1fm8o.1fg2g.4o.1fma0.1fz2o.1s|||14
-Thea die Wölfin|jls|45|1|0|3i|3|1|47|83|161|993|18|13|2|1fm2o.1k|||218
-Kirsch-Elif|5ros|18|1|1|3b|4|1|82|230|420|992|19|13|4|1g568.1fmf4.1fgdk.1fg00|||104
-Lady Böhm|b3zd|22|2|1|28|3|1|42|294|180|992|90|64|5|1fg8g.9c.9d.1fyj4.1g4sw|||11
-Noah der Träumer|d5e8|47|1|4|59|2|0|76|150|461|992|27|22|3|1fyh4.1fgdl.1fsl4.20|||161
-Ren der Letzte|drjj|12|0|3|b|5|0|79|220|60|992|8|6|4|1fykx.1fsts.1fse9.7c|||193
-Donner-Ingrid|g39f|17|2|1|1n|2|1|130|675|271|992|121|99|11|4w.1k.1ffvk.1g568.1fg08.1fm3k.1fyew.1fsm8.1fgi1.1fmvk|||-210
-Noah der Ruhelose|42uy|28|2|3|38|3|0|37|464|300|991|74|60|7|1fsf4.1fyqg.1g4ko.1ft1s.1fm3c.1fs7k.1g4td|||-43
-Hanna Shimizu|kaqm|27|1|2|4u|5|1|101|384|271|991|26|18|6|1g554.2o.7k.1fmjc.1g4y0.1fyh4|||-28
-Sora der Kartenhai|2p42|26|1|2|5q|2|0|57|128|221|990|29|17|3|1fgco.1g51s.1fyeo|||163
-Yuto der Blender|6n9j|37|2|1|24|1|0|83|401|240|990|75|57|6|1g5a8.1ft1s.20.7c.1fm34.1fgew|||-74
-Riku der Tausendsassa|aia|23|1|1|4q|2|0|107|243|241|990|14|9|4|1g4sh.1fyh4.1ft2g.1g4oo|||74
-FoliFee|gmxc|41|1|4|52|3|1|38|94|240|989|19|10|2|1g594.1fyk8|||167
-Pfeffer-Luis|bdhr|70|4|3|1a|5|0|37|37|350|989|7|2|2|4o.1fsao|||309
-Finn Lang|50jf|10|0|2|c|2|0|132|469|260|988|13|8|7|1fyfs.1ffy8.1ffw8.1fmcw.1fmds.1fg00.1fsig|||-27
-Thea die Klinge|yw0|40|3|1|jf|2|1|53|196|511|988|12|5|8|68.cg.1fsgo.1g57c.7c.1fz41.1fyvs.9k|||41
-Regen-Kaan|fads|30|2|4|2f|1|0|141|737|151|988|122|95|13|1fg60.1fydt.1g4ko.ag.1fmjs.1fmkw.7l.1fstc.1g57k.1fg7k.1fyt4.1fmvs|||-276
-Hiroshi Wendt|hami|30|2|2|12|5|0|137|616|161|988|77|62|10|1fyxs.1fsjk.1fg74.1fslk.1fym0.1fmio.1fsqo.1fmu1.68.1ffy0|||-205
-Fliegenpilz77|esdw|26|3|3|ha|3|0|35|148|750|987|21|10|8|1fsts.1s.8i.1g4og.cx.1fgow.1fgrt.dc.1fgr5.ci.1fgpu.1fgrk.cg.1fgpt|||-385
-Haruto Krämer|2vxm|14|0|2|a|3|0|43|227|40|987|20|12|4|b4.1g4vd.20.1fmjc|||92
-Theo der Bluffer|hbai|31|5|5|ks|4|0|94|252|432|987|11|5|9|1fgeg.1fmug.1fgnc.7c.1fgow.1g576.7k.1fsy1.dc.dc.1fgq9.1fgs0.1fgr5.d4|||-334
-Kometen-Mila|fi74|26|1|0|2p|4|1|43|97|240|986|33|20|2|1g4s8.1fz89|||122
-Onkel Kuhn|2pau|43|1|1|45|5|0|39|117|280|985|25|18|3|1k.1fyo0.1g52g|||122
-Rost-Mila|fygf|23|2|1|5d|4|1|50|339|370|985|61|48|5|1fyjt.1fg4w.1fsog.7k.1fsgp|||14
-Finn Costa|5coj|23|2|2|5g|4|0|64|468|420|984|99|76|7|1g568.1fmiw.1fse8.1fyj5.1g57k.1fgag.1g57c|||-89
-Donner-Sora|kc2u|32|2|1|1y|4|0|141|693|141|984|72|53|11|1g4sg.1fgkw.1fmjs.1fz34.1g4pc.1fyq8.1fma0.1fz1l.1g4o0.68|||-244
-Samt-Chiyo|bxhe|40|1|5|2j|0|1|45|137|220|984|28|21|3|8h.1fgcp.1g56w|||160
-Oskar der Tausendsassa|4nbh|63|4|4|11|3|0|135|457|131|984|7|1|7|1fgjk.1fs8g.1g4ps.1g4ls.9k.1g534.7k|||-10
-Akira der Schweiger|g7o9|33|5|0|3ti|2|0|81|224|711|983|6|3|9|1g4js.1fg14.1g54p.1fgco.1fz7s.1fgdc.d4.8g.dc.1fgrm.1fgrt|anzug||-124
-Graf Thiel|f5lp|29|2|3|33|0|0|90|560|160|983|104|83|9|9.1g540.1g57c.1fmuo.1fyq8.1fmnk.1fg94.1g4ko.1g4t4|||-136
-StummerZeuge19|h316|37|5|3|12f|3|0|88|277|581|983|9|6|9|1g4qg.1g4zk.1g57c.1g53e.1fync.1fyqo.1fg7c.1fm4p.1g501.1fgrl.1fgr5.d5.1fgrd|jog||-201
-Paul Aoki|3fd9|33|1|2|3i|1|0|75|337|201|982|30|26|5|1fm4o.1g4v5.1fz0o.1fgd4.1fz5c|||-3
-Rolf der Wanderer|amp|29|5|4|6tw|3|0|118|250|451|982|7|3|9|1fssg.20.1g4l4.1fync.1fsns.1fm9s.1g56w.1s.1g4tc.dd.dc|||-40
-Donner-Emi|jl3o|30|3|5|kv|5|1|40|57|441|982|14|15|7|1fsp4.1fsiw.1fg8g.cw.1fs94.1fg08.1g4kw|||177
-Renate die Listige|kp7|27|1|4|3l|5|1|68|161|240|981|16|9|3|1g4vs.1fszs.1g4zl|||151
-Sora Hoshino|1cak|57|3|3|vc|0|0|140|467|492|981|7|3|12|5s.1fg8g.68.1fg40.1ffy0.1fz34.1fsdc.1fgg0.1fyh4.1fyj4.1g4up|||-8
-Hina die Flinke|dm71|16|2|3|42|5|1|103|590|201|980|103|77|9|1fgns.1g57k.1fg94.b4.1ffvl.1g4uw.1fyvs.1fg28.1fgdk|||-205
-Doktorin Jansen|6wl2|43|1|5|4m|1|1|35|294|270|979|17|12|5|1fsw0.1fg00.b4.1ft0w.d4|||21
-Konrad Reuter|99io|72|4|3|1x|2|0|50|318|130|978|17|9|5|80.1fg40.80.1g57k.1g4sg|||43
-Tim Lang|331u|29|2|3|1s|4|0|37|434|120|978|123|108|7|1ffww.1fsoh.1g57c.1fm34.1fg88.1fgk0.1ffy8.1fgjc|||-38
-Levi Albers|h8gz|18|1|5|1x|4|0|94|164|171|977|34|29|3|1fspk.1k.1fypk|||117
-Amira die Mondkatze|3wc5|33|5|0|xv|0|1|43|105|541|977|6|4|8|1fsko.1fmp4.1fsvs.8g.1fsap.1fyk0.1fgig.1fgpu.1fgs0.1fgrt.1fgrc.d4.cx.d4|kimono||-214
-Baronin Demir|ogs|29|5|5|un|3|1|82|243|631|977|11|7|9|1fmf4.1fs94.1fshs.1fyi0.1fsug.1fmjc.1fz15.1fgrl.d6.1fgs0.1fgq1.1fgr5.1fgrk.1fgrs|jog||-395
-Konrad der Letzte|7jpp|70|4|1|13|1|0|154|478|121|977|10|5|7|1fmcw.1g4l4.1fmk0.1fmg9.1g588.1fmj4.1g57c|||-84
-Jule die Träumerin|f2m8|28|2|2|35|1|1|52|524|320|976|107|88|8|1g574.4o.1k.1fg0g.bs.1fstd.1g4oq.1g4o0.49|||-173
-Matteo der Bluffer|afni|29|2|1|2h|1|0|68|441|180|976|70|58|7|69.7f.1g588.1fyxs.1g568.1g50w.1g4ns|||-100
-Kirsch-Carla|abs4|31|1|4|5e|2|1|120|341|211|976|21|12|5|1fz55.1fg40.1ffy8.1fmuh.1g56w|||11
-Schwester Krämer|7e4b|51|1|2|4u|1|1|40|138|190|976|37|27|3|1fse9.1g57k.7l|||138
-Anouk Suzuki|d8h2|31|1|0|nl|2|1|48|188|400|976|10|5|3|1fm5e.1fml4.88.cx.d5.dc|||-28
-Tusche-Hanna|h5hj|23|2|1|37|2|1|61|437|220|976|73|71|7|1fse8.1fslk.7c.1fsvt.1g4ko.1s.1fgew|||-50
-Fabio Peters|huw5|18|2|4|2x|4|0|125|708|370|976|90|68|12|2o.1fz5c.1fsw0.1fsjs.1g4ps.5c.1fmlk.1g4oo.1g4so.1fz6o|||-325
-Levi der Träumer|k3an|33|1|0|5i|3|0|52|69|380|975|24|15|2|1fypd.4o.1fgs0|||110
-Glut-Clara|bb37|30|1|0|hx|4|1|155|293|291|974|16|11|5|1fz4w.1g57c.1fz0o.1fgls.1fyt5.1fgrd.d5.1fgrc.dc.1fgq0.d5.1fgrs|||-383
-Glocken-Ravi|8ilu|31|2|4|1s|0|0|128|695|231|974|48|40|12|1fgfc.1fywx.b4.1fgkg.1g514.1fykp.1fgfk.8g.1fs8w.1fsjs.1g4uo.1g4xd|||-247
-Nanami die Flinke|l1rt|13|0|2|d|0|1|40|184|180|974|13|6|3|1g528.1g56g.1g4rs|||115
-Haruto Kuhn|1k|16|2|5|13|5|0|105|625|280|974|153|142|10|1fm2g.1g4p4.1fm5k.1fz6g.1ft3c.3k.1g4pc.1g560.1fmdt.1fsjk|||-308
-Yuna Wolff|awyg|30|2|2|2f|2|1|35|483|190|973|70|61|8|1fmds.1fg9k.1fm2g.b4.1s.1fyew.1g4ko.1g4uw|||-118
-Neon-Ella|ffm8|33|2|3|2s|1|1|38|263|230|972|38|30|4|1fsdk.1fstc.68.1g4ps|||56
-Moritz der Flüsterer|hkuu|41|5|5|ka|3|0|85|259|421|972|14|8|9|1g568.48.1fst4.1fsqo.1fg9l.1fg7k.1fgrk.1fgqp.9e.1fgrt.d4.cy.d6.1fgrc|jog||-429
-Bodo der Nachtfalke|e8ul|37|5|3|v6|5|0|145|288|612|972|9|5|9|1fg74.1g4x5.1fg7c.1fsjs.1fz6h.1fmm8.1fsa8.1g4o1.1fm14|||16
-Ingrid Lang|h559|42|1|3|by|3|1|124|317|271|972|9|6|5|1g4qp.1fgd4.1fyi0.1fmxc.1g4uo|||-2
-Zucker-Mila|h2wu|30|2|1|u|4|1|144|504|151|972|99|82|8|1fym0.1fga9.1fyww.1g500.1g4l4.1g540.1g548.1fyls|||-105
-Misaki Horn|7peq|66|4|4|1s|1|1|65|169|330|972|13|12|3|1fsko.1g560.1fm35|||150
-Bernd der Tausendsassa|et8m|21|1|4|24|5|0|125|437|181|972|16|14|7|8o.88.1fynk.9c.1fg0w.1fm7k.1fsm8|||-29
-Hanna die Mondkatze|3vnn|41|5|4|1c6|5|1|134|402|661|972|7|4|11|1fyyw.1fyh4.1fstt.a9.1fm9c.1fmhc.1g554.cg.1fyqg.1fgrd.1fgrs.d6.d5.dd|anzug||-347
-Glocken-Aoi|iykx|18|2|5|27|1|1|47|417|390|972|41|33|6|1fsko.1g4up.1fyv4.1fg0o.1fyxk.1g4og|||-51
-Tempel-Tilda|aiod|50|1|2|x2|2|1|58|80|360|971|9|9|2|4o.1fsr5.1fgft.1fgrl.1fgrs.d5.cx.d4.1fgq1.1fgrc|||-173
-Mondschein-Ravi|7wtv|24|2|0|1b|4|0|52|325|130|970|49|45|5|1fmi8.1fmnk.1g4t5.1fmj4.1g588.1fgq0|||-77
-Jakob Jansen|3wsu|13|0|2|f|3|0|104|389|200|970|14|12|6|1ffvs.1fgjk.1fg01.1fsqg.1g4sg.1fmdk|||1
-Misaki die Leise|hit6|36|1|4|5y|1|1|52|139|201|969|22|20|3|1fmg0.1fgft.1fsfk|||148
-Aylin Costa|hy4g|35|2|3|12|1|1|105|422|131|969|29|25|6|1fmwo.7k.1g57k.1g56h.1fyeg.a0|||-105
-Hiroshi der Unbeugsame|cj0t|19|1|2|47|2|0|80|377|201|969|31|27|6|1fgk0.1fgr4.1fmcw.1fyi1.1fsjk.4p|||-85
-Wal-Diego|dw0v|37|2|5|57|5|0|74|468|370|969|86|87|7|1fmds.1fs9k.7c.1g4t4.1fmhc.1g4v5.1fmvs.1ffyh|||-115
-Uschi Matsuda|45h9|51|1|1|4l|5|1|146|526|251|969|23|14|8|20.1fsog.1fm3k.1fsjk.1fmhc.1g4k0.1fymo.1fgh4|||-126
-Rost-Ole|fix|21|1|2|2a|3|0|142|522|231|968|20|21|8|1fsaw.1fglt.1g4tc.bs.1fmdk.4o.1fsl4.1fysw|||-69
-Lina Jung|e98t|13|0|5|f|3|1|111|353|360|968|7|2|5|1fg08.1fs7k.20.1g4vk.1fmq0|||23
-Svea Fuchs|5ls7|38|5|5|ra|1|1|61|175|441|968|7|4|8|1fyew.bs.1ffxk.1fgnc.7c.1fysz.1fss0.1g4yw.1fgs2.1fgq1.d5.1fgqx.d5.dc|kimono||-284
-Konrad Otte|b8qr|12|0|4|b|3|0|35|186|100|968|10|7|3|1fmb5.1g4k0.1fst4|||138
-Ohnefurcht|an5a|56|3|2|hc|3|1|45|218|441|967|5|3|9|8h.1fgmw.1g4sg.1fsy0.1fgmw.7c.1fmi0.1fz5c.3k|||104
-Selin Albers|2eh|51|1|1|8m|4|1|45|180|430|967|11|9|3|1fz80.1fgls.1fgoo|||105
-Kaori die Kartenhexe|1qc8|20|1|5|4z|1|1|126|305|201|966|9|8|5|1g4ww.1fm2g.1g4og.1fsjc.1ft3k.1fgmp|||51
-Zwielicht-Merle|gx36|27|5|3|fd|2|1|124|487|391|966|12|10|13|1fyu8.1fsjt.1fg4w.1fmds.1fma8.1fz1s.1fsvt.1fmk0.8g.1fyfk.1fsa1.1fg9k.1ft1s|||-171
-Mei die Klinge|1vo7|36|2|1|35|3|1|116|558|141|966|87|70|9|1fmcw.1fz3c.1fyeo.a0.1ffxk.1fspk.1fs7s.3k.1g4z4|||-185
-Zucker-Jule|2ojo|25|2|4|v|2|1|39|517|220|966|78|79|8|1fsqo.1g4p4.1fyxk.9.1g4ps.20.1fyts.1g4q8|||-113
-Sternen-Sören|a6b0|8|0|1|j|5|0|143|462|41|966|14|8|7|1fgnt.1fsdk.1ffww.1fmk8.1ffvs.68.1fyi1|||-132
-Amira die Wölfin|aai2|29|1|1|51|1|1|35|284|330|965|11|10|5|1fmk1.1fsqh.1fg40.7l.1fg08|||67
-StummerZeuge|9n6f|32|3|2|ia|0|0|153|511|622|965|14|11|13|1fssw.1fm7k.1ffzs.1fsa8.1fg4g.1fmjs.1g4tc.1fsjs.1s.1fz0o.1fz34.1g528|||-170
-Pfeffer-Oskar|cx8e|40|1|4|2v|2|0|149|383|251|965|21|16|6|1g57c.1fgds.1fgfc.7c.bc.1fmi9|||-44
-Svea die Leise|aq9e|25|1|3|1z|5|1|103|385|171|964|18|14|6|1g529.1g4so.1g4xc.1fmi0.1fmeg.1fssg|||-35
-Koi-Milan|4ght|30|1|3|2j|0|0|68|268|251|964|24|25|4|1fgkw.8o.w.ch|||59
-Zoe die Sternenfängerin|d3lx|25|5|2|uv|0|1|85|146|551|964|5|0|8|1fymg.1fz3k.9d.1fsb4.1fmu8.1g4vk.1fz3k.1fs8w.1fgrl.1fgs0.1fgrk.ci.dc.dc|||-301
-Wal-Jonas|l2km|22|1|4|5u|1|0|43|284|230|964|10|8|5|1fshs.1ft1c.1fsr4.8g.1fs7k|||60
-Frost-Jakob|5x7u|28|5|1|9fa|5|0|121|425|651|964|6|4|11|1fmrs.1fyep.9c.1fmnk.1fg68.ag.1fsqg.1fsgg.1g4qg.1g514.1fylt.dd||18|-89
-Krähen-Emil|cclj|36|1|0|4g|4|0|127|346|301|963|30|31|5|1g4o0.68.1fsdk.1fsl4.1fmp4|||-2
-Anton Silva|17u3|28|5|1|m0|1|0|149|334|532|963|11|9|10|1fgox.1fsjk.1fymg.1ft0o.5c.1fz0p.1fg8h.1fg28.cx.1fgq1.1fgs0.cq.1fgs0.1fgrt|street||-393
-Bruder Sommer|5dmv|26|1|1|7k|1|0|56|341|311|962|17|12|5|1fsw0.1fm54.1fmcw.1fsa8.48|||-35
-Shin der Eiserne|2pao|27|2|2|30|0|0|75|359|190|962|20|20|5|1fg54.1fsg0.1g4tc.1g594.1fmcx|||-1
-Echo3|jmja|33|3|4|tk|2|0|71|231|461|961|10|7|9|a0.1fg3d.1fm5k.1fz0g.ag.1fsp4.1g548.1g4sw.1fsr4|||53
-Lotus-Kaito|976b|26|1|0|53|3|0|75|198|360|961|18|13|3|1k.1fyfm.1fshs|||57
-Ivo Sakai|cvll|11|0|1|d|1|0|36|297|80|961|8|6|5|1fm88.1fmdk.1fg01.1fsjk.1fmvk|||84
-Sakura Ziegler|50iq|26|5|1|68o|4|1|50|196|441|960|16|14|8|1g4vk.1fg94.1fz3l.1g4pc.1ffxs.1fmnk.1ft1s.5s.1fgrt|||-43
-Wolken-Yui|rh|36|1|1|33|1|1|109|203|161|960|15|10|3|1fss0.1g4o0.b5|||80
-Rost-Paul|e52s|14|0|4|15|3|0|42|266|300|960|33|35|4|1fsf4.1fsts.1fgjs.68|||83
-Ravi Tanaka|5evu|35|2|0|5c|4|0|48|287|390|960|56|54|5|1fmf4.1fmjc.ag.1g4z4.1fyh4|||-10
-Sternen-Yuto|kyrh|32|1|5|6p|2|0|86|240|201|960|17|11|4|1g4sh.1fslk.1fsy0.1fsjc|||47
-Blitz-Takumi|d7x3|23|1|1|2j|3|0|61|157|240|960|27|24|3|1fmxs.1fg94.1fz5c|||76
-Professor Otte|g297|49|3|4|sb|2|0|74|156|491|959|8|4|8|1fsyw.1fsld.1fgc0.1fz7k.1fg94.1fm2o.1fgqh.1g534|||23
-Tempel-Emil|2gp1|32|5|4|s2|3|0|51|295|411|959|10|7|10|3k.5s.1fm4w.9k.1fz3k.1fygg.1fgfs.1ffxk.1fgeo.1fma0|||-29
-Emil der Rechner|85vv|36|2|4|2b|1|0|151|554|131|958|53|49|9|1fync.1fmjs.1fyh5.1g4o1.1fg00.68.5d.1fyuw.1g560|||-195
-Nele die Flinke|gqj2|22|1|5|4u|2|1|41|256|160|958|32|27|4|1fg74.1fm4o.9c.1fz5k|||21
-Graf Ritter|1ihs|30|3|1|ii|2|0|111|384|462|958|11|7|11|1g4pd.1fg0g.1fszv.1fz1k.7c.1g4xc.1g534.ch.1fgns.1fstc.1fgqw|||-170
-Onkel Albers|cv1u|34|1|0|5b|5|0|61|132|190|958|17|14|3|1fsxc.7d.1g535|||141
-Mondschein-Takumi|hwzb|36|2|5|2e|0|0|132|545|181|958|107|87|9|ag.1fsko.1fmi0.68.1g4mo.1fmhk.1fm8g.1fm14|||-156
-Akira Sato|hcen|38|5|0|i3|3|0|133|405|412|957|20|22|11|1fm7k.1g4sw.4o.48.1fm5c.1g4pt.1g4y0.1fgs1.1fgpu.1fgrl.1fgr5.cq.d5.1fgs0|jog||-475
-Sota Ulrich|dd53|13|0|3|r|5|0|50|290|210|957|7|5|5|1fsmo.1g4t4.1fmds.7d.1fyxk.1fgkg|||54
-Lotus-Edda|7hs|12|0|2|g|2|1|47|186|200|956|6|3|3|1fz6w.1fsjt.8g|||125
-Baronin Costa|1zsr|33|2|2|1z|4|1|65|397|230|956|37|37|6|1fgmw.1g4vk.1fymi.7k.1fmw0.1fm4p|||-124
-Mondschein-Thea|7jfr|48|1|2|42|5|1|92|284|171|956|16|10|4|1fsyg.1fsps.1fsa8.9c|||18
-Sensei Böhm|el9e|42|1|3|2r|1|0|73|297|231|955|22|16|5|68.5d.1fyu1.1fywg.1fm88|||8
-Ivo Sommer|2gkd|61|4|3|1u|5|0|74|198|340|954|7|6|3|1fsxd.1g4qo.1fmvs|||163
-Eisfaust-Tim|csuc|14|0|1|b|0|0|103|198|40|954|6|2|3|1s.1fywx.1g4ps|||141
-Ella die Kartenhexe|3ps0|33|3|3|nn|5|1|49|127|701|953|6|2|8|1fsjs.1fmug.1g515.1fyxk.1fmdd.1fmds.ag.dc.1fgrk.d5.1fgrl.1fgrk.1fgqg.1fgrk|||-287
-Ritter Berger|cayf|56|3|4|fq|1|0|35|236|471|952|6|2|9|20.1fgo0.1fsjk.1fgm8.1fz40.1fmlk.1fm4o.1fmp5|||25
-Meister Köhler|9ifp|37|1|0|2x|2|0|37|97|300|952|22|22|2|8g.1fsow|||178
-Tempel-Moritz|jr2a|45|1|0|5p|1|0|113|447|171|952|17|15|7|1fge8.1fsts.1g56g.1fyi8.ag.1fgk0.1fmds|||-104
-Sensei Kimura|gvaf|23|2|4|2l|1|0|48|317|150|951|92|83|5|1fgls.69.1fg60.b4.1fgo0|||-41
-Milan der Letzte|g89v|25|1|0|4v|2|0|94|319|201|951|17|19|5|1fmm8.1fmi1.1ffxk.1fsq8.1g4t4|||15
-Kranich-Takumi|kj7q|10|0|3|15|1|0|37|236|290|951|7|6|4|1fsr5.1fyq0.1fsgg.7k|||137
-Zoe Matsuda|idml|67|4|2|1r|1|1|91|400|400|951|18|19|6|1fsqh.68.1fshk.8g.1ft1s.1fgbc|||-26
-Wolken-Haruto|6nuq|10|0|0|b|2|0|60|266|240|950|6|3|4|1fm4o.1fz7k.1fz40.4o|||40
-Regen-Haruto|2ffj|29|2|1|44|5|0|60|527|410|950|57|61|8|1fms0.1g560.1t.1s.1g57k.1fsxc.1fgd4.1g54o|||-167
-Lady Sander|7mc5|52|1|1|79|4|1|152|511|461|950|6|8|8|1g57c.1fmew.1fg7k.1fgmw.1fsa8.1fs7k.1fg9s.1fyt4|||-19
-Frieda die Furchtlose|6asq|18|1|5|8m|2|1|38|75|490|950|9|8|2|8o.21|||215
-Eisfaust-Henry|gp19|47|5|4|hm|0|0|100|368|471|950|13|11|11|1fyxk.1fmnk.1g4zk.1g4kw.1g541.1fgrt.1fgq9.d5.9e.1fgq9.d5.dc.1fgrs.d5|street||-505
-Goldzahn-Greta|cvc2|39|1|5|3q|3|1|81|370|191|950|16|14|6|1fsyw.1g4rs.1fgbc.1fmug.bc.a0|||8
-Clara Suzuki|2xza|35|2|5|36|4|1|56|436|330|950|44|39|7|1fyj4.1ffvk.1ffy0.1fg14.1fsoj.1g514.1fgrc|||-120
-Rolf Inoue|3q6k|28|1|5|2u|0|0|76|240|251|950|24|20|4|1fz3k.1g4qo.1fg94.1fmk8|||44
-Rätsel-Merle|csuu|20|2|3|1n|2|1|88|449|281|950|28|34|7|1ffw8.1fmuo.1ffx4.1fsog.1g4s8.1ffy8.1fg88|||-33
-Zoe die Stürmische|4nz7|41|1|0|8j|5|1|117|399|401|950|17|16|6|1ffvs.a8.cg.1g4sw.3k.1fgls|||-100
-Hugo Winter|47h|32|1|3|3e|2|0|62|347|160|949|17|20|5|1g4sw.1g568.1g4p4.1fyeg.1fyeo|||9
-Donner-Anton|c31t|63|4|0|1o|0|0|47|216|110|949|12|12|4|1fszs.1fz40.1fssg.1fmew|||116
-Papier-Arda|ednw|64|4|0|2i|1|0|39|257|230|949|4|4|4|1fyh4.1fsqo.1fss0.1fz0w|||167
-Meister Reuter|lc0w|23|2|0|3c|3|0|64|328|230|949|34|37|5|1g4sx.1fsdk.1fz0g.1fyt4.1fmq0|||11
-Wolken-Rin|ambp|50|1|4|2z|0|1|83|177|251|949|11|11|3|a0.1fse8.1g57k|||134
-Schatten-Finn|mwx|44|3|1|iw|2|0|109|425|471|949|5|1|11|1fmg0.1ft1c.1ft21.1fgds.1fgdk.1fg9l.1fs8w.1fz40.7k.8g|||-36
-Doktor Kobayashi|43m7|48|1|0|7z|2|0|35|68|480|949|18|17|2|7c.1fmp4|||159
-Zwielicht-Haruto|1vf5|26|1|2|3d|2|0|135|356|191|948|16|17|5|1fgig.1ft1s.ag.1g4t4.1fgkw|||-15
-Prinzessin Matsuda|i36v|35|1|5|58|5|1|105|421|281|947|17|17|6|1fsjs.1fz88.1g4z4.1fsow.1fgjs.1fyxk|||-93
-Prinzessin Graf|eywd|21|2|1|6h|2|1|39|455|450|947|36|35|7|1fmvk.1fs7s.1fmqo.1fslk.3s.1fstc.2w|||-60
-Goldzahn-Takumi|8111|13|0|0|i|4|0|39|267|170|947|15|12|4|1g54o.1fz0g.1fylk.1fm40|||59
-Kurt Ritter|1s8s|33|5|5|3zl|3|0|72|234|451|946|13|14|9|1g568.1fyfc.1fmi8.1fg74.1g4qg.1fyu8.1fsts.1fga8.1fg94.1fgs1.1fgrm|leder||-140
-Prinzessin Silva|ej8v|39|1|2|4m|1|1|57|147|280|946|11|7|3|1g4vs.1fyxs.1ft0o|||124
-Kaan Lorenz|6g1b|13|0|1|t|3|0|50|208|220|945|6|6|4|1fmq0.3s.1g4y0.5c|||129
-Zoe Thiel|kup6|67|4|5|s|2|1|122|267|180|945|11|8|4|1fsd4.1g557.1fynk.1fm7k|||36
-Karpfen-Lotte|5gwe|37|1|3|2v|5|1|128|486|241|944|9|10|7|8o.1fgfc.1fsf4.1fmg0.1fsxc.1fm7k.1ffy8|||-51
-Drachenzungen-Nele|7qun|27|3|1|n4|2|1|84|149|761|944|5|2|8|1g4qh.1g54o.1fsn4.1g534.4o.1fg4w.1fmi8.d4.dc.1fgrk.d4.d4.1fgr5.1fgrc|jog||-295
-Kapitänin Kimura|9yt6|22|2|5|32|3|1|40|464|190|944|61|66|7|1g554.1fm88.1fsts.1fgow.1ffzs.1g4qg.1fz1s|||-102
-Yuna Hein|k62n|73|4|4|1i|3|1|122|350|210|944|12|13|5|1fm2o.1fg6o.1fsq0.1fz68.1g568|||0
-Sakura Marx|jzvs|27|5|5|l3|0|1|62|186|411|944|8|7|8|3k.1ft0g.1g4uq.1fmgg.1fg7k.1g568.1fm9d.1fm34|||72
-Ravi der Sammlerkönig|21sf|36|3|1|fz|5|0|42|89|511|944|10|8|7|bc.1fszt.1g4m0.1fyts.1fmio.1g4q8.1ft0x|||151
-Bruder Engel|f9wd|22|1|1|6c|4|0|144|339|171|943|31|32|5|1fsr5.1fmdk.1fz5c.1fsr4.4w|||-1
-Zoe die Hüterin|9wjc|9|0|0|a|3|1|104|195|50|943|9|8|3|1s.1g56w.1g57c|||120
-Karpfen-Carla|le7n|35|5|2|s3|5|1|99|336|381|942|4|2|10|1g4t0.1fyxk.1fz2o.1fsdk.1fsts.1fmio.1fz4w.1fykw.1fgig.1fmkg|||9
-Kaito Yamada|91fw|43|1|0|4i|2|0|35|267|250|942|18|18|4|1g4wo.1fgdl.1fyyw.1fypc|||36
-Goldzahn-Yuto|de3b|27|1|4|5a|5|0|42|198|160|942|9|7|3|5c.1fyo8.48|||84
-Ingrid Inoue|cx2t|30|5|2|3n4|0|1|55|210|401|941|5|4|9|1fsvk.68.1g4ko.dc.1fyj4.7c.3k.1fmuh.1fgrs.1fgs0|duell||-117
-Krähen-Merle|h2nn|23|2|5|3q|0|1|100|600|350|941|55|72|10|1fsk0.1fyfs.1fyjs.1fs7s.1ffxs.1g5a9.4o.1fg4w.7c.1g57l|||-233
-Bodo der Sammlerkönig|iic2|69|4|3|1d|2|0|144|415|181|940|28|30|6|1g540.1fmdc.1fsk0.1fmg8.1fyeo.4o|||-61
-Selin die Nachteule|5ax1|25|1|1|2r|2|1|77|356|370|940|21|17|5|1fymg.1fgeh.1fstc.1ffxk.1g4vk|||-65
-Doktor Engel|8nwl|26|2|5|14|4|0|86|615|300|939|83|81|10|1fg28.1g4zc.1fmdc.1fsu8.1fsiw.1fsps.1fsn4.1fstc.1fg7k.1fgag|||-256
-Yui die Letzte|5iit|41|1|5|5h|5|1|62|209|160|939|14|9|4|1fm2g.2w.1fgnd.5s|||54
-Bruder Kobayashi|4s29|46|1|0|61|5|0|134|488|351|939|26|27|8|1g540.1fmjs.1fsqo.1fsvs.1fmx5.1fslc.3k.1fgeg|||-193
-Wal-Arda|7w8a|9|0|5|i|4|0|57|138|140|939|7|3|3|1fmm8.5c.1fmug|||106
-Graf Inoue|67uv|35|1|0|5s|4|0|105|362|221|939|8|5|5|1fgah.1fym0.48.1fywg.4o|||-43
-Rätsel-Lina|dreg|14|0|3|j|1|1|132|371|260|938|26|29|5|1fsvs.1fm88.1fyts.1fm5k.1fsk0|||-8
-Luis der Unbeugsame|a32k|47|5|5|l8|0|0|57|199|381|938|12|10|8|1fsug.1fyts.4o.1g514.1fg74.1g4m1.1g4ns.1fgq9.d4.d6.d6.d5.1fgs1.cq|jog||-377
-Matteo Yamada|86yw|65|4|3|u|0|0|47|207|310|938|7|4|4|1fs8w.1fmxc.1fgls.1fm2g|||41
-Edda Bauer|csle|32|1|1|7w|0|1|156|327|331|938|30|30|5|1fmg0.20.1fm2g.1g4ns.1fmog.1ffxc|||-2
-Ida die Leise|5gpp|52|1|0|4b|5|1|56|150|310|936|12|11|3|1fmdc.1fmdc.1fsgo|||68
-Professor Shimizu|j3lw|72|4|0|1u|0|0|107|381|111|936|20|16|6|1g568.1fyxs.1g4x4.9c.1fyfc.1g529|||-67
-Gräfin Hoshino|2a0l|47|3|4|v7|0|1|110|290|771|936|4|6|9|1fmvs.a0.1g4yo.ag.1g4o8.1fyxk.1fmjc.1fswo.1g4so|||66
-Falken-Paul|9da3|36|2|2|11|3|0|65|317|120|936|41|39|5|1fg4w.1g4ko.1fsjk.1fg88.1g4kp|||-4
-Tempel-Aylin|6521|36|2|3|4w|5|1|80|372|360|935|59|55|6|8g.1g4sw.1fsag.1fg8h.2w.1fz2o|||-44
-Zoe die Kartenhexe|ja8h|34|1|4|4s|5|1|49|188|450|934|7|6|3|1fsip.1g4tc.7c.1l|||98
-Schatten-Nora|hrut|39|1|4|3r|2|1|37|277|220|934|13|9|4|1fgco.1fms8.1fgkw.1fgkx.1fgaw|||31
-Runen-Ella|85hy|10|0|1|i|4|1|120|388|180|934|7|4|6|1g4o0.1fmvk.1fgk0.1g4kg.7c.1fyso|||-30
-Doktor Ulrich|hxjx|22|2|2|2l|0|0|47|303|120|933|78|92|5|1g4p5.1g4kg.1fmds.1ffvs.1fyp4|||3
-Nebel-Merle|7b5p|35|1|5|2d|0|1|48|307|161|933|28|28|5|1fgls.1fyfk.7k.1g500.1g4ns|||-23
-Onkel Ishida|6ow1|41|1|4|37|2|0|43|316|160|933|8|7|5|1g4ko.1g528.9c.1fz54.1fz0w|||23
-Elif die Unbeugsame|1cwr|12|0|1|k|1|1|45|136|40|933|4|1|3|1fs8w.1fgew.1fgn5|||209
-Mila Albers|60aj|25|1|3|6d|1|1|46|158|161|933|8|7|3|1fm9t.1fyi8.1g4mw.1fgox|||101
-Luchs-Lotte|7ex5|50|1|5|66|4|1|47|199|220|933|6|7|3|7k.1fyso.4o|||140
-Lotte die Flinke|3mg3|49|3|0|ng|2|1|61|160|701|932|13|11|8|68.1fgoo.1fsqo.1fgo0.1g4yw.1g53c.1fssp.1fs9k.1fgrs|street||-111
-Holofieber65|exwz|35|2|5|1e|2|1|64|330|260|932|40|48|5|1fm4o.1fgew.1fsps.1g4pc.9k|||-35
-Baron Novak|8dxz|62|4|4|1q|0|0|58|117|240|932|15|16|3|1fsag.1fm9s.1ft20|||140
-Klingen-Yuto|1q50|12|0|0|o|4|0|80|370|90|932|11|11|6|1fsa0.1fsts.1fgeh.1fg4x.1fsjs.1fgfc|||-52
-Nebel-Aylin|ajsn|9|0|3|n|3|1|146|273|350|931|5|4|4|1fmp4.1g4ps.1ft3s.7k|||21
-Karussell38|3jdx|43|1|1|70|5|1|36|95|240|931|6|6|2|1g4zk.48|||177
-Mondschein-Tilda|h3p7|10|0|2|j|1|1|147|295|41|931|4|3|5|1fsgg.7c.1g4yx.1fsl4.1fgjk|||94
-Ritter Otte|7bio|25|1|4|e3|1|0|147|392|161|931|14|14|6|1fsqo.1g52g.1g4nk.1g514.1fmj5.9c|||-96
-Thea Suzuki|7tmp|14|0|4|19|2|1|104|218|320|930|15|14|4|1ffvs.1fz0h.1fyfs.1fyqg|||39
-Silber-Kurt|4gwf|44|5|2|ko|1|0|66|191|491|930|9|10|8|1g53k.1fg0o.1fgc0.cg.1fz68.a0.8g.1fyh5|||0
-Goldzahn-Jakob|607g|40|1|0|53|3|0|35|222|440|930|18|20|4|1g4sg.1g4mo.1g4t4.3k|||51
-Leyla die Eiskönigin|imqg|29|2|1|14|4|1|84|369|130|930|55|62|6|1fsn4.1g57k.20.1fm5k.1fyew.1ft3c|||-79
-Zucker-Anton|7u5b|29|1|0|42|5|0|153|401|161|930|8|4|6|1fmls.1fgk0.1fyeh.1g51c.1fgjs.1g514|||-60
-Donner-Merle|16ex|12|0|1|a|2|1|96|410|100|930|10|8|6|1fsa0.1fg40.1fmw8.1fswo.1fgbc.1fmuo|||-99
-Tiger-Lina|4r6v|69|4|3|1w|2|1|71|329|100|929|14|15|5|1fmuo.1fmoh.1s.1fmj4.8w|||9
-Meisterin Thiel|cbb|48|5|5|mg|4|1|95|294|471|929|6|4|10|3k.1g4sw.1fg40.1fyqg.1fmmw.1g4mo.1fms8.1fmi0|||0
-Tusche-Hina|2dnz|21|1|4|157|0|1|44|163|270|929|14|15|3|1fsfk.1fgkw.1fgfs.5k.1fgqy.cy.1fgqp.1fgrl.1fgre|||-185
-Silber-Makoto|eong|38|5|4|u9|0|0|117|310|382|929|4|3|10|9k.1g540.1g4y0.1fmk8.1fyso.40.1fgfk.1fyvd.7d.1fg9k.1fgmh.1fgqi.1fgpt.dc|||-187
-Nora Hayashi|ko4w|28|2|2|2j|2|1|93|547|140|929|73|86|9|8g.bs.20.1g528.5c.1g4ls.1g4kw.1g4p4.1fywg|||-202
-Ole Stark|fgag|48|1|3|4p|5|0|69|196|191|929|16|14|3|1fm2o.1fsq8.1fme0|||78
-Kaugummi|hfby|23|1|5|3s|0|0|48|326|250|929|18|21|5|1fz14.1g58w.b4.1g4mw.1fg74|||-41
-Krähen-Rosa|4fb1|23|2|3|1k|0|1|41|436|420|928|65|68|7|1s.4o.1s.1fgeg.1fg08.1g568.1fg00|||-116
-Hugo der Kartenhai|b4yj|11|0|3|s|2|0|126|288|41|928|8|9|4|1g534.1fyts.3k.1fg00|||27
-Schatten-Walter|i3x8|28|1|4|43|3|0|35|118|200|928|11|11|3|ag.1fg5k.1fm40|||145
-Tusche-Tilda|hzfe|36|2|2|2s|5|1|41|468|170|928|81|98|7|1fs8w.1fyvc.1fmds.1fgfk.1fypc.1fs7l.1fgkw|||-128
-Anton Aoki|457y|10|0|4|u|4|0|83|168|230|928|8|8|3|1fyqa.1fyqw.1fsts|||121
-Falken-Karim|555u|13|0|0|q|1|0|38|265|90|927|5|2|4|1fms0.1fsa8.1fsjk.dc|||-6
-Schwester Silva|krmi|46|1|0|2d|0|1|75|180|251|927|13|13|3|1g4ll.1fm5s.1ft0x|||116
-Mitternacht22|ijgr|31|2|3|1z|4|0|77|544|120|927|101|126|9|1fgls.a8.1fszs.1g4sw.1g4xc.1fyqg.1g4zk.1g58g.1fmdk|||-211
-Walter der Rechner|c822|72|4|3|24|5|0|79|219|150|927|8|7|4|1fg09.68.20.1fmww|||31
-Yusuf Suzuki|7h2t|46|3|5|nn|3|0|48|96|531|927|5|3|7|1g4kw.1fgoo.1g56g.20.1g594.bc.68.cx.1fgs0.1fgpt.dc.d4.cq|||-281
-Carla die Klinge|64ja|27|1|2|qk|2|1|156|294|321|927|13|15|4|8w.1fg28.1fmw0.1fm8g.1fgaw|||-9
-Chiyo die Dornige|4edg|23|1|5|6o|5|1|71|199|240|927|8|10|3|1fgls.1fgbk.7k|||113
-Doktor Ritter|asx9|51|1|0|2y|5|0|114|341|181|926|16|16|5|88.1fsjk.1s.1fsa0.1fg0g.1ffzt|||-59
-Bruder Hein|6oz5|24|2|2|2h|2|0|87|368|270|926|75|100|5|b4.68.1fyfk.1ft0g.1fgg0|||-21
-Doktor Kuhn|64c5|32|3|2|wl|5|0|36|273|531|926|4|4|9|ag.1fgeg.1fg0o.21.1g4t5.1g514.1fyi9.1g4uo.1fyfs|||15
-Kartoffelheld|ij8n|44|1|3|3b|1|1|112|466|311|925|13|18|7|1fmhc.1g56w.1fmdc.1fsdl.1fmi8.1fm5c.1fswo|||-123
-Meister Costa|ai7|45|3|0|k9|2|0|81|249|591|925|4|3|9|1ft0p.ag.1fyp5.7d.1g4ls.1g4sw.1fsqo.1g4vk|jog||-9
-Ole der Rechner|8ch3|68|4|4|15|1|0|84|235|100|925|6|4|4|1fz14.20.1fmm8.3s|||62
-Haruto Hayashi|9reg|21|1|5|2y|3|0|47|53|220|925|13|14|2|1ffuw.1fyeo|||177
-Horst Yilmaz|44dt|18|2|1|1i|1|0|74|461|170|925|27|33|7|1ffy8.1g4sg.1fg00.1fmvk.1g4kw.7c.1g540|||-113
-Lotus-Helga|ha5|45|1|2|4n|1|1|77|342|281|925|7|8|5|8.1fgd4.1fssg.b4.1fz34|||-5
-Karim der Glücksritter|9v5j|14|0|4|s|5|0|151|337|191|925|18|21|5|1fgeh.1fz20.1fyvs.7k.1fyh4.1fgax|||-40
-Nebel-Oskar|dkur|47|1|4|47|3|0|97|330|491|925|20|22|5|1fgk0.1fm4o.1ffyg.1fg3l.1fslc|||-51
-Horst Köhler|848i|70|4|4|1q|0|0|94|408|130|925|7|6|6|4o.40.1g4kw.1fyxs.1g51s.1fslk|||-41
-Doktorin Novak|5oty|20|2|3|2t|5|1|40|312|340|924|46|59|5|1fydk.1g4og.3s.1fyj5.4o|||-7
-Tempel-Rolf|g5y1|30|1|1|7e|5|0|75|158|211|924|9|11|3|1fsl4.1fgco.1fz3k|||110
-Nora die Stürmische|jmod|25|1|3|4g|1|1|124|284|391|924|37|44|4|1fss0.68.1fyh4.1fsq8|||-10
-Konrad der Turm|6ulz|13|0|4|e|5|0|155|392|41|924|10|7|6|1fssg.1fmiw.1g568.1fgdk.1fm9s.a8.1ffxc|||-68
-Ravi der Tausendsassa|4zqd|20|1|5|1w|2|0|38|33|320|923|14|16|2|1fs9k.1fsr4|||156
-Pfeffer-Lina|32dr|8|0|2|9|2|1|141|525|181|923|5|3|8|1fsio.1fs7c.1fsjl.69.80.1fgps.1fgns.1fgk1|||-158
-Ben Novak|iv49|11|0|5|1a|5|0|36|275|350|923|4|5|4|1g4zc.1g56g.1g4p4.1g4ns|||83
-Falken-Henry|l7ha|42|1|3|3l|4|0|119|285|281|923|21|20|4|1fyfk.1fgd4.1fmbs.1fmcw|||-13
-Koi-Diego|1o6|25|2|0|2b|5|0|95|576|150|923|60|87|9|1fsjk.1fshk.1fs7l.1g514.1fyqg.1g4ps.48.1g549|||-208
-Elif Winter|ukh|64|4|4|24|2|1|96|243|101|922|9|8|4|1fgdc.1fsah.1g54o.1g4mw|||36
-Koi-Chiyo|b371|38|1|1|3t|3|1|123|432|301|922|21|31|7|8g.1g4o0.1fsag.1ffxs.1g4t4.1g514.1fg95|||-88
-Marlene die Spielerin|3ds9|32|2|0|35|1|1|36|435|340|922|37|52|7|ag.7k.1fgco.1fm5c.1fmfs.1g4z4.bc|||-88
-Chiyo die Eiskönigin|1tbj|46|1|1|3j|4|1|43|78|190|921|6|8|2|1fsk0.1fsq8|||194
-Chrom-Sakura|gczu|9|0|1|k|5|1|85|283|40|921|3|2|4|1fsxc.7k.7c.1fsll.1fga0|||113
-Fabio der Unbeugsame|4j9v|26|2|5|1a|4|0|150|588|151|921|83|114|9|1g4sw.4x.80.1fgqg.5c.1fsl4.1fstc.1g4qo.1fyxs|||-235
-Yuna die Furchtlose|cypn|25|1|4|61|5|1|36|55|400|921|14|17|2|1fmk8.1fmj4|||146
-Rätsel-Konrad|akwm|19|2|0|1j|1|0|136|677|171|921|42|48|11|1fstt.1fg4g.1fsio.b4.1fse8.1fss0.1fss0.bc.1g4zk.1g4sg.7c.1fgjd|||-316
-Rosa Demir|3kls|21|1|1|69|2|1|46|254|270|921|8|11|4|1fz2o.7c.1fsw1.1k|||44
-Papier-Hina|jqn6|36|3|5|gt|0|1|37|104|501|920|4|3|8|1fg9k.1g57c.1fg9k.1fs9l.1fgfs.1fsoh.1fg3c.1g54o|||70
-Onkel Dietz|638r|44|1|4|2p|1|0|80|277|331|920|21|22|4|1fz20.1g4o0.1s.8p|||-8
-Emil der Schweiger|is7a|49|1|1|5t|1|0|61|111|360|920|11|9|3|1g500.1fz0g.7c|||79
-Lina Sander|6i5k|8|0|0|n|4|1|96|332|260|919|6|5|5|1fm8p.7k.1fg4w.1fg7k.1fsvs|||-29
-Arda der Fuchs|dqg3|10|0|2|u|3|0|49|267|310|919|7|3|4|9c.1g4y1.1fyew.1g548|||-31
-Kranich-Paul|1qkn|48|1|2|77|0|0|66|238|450|918|12|12|4|1g4p4.9c.4o.1g4m1|||31
-Horst Kimura|94e6|12|0|3|u|4|0|69|213|360|918|5|2|4|1fma0.1ft1s.1fyi8.1k|||19
-Nebel-Amira|6cks|38|2|3|2z|2|1|94|412|350|917|44|61|6|1fgdc.1fmu0.1fgj4.a8.1fgm8.1fmdk|||-73
-Jule die Kartenhexe|b210|29|5|3|2bl|4|1|64|240|381|917|4|4|9|1fmug.1fs7l.1g4zc.1fsr4.1fz21.1g568.1ffy8.1fydk.1fz15.1fgrs.dc|anzug||-142
-Wal-Nele|jwwo|39|1|4|1z|4|1|157|321|261|917|11|12|5|ah.1fz1k.1g4sx.1fmwg.1fyi9.1fgmo|||-73
-Ida die Listige|12t2|14|0|1|m|3|1|110|267|80|917|15|17|4|1fsdk.1fmmw.9c.1fynk|||7
-Sternen-Takumi|97ow|10|0|2|m|3|0|100|401|360|917|6|3|6|1fsw0.1fsns.1fgjc.1ffvc.8g.b4|||-64
-Akari Brandt|adgc|48|1|5|4e|5|1|43|235|160|917|13|13|4|1g4tc.1fsko.1fsao.1fyo0|||0
-Walter Novak|ivmv|21|1|5|6w|0|0|53|278|320|917|20|19|4|1fmp4.1g4k0.1fm9s.1g4ps|||-26
-Runen-Haruto|bsri|30|1|1|3b|1|0|140|375|171|916|15|16|6|1fgkg.1fyf4.1fsyg.1fsi8.1s.1fyls|||-62
-Neon-Fabio|2yvd|8|0|0|1i|1|0|40|163|330|916|4|4|3|1g53f.a0.1fmk8|||122
-Tempel-Riku|ij1f|14|0|4|n|0|0|38|217|380|916|13|16|4|3k.1fsko.7d.1fsgh|||23
-Rost-Tim|aszz|44|5|0|uk|4|0|37|256|420|915|4|4|9|9c.1fsso.1g4ko.89.1fmuo.1fgls.1fsy0.1fsy0.cx.ch.1fgqq.d5.d4.d4|||-341
-Ravi Ogawa|dnnj|12|0|2|a|0|0|91|400|40|915|6|7|6|1g4sg.1ft0w.1fsg0.1g4tc.1fsy0.1fm2g|||-52
-Elif Krämer|ci0z|20|1|2|5u|1|1|51|146|160|915|8|7|3|1fmdd.1ffxs.1g4zl|||75
-Kirsch-Riku|9ux8|12|0|1|1a|2|0|110|292|340|914|5|3|5|1fmjc.1fms8.1fmp4.1g4wo.1fyls|||-11
-Donner-Greta|hww2|43|1|1|38|1|1|60|197|270|914|19|24|3|1fyls.68.1fm3m|||56
-Glut-Yuto|cuxb|58|3|4|g6|0|0|122|347|472|914|5|5|10|1fmhc.1fyqo.1ft28.1g4r4.8g.4p.1ft20.1fz34.1fg74.7m|||-139
-Rost-Sören|l70n|29|1|2|31|3|0|46|308|190|914|7|5|5|1fyso.1g4vc.1fsm8.1fs8w.1fsso|||-30
-Samt-Luis|jglk|37|1|2|5t|3|0|81|193|311|914|10|15|3|1fsq8.1ft0o.1fg6o|||98
-Ivo der Träumer|5xn4|36|1|3|67|2|0|120|300|351|913|13|21|5|5s.b4.2w.1g568.1ffxk|||8
-Onkel Bauer|em0z|24|2|4|3d|4|0|87|527|130|913|30|43|8|1ffww.7d.1g560.1fgkw.3k.ag.1fs94.1g514|||-211
-Sora Nakano|cvob|8|0|3|10|0|0|121|233|311|913|7|8|4|1fyfs.1fmvs.20.co|||18
-Kometen-Oskar|hzyh|42|1|4|5z|3|0|103|263|490|913|23|37|4|1fmug.1fgow.1fm5d.1fsso|||16
-Samt-Fabio|aivz|68|4|5|1l|5|0|108|278|250|912|7|7|4|1fyqo.1ft20.1fg9k.1fgbl|||20
-Hina die Nachteule|83gd|31|1|2|5k|1|1|36|237|320|912|14|22|4|1fgbc.1fm7k.1g53k.8g|||66
-Frieda Matsuda|2q3p|12|0|0|l|3|1|50|90|50|911|4|4|2|1fmxs.1fyp5|||129
-Lotus-Karim|i5n1|73|4|4|1c|4|0|41|215|250|911|8|7|4|1fs8g.1fyvs.1ft20.1fmgg|||63
-Papier-Horst|dsyu|12|0|2|9|0|0|110|432|50|911|6|7|7|1fg0h.1g4ko.1g535.1fmf4.1fysp.w.1fmt4|||-77
-Milan Haas|maa|10|0|2|x|0|0|89|409|200|911|4|2|6|1fyk8.1fmcw.1ft0w.1fma0.1fsw0.1fyts|||-42
-Bambus-Elif|t6r|10|0|1|h|1|1|108|242|140|910|3|2|4|1fmkg.2o.1fz6o.1fsps.cg|||22
-Kapitän Costa|8r3t|32|1|1|6y|3|0|114|297|441|910|10|12|5|1fstc.1fyww.1fm2g.1fgi0.1fst4|||-19
-Akira Jansen|j6fy|47|3|0|tm|1|0|142|511|532|910|11|11|13|1fgiw.9k.1fg4w.80.1fmcw.1g4kh.1fsyw.1fgls.1fg08.1fgi0.1fz3k|||-169
-Yuto Kessler|1j92|32|1|3|35|0|0|37|68|230|909|5|7|2|1fsa8.1fsrc|||187
-Ivo Winter|9fv|14|0|0|l|5|0|77|322|120|909|12|16|5|1fsq9.1ffxs.68.1g53k.1fs9k|||-29
-Wolken-Finn|a15c|18|2|0|1y|1|0|79|349|180|909|57|73|5|1fg88.1fz1k.1fm4o.1fymg.1fs8g|||-54
-Onkel Falk|k2mh|64|4|0|23|4|0|97|270|330|909|8|6|4|1fmkg.7c.1g4ps.1fm14|||-5
-Shin der Blender|je1k|35|2|3|30|3|0|62|476|160|908|20|25|7|1g4og.1fym0.1fynk.a0.88.1ft0o.1fz68|||-166
-Wal-Aoi|emzx|42|3|3|hh|1|1|40|243|650|908|5|5|9|1g4pc.1g568.1g540.1g569.d5.1fgq9.1fgii.dc.d5.1fgrk.1fgrl.ch.d5.ch|||-464
-Karussell|41qt|13|0|3|f|5|0|137|321|111|908|6|6|5|1fgeo.1fmio.1g4og.1fmfs.1fgig|||-35
-LordPommes|km0w|49|1|1|6l|2|1|54|86|290|907|18|27|2|1fgig.1ft1c.1fgpc|||128
-Elif Seidel|35rb|71|4|0|1n|3|1|79|216|220|907|6|5|4|1g4sw.1fg74.1fmkg.5c|||21
-Kirsch-Jakob|la5v|48|3|0|63|2|0|64|327|491|907|8|11|10|1fstc.3s.1fmkg.1fymg.1fsps.1fga8.1ft3k.8g.1fyj4.1fsd4|||-108
-Nanami Fujita|brky|21|2|2|x|3|1|82|420|120|906|36|50|6|1g4l4.1fstc.1fs94.1fse8.1g4og.1fgq8|||-144
-Makoto Mori|jp6g|13|0|4|8|4|0|131|381|81|906|9|11|6|1fz4g.1fz3k.1g536.1g568.1g4o0.1fss0|||-85
-Haruto der Glücksritter|a0tb|71|4|1|1m|0|0|37|205|100|906|8|14|4|1fmls.1g560.9c.1fgoo|||46
-Goldzahn-Jonas|fc0s|18|2|3|1r|5|0|36|464|130|906|21|25|7|1g580.1g4x4.20.ag.1fyls.7k.1fg4w|||-169
-Shin Otte|cyd5|19|2|3|z|5|0|51|494|200|906|11|21|8|1g4kw.1g4og.1g58o.20.1fyfc.1fge8.1g4nt.1fz54|||-145
-Donner-Pia|gvig|36|1|4|6n|2|1|62|238|500|906|14|21|4|1g4ps.bs.1g4z5.1fm4o|||24
-Thea die Listige|1mso|41|1|0|2y|0|1|159|564|261|906|19|21|9|1fysw.1fg94.1g548.1fg3c.1fm14.1fypc.1g554.1fsa8.1fgeo.20|||-226
-Kenji Bauer|a023|47|1|5|31|1|0|48|77|211|905|23|29|2|1fmm8.a9|||132
-Koi-Fabio|fdoq|14|0|5|y|5|0|99|341|201|905|11|11|5|1fg40.1fmog.1fsb4.1fm2p.1fm4o|||-57
-Schatten-Ben|edyp|30|1|5|29|4|0|116|314|171|905|21|23|5|9.1fyqg.1g4z4.1g57k.1fsa8|||-44
-Prinzessin Pohl|404f|11|0|0|n|3|1|150|554|61|905|14|19|9|1fsjk.4o.1g4y0.1fmuo.ag.1g4so.1fm9c.1fsig.1fg3c|||-236
-Yuto Sato|2c6u|25|1|1|2b|3|0|126|426|291|905|10|16|6|8w.1fstc.1fyu9.1fsr4.1g4rs.1fsf4|||-71
-Fliegenpilz|9vkv|9|0|1|o|0|0|37|107|90|904|5|8|3|1g4o8.21.4p|||139
-Ella Jung|kgn9|30|1|5|5d|2|1|137|339|171|904|14|20|5|1g53c.1fyt4.1s.1fsfk.1fg60|||-37
-Daichi Ritter|67y8|9|0|5|i|1|0|53|239|90|904|3|3|4|1fmf4.1fgns.1fm5s.4o|||74
-Sternschnuppe|3e9r|36|1|2|59|0|1|36|215|180|904|15|16|4|1fygg.1fm74.1fgiw.1g4sw|||39
-Pixel-Tim|ixvf|65|4|4|1q|5|0|68|316|180|904|4|5|5|1fssg.d5.88.1fsk8.1fmkg|||-23
-Frost-Theo|6s13|33|5|4|gk|5|0|87|347|591|904|6|7|10|1fm4o.1fyyw.8h.1k.1fst4.1fgs1.1fgrs.1fg62.d4.1fgs1.1fgrl.cx.d5.1fgih|||-531
-Horst Dietz|7wqn|33|5|1|x6|0|0|35|245|531|904|4|3|9|1fsd4.1fymg.1fypc.1fszs.1fmj4.1g4og.1fyq0.1fgns.1fyu8.1fgkh|||-57
-Jakob Suzuki|d25w|12|0|1|y|5|0|36|273|250|903|8|10|4|1g5a0.1fypd.1fz1s.1g4kx|||-40
-Matteo Jansen|3gaj|39|1|4|69|2|0|35|226|190|902|11|11|4|1g4xc.1fg7k.1g4kw.1fsd4|||8
-Sake-Elif|88f9|9|0|2|x|5|1|101|271|360|902|6|5|4|1g4vs.1fsns.1fgew.1g528|||11
-Kaori die Flinke|g0ny|9|0|1|n|3|1|148|426|51|901|10|12|6|1fgk0.1fm2o.4p.1fmvs.b4.1fgc0|||-94
-Jonas Busch|g5yk|20|1|4|89|0|0|38|39|310|901|6|9|2|bs.1fgr4|||140
-Moos-Finn|38g|11|0|1|f|3|0|46|226|40|901|6|6|4|1fmdk.1fsy0.1fg28.1g4oo|||-18
-Glut-Karim|9uc|12|0|4|8|3|0|107|278|170|900|5|4|4|1fsdl.w.1fm40.1fstc|||22
-Kenji Graf|azlz|10|0|3|i|3|0|36|285|310|900|4|4|5|7c.1fmgg.1fm5l.1fz61.68|||4
-Professor Franke|51hy|31|1|5|69|0|0|46|66|230|900|14|20|2|1g51s.1fszs.1ffy9|||134
-Bambus-Sakura|9r7j|36|2|3|2r|3|1|107|513|160|900|24|35|8|1fsw0.1fmb4.5c.1fsts.1fgew.4w.1fs8g.1fgew|||-167
-Tilda Suzuki|is7r|13|0|1|12|3|1|110|446|331|899|12|18|7|a0.1fyh5.1fmfk.4o.1fmnl.1fm5c.1fmvk|||-108
-Jonas der Fuchs|dnwq|37|2|3|3n|3|0|35|404|270|899|105|145|6|9c.1fsjs.1fg88.1ft2w.1g4pc.20.1ffy1|||-170
-Neon-Anton|5waf|39|1|0|nm|2|0|148|364|201|899|11|16|5|1g4uw.1ffw8.1fgew.7k.21|||-60
-Tante Winter|f8pp|20|1|0|5o|3|1|121|248|181|899|4|5|4|1fyxk.48.8g.1g534|||31
-Moos-Karim|dkgc|9|0|2|l|4|0|127|236|350|899|8|9|4|1fm9c.3s.1fmqg.1fsk8|||47
-Ida Demir|4t4q|65|4|4|6d|5|1|143|492|161|899|6|8|8|1g4pc.1fmi0.1fgls.1fsjk.1fgig.4o.1fyfd.1g528|||-176
-Nachtbus33|1k6x|8|0|1|h|5|0|36|236|190|898|4|5|4|1ffy8.1fyfs.1fsug.1fmnk|||37
-Regen-Chiyo|kyof|9|0|4|e|3|1|159|387|51|898|5|5|6|ag.1fyiw.1fmjs.1fyo0.1g4yw.1fmbt|||-87
-Kranich-Yuto|bko3|13|0|2|c|4|0|40|257|110|898|5|5|4|4o.1fsb4.1g4uo.1fz4g|||38
-Kranich-Kenji|1b7x|12|0|1|x|5|0|142|383|181|897|5|6|6|1fgdk.1g4k0.1fswo.1s.1fyfs.1fmcw|||-56
-Prinzessin Arnold|rp8|10|0|1|m|0|1|148|296|351|897|5|2|5|4o.1fgdk.48.1g4k0.1fz1s|||-61
-Luchs-Rosa|98va|30|3|2|o7|4|1|43|47|481|897|9|13|7|1fmg0.a8.1fz0o.9l.1g4ps.b5.cx.cq.1fgr4.1fgs0.cx.1fgs0.d5.d4|||-362
-Meisterin Franke|9rgv|65|4|4|58|5|1|41|97|100|896|12|17|2|1fsjs.1fyh4|||115
-Kometen-Greta|eeta|34|2|0|38|4|1|47|284|310|896|94|136|5|1fz0o.1fym0.1fg0o.1fyqg.8g|||-52
-Sota der Fuchs|hm1t|12|0|3|h|0|0|117|222|70|894|7|10|4|1fg68.1ffzs.1ffxk.1s|||9
-Ren Yamada|6nc5|13|0|3|n|3|0|143|437|280|894|8|9|7|4o.1fgfs.1g4t4.1g540.8.1fmk8.1g568.1fgjd|||-160
-Luchs-Ravi|9gw9|12|0|2|c|2|0|64|103|60|894|4|4|2|1fg8g.1fywg|||132
-Moos-Kurt|fxdp|24|1|0|3p|3|0|65|193|180|894|9|13|3|5d.1fsq0.68|||48
-Glut-Edda|20fx|21|1|1|2z|2|1|152|340|181|894|25|36|5|8w.1g4mo.4w.1g4s8.1fynk|||-27
-Theo der Träumer|ctzy|27|1|2|3g|5|0|64|246|400|894|10|12|4|1fywg.8g.1fstc.1g4sx|||1
-Nora Mori|2giw|23|2|2|14|3|1|107|640|150|894|54|96|10|1fydk.1fs8w.1g568.1g4o8.1fslc.1fm34.1fmog.1fz0g|||-221
-Gräfin Adler|5iub|63|4|0|j|5|1|42|220|100|894|12|16|4|1fslc.1ffwx.1fg3c.1fyp4|||26
-Klingen-Tim|e82|35|5|4|35p|2|0|117|407|432|893|7|16|11|20.8w.1fgi8.7k.1fsa2.1fml5.1g528.1fms8.1fgd5.1fz5c.1fyeg.1fgrt.1fgs0.1fgs0|anzug||-367
-Blitz-Mei|2kz6|45|3|0|83|2|1|118|464|582|893|5|6|12|1fz1k.1fs9c.1fg8h.1fsjk.1fyp4.1fz14.1fyvc.1fyqo.1s.1fshk.1fg94.1fg0p|||-233
-Meister Bauer|ktdm|30|1|1|5p|0|0|98|341|161|893|10|12|5|1fslc.a9.1fszs.1g4nt.1fync.1t|||-71
-Jakob der Turm|3fgu|32|2|1|3d|2|0|55|473|400|893|18|29|7|1fmw0.1ffxs.1fsq0.a0.1fg9l.1g4qp.1fslk|||-159
-Doktor Hein|5tvz|27|1|1|3x|4|0|66|110|210|892|12|16|3|1fse9.1fymo.1fgn4|||101
-Yui die Spielerin|lb69|40|1|2|6h|1|1|82|333|340|892|7|11|5|1fsgg.1g4og.1fgop.1fyft.1fsyw|||-18
-Aoi Yamada|77fc|50|1|4|5u|0|1|40|144|180|892|11|15|3|1fmjk.4p.1fmds|||68
-Aoi Horn|471k|11|0|2|z|1|1|123|376|300|891|7|7|6|1fsaw.1g4kw.1g548.1fgig.1fmvk.1fz3k|||-101
-Fliegenpilz92|fbji|47|5|5|iy|2|1|39|191|471|891|2|3|8|1fg08.1fsk8.1g4uw.1fyxl.1fyfs.1g4pc.1fynk.1g57c|||41
-Rolf der Sammlerkönig|b8v7|44|5|2|nb|2|0|148|419|383|890|5|4|11|1fyxk.7f.1fg4g.1fm40.1fm9c.1g51s.1fsvs.1fmg1.1fgow.7l|jog||-155
-Kaori Marx|cwp6|74|4|2|2k|4|1|38|57|200|890|9|15|2|b4.1fsm8|||141
-Carla Hein|swh|10|0|4|q|1|1|44|99|110|890|3|2|2|1fsd4.1s|||132
-Jule die Unbeugsame|vcv|33|3|5|q4|4|1|76|192|571|890|3|3|8|1fmk8.1fs94.1fsag.1fsr4.1g4xc.1k.1fma8.1g4pc|||-41
-Malik der Sammlerkönig|d8y8|8|0|0|r|5|0|50|70|150|890|5|4|2|1fmkg.1g4qg|||109
-Zucker-Henry|5mjd|38|1|4|45|4|0|52|167|360|890|10|20|3|1ffxs.1fysw.7k|||91
-Koboldking|1cmb|22|1|0|3g|0|0|153|458|461|889|13|20|7|1fsq8.1fg28.1fgew.1fsaw.1fsps.1fynk.1fshk|||-169
-Emi die Träumerin|8w4j|13|0|0|n|5|1|111|243|60|889|5|3|4|1fgg0.1fg28.1fsq0.1fyso.1fgmg|||-23
-Hiroshi der Sture|j7wo|38|1|3|1j|2|0|40|226|180|889|18|27|4|1g54o.1fmjc.1fsdl.1g569.1fgr4|||-69
-Clara Köhler|awra|12|0|1|t|0|1|47|146|60|889|3|2|3|1fsyg.9c.1ft1s|||85
-Kaan der Letzte|hvj4|11|0|3|o|3|0|35|262|60|889|6|8|4|1fgkw.1fmnk.1fmkh.1fywg|||3
-Kometen-Sören|5z5u|32|2|4|2f|5|0|35|353|120|889|44|75|5|1fg7l.1fg3c.1fyeo.1fs9k.1fm3k|||-81
-Luchs-Bodo|9c3h|45|3|4|bg|4|0|54|119|511|889|8|15|8|1fyfs.1fyfs.1fywg.1fmg8.a0.1g4pc.1ft1s.1fg9k.80|||30
-Theo Hoshino|f8i2|12|0|0|u|1|0|159|305|211|889|5|5|5|ag.1ffw8.1fyp5.1fsa0.1g534|||-51
-Luis Ziegler|dlyc|12|0|1|j|2|0|47|219|90|889|5|4|4|3k.1fma0.b4.1fm54|||-33
-Gisela Silva|j7sj|20|1|5|1q|1|1|118|294|171|888|13|20|5|1g52g.1fgfs.1fg0o.1fm14.1g4yw|||-86
-Baron Inoue|bkhi|67|4|0|2g|5|0|81|164|280|888|8|10|3|1fmo9.1fmlc.1fsjk.1fgkh|||37
-Glut-Nora|ctvv|14|0|5|b|3|1|105|199|40|887|13|19|3|1g4mo.1g4kw.1g4pc|||23
-Edda Shimizu|8sp8|42|1|4|2s|4|1|158|302|161|887|11|14|5|1fm9s.1fmu0.1fgdt.7k.1fym8|||-64
-Glocken-Yui|l5ja|13|0|3|q|2|1|128|334|251|886|4|6|5|8o.1k.1fm5c.1fsns.1g4kw|||-37
-Moritz der Wanderer|2ur1|9|0|0|o|5|0|36|263|80|886|6|8|4|1g4kw.1g4kw.1fykw.1g4q8|||-7
-Theo Demir|ei7d|8|0|5|b|5|0|127|282|81|886|2|2|4|1fm14.4o.7k.1g57c|||54
-Lotus-Shin|y3a|33|1|0|3u|0|0|47|78|210|885|18|16|2|1fg40.1fyq0|||74
-Horst Peters|heom|73|4|3|1l|5|0|37|278|240|885|9|12|4|1fgco.1g56g.1fmdl.1fyt4|||-41
-Blitz-Renate|j0t6|9|0|4|p|1|1|147|458|41|885|2|3|7|1g4m0.1fsa0.4w.1g588.1g4uo.9k.1fg00|||-99
-Glocken-Kenji|dox3|43|1|5|25|4|0|97|265|161|885|13|20|4|1fz14.1fyf5.1fsxc.1fg8g|||-3
-Ingrid die Dornige|8j1g|27|1|0|58|2|1|35|157|170|884|7|10|3|1fgjs.1g56g.1fsr4|||60
-Wolken-Bodo|c4fh|13|0|5|j|1|0|85|366|50|884|6|10|6|1fgkg.1fgoo.1fsa0.1fg4g.1fmg1.1fss0|||-109
-Levi der Glücksritter|d39d|36|2|1|1z|0|0|54|339|230|883|31|52|5|9k.1fgd4.1fmm8.1fyww.1g4tc|||-66
-Walter Otte|f9t3|19|1|0|5s|2|0|140|327|201|883|16|30|5|1fyq8.1s.8w.1g4qg.8h|||-26
-Sake-Thea|3o22|29|1|2|5b|2|1|45|80|160|883|15|26|2|1fm9s.1fyo8|||125
-Kaori die Furchtlose|kte3|8|0|5|d|4|1|104|347|40|883|3|5|5|1ffzs.1fgeg.1g4nk.1ft0w.1fm2o|||-21
-Baron Peters|5w2s|36|1|2|4f|4|0|130|306|411|883|14|22|5|ag.1g4yw.1fszt.1fmx4.1ffvc|||-87
-Sensei Marx|h08v|68|4|1|19|4|0|74|229|100|882|11|21|4|1fgdd.1g4sw.1g54o.1fsoh|||24
-Zucker-Thea|augh|9|0|1|o|1|1|35|107|40|882|3|2|3|1ffxs.1g4y0.1fg7k|||84
-Lotus-Mila|jf49|67|4|5|1h|0|1|67|345|290|882|8|11|5|1s.1g4lk.1fgoo.1ft1s.1fmk8.1fgmg|||-83
-Kurt Horn|hov2|27|1|2|2p|4|0|41|111|190|881|9|13|3|1fg9k.3s.1fg0w|||95
-Falken-Sören|66dh|18|2|4|2m|4|0|91|399|130|881|62|123|6|1fm4o.1g4qh.1g4s8.1fg08.1g514.68|||-104
-Samt-Lina|azp8|35|1|1|pn|1|1|48|187|500|881|16|21|3|1fz0g.1fgeg.7l.1fgaw|||20
-Karpfen-Diego|43b7|51|1|1|6c|3|0|116|321|461|880|16|29|5|1fyqo.1fyqg.1fshk.3k.1g574|||-87
-Rätsel-Hina|e1tn|47|5|1|ov|4|1|128|289|562|880|7|11|9|9c.1fsl4.1fsu8.40.1g4k0.1fmnk.1fyk0.1fmm8.48.1fgrs.1fgs0.1fgrl.1fgs1.d6|street||-423
-Pixel-Ella|ai9|28|1|5|b7|5|1|36|127|170|880|8|12|3|1fg94.1fyeg.48|||40
-Lotte die Rechnerin|avbk|35|2|1|27|1|1|79|438|130|880|54|97|7|1fsog.1g4kg.ag.1fm14.1fg95.1g4kg.1ffvk|||-115
-KnickInDerKarte|fl2d|9|0|1|i|3|1|36|87|50|879|3|6|2|1g554.1g4tc|||153
-Tilda Sato|h1yf|10|0|5|o|3|1|35|109|50|879|3|3|3|7c.1fyls.1fsvs|||102
-Karim Adler|5k9a|19|2|4|3z|5|0|98|612|460|879|75|108|10|5c.1fm2o.1ffy8.7c.1fgag.3s.1g568.1g500.8i.1fyfs|||-341
-Mei die Flinke|5wxl|70|4|2|o|3|1|86|287|110|878|3|7|4|1fm8o.w.1fgag.1ffy8|||3
-Tim Ernst|7uft|35|1|1|58|4|0|56|349|180|878|25|34|5|1fgls.1g514.1fmio.1fsns.1fync.80|||-99
-Donner-Fabio|g9gy|41|1|1|4u|0|0|93|410|241|878|11|18|6|1g4mq.1fsjc.1fyvs.1ft1c.1fmhc.1g57c|||-96
-Tante Kimura|bbll|65|4|0|1r|1|1|126|350|381|877|12|24|5|1fypc.1fg15.1fmwg.68.1fgdk|||-80
-Akira der Blender|c8xq|8|0|3|o|0|0|85|391|310|877|6|10|6|1fgd4.1fmxk.1fg9k.1fmlk.1ft28.1fmio|||-178
-Helga die Letzte|evv9|21|1|4|8l|3|1|87|249|491|876|29|48|4|1fg9k.8o.1fse8.1g4ns|||-6
-Gisela die Hüterin|1e5b|12|0|2|o|4|1|125|267|170|876|6|8|4|1fszs.1fmf4.1fsjs.1fg4w.1fg14|||-41
-Kenji der Schweiger|degf|11|0|0|f|4|0|35|96|220|876|7|9|2|1fyew.5c|||71
-Kaori Shimizu|1tir|9|0|2|q|4|1|73|237|50|876|5|11|4|1fgjd.1fgeg.1fmcw.1ffy8|||42
-Arda der Schweiger|itjw|13|0|1|k|5|0|78|268|110|876|5|5|4|1fysw.1fyew.1fz0g.1fyqg|||-20
-Herbstlaub|d8wm|12|0|2|q|3|0|159|511|191|875|6|8|8|1g51c.3k.1fyvk.1fsa8.48.1fsvk.1g4p4.b4|||-195
-Hanna die Hüterin|d30k|13|0|5|8|0|1|147|440|151|874|3|9|7|1g4ps.1fg88.1fyfs.9.1fgns.1fmi0.1fmfs|||-68
-Leyla Costa|6wc|12|0|2|x|0|1|104|198|200|874|4|8|3|1fg74.1fz14.1fsxc|||64
-Zucker-Shin|la9s|14|0|3|d|4|0|137|406|201|874|4|6|6|1fm3k.1fgjk.1g4ps.1fsiw.1fg74.8p|||-71
-Drachenzungen-Thea|6cl5|45|1|5|6m|2|1|141|287|481|874|24|38|4|1fml4.1l.1g4oo.20|||-72
-Anton der Eiserne|brid|35|1|4|6i|3|0|91|299|361|874|13|24|5|1fypk.1fgo0.ag.1g53d.1g59k|||-109
-Lotus-Ida|fz98|12|0|3|a|4|1|101|363|110|873|7|9|5|1fgft.7k.1fz1s.8g.1fs7c|||-92
-Chrom-Frieda|kv0|9|0|2|10|1|1|138|336|181|873|5|5|5|1ffuw.1fsig.ag.a0.1g4nk|||-67
-Arda der Bluffer|1l00|52|3|0|a8|4|0|67|277|601|873|9|17|9|1fyso.1g4ps.1fm74.1fsjt.1fsih.1fmvk.1fz0o.1fsdk|||-68
-Lady Wolff|sou|26|2|1|1g|2|1|51|537|130|873|32|61|9|1fshs.ag.1fs8w.1fym8.1fyvs.1g4vk.1fsaw.1g4vk.1fsrd|||-247
-Chrom-Ella|9eae|10|0|0|w|2|1|66|244|170|872|5|8|4|1fg4w.4o.1fmui.1g4k0|||-5
-Sakura die Rechnerin|kefw|30|1|5|25|1|1|52|300|200|872|9|17|5|1fgi0.b4.1g4sg.1ffy8.1g4ns|||-39
-Fabio der Bluffer|j347|10|0|0|l|3|0|101|319|101|872|5|5|5|1fmvk.1fsy0.1fg74.1fmdk.20|||-98
-Paul Ritter|gvp2|67|4|1|1n|0|0|52|121|180|872|5|6|3|1g4nk.4o.7k|||68
-Nele Ishida|9uwj|26|1|1|25|5|1|78|134|181|872|13|20|3|1ffzs.1g4uw.1fmdt|||18
-Diego der Sammlerkönig|1fug|40|1|0|3x|0|0|103|208|271|871|8|19|3|1g540.1fgfc.1fm9c|||50
-Kirsch-Edda|hzpn|9|0|2|k|3|1|119|345|281|871|7|11|5|1g4x4.1fmgg.1g4y0.1g4kw.1fslc|||-76
-Klingen-Lotte|g8jy|12|0|1|t|5|1|113|436|51|871|2|3|7|4o.1ft0g.2o.1g540.1g4o8.1fsaw.1g4og.1fgfs|||-100
-Baron Sander|4snr|69|4|4|1v|2|0|80|284|260|870|7|9|4|1fglc.1g4mw.1fsa9.1fym0|||-38
-Lina Falk|add8|11|0|4|s|3|1|38|76|100|870|3|3|2|1g4zc.1fyt4|||107
-Sternen-Milan|aib2|29|1|4|7r|3|0|38|238|410|870|18|23|4|1fg6o.1g4zl.1fm9s.1fm34|||-19
-Akira Seidel|hbm9|9|0|1|q|0|0|50|178|60|870|4|5|3|1g4vc.1fmjc.1g4so|||11
-Tiger-Walter|lcn9|45|1|4|7b|4|0|54|81|470|869|6|10|2|1fz14.1fmwh|||68
-Arda der Ruhelose|7hgg|10|0|1|o|3|0|86|182|330|869|5|7|3|1ffxs.1fsl4.1fsjs|||27
-Uschi Voss|gv4n|13|0|4|o|1|1|141|312|101|869|4|5|5|1fsdk.1fsgg.8g.1fmnk.1g568|||-55
-Regen-Luis|6tpy|28|3|5|ij|3|0|48|57|501|869|5|9|7|1fyts.1fmf4.5s.1ft0o.1fsgo.1fykw.1fmhc|||19
-Schwester Yilmaz|2zmm|25|1|2|3l|0|1|36|208|370|869|10|19|4|1fs8w.1fz3k.1g4y0.1fyfl|||-7
-Mondschein-Edda|fo6|46|5|3|vt|0|1|113|308|631|869|7|9|10|1fyp4.1g4ps.1fyu8.1fyo0.1fsl4.1fgnc.1fmi8.bc.1fgrl.1fgr5.1fgqa.d4.1fgrl.d4|leder||-503
-Schatten-Nanami|86c0|8|0|0|r|3|1|37|53|160|869|6|8|2|1fmjk.1fmg0|||98
-Samt-Sakura|k7ni|9|0|3|k|2|1|66|209|240|869|4|6|4|1fyi0.1ft0o.1fma0.1fgco|||-6
-Yusuf der Ruhelose|j42h|23|1|2|8c|1|0|72|130|310|868|13|20|3|1fgfc.1fsug.1fsq8|||26
-Anton der Fuchs|59kf|26|1|5|7m|4|0|127|345|461|868|26|54|5|1fgk0.1fslk.1fysp.1fz1k.1fyls|||-73
-Walter der Letzte|377o|44|1|1|44|2|0|43|315|380|867|7|12|5|1ffw8.1fg08.1fyew.1fyt4.1fgkw|||-56
-Makoto der Nachtfalke|ilij|31|2|5|34|0|0|65|382|150|866|46|87|6|1fm2g.1fyvs.1ft1s.1fsxc.1fsgg.1ft1c|||-99
-Sternen-Paul|bkzx|17|2|2|5n|5|0|88|449|370|866|58|107|7|80.1fsw0.1fsjt.1fgrc.1fsog.1fgig.1ft1s|||-222
-Romy Voss|k1q1|20|1|5|71|1|1|38|186|320|866|7|11|3|80.1fm4w.1fgdl|||36
-Graf Conrad|gwy9|37|2|5|2g|5|0|43|377|120|866|26|57|6|1fgkw.7c.8g.1fgds.1fm7k.1g4p4|||-92
-Kometen-Svea|45qn|12|0|1|u|3|1|67|174|270|866|5|10|3|7k.1fmew.1fg01|||60
-Samt-Walter|hk2b|48|1|4|8l|4|0|39|264|420|866|3|6|4|1fyvs.1fgjc.1fstc.b4|||11
-Malik Shimizu|br91|13|0|3|8|2|0|139|322|81|865|3|2|5|1fsq8.1g554.1fmu8.1g528.1g4qg|||-106
-Sora der Unbeugsame|3jyc|30|5|4|f4|3|0|132|460|382|865|3|6|12|1ft40.1fmg0.2p.1fmdc.1fz4g.1fse9.1g4sg.1fyjc.1fm9s.1fz1k.1fmi1.1fg08|||-237
-Drachenei|z7i|30|1|5|32|1|1|111|363|261|865|8|21|5|1fyqg.1fgjc.4w.1fyt5.1fz20.1fg34|||-61
-Lady Rau|dx91|70|4|2|o|3|1|68|177|130|865|13|21|3|1fg0o.1fmk0.1g4ps|||-2
-Nanami Costa|7yjn|12|0|5|r|3|1|100|259|100|865|5|13|4|1fsa0.1fgi0.1fmuo.1fs7k|||-10
-Emi die Wölfin|kfux|44|1|1|5w|1|1|110|238|161|864|14|22|4|ag.1fgmw.1fmhc.1fyt4|||-33
-Gräfin Ritter|5ql0|37|3|3|ld|0|1|37|126|441|863|4|10|8|1fmvk.1fyp4.1g4p4.7k.1fsnk.1fyeo.1fz5c.1fgd4|||24
-Donner-Oskar|ke6c|13|0|1|v|1|0|145|417|161|863|10|16|6|1fgiw.5s.1ffux.1fs9d.1fm5c.7d|||-112
-Ben Böhm|5hrv|11|0|4|t|4|0|78|236|70|863|6|12|4|1fz5c.1fz6o.1fs7c.68|||-32
-Schwester Kessler|cud|11|0|3|w|1|1|35|86|250|863|6|14|2|cg.9c|||61
-Zucker-Ella|15mo|8|0|2|h|5|1|60|333|180|863|2|4|5|1fs94.1fshn.48.1fz0o.1fg74|||-112
-Rolf Engel|fpt0|10|0|3|p|1|0|142|347|61|862|2|3|5|b4.4o.1fm4p.1fymg.1ffvc.1ffy0|||-69
-Svea die Wölfin|hrvz|11|0|3|d|5|1|51|199|100|862|4|4|3|1fg0w.1fg28.1g4ps|||-15
-Jule Berger|b5ks|9|0|4|f|5|1|125|326|41|862|5|10|5|1g4uo.1fmjc.1fsns.1fsog.1g4pc|||-100
-Takumi der Sture|aeq1|43|1|0|3s|2|0|80|159|161|861|10|12|3|1fgow.1fsdd.1fsgh|||15
-Milan der Schweiger|7dmp|11|0|0|d|5|0|41|265|50|861|3|2|4|1fmuo.1fz3l.1fsih.1g528|||-57
-Schatten-Kaan|7pm1|11|0|1|16|1|0|64|266|280|861|4|6|4|1fz2p.1g528.1fyq8.1fgjk|||-12
-Tilda die Eiskönigin|eehs|11|0|0|18|2|1|35|285|300|861|4|6|5|1fyyw.1fm5k.1fyls.1fg94.1fszs|||-79
-Mondkeks44|8tw7|8|0|0|r|2|0|89|244|50|861|6|13|4|1fm8o.1fsp4.1fsxc.1fmnk.1fggo|||-20
-Schatten-Frieda|7m8p|41|1|5|77|1|1|66|267|320|861|9|19|4|a0.2w.1fmio.1fshk|||-34
-Emil Wendt|cpgb|48|1|2|41|2|0|40|246|170|861|10|27|4|1fm9c.1fm7k.1g4ps.7k|||5
-Chrom-Helga|kltw|10|0|3|m|2|1|50|199|210|860|5|11|3|1fyxk.1fmcw.7c|||26
-Meisterin Inoue|5ttw|64|4|0|1f|5|1|116|282|110|860|6|9|4|1fg7k.1fmfs.1fyfk.68|||-58
-Diego Horn|cld5|25|1|1|6m|5|0|55|235|281|860|18|40|4|1fsmo.cg.1g4mo.1fm4o|||-44
-Renate die Dornige|kgp6|9|0|5|u|1|1|111|448|340|859|4|4|7|1s.1fydk.1fygg.1fslc.1g4k0.1fyvl.1g4sg|||-178
-Prinzessin Conrad|bnti|11|0|0|h|5|1|61|113|80|859|8|13|3|1g540.1fgds.1fs7c|||53
-Kirsch-Frieda|48je|11|0|4|g|0|1|149|275|151|858|2|3|4|a0.1fyei.bs.1g54p|||-36
-Nebel-Ole|6gig|44|5|5|su|0|0|86|211|551|858|3|7|8|1fgco.1fmog.1ffy9.1g4o1.1fyso.a0.1fylt.1fgag|||-39
-Goldzahn-Kenji|6ifk|12|0|4|u|0|0|123|270|61|858|3|5|4|1fsig.1fsgo.1fz1s.1fsa0|||-54
-Selin Matsuda|7ms0|10|0|5|v|3|1|54|246|250|857|5|5|4|1fg7k.1fg28.1fmbk.b4|||-70
-Takumi der Eiserne|5z6b|8|0|3|m|0|0|152|473|91|857|3|10|7|bc.1g4ps.1fz0w.1g4m0.80.1g548.1g4k0|||-86
-Kaori die Klinge|47zo|31|1|0|5z|4|1|136|257|171|857|17|24|4|1fg0o.1fywg.1fmdk.1fmbk|||-53
-Sake-Emi|cgwi|46|1|5|3y|5|1|87|281|341|856|12|25|4|1fz4w.1fmio.3k.1fgbk.1fggo|||-42
-Runen-Hana|j9vo|18|1|0|61|0|1|78|184|181|856|12|26|3|1g540.1fsts.1fz80|||-22
-Karim der Bluffer|jhkv|20|1|1|7q|4|0|99|370|361|856|15|31|6|1fmjk.1fmug.1fmeg.1fgcp.1fyfc.3k|||-124
-Doktorin Hoshino|2vbw|22|2|0|3b|4|1|160|679|371|854|16|34|11|9c.1fmm8.1fgns.1g4kw.1g535.1g4vk.3k.b4.1fsvt.1fsjk.7k|||-386
-Bruder Jung|17bb|61|4|1|1x|2|0|72|248|190|854|5|10|4|1g4zd.1g51c.1g57c.5c|||-28
-Tusche-Pia|27aa|12|0|5|w|2|1|106|260|290|853|5|11|4|1fsgg.1ffvc.1fge8.8w|||14
-Sota der Turm|6t1o|9|0|5|h|3|0|52|188|280|853|4|11|3|1fgo0.1fz74.1fmk8|||-18
-Tim Sakai|cxwq|29|1|0|5i|1|0|100|209|411|852|7|17|4|1fym8.1fyex.1fz4g.1fsso|||8
-Rosa die Unbeugsame|3xi3|13|0|4|8|1|1|109|314|40|852|5|11|5|1fz4w.1fg41.1fmk0.1fsdc.1fsu8|||-54
-Oskar Demir|geq|9|0|4|a|0|0|108|250|111|852|7|14|4|1g4ko.1fgag.1ffvc.1ffxs|||-38
+const VZK=[0.906,0.793,0.741,0.704,0.667,0.639,0.616,0.593,0.564,0.541,0.516,0.487,0.454,0.421,0.39,0.354,0.32,0.281,0.244,0.187,0.096];
+const VZD=`Hiroshi der Eiserne|k9lp|22|2|1|1t|5|0|67|535|120|1333|201|14|9|1fst4.1fmu8.1fsy0.1fymg.1g574.1fg40.1fmmo.1fync.1fyi0|||192
+Neon-Kurt|3ens|36|2|2|1k|2|0|126|559|231|1278|144|16|9|1fyh4.1fsi0.1fmfs.1fgmw.7c.1fml4.a8.1g57k.1fm5l|||160
+Helga die Kartenhexe|embi|36|2|0|1n|5|1|156|572|291|1278|112|11|9|1fz0g.1fyi8.1fz5c.1fgds.1fsl5.1fyts.48.1fm14.1fm9d|||95
+Lotte die Rechnerin|avbk|35|2|1|27|1|1|79|438|130|1271|132|19|7|1fsog.1g4kg.ag.1fm14.1fg95.1g4kg.1ffvk|||282
+Gisela die Klinge|dbrg|23|2|1|3e|2|1|140|477|331|1246|211|23|7|1fsaw.1g4sp.1fsf4.1fgig.8w.1fgdc.1fs8w|||150
+Onkel Albers|cv1u|34|1|0|5b|5|0|61|132|190|1239|29|2|3|1fsxc.7d.1g535|||472
+Kometen-Ren|3ayl|17|2|1|36|3|0|142|483|161|1226|115|14|7|1fyfc.1fg7c.1fg0g.1g4og.1fz0o.1g56w.1fmxk|||94
+Noah der Kartenhai|6jxv|23|2|5|1o|4|0|152|674|141|1219|81|9|11|b4.1fywh.1fsjs.1g4z4.1g528.1g528.1fsvs.1fs8y.4p.a0|||-8
+Tante Aoki|fdgh|38|2|4|3c|2|1|150|738|181|1219|112|15|13|1fslk.1fmcx.1g4ko.1fsug.1fs9k.1g4s8.1fgnc.1g588.1fsq8.1fg9k.1fsl5.1g56x.1g528|||-144
+Sören Peters|cgfg|29|5|0|1lh|0|0|43|58|571|1218|17|0|7|1g4wx.1fsdk.1fysw.1fmk0.1fyu8.d4.1fg14.1fgs0.1fgrl.ci.1fgrs.1fgqa|||94
+Rost-Haruto|4euj|18|2|1|2y|5|0|113|692|411|1197|159|30|11|1fz4g.1fgjk.1fyfd.1fm4w.1fyt4.1ft1d.1fgkx.1fz5s|||53
+Haruto Stark|12qn|35|2|4|2j|3|0|113|454|191|1192|116|20|7|1fg94.1g50w.1fz0h.b4.1fyfc.1fg7k.1fss0|||132
+Rätsel-Emi|db5t|16|2|1|2d|2|1|83|437|191|1187|55|9|7|7k.1fmvl.68.1fgps.1fydk.1g4sg.1fgjk|||157
+Pfeffer-Helga|5oez|19|2|5|2n|1|1|36|463|280|1179|144|28|7|1fssw.1fgjs.8g.1fyvs.1g534.1fsb4.1g56g|||145
+Feuer-Jonas|5hy7|24|2|3|1c|0|0|77|544|210|1178|72|12|9|1fg4w.w.1g53k.1fge9.5c.1fgow.4o.1fg2g.1g4zl|||88
+Rätsel-Oskar|g4db|32|2|3|2c|5|0|116|695|191|1176|173|24|12|1fz14.1fmk0.1fyk9.1fsb4.1g59s.1fsf4.1fmog.68.1g4og.2p.1fg60.1s|||-117
+Rin Rossi|4mmq|42|1|2|tf|2|1|64|194|401|1175|39|8|3|9k.1fg8h.4o.1fgrc.cx.1fgq9.1fgs0.1fgr4.ch.d4.cx.d4.1fgrm|kimono||-142
+Marlene die Leise|l3gu|32|2|0|2p|0|1|160|559|161|1174|115|22|9|1fyi0.1fm54.9c.1fg40.8g.1fmbk.1fgah.1fmll.9c|||-21
+Prinzessin Marx|e8c4|24|2|1|1p|3|1|113|592|171|1169|59|10|9|1fs8w.1fgoo.1g4k0.1fz34.1fspt.48.1fg88.1fs7s.7k|||41
+Ida die Leise|5gpp|52|1|0|4b|5|1|56|150|310|1168|21|2|3|1fmdc.1fmdc.1fsgo|||352
+Diego der Fuchs|ceal|31|2|5|1i|3|0|41|325|230|1165|77|17|5|2o.1fsaw.9c.1g4k0.1fgnc|||203
+Bodo der Sture|ius3|17|2|4|1n|3|0|42|466|280|1164|79|15|7|1fmu0.1fsvs.1fsa0.1fshs.cw.1fml4.1g4rs|||27
+Karpfen-Uschi|1k8k|24|1|4|3o|0|1|134|499|281|1163|35|6|8|1fmdc.1fyfc.1fgrk.1fmb4.1fm7k.1k.1fsqo.9c|||-11
+Yusuf der Schweiger|dtzu|37|2|4|1k|4|0|38|424|120|1161|45|10|7|1fme0.48.7c.1g4z4.1fz20.49.1fsqo|||88
+Sora Aoki|4k6r|26|2|0|2x|3|0|83|624|170|1161|166|43|10|9c.1fmdc.1fsps.1fmvs.1fglc.1g59c.1fsps.1fz14.1fmwo.20|||-131
+Nebel-Merle|7b5p|35|1|5|2d|0|1|48|307|161|1159|46|10|5|1fgls.1fyfk.7k.1g500.1g4ns|||207
+Madame Yilmaz|9ba7|31|2|3|6a|0|1|45|476|410|1155|47|10|7|1fyh4.1fg08.1fgm8.8o.1fykw.1ft1s.1fyuw|||112
+Haruto Falk|3g9j|37|2|0|2t|0|0|117|612|171|1153|95|25|10|1fg3c.1k.ag.1g4lk.1fshk.1k.48.20.1fgkw.1fgo0|||-96
+Gisela Silva|j7sj|20|1|5|1q|1|1|118|294|171|1150|28|5|5|1g52g.1fgfs.1fg0o.1fm14.1g4yw|||195
+Carla die Flinke|9wt6|17|2|2|2d|1|1|85|596|140|1149|48|12|10|1fmqg.1fm9s.ag.1fyfs.1ffvk.20.1fsiw.1fmdl.1g4xc|||48
+Jule die Flinke|fcf0|28|2|3|1e|5|1|138|631|161|1147|176|53|10|1fyfs.1fgo0.7c.1fymo.1fgd4.1fstc.a8.1g540.1fstc|||-35
+Tante Sato|hc9r|26|1|4|t6|2|1|156|513|182|1144|42|9|8|1fyyw.1fgeg.4x.1fgjt.1fgow.1g4sg.ag.1g4k0|||71
+Paul Shimizu|gkeh|8|0|4|d|5|0|114|427|120|1140|18|2|7|7l.1fse8.1fz4g.1fyfs.7c.1g580.1fsow|||154
+Baronin Demir|ogs|29|5|5|un|3|1|82|243|631|1140|16|2|9|1fmf4.1fs94.1fshs.1fyi0.1fsug.1fmjc.1fz15.1fgrl.d6.1fgs0.1fgq1.1fgr5.1fgrk.1fgrs|jog||-168
+Tempel-Riku|ij1f|14|0|4|n|0|0|38|217|380|1140|24|5|4|3k.1fsko.7d.1fsgh|||286
+Ben Ihde|enn7|18|2|5|1l|5|0|61|338|190|1139|115|33|5|88.1s.1fmrs.1fml4.1fsr5|||197
+Graf Suzuki|2d23|28|1|1|1x|3|0|80|269|350|1137|49|14|4|1fm8g.1g528.1fyt4.1g4lt|||242
+Kranich-Emi|90o0|20|2|5|2v|3|1|112|570|180|1137|103|29|9|1fypk.1fmg0.1fmjc.1fgns.4o.1fmio.cw.1fmeg.1fssg|||-52
+Baronin Peters|ebw7|28|1|1|66|3|1|97|391|301|1136|23|4|6|1g4tc.1fyq1.1fsig.1fshk.1fsmd.1ft3s|||103
+Greta Otte|8776|23|2|0|28|1|1|84|576|181|1136|57|13|9|1fz14.1fmi0.1fst4.40.8g.68.1fm14.1g4yw.1fgfs|||-39
+Riku der Ruhelose|80bj|27|2|4|1y|2|0|114|527|310|1135|150|46|8|1g4so.8.4o.1fgew.1ft34.1fsvs.20.1fmds|||-10
+Noah Tanaka|fu8e|34|2|3|2b|5|0|146|582|451|1135|89|26|9|1fym0.1fz60.4o.1fz7s.1fmdk.1ffxs.1fsfk.1fg3c.1ffy8|||-65
+Tiger-Ravi|3rvr|21|2|4|1s|3|0|137|627|271|1135|79|23|10|20.1fm2g.a0.1fmlc.1fse8.1g4kq.1fs7k.3k.1fyfk.1fsd4|||-50
+Nachtbus3|9j36|30|2|0|1z|5|0|139|586|131|1132|68|21|9|1fm9c.1s.1fgj4.1fg14.1fyfs.1fyqo.1g4qh.1fsps.1ffyg|||-16
+Meisterin Kato|3tuu|27|2|4|3b|4|1|120|552|201|1130|179|59|9|5c.1fmnk.1fyp4.1fyew.1fsw0.68.1fmhc.1fygg.1fsxc|||-6
+Rost-Ole|fix|21|1|2|2a|3|0|142|522|231|1128|32|9|8|1fsaw.1fglt.1g4tc.bs.1fmdk.4o.1fsl4.1fysw|||95
+Ravi Tanaka|5evu|35|2|0|5c|4|0|48|287|390|1124|84|26|5|1fmf4.1fmjc.ag.1g4z4.1fyh4|||168
+Wal-Diego|dw0v|37|2|5|57|5|0|74|468|370|1123|133|40|7|1fmds.1fs9k.7c.1g4t4.1fmhc.1g4v5.1fmvs.1ffyh|||28
+Zoe Rau|7lt9|18|2|0|2x|4|1|37|255|120|1122|127|40|4|1fm8o.1fg40.1fsig.1ft0g|||212
+Moos-Nanami|2nar|50|1|1|4i|2|1|114|383|181|1122|16|1|6|1fypk.1g534.1fm9s.1fz14.1fyvd.1fsi0|||140
+Rin die Leise|75mh|44|1|1|82|5|1|140|329|301|1122|29|6|5|1fg2g.1fmxk.1fsao.1fyj5.1s|||166
+Rätsel-Frieda|kmh3|20|2|0|u|3|1|55|556|120|1121|65|19|9|1g4rt.1fsaw.1fma0.1fyxs.8.1fyk0.1ft34.1fsq8.1fywg|||12
+Gisela die Schlaflose|go6q|32|2|1|3t|5|1|144|668|221|1118|114|32|11|1fywy.1fgig.1fsps.1g59k.1g4o0.1g4op.1fsgg.1g4sw.1fmw8.4q.1ffzs|||-229
+Rolf der Fuchs|btwh|17|2|2|6n|5|0|145|658|441|1118|108|32|11|1fz5c.1fmug.1fmfs.1fmdk.1fshs.1fm9t.1fgls.1fyeo.1g4qg.1fsa0.1g4kw|||-118
+Bruder Ishida|87zm|24|2|5|49|4|0|149|572|271|1118|81|23|9|1g57k.1fma8.1fyxs.1fgco.1fmjc.1fsug.a0.1fg3c|||-24
+Tusche-Tilda|hzfe|36|2|2|2s|5|1|41|468|170|1117|132|47|7|1fs8w.1fyvc.1fmds.1fgfk.1fypc.1fs7l.1fgkw|||61
+Akira der Bluffer|bmkw|24|2|1|1b|1|0|118|477|191|1116|112|42|7|1fz0o.1fz21.1fgag.1s.1fsa0.1fsjk.1g514|||0
+Doktorin Hoshino|2vbw|22|2|0|3b|4|1|160|679|371|1116|38|12|11|9c.1fmm8.1fgns.1g4kw.1g535.1g4vk.3k.b4.1fsvt.1fsjk.7k|||-120
+Hina die Flinke|dm71|16|2|3|42|5|1|103|590|201|1116|139|41|9|1fgns.1g57k.1fg94.b4.1ffvl.1g4uw.1fyvs.1fg28.1fgdk|||-69
+Akira Sato|hcen|38|5|0|i3|3|0|133|405|412|1115|32|10|11|1fm7k.1g4sw.4o.48.1fm5c.1g4pt.1g4y0.1fgs1.1fgpu.1fgrl.1fgr5.cq.d5.1fgs0|jog||-303
+Koi-Akira|bi9m|21|2|1|3d|4|0|37|505|160|1114|101|34|8|1fmxk.1fm4o.1ffvk.1g4uo.7k.1g4m0.3t.1k|||-24
+Gisela die Träumerin|65e3|68|4|2|18|1|1|102|207|220|1112|32|8|3|a8.1fz8g.1fmm8|||219
+Mondkeks75|7er5|20|2|1|32|2|1|83|561|180|1109|109|41|9|1g4xc.1fydk.9l.1ffzt.68.1fssw.1fmdk.1fynk.1fgds|||-4
+Sake-Kurt|gh39|74|4|4|1h|2|0|135|467|161|1106|16|2|7|1fg9k.5c.1fyeo.1fmhc.1fsb4.68.1ft2w|||68
+Meister Vogel|bjvt|34|1|1|7y|1|0|78|287|371|1106|51|14|5|1fsig.1ffvs.1g4y8.7c.1g56w|||169
+Ritter Lang|dzf2|18|2|1|2h|3|0|143|499|181|1105|100|37|8|1fmu0.1fgh4.1g528.1fsg0.1fyk0.1fgfs.1fgoo.7c.1fgag|||-3
+Renate Vogel|hm7a|50|1|1|1r|3|1|145|385|241|1105|20|4|6|1g52h.3l.1fyxk.1g4zk.1fyko.1fsqo|||119
+Moritz der Letzte|e529|35|1|3|59|0|0|128|271|181|1103|30|8|4|1g57l.1g4js.1fgbl.1fm2h|||243
+Mei die Klinge|1vo7|36|2|1|35|3|1|116|558|141|1102|119|38|9|1fmcw.1fz3c.1fyeo.a0.1ffxk.1fspk.1fs7s.3k.1g4z4|||-40
+Mondschein-Ben|crn|23|2|0|1r|1|0|155|772|301|1102|164|69|13|1fm8g.1ffxs.1fsnt.1fgdk.a8.1fyeo.1fmg0.9k.1fyj5.1fyi8.1fyp4.1fgpc|||-133
+Lady Costa|4ghz|25|2|4|22|4|1|117|453|210|1100|88|29|7|1fmjk.1fg0h.1g4oo.1ft1s.1fg4g.1ffxk.1fydk|||40
+Selin die Eiskönigin|gh08|36|2|2|3u|4|1|86|586|191|1100|142|50|9|1fgjc.dc.1fmm8.1fm9s.1fm89.1fywg.1fm9s.bs.1fmo0|||-93
+Goldzahn-Emil|ci19|36|1|2|60|2|0|44|304|440|1100|33|7|5|1g4rs.1fsjc.1fsi8.1g56w.1fg28|||169
+Zoe Matsuda|idml|67|4|2|1r|1|1|91|400|400|1100|27|10|6|1fsqh.68.1fshk.8g.1ft1s.1fgbc|||153
+Misaki die Klinge|ksgv|22|2|4|3o|5|1|68|411|230|1099|103|39|6|ag.1fmo0.1g4o0.1fsq8.1g4y1.1fyfl|||55
+StummerZeuge|9n6f|32|3|2|ia|0|0|153|511|622|1099|20|5|13|1fssw.1fm7k.1ffzs.1fsa8.1fg4g.1fmjs.1g4tc.1fsjs.1s.1fz0o.1fz34.1g528|||3
+Glocken-Ravi|8ilu|31|2|4|1s|0|0|128|695|231|1098|64|24|12|1fgfc.1fywx.b4.1fgkg.1g514.1fykp.1fgfk.8g.1fs8w.1fsjs.1g4uo.1g4xd|||-114
+Ritter Falk|ecuz|19|2|4|3e|0|0|71|547|130|1097|60|22|9|1fgmw.1fg9k.1fyeo.1fz5s.3k.1fg9t.1g4so.1ffx4.1fml4|||-16
+Karpfen-Kaori|ciqh|21|1|2|3s|5|1|135|312|281|1097|19|4|5|1s.1fmjl.1fsag.1fmvs.1fsvs|||196
+Karim Adler|5k9a|19|2|4|3z|5|0|98|612|460|1097|138|45|10|5c.1fm2o.1ffy8.7c.1fgag.3s.1g568.1g500.8i.1fyfs|||-142
+Uschi Matsuda|45h9|51|1|1|4l|5|1|146|526|251|1096|31|6|8|20.1fsog.1fm3k.1fsjk.1fmhc.1g4k0.1fymo.1fgh4|||2
+Malik Reuter|f8ra|8|0|1|e|3|0|136|490|141|1096|21|6|8|1fmgg.1fz1k.1fyvs.1g4kw.1fm54.1g514.1fssg.1fmk8|||42
+Jakob der Schweiger|iz06|49|1|0|3p|0|0|142|307|171|1094|31|8|5|1fsvk.2o.1fm8o.1fsy0.1fymg|||146
+Bodo der Sammlerkönig|iic2|69|4|3|1d|2|0|144|415|181|1093|42|16|6|1g540.1fmdc.1fsk0.1fmg8.1fyeo.4o|||108
+Onkel Adler|8oii|23|2|0|28|1|0|108|482|140|1092|101|38|7|1fm40.1fz8g.1fmf4.1fmog.1fmeg.1fyew.1fg0o|||-32
+Rätsel-Sota|5btn|48|1|1|46|1|0|104|283|361|1092|44|12|4|1g4uo.1g4ko.2w.1g4o0|||168
+Frieda Demir|45k9|33|2|3|17|4|1|159|516|151|1092|129|49|8|1fz0g.1fmmw.1fm4w.1fyp4.7k.1g534.5c.1fg8g.1fgfs|||-40
+Lotte Fuchs|agg2|29|2|3|2l|3|1|153|602|311|1092|63|25|10|1fm9s.1fm9s.21.1fm2o.1fmxk.1ft0o.1fsog.1g4t5.1fma1|||-94
+Emil der Rechner|85vv|36|2|4|2b|1|0|151|554|131|1090|73|29|9|1fync.1fmjs.1fyh5.1g4o1.1fg00.68.5d.1fyuw.1g560|||-53
+Lady Wolff|sou|26|2|1|1g|2|1|51|537|130|1089|67|26|9|1fshs.ag.1fs8w.1fym8.1fyvs.1g4vk.1fsaw.1g4vk.1fsrd|||-48
+Kaito Yamada|91fw|43|1|0|4i|2|0|35|267|250|1089|27|9|4|1g4wo.1fgdl.1fyyw.1fypc|||208
+Jonas Busch|g5yk|20|1|4|89|0|0|38|39|310|1088|12|3|2|bs.1fgr4|||387
+Rosa Mori|ausx|47|1|5|2e|4|1|42|266|180|1088|25|7|4|1g4ko.a1.ag.5c|||187
+Yuto Sato|2c6u|25|1|1|2b|3|0|126|426|291|1088|19|7|6|8w.1fstc.1fyu9.1fsr4.1g4rs.1fsf4|||149
+Prinzessin Ishida|hgld|36|2|5|2h|0|1|102|504|190|1087|92|35|8|1fyo0.1fyp4.1fg5k.1fms0.4o.1fmk9.1g4wo.1fmeh|||-6
+Zucker-Jule|2ojo|25|2|4|v|2|1|39|517|220|1087|110|47|8|1fsqo.1g4p4.1fyxk.9.1g4ps.20.1fyts.1g4q8|||2
+Oskar der Träumer|1l5h|23|2|1|4j|3|0|76|590|410|1085|50|22|9|1fmhk.1ffyg.1s.1fg08.1fmw9.1fz1k.1fmjc.1fgi0.1k|||-107
+Blitz-Helga|hwxt|22|2|5|1d|4|1|140|569|201|1085|167|64|9|1fsdk.1fysw.1g4zl.1g568.a0.1fg9k.1fylk.1fgns.1fg7l|||-43
+Yuto Busch|8byj|51|1|0|39|0|0|135|471|161|1084|27|9|7|1g4yw.1k.a0.1g4qg.3l.1fz3k.20.1fgl4|||13
+Prinzessin Kaya|c2x1|21|2|2|2l|4|1|107|477|131|1084|27|9|7|1g4z4.1fg61.1fsm8.1k.1fgoo.1fsgo.1fynd|||5
+Sören Kessler|c0s4|34|2|0|1e|2|0|42|484|360|1083|82|37|8|1g4nk.b5.1ffvs.4o.1fypc.7c.1g4s9.1fmmg|||24
+Svea die Leise|aq9e|25|1|3|1z|5|1|103|385|171|1081|25|7|6|1g529.1g4so.1g4xc.1fmi0.1fmeg.1fssg|||101
+Nanami Yamada|bgty|37|2|4|2c|0|1|43|505|120|1080|97|35|8|69.1fyi8.1fgih.1fsag.68.89.1fyfc.1fmex|||-35
+Kapitänin Kimura|9yt6|22|2|5|32|3|1|40|464|190|1079|89|38|7|1g554.1fm88.1fsts.1fgow.1ffzs.1g4qg.1fz1s|||30
+Mondschein-Kaito|7wlx|25|2|1|3g|3|0|86|413|230|1079|71|29|6|1fgix.1fmk9.1ffyg.1fmjc.1fyo0.8w|||20
+Zucker-Mila|h2wu|30|2|1|u|4|1|144|504|151|1079|127|54|8|1fym0.1fga9.1fyww.1g500.1g4l4.1g540.1g548.1fyls|||6
+Levi der Träumer|k3an|33|1|0|5i|3|0|52|69|380|1078|30|9|2|1fypd.4o.1fgs0|||231
+Moritz der Flüsterer|hkuu|41|5|5|ka|3|0|85|259|421|1077|18|4|9|1g568.48.1fst4.1fsqo.1fg9l.1fg7k.1fgrk.1fgqp.9e.1fgrt.d4.cy.d6.1fgrc|jog||-293
+Riku Ziegler|aipi|8|0|0|s|2|0|46|278|350|1077|8|1|4|1fyts.1fgdt.1g4o0.1fm54|||314
+Ben Matsuda|i7tp|40|5|0|3aj|2|0|44|295|601|1076|14|2|10|1fsio.7k.4p.1fsdc.1fmew.1g4ps.1g4y8.1fmp4.1s.1fg8g.d4.1fgs0|smok||-1
+Holofieber65|exwz|35|2|5|1e|2|1|64|330|260|1076|61|27|5|1fm4o.1fgew.1fsps.1g4pc.9k|||101
+Bambus-Helga|bfqm|29|2|1|27|2|1|113|570|230|1076|156|68|9|1g4y0.ag.1g568.bs.1g4mw.1fsg0.1g4o0.1fmj5|||-52
+Kapitän Kobayashi|6l2f|40|1|2|30|0|0|50|89|250|1075|21|5|2|1fg40.1fmgg|||306
+Kapitän Costa|8r3t|32|1|1|6y|3|0|114|297|441|1075|17|5|5|1fstc.1fyww.1fm2g.1fgi0.1fst4|||181
+Rätsel-Konrad|akwm|19|2|0|1j|1|0|136|677|171|1075|66|24|11|1fstt.1fg4g.1fsio.b4.1fse8.1fss0.1fss0.bc.1g4zk.1g4sg.7c.1fgjd|||-171
+Fabio Böhm|gxfj|32|1|1|3e|0|0|92|384|241|1074|33|16|6|1fg0o.7c.a0.1g568.1g53c.1g4v5|||135
+Tempel-Zoe|a5gv|51|1|0|8b|5|1|136|464|491|1073|18|6|7|1fsvc.1fg0g.9d.1k.1g4q8.1fync.1g4ow.1s|||70
+Tante Hein|ghjc|43|1|5|2b|0|1|89|271|191|1071|17|6|4|1ft0g.1fgn4.d4.1g4qg|||199
+Lotte die Eiskönigin|h0oj|37|2|5|4m|3|1|146|748|431|1071|149|66|13|1g4xc.1fgps.1fmlc.1fyi1.1fsug.1fmwg.1g4sg.1fsxc.1fynd.1fm7k.1g500.1fmup.68|||-317
+Luis der Rechner|hxa0|26|2|5|34|5|0|90|462|261|1070|115|50|7|1fgex.ag.1fsnl.1fyxk.1fs8w.1g56g.1fyso|||1
+Nele Otte|dzg|25|1|5|3j|2|1|156|458|231|1070|25|10|7|1g4k0.1fyi8.1fmfs.1fyep.2w.1fm34.1fsxc.1fgcw|||63
+Regen-Kenji|jfd9|70|4|0|1d|1|0|147|453|141|1069|20|6|7|1fsg1.1fgls.1fg40.1fsvc.1fmo8.1fsr4.1fmxk|||36
+Sake-Helga|4xte|47|3|3|uo|0|1|49|305|471|1068|16|3|10|1ft1s.1fmhc.1g4js.1g4td.1fs7s.4o.1s.1fsi8.5f.1fsw0|||94
+Koi-Diego|1o6|25|2|0|2b|5|0|95|576|150|1066|97|50|9|1fsjk.1fshk.1fs7l.1g514.1fyqg.1g4ps.48.1g549|||-74
+Luis der Unbeugsame|a32k|47|5|5|l8|0|0|57|199|381|1065|17|5|8|1fsug.1fyts.4o.1g514.1fg74.1g4m1.1g4ns.1fgq9.d4.d6.d6.d5.1fgs1.cq|jog||-214
+Doktor Engel|8nwl|26|2|5|14|4|0|86|615|300|1065|116|48|10|1fg28.1g4zc.1fmdc.1fsu8.1fsiw.1fsps.1fsn4.1fstc.1fg7k.1fgag|||-145
+Nele die Träumerin|4zw8|66|4|5|1o|4|1|106|372|310|1063|24|10|6|1fgft.1fz0p.ag.1fg00.1fyex.1fmo8.1fgq0|||45
+Kirsch-Karim|6ngl|17|1|0|5j|2|0|97|421|381|1062|31|12|6|1fm14.1fmf4.1g568.1fgd4.1fyow.8h|||36
+Ole Marx|bfmo|30|2|4|3y|4|0|97|628|380|1062|121|54|10|1fmjk.1g4zc.7c.1k.1ffw9.1fgco.2o.1g4so.1fmkg.1g4uo|||-138
+Regenmantel71|glql|48|1|0|3e|5|1|134|340|161|1061|33|16|5|1l.1fsy0.1fse8.1g53c.1fyp4|||101
+Baron Graf|ggft|51|1|2|6j|1|0|137|303|301|1061|23|9|5|1fss0.1fyfk.7k.4q.1fgls.d4|||71
+Milan Fuchs|l2vb|25|2|3|1o|5|0|141|563|331|1060|116|57|9|7c.1fmj5.1fg40.1ft1s.1g4qg.1fgmw.1fsl4.1fslk.1fmug|||-70
+Thea die Klinge|yw0|40|3|1|jf|2|1|53|196|511|1060|14|3|8|68.cg.1fsgo.1g57c.7c.1fz41.1fyvs.9k|||152
+Oskar der Bluffer|dkxv|30|2|1|3z|1|0|36|384|430|1059|66|28|6|1fst4.1fgiw.1fss0.1g4ux.1g4qo.1fz54|||29
+Jonas Ishida|5p2z|74|4|2|2k|1|0|130|360|211|1059|26|8|5|1fmjc.1fmnk.1g4mw.1fg0o.1ffzs|||58
+Daichi Otte|8d3f|33|1|1|6z|0|0|66|288|260|1058|27|10|5|1fg94.1ffyg.1fgeg.2w.1ffy9|||128
+Akari Brandt|adgc|48|1|5|4e|5|1|43|235|160|1058|19|7|4|1g4tc.1fsko.1fsao.1fyo0|||184
+Selin die Rechnerin|65ik|25|2|5|1m|3|1|117|446|161|1058|74|35|7|1fsjk.1g4mo.3k.1g4xc.1fmjc.1ffww.8o|||11
+Jule die Träumerin|f2m8|28|2|2|35|1|1|52|524|320|1057|130|65|8|1g574.4o.1k.1fg0g.bs.1fstd.1g4oq.1g4o0.49|||-93
+Silber-Matteo|dx4o|29|2|4|2n|3|0|36|363|390|1057|119|56|6|1g4uw.1fmnk.1g56w.1ffww.1fgdk.1fyh4|||46
+Yui die Letzte|5iit|41|1|5|5h|5|1|62|209|160|1057|18|5|4|1fm2g.2w.1fgnd.5s|||197
+Nora die Hüterin|fs88|29|2|0|1v|2|1|89|368|120|1056|74|33|6|1fs8x.1fsig.1g54o.1g4js.b4.1g56w|||61
+Misaki die Leise|hit6|36|1|4|5y|1|1|52|139|201|1055|29|13|3|1fmg0.1fgft.1fsfk|||234
+Anton der Eiserne|brid|35|1|4|6i|3|0|91|299|361|1055|25|12|5|1fypk.1fgo0.ag.1g53d.1g59k|||82
+Wolken-Kurt|84zv|72|4|2|11|1|0|37|69|230|1055|17|7|2|1fgig.1fsd4|||312
+Graf Voss|b190|35|2|4|26|4|0|94|386|460|1054|53|20|6|1fz0g.1fyew.1fyq8.1g568.1fmcw.1fyxt|||40
+Meister Yilmaz|5g17|43|5|4|5ax|5|0|36|58|391|1052|18|7|7|1fsaw.1fm2g.8g.1fsko.1fyq8.4o.4o.1fgrs.dc|smok||119
+Ren Otte|ilxc|18|2|0|2s|2|0|98|488|350|1052|180|90|8|1fsps.1fml4.1fywh.20.1fm5k.1g4pc.1ft40.4o.a0|||-119
+Runen-Haruto|bsri|30|1|1|3b|1|0|140|375|171|1051|23|8|6|1fgkg.1fyf4.1fsyg.1fsi8.1s.1fyls|||88
+Glückspilz|jug6|41|3|2|93|1|1|139|400|711|1051|20|3|11|1ft1s.1fml4.1fgls.1fgkg.1ffy8.1fm7k.1fmug.1g4yo.1fz6g.1fgeo.1fgnc.1t|||-132
+Mondschein-Nora|5q8c|33|2|3|20|0|1|109|558|121|1049|134|67|9|1g57k.1fm2g.1fz14.1fshs.1fssg.1g4o8.1fz7c.1fssg.ag|||-144
+Papier-Walter|8nut|28|2|4|1p|5|0|106|463|160|1049|81|38|7|1g528.1fsig.1fse8.1g56g.co.1g57c.1fspt.1ffzc|||-68
+Onkel Brandt|8b52|31|1|5|dx|5|0|102|374|321|1049|19|7|6|1fg00.1fyt5.1g54o.ag.1fsps.1fmf4.1fgs1.1fgrl.1fgrc.dc.1fgqa.1fgre.d5|||-358
+Lina Kimura|hmn0|27|1|3|3l|3|1|120|461|231|1048|32|11|7|1fsy0.1ft0o.1fsgo.1g4kx.3k.1g4z4.1fyk8.1ffxc|||-60
+Hiroshi der Unbeugsame|cj0t|19|1|2|47|2|0|80|377|201|1048|39|19|6|1fgk0.1fgr4.1fmcw.1fyi1.1fsjk.4p|||7
+Arda Yilmaz|czel|24|2|1|2t|0|0|35|513|310|1048|77|39|8|b4.1fszt.1g4y1.1fm4o.b5.68.1g4o8.1fmo0|||-102
+Schatten-Elif|esj1|32|2|3|v|3|1|46|444|120|1048|99|45|7|1fz3c.1fsua.88.1s.1fm74.1fyew.1fgco|||11
+Zucker-Anton|7u5b|29|1|0|42|5|0|153|401|161|1048|11|1|6|1fmls.1fgk0.1fyeh.1g51c.1fgjs.1g514|||88
+Krähen-Merle|h2nn|23|2|5|3q|0|1|100|600|350|1047|77|50|10|1fsk0.1fyfs.1fyjs.1fs7s.1ffxs.1g5a9.4o.1fg4w.7c.1g57l|||-127
+Leyla die Mondkatze|8nrf|74|4|5|2b|2|1|42|267|330|1045|12|1|4|1fmf1.1fgj4.1fz1s.3s|||160
+Nebel-Ben|5u1e|32|1|0|4n|4|0|67|241|411|1045|14|4|4|1g4wo.1fmg0.a0.1g4zc|||207
+Samt-Akira|2lpd|31|2|0|2p|3|0|86|551|250|1045|87|46|9|1fm5c.1fse8.49.1g4y0.1fsgg.20.1fypc.1fyk8.1fstc.1fgqo|||-144
+Klingen-Emi|g6xk|27|2|5|2u|3|1|50|355|350|1044|104|62|5|1fm9c.1g4v5.1fsa0.1fgco.1fg74|||72
+Haruto der Tausendsassa|fm68|35|2|5|2y|4|0|61|435|150|1044|97|54|7|1fmvs.8x.1g4mw.1fynl.1fm14.1fz54.1fslc|||23
+Mitternacht55|j4bh|25|2|1|24|5|0|94|481|230|1042|133|79|7|1fgeo.1ft48.1s.1ffy0.1fg0o.1fgg0.4w|||-52
+Selin Jung|ag8i|18|2|4|1o|1|1|40|287|120|1042|61|33|5|1fs94.1g4tc.1fsdl.1g568.1g500|||81
+Tim Sakai|cxwq|29|1|0|5i|1|0|100|209|411|1042|17|7|4|1fym8.1fyex.1fz4g.1fsso|||204
+Rost-Tim|aszz|44|5|0|uk|4|0|37|256|420|1042|7|1|9|9c.1fsso.1g4ko.89.1fmuo.1fgls.1fsy0.1fsy0.cx.ch.1fgqq.d5.d4.d4|||-112
+Merle die Mondkatze|lbwc|30|2|2|1i|3|1|80|578|120|1041|71|39|9|1g4kw.48.1fyvs.40.1fyh4.1g4yw.1fyv4.1fshk.a0|||-126
+Bruder Nowak|gwm6|17|2|3|3j|5|0|37|404|190|1041|61|35|6|1fmwg.8g.1fykw.1fyi1.1k.1g4l4.5k|||-33
+Mila Otte|4wn1|33|5|5|1mj|1|1|51|141|401|1041|10|1|8|1fs7k.4p.7k.1fgns.ag.1fsdk.1fg5l.1fmw8.1fgrs.1fgqh.d6.cy|leder||-64
+Nebel-Amira|6cks|38|2|3|2z|2|1|94|412|350|1040|66|39|6|1fgdc.1fmu0.1fgj4.a8.1fgm8.1fmdk|||46
+Professor Shimizu|j3lw|72|4|0|1u|0|0|107|381|111|1040|26|10|6|1g568.1fyxs.1g4x4.9c.1fyfc.1g529|||38
+Sora Yilmaz|7zkk|16|2|2|14|2|0|67|339|120|1039|85|52|5|cw.1fmmo.1fyo0.1fsrc.1fyu0|||59
+Rolf Petrov|gh4n|29|2|1|2t|1|0|80|347|300|1039|87|47|5|1fshk.8o.1fsgo.5c.1fstc|||20
+Glocken-Aoi|iykx|18|2|5|27|1|1|47|417|390|1039|49|25|6|1fsko.1g4up.1fyv4.1fg0o.1fyxk.1g4og|||10
+Professor Mori|cf2r|28|2|4|1d|4|0|159|776|181|1038|60|31|13|1g4s8.1fsb4.1fsso.1fg7l.1fyk0.3k.1ffww.3k.ah.7c.1fmdc.48|||-297
+Riku Kessler|ekb2|21|2|2|41|4|0|89|411|440|1038|61|34|6|1fgk0.1g4yy.1g4l4.1fgoo.1fgoo.1fmo1|||-6
+Riku der Tausendsassa|aia|23|1|1|4q|2|0|107|243|241|1038|16|7|4|1g4sh.1fyh4.1ft2g.1g4oo|||136
+Hiroshi Wendt|hami|30|2|2|12|5|0|137|616|161|1037|86|53|10|1fyxs.1fsjk.1fg74.1fslk.1fym0.1fmio.1fsqo.1fmu1.68.1ffy0|||-160
+Baronin Costa|1zsr|33|2|2|1z|4|1|65|397|230|1037|47|27|6|1fgmw.1g4vk.1fymi.7k.1fmw0.1fm4p|||-33
+Pia die Nachteule|kdyi|29|2|2|10|4|1|41|534|160|1037|156|82|9|1fmmg.1g57k.1g4og.ag.1fm14.1fgmw.48.1g59s|||-149
+Yuto der Blender|6n9j|37|2|1|24|1|0|83|401|240|1037|84|48|6|1g5a8.1ft1s.20.7c.1fm34.1fgew|||-30
+Hiroshi Petrov|i69k|35|2|2|2n|2|0|37|485|120|1036|25|14|8|1fyyw.1fmdk.1g58w.1ft1d.1fsdk.b5.1fz5s.1fym0|||-37
+Krähen-Mei|3gg1|40|1|4|rz|5|1|110|422|381|1036|22|10|6|1fshk.8w.1ffyg.1fgig.1fyso.1g4kw.d4.d5.d4.1fgs0.cx.1ffxm|||-330
+Edda Bauer|csle|32|1|1|7w|0|1|156|327|331|1036|39|21|5|1fmg0.20.1fm2g.1g4ns.1fmog.1ffxc|||95
+Misaki Horn|7peq|66|4|4|1s|1|1|65|169|330|1035|16|9|3|1fsko.1g560.1fm35|||227
+Kenji der Nachtfalke|3r9m|51|1|5|25|0|0|39|218|200|1035|25|9|4|9c.1fmu0.b4.1fynk|||102
+Takumi Kaya|iz8w|23|2|2|4p|0|0|43|385|370|1034|51|27|6|8o.w.1fml4.1fyew.1fg40.1fsl4|||44
+Mondschein-Ravi|7wtv|24|2|0|1b|4|0|52|325|130|1034|58|36|5|1fmi8.1fmnk.1g4t5.1fmj4.1g588.1fgq0|||-15
+Samt-Chiyo|bxhe|40|1|5|2j|0|1|45|137|220|1033|32|17|3|8h.1fgcp.1g56w|||211
+Sternen-Greta|dh8g|70|4|5|1i|1|1|126|230|120|1032|18|7|4|b4.1fye1.1fm4o.1fgs0|||95
+Ida Brandt|9o43|46|1|3|52|1|1|128|463|171|1032|25|13|7|1fgfc.7k.1fyqo.1fylt.1fm5k.1g4pc.1g4ko|||-30
+Falken-Makoto|2ayf|43|1|2|5w|4|0|118|298|181|1031|39|19|5|1g4pc.1g4vk.1fgrs.1fsip.1fmxt|||-66
+Kirsch-Jakob|la5v|48|3|0|63|2|0|64|327|491|1031|13|6|10|1fstc.3s.1fmkg.1fymg.1fsps.1fga8.1ft3k.8g.1fyj4.1fsd4|||53
+Baron Jansen|f4bg|28|2|1|2x|2|0|150|546|151|1030|133|76|9|1fyv4.1fgmw.1fshk.1fslc.1fym0.4w.1fmdc.1fyow|||-108
+Emi Tanaka|5g6d|37|2|5|4o|2|1|126|540|430|1030|41|23|9|1fs7k.1fypc.1ffvc.1fg4g.1fsiw.1fg6o.1fyvs.1ffxk.1g4sx.1fgmg|||-70
+Rätsel-Hina|e1tn|47|5|1|ov|4|1|128|289|562|1029|13|5|9|9c.1fsl4.1fsu8.40.1g4k0.1fmnk.1fyk0.1fmm8.48.1fgrs.1fgs0.1fgrl.1fgs1.d6|street||-257
+Onkel Otte|kaa|21|2|5|1g|1|0|41|316|120|1029|68|39|5|1fslk.1fsg0.1fypc.1fm5s.b4|||83
+Yuna Haas|4igr|23|1|3|43|2|1|105|351|161|1028|17|6|5|1g54p.1fyww.1fgi0.1fs9k.1fm2g|||53
+Tim Lang|331u|29|2|3|1s|4|0|37|434|120|1028|143|88|7|1ffww.1fsoh.1g57c.1fm34.1fg88.1fgk0.1ffy8.1fgjc|||-10
+Blitz-Oskar|1wz4|47|1|1|29|5|0|144|473|181|1028|23|11|7|8g.1fsa0.1g4pc.1ft28.20.bc.1fyp4|||-84
+Zoe die Unbeugsame|j2pi|14|0|1|h|5|1|61|363|90|1027|17|8|5|1fyu8.1fshs.3k.1fma0.1fsqo|||15
+Rätsel-Haruto|l0pu|27|2|4|3i|3|0|40|463|250|1027|95|54|7|1fz3k.1fs9k.1fmwo.1fmcw.1fmw0.1fgqo.ag|||-176
+Wal-Nele|jwwo|39|1|4|1z|4|1|157|321|261|1027|16|7|5|ah.1fz1k.1g4sx.1fmwg.1fyi9.1fgmo|||51
+Nele die Eiskönigin|e37r|42|5|0|1uk|4|1|155|478|422|1027|14|4|12|80.1fsgg.a1.1fsko.1fm4w.1fyfl.9c.1ft1c.1fgeo.1fym0.1fsqo.1fgrl.dc.1fgrl|jog||-275
+Eisfaust-Takumi|av4o|31|1|4|fa|1|0|35|146|500|1027|29|13|3|5c.1fyqo.1fmvk|||135
+Levi der Unbeugsame|avic|18|2|5|4t|5|0|57|503|400|1025|79|57|8|1g54o.1fs9k.3k.1fmi0.1fz68.1fssg.1t.1g4nk|||-125
+Koi-Rolf|7azm|28|2|5|2p|0|0|37|514|150|1025|75|50|8|1fspk.1ffzs.1fgd4.4w.2o.1g4pc.1fm54.1fsgo.1fgd5|||-164
+Graf Ritter|1ihs|30|3|1|ii|2|0|111|384|462|1024|13|5|11|1g4pd.1fg0g.1fszv.1fz1k.7c.1g4xc.1g534.ch.1fgns.1fstc.1fgqw|||-80
+Doktorin Ishida|jgu9|46|3|2|194|3|1|150|420|702|1024|13|6|11|1ft1s.1fsi8.1g568.1k.1g4mo.1fswp.1fslk.20.dc.dc.dc.cy.ch.1fgrm|||-340
+Tante Silva|gmcb|70|4|0|k|3|1|139|437|131|1024|21|12|7|1fmw9.1fmdc.1fgow.1fgo0.1fsq9.b4.1g4xc|||-55
+Onkel Kimura|5jrc|23|2|1|2l|0|0|83|446|180|1024|80|52|7|1fmnk.1fmf4.1fgdk.1fywg.1fym0.1fmdt.1fz0g|||-55
+Uschi Kato|hule|37|1|4|3l|2|1|47|247|270|1024|14|9|4|bc.1g4js.1fs7k.1fsi0|||208
+Hina die Klinge|ajh4|65|4|1|61|0|1|69|328|150|1023|18|10|5|1fmf4.1fmhc.1fsyw.b4.1g4td|||96
+Yuna Hein|k62n|73|4|4|1i|3|1|122|350|210|1022|16|9|5|1fm2o.1fg6o.1fsq0.1fz68.1g568|||85
+Hina die Nachteule|83gd|31|1|2|5k|1|1|36|237|320|1021|21|15|4|1fgbc.1fm7k.1g53k.8g|||187
+Sören der Blender|3gd7|34|1|0|3c|0|0|159|497|201|1020|21|11|8|1fgd7.1g4wo.1fsg0.7c.1fsvs.1fmso.1fyk0.bs.1fgr4|||-89
+Koboldking61|fu6x|28|1|4|7d|1|0|94|222|401|1020|25|15|4|1fgig.1fsa8.1g4sg.1ffxu|||118
+Gräfin Hartmann|94hd|62|4|0|24|5|1|37|119|150|1020|28|15|3|1fz4w.1ft40.1fg0o|||155
+Mondschein-Yuto|jn1e|35|2|1|56|2|0|141|550|380|1020|40|25|9|1fsa8.1fst4.1fgco.1fm14.1fygg.1fgig.1fyep.1fgag.1fmnl|||-149
+Marlene die Flinke|gdpf|21|2|4|3v|2|1|140|661|331|1020|51|36|11|1fsko.8w.1s.1fz5s.1fsvk.1fyvs.1fmvk.1fsqo.1fsr4.1g4oh|||-182
+Sternen-Kaan|ii5u|44|1|4|1m|5|0|123|411|191|1019|50|36|6|1g56w.a0.1fmlc.21.1fyi8.1fyfd.9l|||-4
+Prinzessin Pohl|404f|11|0|0|n|3|1|150|554|61|1019|21|12|9|1fsjk.4o.1g4y0.1fmuo.ag.1g4so.1fm9c.1fsig.1fg3c|||-122
+Frost-Pia|xu4|48|5|1|x7|4|1|121|364|401|1019|14|5|10|1fz5s.1fyi8.1fml4.1g4js.40.1fs9c.1ffzt.1fg60.a0|||-8
+Takumi der Flüsterer|bnzy|47|1|5|39|2|0|138|502|281|1019|24|18|8|1fz34.1ffxk.1g4tc.4p.1fg6o.1fmwo.7d.1g4kg|||-55
+Hanna die Unbeugsame|4f0m|50|1|4|2c|1|1|65|346|480|1018|22|13|5|1fmdc.1fmnk.1fsmo.1k.1fyo8|||51
+Mondschein-Shin|joe|28|2|4|2z|0|0|68|348|240|1017|127|84|5|1fs8w.1fsvs.1fsvs.1fgkw.1fg60|||8
+Goldzahn-Jonas|fc0s|18|2|3|1r|5|0|36|464|130|1016|30|16|7|1g580.1g4x4.20.ag.1fyls.7k.1fg4w|||-78
+Diego Horn|cld5|25|1|1|6m|5|0|55|235|281|1016|34|24|4|1fsmo.cg.1g4mo.1fm4o|||98
+Walter der Sture|bqko|32|2|3|20|3|0|67|316|300|1014|104|71|5|1fsvl.a0.1fm14.1ffy8.1g4o8|||54
+Shin der Eiserne|2pao|27|2|2|30|0|0|75|359|190|1014|24|16|5|1fg54.1fsg0.1g4tc.1g594.1fmcx|||48
+Aylin Costa|hy4g|35|2|3|12|1|1|105|422|131|1013|32|22|6|1fmwo.7k.1g57k.1g56h.1fyeg.a0|||-61
+Baron Novak|8dxz|62|4|4|1q|0|0|58|117|240|1013|19|12|3|1fsag.1fm9s.1ft20|||236
+Donner-Merle|16ex|12|0|1|a|2|1|96|410|100|1013|13|5|6|1fsa0.1fg40.1fmw8.1fswo.1fgbc.1fmuo|||3
+SchnellesEnde49|in06|22|1|0|78|4|0|149|347|321|1012|14|7|5|1fg74.1fyll.1fmi8.9k.b4.1fg7s|||91
+Riku der Kartenhai|2qlp|28|1|4|1v|0|0|39|278|160|1012|30|17|4|1fgex.3k.1fmkg.1g4oo|||50
+Ingrid die Dornige|8j1g|27|1|0|58|2|1|35|157|170|1011|12|5|3|1fgjs.1g56g.1fsr4|||211
+Graf Sakai|jlkb|16|2|2|1i|2|0|150|688|301|1011|49|35|11|1g4vc.1fg9t.1fg40.1fmkx.w.1fg9s.1fm5c.1fz3c.1g4y0.1fsko|||-176
+Marlene Nakano|84ib|24|2|4|2l|1|1|40|424|200|1010|47|30|7|1fms8.1g4o0.1fgm8.ai.1fgkh.1fz6x.3k|||-93
+Yuto Ernst|2krq|48|5|3|nd|4|0|98|353|432|1010|12|5|10|1fmjc.1fg0p.1fmi0.20.1g560.1g4uo.1fyxk.1fsig.1fgrl.1fgr6.1fgqx.1fgs1.ch.1fgrs|leder||-322
+Karussell38|3jdx|43|1|1|70|5|1|36|95|240|1010|8|4|2|1g4zk.48|||309
+Aylin Kaya|azuc|27|2|1|24|3|1|38|425|230|1010|32|22|7|1fstc.1s.w.9k.1fyxk.1fg5k.1g4q8|||20
+Jonas Falk|9zvx|22|1|3|22|1|0|59|291|280|1009|13|8|5|1fsso.1fgq0.1g540.ag.1fgo0.1fga1|||65
+StummerZeuge19|h316|37|5|3|12f|3|0|88|277|581|1009|10|5|9|1g4qg.1g4zk.1g57c.1g53e.1fync.1fyqo.1fg7c.1fm4p.1g501.1fgrl.1fgr5.d5.1fgrd|jog||-171
+Akira der Blender|c8xq|8|0|3|o|0|0|85|391|310|1009|11|5|6|1fgd4.1fmxk.1fg9k.1fmlk.1ft28.1fmio|||-22
+Ben Arnold|5kow|39|1|5|2z|5|0|44|320|180|1009|25|17|5|1fydl.1fsfk.1fm9c.1fsts.5c|||68
+Clara die Rechnerin|cec0|27|2|2|27|4|1|61|388|230|1008|53|39|6|1g4sg.1fsvl.1fgag.1s.1fg7l.1fmex|||1
+Mitternacht22|ijgr|31|2|3|1z|4|0|77|544|120|1008|130|97|9|1fgls.a8.1fszs.1g4sw.1g4xc.1fyqg.1g4zk.1g58g.1fmdk|||-152
+Clara Suzuki|2xza|35|2|5|36|4|1|56|436|330|1008|51|32|7|1fyj4.1ffvk.1ffy0.1fg14.1fsoj.1g514.1fgrc|||-75
+Sakura Marx|jzvs|27|5|5|l3|0|1|62|186|411|1007|10|5|8|3k.1ft0g.1g4uq.1fmgg.1fg7k.1g568.1fm9d.1fm34|||160
+Kaori die Flinke|g0ny|9|0|1|n|3|1|148|426|51|1006|15|7|6|1fgk0.1fm2o.4p.1fmvs.b4.1fgc0|||14
+Paul Aoki|3fd9|33|1|2|3i|1|0|75|337|201|1006|32|24|5|1fm4o.1g4v5.1fz0o.1fgd4.1fz5c|||16
+Eisfaust-Henry|gp19|47|5|4|hm|0|0|100|368|471|1006|16|8|11|1fyxk.1fmnk.1g4zk.1g4kw.1g541.1fgrt.1fgq9.d5.9e.1fgq9.d5.dc.1fgrs.d5|street||-450
+Pixel-Mila|kptl|32|1|4|27|1|1|156|368|171|1006|27|19|5|1fsih.7k.1fg2g.1g4ls.1fgi0|||33
+Pfeffer-Oskar|cx8e|40|1|4|2v|2|0|149|383|251|1006|23|14|6|1g57c.1fgds.1fgfc.7c.bc.1fmi9|||6
+Tusche-Hina|2dnz|21|1|4|157|0|1|44|163|270|1005|18|11|3|1fsfk.1fgkw.1fgfs.5k.1fgqy.cy.1fgqp.1fgrl.1fgre|||-104
+Kurt der Rechner|c4y6|14|0|2|l|5|0|113|443|320|1005|12|6|7|5s.5t.1fsnk.1fyls.1fmgh.1g4or.1g528|||31
+Bodo der Blender|cqot|27|5|1|1hw|0|0|39|68|581|1005|13|6|7|1fsdd.1g540.b5.1fgk0.1fgk0.1g4o0.48.1fgs0.1fgs0.1fgs1.1fgqh.d5.dc.d5|anzug||-261
+Zoe Thiel|kup6|67|4|5|s|2|1|122|267|180|1005|13|6|4|1fsd4.1g557.1fynk.1fm7k|||122
+Tempel-Tilda|aiod|50|1|2|x2|2|1|58|80|360|1003|10|8|2|4o.1fsr5.1fgft.1fgrl.1fgrs.d5.cx.d4.1fgq1.1fgrc|||-121
+Selin die Nachteule|5ax1|25|1|1|2r|2|1|77|356|370|1003|25|13|5|1fymg.1fgeh.1fstc.1ffxk.1g4vk|||-16
+Tempel-Aylin|6521|36|2|3|4w|5|1|80|372|360|1002|69|45|6|8g.1g4sw.1fsag.1fg8h.2w.1fz2o|||5
+Frieda die Furchtlose|6asq|18|1|5|8m|2|1|38|75|490|1001|11|6|2|8o.21|||287
+Karpfen-Hanna|5p|71|4|3|1f|0|1|115|454|110|1001|10|4|7|1fmo1.1fm14.1k.1g4y8.1fym8.1g4kh.1fm4w|||16
+Pfeffer-Luis|bdhr|70|4|3|1a|5|0|37|37|350|1001|8|1|2|4o.1fsao|||292
+Anton Kobayashi|cydl|27|3|4|ry|4|0|103|217|442|1001|14|5|9|1s.1g528.1ft28.1fyvk.5c.2w.1fsvs.ag.1fgfd|||18
+Kurt Ritter|1s8s|33|5|5|3zl|3|0|72|234|451|1000|15|12|9|1g568.1fyfc.1fmi8.1fg74.1g4qg.1fyu8.1fsts.1fga8.1fg94.1fgs1.1fgrm|leder||-63
+Graf Horn|e7ur|30|5|2|33b|3|0|150|417|432|1000|15|9|11|1g500.8g.1fyxl.1g4vs.1g4mw.1fz6w.88.1fg7c.1g4vl.1fsag.dd|duell||-147
+Bernd Kuhn|2q21|35|2|3|3w|0|0|146|718|301|1000|81|62|12|1fywg.1fmfs.cg.b4.7k.1fgns.1fz4w.1g51c.1fm5c.1fgew.1fgq8.1fg9k.1ffwo|||-308
+Baronin Dietz|gt39|31|2|4|66|5|1|50|463|430|999|61|44|7|8g.4o.7c.1fm14.1fm3c.8g.1fz1t|||-47
+Pfeffer-Paul|fkqx|35|2|5|27|5|0|98|502|140|999|79|61|8|1g528.1fyow.1k.1fmgh.1g4s8.1ft21.1fz0g.1g540|||-77
+Rin Fujita|gv51|26|2|5|3k|1|1|111|542|200|999|86|66|9|1g4vc.1fmds.1fsa0.1fm94.1ffvt.1g4p4.1g528.1fsa8.1fmf5|||-155
+Selin die Dornige|9uho|25|2|5|2s|3|1|52|312|150|998|73|54|5|1g57c.7k.1fyll.1fsqo.7c|||28
+Hiroshi der Sture|j7wo|38|1|3|1j|2|0|40|226|180|997|27|18|4|1g54o.1fmjc.1fsdl.1g569.1fgr4|||29
+Frost-Theo|6s13|33|5|4|gk|5|0|87|347|591|997|9|4|10|1fm4o.1fyyw.8h.1k.1fst4.1fgs1.1fgrs.1fg62.d4.1fgs1.1fgrl.cx.d5.1fgih|||-392
+Konrad der Letzte|7jpp|70|4|1|13|1|0|154|478|121|996|11|4|7|1fmcw.1g4l4.1fmk0.1fmg9.1g588.1fmj4.1g57c|||-69
+Fliegenpilz77|esdw|26|3|3|ha|3|0|35|148|750|995|22|9|8|1fsts.1s.8i.1g4og.cx.1fgow.1fgrt.dc.1fgr5.ci.1fgpu.1fgrk.cg.1fgpt|||-391
+Donner-Greta|hww2|43|1|1|38|1|1|60|197|270|995|26|17|3|1fyls.68.1fm3m|||124
+KnickInDerKarte49|z85|37|3|3|ql|2|0|96|404|472|995|15|11|11|1g4zk.1fs9c.1ffxk.1fgdc.1fmdk.1fgoo.1fyvt.1fgls.20.1g4xc|||-24
+Amira Wolff|8t5g|32|5|1|2f5|4|1|138|491|382|994|10|8|13|1g4t4.1fmo0.1fslk.1ft0o.1fsvt.1fgdk.9d.1fg3c.dc.1fgrs.dd.1fgrs.dc.1fgrt|duell||-448
+Regenmantel24|28j3|29|1|5|bc|0|1|71|337|161|993|31|23|5|1g528.1fmnk.1fsko.1fm5k.1ffxt.1ffy0|||15
+Sake-Noah|eg6e|48|5|0|2en|4|0|137|308|422|993|6|1|10|5d.1fsa8.1fywg.1fm9s.1g4r4.1fg8g.1g4kx.1fssg.1fm7k.1fgrl.1fgrs.1fgrt|anzug||-114
+Rost-Sören|l70n|29|1|2|31|3|0|46|308|190|993|9|3|5|1fyso.1g4vc.1fsm8.1fs8w.1fsso|||100
+Prinzessin Matsuda|i36v|35|1|5|58|5|1|105|421|281|992|20|14|6|1fsjs.1fz88.1g4z4.1fsow.1fgjs.1fyxk|||-49
+Akira der Träumer|2wig|63|4|5|3i|0|0|94|198|100|992|10|5|3|1g56w.1g4t5.ah.1fgmg|||191
+Graf Rossi|epwg|26|2|4|1q|3|0|55|438|350|992|96|76|7|1fz14.1g4xc.1fmnk.1fmbs.1fsgo.1g500.1fm5k|||-83
+Frost-Jakob|5x7u|28|5|1|9fa|5|0|121|425|651|992|7|3|11|1fmrs.1fyep.9c.1fmnk.1fg68.ag.1fsqg.1fsgg.1g4qg.1g514.1fylt.dd||18|-26
+Aoi die Spielerin|e3c2|41|1|0|72|2|1|36|175|260|992|8|5|3|1g4mw.1g4og.1fyyw|||224
+Meister Köhler|9ifp|37|1|0|2x|2|0|37|97|300|991|25|19|2|8g.1fsow|||215
+Frost-Helga|3ggn|37|2|0|1x|4|1|37|515|220|991|31|26|8|1fyyx.9k.1g500.4o.1fgfc.1fyh4.1fyls.1g4oi|||-118
+Emi Mori|g0ip|27|1|5|88|5|1|46|317|460|990|9|3|5|1fync.1fg0o.1fsjk.1fmkw.1fypk|||88
+Gräfin Stark|j22l|25|2|3|2v|2|1|88|381|120|990|35|28|6|4o.1fmf4.1g4o8.68.1fgg0.1fms0|||-1
+Emi die Wölfin|kfux|44|1|1|5w|1|1|110|238|161|990|23|13|4|ag.1fgmw.1fmhc.1fyt4|||84
+Tim der Bluffer|8m4f|51|1|4|51|2|0|150|551|221|989|19|11|9|1fgcp.1fmgg.1fse8.1fm2o.1fgi0.1g4nk.1g4so.7c.1fmio|||-130
+Tante Ihde|hfmd|31|5|3|xa|0|1|38|218|451|989|16|7|9|1fss0.1fypk.a1.a0.7k.1fs7k.1fyfl.1fync.1fgrk.1fgs0.cx.1fgrs.1fgs0.d4|||-347
+Sensei Kimura|gvaf|23|2|4|2l|1|0|48|317|150|988|97|78|5|1fgls.69.1fg60.b4.1fgo0|||-9
+Nele die Sternenfängerin|2jzf|33|2|1|4q|0|1|57|496|390|988|39|29|8|1fsrc.1g4js.1fg0o.1fyxs.1fg40.d4.1fyvs.1fm3k|||-127
+Kranich-Romy|i5x1|20|1|1|2j|5|1|118|272|161|988|16|10|4|1fz0g.1k.1g4p4.1g59k|||38
+Merle die Flinke|iz84|41|5|1|oy|2|1|39|225|411|988|13|5|9|5c.1fstc.1fgi0.1fsso.1fsjk.1g4y0.ch.1fgrl.d4.1fgrt.ch.1fgr5.1ffvu.1fgr4|||-389
+Sakura Ziegler|50iq|26|5|1|68o|4|1|50|196|441|987|18|12|8|1g4vk.1fg94.1fz3l.1g4pc.1ffxs.1fmnk.1ft1s.5s.1fgrt|||-24
+Baron Wendt|flga|28|2|5|3e|4|0|42|475|170|987|41|30|7|ag.1fsq0.b4.1fms8.ag.1fsiw.1fms8|||-46
+Paul der Ruhelose|dvm9|67|4|1|2t|2|0|115|449|360|987|15|11|7|1fgrk.1fz1k.1fsq8.1fsps.ag.1ffvs.2o.1ffxc|||-76
+Finn Costa|5coj|23|2|2|5g|4|0|64|468|420|986|97|78|7|1g568.1fmiw.1fse8.1fyj5.1g57k.1fgag.1g57c|||-89
+Kartoffelheld|ij8n|44|1|3|3b|1|1|112|466|311|985|17|14|7|1fmhc.1g56w.1fmdc.1fsdl.1fmi8.1fm5c.1fswo|||-58
+Rätsel-Svea|ciog|73|4|1|23|5|1|143|450|310|985|19|13|7|1fmjs.1fmg0.5s.1ffxs.7c.1fmuh.1g5a1|||-102
+Sternen-Sören|a6b0|8|0|1|j|5|0|143|462|41|984|14|8|7|1fgnt.1fsdk.1ffww.1fmk8.1ffvs.68.1fyi1|||-93
+Kapitän Kuhn|1rml|45|1|1|56|5|0|74|193|181|984|18|10|3|1g4sg.1fm3c.1fmbk|||141
+Drachenzungen-Thea|6cl5|45|1|5|6m|2|1|141|287|481|984|36|26|4|1fml4.1l.1g4oo.20|||18
+Falken-Paul|9da3|36|2|2|11|3|0|65|317|120|984|46|34|5|1fg4w.1g4ko.1fsjk.1fg88.1g4kp|||31
+Lotus-Rosa|h3wt|17|2|0|42|0|1|127|642|341|983|38|28|10|1fsf4.4o.b5.1g4ko.1fslc.1fs9k.1fmi1.1fsw0.1fz09.1fsw0|||-207
+Schatten-Romy|iswd|34|5|4|km|4|1|91|351|391|983|8|7|10|1fz7s.1g534.1fs7s.1ffxk.1fyls.1fyjt.1fmi0.1fg60.1g4z4.1fyu8|||-25
+Zoe die Stürmische|4nz7|41|1|0|8j|5|1|117|399|401|983|19|14|6|1ffvs.a8.cg.1g4sw.3k.1fgls|||-65
+Akari die Leise|cj6r|13|0|1|1a|5|1|54|129|350|982|9|5|3|1fgo1.1fg8g.8g|||209
+Ritter Berger|cayf|56|3|4|fq|1|0|35|236|471|982|7|1|9|20.1fgo0.1fsjk.1fgm8.1fz40.1fmlk.1fm4o.1fmp5|||74
+Tusche-Hanna|h5hj|23|2|1|37|2|1|61|437|220|982|76|68|7|1fse8.1fslk.7c.1fsvt.1g4ko.1s.1fgew|||-58
+Anton Silva|17u3|28|5|1|m0|1|0|149|334|532|981|12|8|10|1fgox.1fsjk.1fymg.1ft0o.5c.1fz0p.1fg8h.1fg28.cx.1fgq1.1fgs0.cq.1fgs0.1fgrt|street||-364
+Leyla die Rechnerin|9q35|36|2|5|6r|3|1|39|256|450|981|36|29|4|b5.1g57c.1fmp4.1g58o|||26
+Doktorin Jansen|6wl2|43|1|5|4m|1|1|35|294|270|980|17|12|5|1fsw0.1fg00.b4.1ft0w.d4|||22
+Amira Yilmaz|j4x|31|1|5|35|0|1|85|369|331|979|16|11|6|1fslc.1g529.1g4pc.1fsq8.1g57k.1k|||-25
+Tempel-Rolf|g5y1|30|1|1|7e|5|0|75|158|211|978|12|8|3|1fsl4.1fgco.1fz3k|||179
+Kartoffelheld77|fo1h|53|3|2|ii|0|1|118|377|442|978|7|3|11|1fyeo.1fmnk.21.1g4uw.1fsvt.1fm54.1g4uw.1fmm9.1fym1.1g554|||-23
+Amira Otte|dq51|33|5|2|lq|4|1|44|166|381|977|7|2|8|1fgns.1fgdd.1fz3l.1fmio.1fmu8.1fgqo.d4.d5.ci.cy.1fgqx.d4.cq.1fgs1|||-304
+Levi der Glücksritter|d39d|36|2|1|1z|0|0|54|339|230|977|44|39|5|9k.1fgd4.1fmm8.1fyww.1g4tc|||25
+Sake-Emi|cgwi|46|1|5|3y|5|1|87|281|341|977|20|17|4|1fz4w.1fmio.3k.1fgbk.1fggo|||81
+Tempel-Jule|5wm8|47|3|3|g4|5|1|149|433|512|977|16|8|11|5c.1ffvs.1fs8w.2w.8h.1g534.1fgj4.1fssg.1fssg.1fgdk|||-117
+Koi-Fabio|fdoq|14|0|5|y|5|0|99|341|201|976|14|8|5|1fg40.1fmog.1fsb4.1fm2p.1fm4o|||27
+Emil Falk|b129|28|2|2|2j|2|0|88|410|120|976|83|72|6|1fsqo.1fm8o.1fmj5.1g4qg.1fm5c.1fm3k|||-76
+Ida Nowak|fbna|10|0|5|c|5|1|150|500|141|976|10|6|8|1fmkg.1fz0g.d4.1fmvn.9c.1fg7k.1fs9k.1fshk|||-159
+Selin die Mondkatze|g6jt|23|2|5|40|3|1|53|306|380|976|36|26|5|1g54o.1fm5c.1fsf5.1fm2g.1fm35|||42
+Bernd der Tausendsassa|et8m|21|1|4|24|5|0|125|437|181|976|17|13|7|8o.88.1fynk.9c.1fg0w.1fm7k.1fsm8|||-29
+Baron Peters|5w2s|36|1|2|4f|4|0|130|306|411|976|21|15|5|ag.1g4yw.1fszt.1fmx4.1ffvc|||0
+Walter der Rechner|c822|72|4|3|24|5|0|79|219|150|976|10|5|4|1fg09.68.20.1fmww|||92
+Ivo Sommer|2gkd|61|4|3|1u|5|0|74|198|340|975|8|5|3|1fsxd.1g4qo.1fmvs|||207
+Aoi Lorenz|hdc9|17|2|2|38|4|1|123|663|151|974|61|51|11|1g4k0.1fg0o.1g4y0.1fgkg.8g.1fmkg.1fstc.1fylk.1g4t4.1fsw0.1fywg|||-265
+Rin die Hüterin|l5n9|48|3|4|h4|0|1|63|355|661|974|10|6|10|1fyjc.1fyvk.a0.1fyvk.1g4ns.1fyts.1fm2g.9c.1s|||12
+Onkel Dietz|638r|44|1|4|2p|1|0|80|277|331|974|26|17|4|1fz20.1g4o0.1s.8p|||37
+Doktor Ritter|asx9|51|1|0|2y|5|0|114|341|181|974|19|13|5|88.1fsjk.1s.1fsa0.1fg0g.1ffzt|||-12
+Lady Böhm|b3zd|22|2|1|28|3|1|42|294|180|973|87|67|5|1fg8g.9c.9d.1fyj4.1g4sw|||-21
+Falken-Ingrid|hfqq|25|2|0|13|1|1|88|373|130|972|83|68|6|1g54o.1g54o.1fg14.1g4q8.1fsi0.1fyi8|||-27
+Yui die Spielerin|lb69|40|1|2|6h|1|1|82|333|340|972|11|7|5|1fsgg.1g4og.1fgop.1fyft.1fsyw|||71
+Moos-Kurt|fxdp|24|1|0|3p|3|0|65|193|180|972|13|9|3|5d.1fsq0.68|||128
+Sternen-Paul|bkzx|17|2|2|5n|5|0|88|449|370|972|89|76|7|80.1fsw0.1fsjt.1fgrc.1fsog.1fgig.1ft1s|||-142
+Walter Novak|ivmv|21|1|5|6w|0|0|53|278|320|972|25|14|4|1fmp4.1g4k0.1fm9s.1g4ps|||14
+Shin Otte|cyd5|19|2|3|z|5|0|51|494|200|972|16|16|8|1g4kw.1g4og.1g58o.20.1fyfc.1fge8.1g4nt.1fz54|||-82
+Kapitän Wendt|er6y|69|4|3|15|1|0|44|247|370|972|15|11|4|1fg3k.3k.1fmgg.1fg8g|||93
+Kenji der Bluffer|9zw8|27|2|2|1m|1|0|100|416|420|972|27|20|6|1fsog.1fsmp.1fsjk.1fz0w.1ffx4.1fgdc|||-16
+Doktorin Otte|6wvr|33|1|2|3w|5|1|158|500|281|972|44|31|8|3k.1fs7k.4o.1fgh4.1fsig.1fz5c.1fszs.1fmw0.bc|||-179
+Oskar der Letzte|f87j|38|1|3|96|4|0|130|377|321|971|19|18|6|5c.1fmjl.1fgmw.1fgmw.1g4vk.1fyvs|||-31
+Yusuf der Ruhelose|j42h|23|1|2|8c|1|0|72|130|310|970|19|14|3|1fgfc.1fsug.1fsq8|||134
+Mondkeks|5ygw|11|0|2|g|2|1|153|356|251|970|7|3|5|1fshs.68.1ft3c.1fshk.1g514|||15
+Ben Marx|3yux|38|1|4|53|2|0|37|96|440|969|27|19|2|1fg7k.1fmvs|||157
+Mondschein-Thea|7jfr|48|1|2|42|5|1|92|284|171|969|17|9|4|1fsyg.1fsps.1fsa8.9c|||26
+Emil der Schweiger|is7a|49|1|1|5t|1|0|61|111|360|969|13|7|3|1g500.1fz0g.7c|||141
+Ida Demir|4t4q|65|4|4|6d|5|1|143|492|161|969|9|5|8|1g4pc.1fmi0.1fgls.1fsjk.1fgig.4o.1fyfd.1g528|||-97
+Mei die Leise|18e1|44|1|2|7j|1|1|114|372|401|969|12|9|6|cg.1fyyx.8w.1fyi1.1fz5c.1fg3k|||-34
+Rolf der Tausendsassa|d88s|24|1|4|3d|0|0|143|491|411|968|17|11|8|1fgfc.b4.1g4l4.1g4xc.7c.1fydk.1fsdk.3k|||-115
+FoliFee|gmxc|41|1|4|52|3|1|38|94|240|968|18|11|2|1g594.1fyk8|||140
+Doktorin Ziegler|mpv|18|1|3|4y|3|1|69|268|161|968|39|33|4|1fgk0.2w.1fs7k.cg|||25
+Onkel Voss|dkxk|45|1|5|3m|4|0|58|301|390|968|23|17|5|1g4v4.1ffw8.1fg7k.1fsgo.1fyeg|||9
+Meisterin Silva|dq3j|43|5|4|od|4|1|112|290|412|967|12|9|9|8w.1g4t4.1g4rt.1fgdk.1fssw.1fyqw.d4.1g4oo.1ft1s|||-13
+Doktor Kobayashi|43m7|48|1|0|7z|2|0|35|68|480|967|20|15|2|7c.1fmp4|||172
+Onkel Kuhn|2pau|43|1|1|45|5|0|39|117|280|966|24|19|3|1k.1fyo0.1g52g|||97
+Bodo der Nachtfalke|e8ul|37|5|3|v6|5|0|145|288|612|966|9|5|9|1fg74.1g4x5.1fg7c.1fsjs.1fz6h.1fmm8.1fsa8.1g4o1.1fm14|||9
+Koi-Milan|4ght|30|1|3|2j|0|0|68|268|251|966|24|25|4|1fgkw.8o.w.ch|||63
+Bernd der Turm|72mk|57|3|3|df|2|0|58|144|481|966|9|4|8|5c.1g4ko.1fmg0.1fyyw.ag.20.1fyds.1fszt|||72
+Graf Lorenz|26qq|38|2|2|22|5|0|80|352|250|966|128|110|5|1g57c.1fg7k.1g57c.1fmk8.1fyfs|||-38
+Meisterin Thiel|cbb|48|5|5|mg|4|1|95|294|471|965|7|3|10|3k.1g4sw.1fg40.1fyqg.1fmmw.1g4mo.1fms8.1fmi0|||70
+Schwester Silva|krmi|46|1|0|2d|0|1|75|180|251|965|15|11|3|1g4ll.1fm5s.1ft0x|||156
+Graf Thiel|f5lp|29|2|3|33|0|0|90|560|160|965|99|88|9|9.1g540.1g57c.1fmuo.1fyq8.1fmnk.1fg94.1g4ko.1g4t4|||-158
+Tempel-Ella|enls|33|5|0|ih|4|1|38|282|630|964|10|5|10|1fg28.1ft0o.1fgrc.1ffzs.1g514.1fyt4.1fse8.1fmg0.7l.ch.dc.1fgs0.1fgs0.1fgs0|||-389
+Ida die Listige|12t2|14|0|1|m|3|1|110|267|80|964|18|14|4|1fsdk.1fmmw.9c.1fynk|||53
+Marlene die Spielerin|3ds9|32|2|0|35|1|1|36|435|340|964|45|44|7|ag.7k.1fgco.1fm5c.1fmfs.1g4z4.bc|||-57
+Onkel Ernst|kxcx|18|1|4|4u|3|0|130|484|371|964|31|31|7|1g4mo.1fgew.1g4t4.1fsjs.1fg9s.1fsu8.1fmi0|||-61
+Bernd Voss|5eze|21|2|5|4h|2|0|52|404|240|964|43|36|6|1fgk0.1fyyw.1g56g.1fgeg.1fmj4.1g540|||-89
+Kirsch-Elif|5ros|18|1|1|3b|4|1|82|230|420|963|18|14|4|1g568.1fmf4.1fgdk.1fg00|||63
+Nora Krämer|8rnl|17|1|5|3k|0|1|152|527|291|963|32|25|8|1g4p4.1ft1s.1g4k0.1fm5k.1g4qg.1fmhd.1g569.1fz1k|||-137
+Goldzahn-Jakob|607g|40|1|0|53|3|0|35|222|440|962|20|18|4|1g4sg.1g4mo.1g4t4.3k|||81
+Wolken-Romy|bsd7|31|2|1|1h|5|1|118|634|151|962|60|57|10|1fsd4.20.7c.1g4nk.1fmxs.1g4zc.1g4vk.1g4zc.1fgls.1fsgo|||-292
+Koi-Chiyo|b371|38|1|1|3t|3|1|123|432|301|961|26|26|7|8g.1g4o0.1fsag.1ffxs.1g4t4.1g514.1fg95|||-57
+Donner-Fabio|g9gy|41|1|1|4u|0|0|93|410|241|961|16|13|6|1g4mq.1fsjc.1fyvs.1ft1c.1fmhc.1g57c|||-15
+Sensei Böhm|el9e|42|1|3|2r|1|0|73|297|231|961|23|15|5|68.5d.1fyu1.1fywg.1fm88|||8
+Karpfen-Lotte|5gwe|37|1|3|2v|5|1|128|486|241|960|10|9|7|8o.1fgfc.1fsf4.1fmg0.1fsxc.1fm7k.1ffy8|||-31
+Drachenzungen-Riku|a0ok|28|2|0|1a|0|0|120|501|141|960|91|77|8|1fm5c.9k.b4.1fz4x.1g57c.1fsvt.1fgeg.1fmuo|||-122
+Thea Suzuki|7tmp|14|0|4|19|2|1|104|218|320|960|16|13|4|1ffvs.1fz0h.1fyfs.1fyqg|||71
+Regen-Malik|75k4|28|2|1|3i|4|0|52|346|240|960|46|46|5|1fse8.7l.1g528.1g56w.7c|||-3
+Gummibärin|4yos|30|2|4|3r|2|0|44|366|380|960|103|91|6|1g4zk.1fgi0.1fz5k.1fyxm.1fz3c.1fsvc|||-22
+Herbstlaub|d8wm|12|0|2|q|3|0|159|511|191|960|9|5|8|1g51c.3k.1fyvk.1fsa8.48.1fsvk.1g4p4.b4|||-92
+Milan der Fuchs|l90j|41|1|3|6r|2|0|78|272|380|959|12|12|4|1fmjs.1fg28.7k.1fz3k.1ffy8|||65
+Graf Engel|g9zv|44|1|1|5y|4|0|55|318|400|959|17|14|5|88.1g4ps.1fymg.1fz0g.ag|||31
+Tim Ernst|7uft|35|1|1|58|4|0|56|349|180|958|32|27|5|1fgls.1g514.1fmio.1fsns.1fync.80|||-21
+Shin Petrov|l88m|14|0|1|p|3|0|144|482|141|958|36|33|7|1fsq8.1fmug.1fmg0.1fgiw.4o.1fss0.1g4o8|||-113
+Wal-Jonas|l2km|22|1|4|5u|1|0|43|284|230|958|10|8|5|1fshs.1ft1c.1fsr4.8g.1fs7k|||58
+Selin Albers|2eh|51|1|1|8m|4|1|45|180|430|958|11|9|3|1fz80.1fgls.1fgoo|||95
+Papier-Luis|jbrs|10|0|0|9|1|0|83|330|80|958|11|11|5|8p.1fynk.20.1fsvs.1fsso|||46
+Holofieber80|er3d|29|2|0|3q|1|0|79|419|270|957|42|37|6|1g4r4.1fsko.1g53k.1fml4.7c.1fm9s|||-93
+Horst Köhler|848i|70|4|4|1q|0|0|94|408|130|957|8|5|6|4o.40.1g4kw.1fyxs.1g51s.1fslk|||18
+Lotus-Ida|fz98|12|0|3|a|4|1|101|363|110|956|10|6|5|1fgft.7k.1fz1s.8g.1fs7c|||9
+Ole der Rechner|8ch3|68|4|4|15|1|0|84|235|100|956|7|3|4|1fz14.20.1fmm8.3s|||124
+Jonas der Fuchs|dnwq|37|2|3|3n|3|0|35|404|270|956|125|125|6|9c.1fsjs.1fg88.1ft2w.1g4pc.20.1ffy1|||-121
+Wolken-Yui|rh|36|1|1|33|1|1|109|203|161|955|15|10|3|1fss0.1g4o0.b5|||73
+Matteo Lindner|ezsh|16|2|4|49|5|0|67|556|370|954|112|105|9|1fsxc.1fmjk.1fsr5.1g528.1fsjk.1fyu8.1fyls.1ffyg.9c.1ffxd|||-232
+Gräfin Hoshino|2a0l|47|3|4|v7|0|1|110|290|771|954|5|5|9|1fmvs.a0.1g4yo.ag.1g4o8.1fyxk.1fmjc.1fswo.1g4so|||92
+Blitz-Mei|2kz6|45|3|0|83|2|1|118|464|582|953|7|4|12|1fz1k.1fs9c.1fg8h.1fsjk.1fyp4.1fz14.1fyvc.1fyqo.1s.1fshk.1fg94.1fg0p|||-135
+Svea Fuchs|5ls7|38|5|5|ra|1|1|61|175|441|952|7|4|8|1fyew.bs.1ffxk.1fgnc.7c.1fysz.1fss0.1g4yw.1fgs2.1fgq1.d5.1fgqx.d5.dc|kimono||-303
+Prinzessin Graf|eywd|21|2|1|6h|2|1|39|455|450|952|36|35|7|1fmvk.1fs7s.1fmqo.1fslk.3s.1fstc.2w|||-57
+Oskar der Tausendsassa|4nbh|63|4|4|11|3|0|135|457|131|952|7|1|7|1fgjk.1fs8g.1g4ps.1g4ls.9k.1g534.7k|||-68
+Meisterin Yilmaz|2mof|25|2|3|2h|2|1|63|448|170|951|80|82|7|1fg7k.1fykp.1fgmg.1fz14.1g4xc.1fyxk.1fsm8|||-76
+Tempel-Emil|2gp1|32|5|4|s2|3|0|51|295|411|951|10|7|10|3k.5s.1fm4w.9k.1fz3k.1fygg.1fgfs.1ffxk.1fgeo.1fma0|||-30
+Amira die Schlaflose|e16f|25|2|3|22|0|1|66|486|200|951|74|75|8|1fmu8.1fsts.1fgoo.1fgmw.1fymo.1fm2o.1g4sg.1fyk1|||-126
+Hanna Shimizu|kaqm|27|1|2|4u|5|1|101|384|271|951|24|20|6|1g554.2o.7k.1fmjc.1g4y0.1fyh4|||-71
+Rolf der Sammlerkönig|b8v7|44|5|2|nb|2|0|148|419|383|950|7|2|11|1fyxk.7f.1fg4g.1fm40.1fm9c.1g51s.1fsvs.1fmg1.1fgow.7l|jog||-60
+Hanna die Klinge|7m27|21|1|5|15c|2|1|35|168|240|950|24|25|3|1s.9k.1fgew.1fgrd.1fgq1.1fgrs.cq.ch|||-148
+Mei die Flinke|5wxl|70|4|2|o|3|1|86|287|110|950|6|4|4|1fm8o.w.1fgag.1ffy8|||105
+Sota Ishida|1rip|20|2|4|2u|4|0|43|513|380|950|60|53|8|1fmkg.3s.ag.1fgn5.1g554.1s.1fmmw.8g|||-123
+Finn Lang|50jf|10|0|2|c|2|0|132|469|260|950|12|9|7|1fyfs.1ffy8.1ffw8.1fmcw.1fmds.1fg00.1fsig|||-74
+Kometen-Arda|3jfr|33|1|4|5d|0|0|154|365|381|950|13|12|5|8g.1fypc.bs.1fsa0.1g4zk|||-3
+Levi Kaya|a44p|56|3|0|pe|0|0|152|328|552|950|8|3|10|1s.1fsqg.1fmug.1ffxk.1fmmo.1fmhk.1fmvs.1fz15.1fyi0.1fgi2|||-60
+Malik der Flüsterer|c2ag|31|2|1|3t|2|0|41|275|450|950|60|57|4|1fsa9.1ft0o.1g57d.1fgoo|||31
+Thea die Listige|1mso|41|1|0|2y|0|1|159|564|261|950|23|17|9|1fysw.1fg94.1g548.1fg3c.1fm14.1fypc.1g554.1fsa8.1fgeo.20|||-178
+Milan Haas|maa|10|0|2|x|0|0|89|409|200|950|5|1|6|1fyk8.1fmcw.1ft0w.1fma0.1fsw0.1fyts|||67
+Anton der Turm|2d7g|17|1|1|2v|2|0|86|401|321|949|7|6|6|1fsq8.7c.1ft0o.1fsns.1fmg0.1g4k1|||22
+Ingrid die Klinge|2sws|12|0|3|j|1|1|52|177|100|949|7|4|3|1fmu0.1fgft.1fypc|||122
+Mei Sommer|l8ku|20|1|0|5p|1|1|149|274|371|949|6|5|4|b4.1fz3k.1fsjt.1fsq8.1fgs0|||61
+Rolf der Letzte|2s1k|42|3|5|k4|3|0|86|248|491|949|18|15|9|8g.1fsps.3k.1fz0o.b4.1ffxk.1fgep.d4.1fgs0.1fgq9.1fgs0.1fgs1.1fgqh.1fgs0|||-456
+Theo der Träumer|ctzy|27|1|2|3g|5|0|64|246|400|949|13|9|4|1fywg.8g.1fstc.1g4sx|||56
+Nora Hayashi|ko4w|28|2|2|2j|2|1|93|547|140|949|81|78|9|8g.bs.20.1g528.5c.1g4ls.1g4kw.1g4p4.1fywg|||-196
+Haruto Kuhn|1k|16|2|5|13|5|0|105|625|280|949|140|155|10|1fm2g.1g4p4.1fm5k.1fz6g.1ft3c.3k.1g4pc.1g560.1fmdt.1fsjk|||-334
+Graf Conrad|gwy9|37|2|5|2g|5|0|43|377|120|948|40|43|6|1fgkw.7c.8g.1fgds.1fm7k.1g4p4|||-32
+Selin die Spielerin|9qbx|74|4|0|1x|0|1|76|376|170|947|13|13|6|3k.a1.1fg7c.1g4p5.1fsxc.1fz0o|||-28
+Doktor Graf|ank1|26|5|1|36o|1|0|102|407|611|947|15|13|11|ag.1fz14.1fm40.1fsso.a0.1g4qg.1ft0g.1fmm8.1fg94.1fyqo.1fgl5.dc|||-191
+Tempel-Hanna|bqew|24|1|1|1s|4|1|103|387|191|947|22|23|6|1fsts.1fm3c.1g4tc.1g4ww.68.1fm9s|||-16
+Leyla die Eiskönigin|imqg|29|2|1|14|4|1|84|369|130|946|58|59|6|1fsn4.1g57k.20.1fm5k.1fyew.1ft3c|||-69
+Chrom-Diego|63s3|20|2|0|1l|5|0|104|470|160|946|78|77|7|1fsxc.1fskp.1fmjk.1g4z4.1ft0g.1fs95.a0|||-141
+Prinzessin Silva|ej8v|39|1|2|4m|1|1|57|147|280|945|11|7|3|1g4vs.1fyxs.1ft0o|||128
+Donner-Pia|gvig|36|1|4|6n|2|1|62|238|500|945|17|18|4|1g4ps.bs.1g4z5.1fm4o|||67
+Tante Kimura|bbll|65|4|0|1r|1|1|126|350|381|944|17|19|5|1fypc.1fg15.1fmwg.68.1fgdk|||-20
+Levi Albers|h8gz|18|1|5|1x|4|0|94|164|171|944|31|32|3|1fspk.1k.1fypk|||79
+Walter der Sammlerkönig|fbx6|32|2|5|33|3|0|69|536|440|944|52|55|9|1g4l4.1fstc.1g59c.1fz0g.1fgls.1g57k.b4.1ft41.1fyls|||-251
+Diego Brandt|l014|11|0|0|l|3|0|73|331|330|944|6|3|5|1g56g.1fsi8.4o.1fsdk.1fyft|||47
+Tante Winter|f8pp|20|1|0|5o|3|1|121|248|181|944|6|3|4|1fyxk.48.8g.1g534|||96
+Thea die Wölfin|jls|45|1|0|3i|3|1|47|83|161|944|16|15|2|1fm2o.1k|||154
+Goldzahn-Greta|cvc2|39|1|5|3q|3|1|81|370|191|943|16|14|6|1fsyw.1g4rs.1fgbc.1fmug.bc.a0|||-1
+Wolken-Finn|a15c|18|2|0|1y|1|0|79|349|180|943|67|63|5|1fg88.1fz1k.1fm4o.1fymg.1fs8g|||-33
+Karpfen-Diego|43b7|51|1|1|6c|3|0|116|321|461|942|21|24|5|1fyqo.1fyqg.1fshk.3k.1g574|||-29
+Kometen-Oskar|hzyh|42|1|4|5z|3|0|103|263|490|942|29|31|4|1fmug.1fgow.1fm5d.1fsso|||23
+Regen-Oskar|emqk|41|1|1|3j|5|0|152|299|181|942|12|13|5|1g4ps.1fglc.1fmvk.1fslk.1fg74|||51
+Yusuf der Rechner|jnsx|11|0|4|f|5|0|117|352|90|941|6|6|5|1fmds.1fsts.ag.1fgoo.1fszt|||68
+Arda der Ruhelose|7hgg|10|0|1|o|3|0|86|182|330|941|7|5|3|1ffxs.1fsl4.1fsjs|||141
+Wolken-Haruto|6nuq|10|0|0|b|2|0|60|266|240|940|6|3|4|1fm4o.1fz7k.1fz40.4o|||41
+Jule die Kartenhexe|b210|29|5|3|2bl|4|1|64|240|381|940|5|3|9|1fmug.1fs7l.1g4zc.1fsr4.1fz21.1g568.1ffy8.1fydk.1fz15.1fgrs.dc|anzug||-73
+Fliegenpilz|9vkv|9|0|1|o|0|0|37|107|90|939|7|6|3|1g4o8.21.4p|||183
+Tilda Suzuki|is7r|13|0|1|12|3|1|110|446|331|939|15|15|7|a0.1fyh5.1fmfk.4o.1fmnl.1fm5c.1fmvk|||-73
+Frost-Matteo|k7t3|67|4|1|2j|3|0|140|408|230|939|21|16|6|1g514.1fynk.1fsjc.1fmug.1fm14.1fm7k|||-70
+Anouk Fujita|gtdu|68|4|5|17|1|1|51|267|130|939|16|16|4|1fgq8.1fyew.1fye0.1fmi1|||21
+Donner-Ingrid|g39f|17|2|1|1n|2|1|130|675|271|939|103|117|11|4w.1k.1ffvk.1g568.1fg08.1fm3k.1fyew.1fsm8.1fgi1.1fmvk|||-255
+Regen-Haruto|2ffj|29|2|1|44|5|0|60|527|410|938|56|62|8|1fms0.1g560.1t.1s.1g57k.1fsxc.1fgd4.1g54o|||-179
+Nebel-Aylin|ajsn|9|0|3|n|3|1|146|273|350|938|5|4|4|1fmp4.1g4ps.1ft3s.7k|||72
+Haruto der Glücksritter|a0tb|71|4|1|1m|0|0|37|205|100|938|10|12|4|1fmls.1g560.9c.1fgoo|||86
+Donner-Levi|bufo|16|2|3|41|0|0|113|436|271|938|68|64|7|8g.1g57c.1fgdl.1fz40.7k.1fgeg.1g4wp|||-90
+Noah der Turm|ibl4|35|1|1|4k|2|0|64|229|270|936|11|7|4|1g589.1g4z4.1g4kw.1g52g|||1
+Falken-Karim|555u|13|0|0|q|1|0|38|265|90|936|5|2|4|1fms0.1fsa8.1fsjk.dc|||58
+Renate die Listige|kp7|27|1|4|3l|5|1|68|161|240|936|14|11|3|1g4vs.1fszs.1g4zl|||108
+Wal-Aoi|emzx|42|3|3|hh|1|1|40|243|650|936|6|4|9|1g4pc.1g568.1g540.1g569.d5.1fgq9.1fgii.dc.d5.1fgrk.1fgrl.ch.d5.ch|||-404
+Sensei Marx|h08v|68|4|1|19|4|0|74|229|100|935|15|17|4|1fgdd.1g4sw.1g54o.1fsoh|||73
+Gisela die Hüterin|1e5b|12|0|2|o|4|1|125|267|170|934|8|6|4|1fszs.1fmf4.1fsjs.1fg4w.1fg14|||40
+Schatten-Finn|mwx|44|3|1|iw|2|0|109|425|471|934|5|1|11|1fmg0.1ft1c.1ft21.1fgds.1fgdk.1fg9l.1fs8w.1fz40.7k.8g|||-41
+Kranich-Edda|7ktk|30|1|2|5y|5|1|39|285|250|934|10|9|5|8.68.1ft0o.2w.7c|||51
+Schwester Kuhn|25wp|20|2|4|2h|5|1|128|473|201|933|49|54|7|1fyxk.1g4vs.1fsk8.4o.1fsio.1fg00.dd|||-162
+Kaori Marx|cwp6|74|4|2|2k|4|1|38|57|200|933|12|12|2|b4.1fsm8|||181
+Regen-Misaki|jx7z|37|1|3|35|2|1|39|306|200|933|22|25|5|1fm78.1fgfd.1fmxt.1fyso.1g57k.5k|||-49
+Renate die Nachteule|h5yp|35|1|5|u3|4|1|90|159|261|933|10|7|3|1fg14.1g514.1fmkg.cq.1fgrc.1fgqp.1fgpt.ch|||-136
+Mila Albers|60aj|25|1|3|6d|1|1|46|158|161|933|8|7|3|1fm9t.1fyi8.1g4mw.1fgox|||109
+Rätsel-Merle|csuu|20|2|3|1n|2|1|88|449|281|933|28|34|7|1ffw8.1fmuo.1ffx4.1fsog.1g4s8.1ffy8.1fg88|||-58
+Kaori die Kartenhexe|1qc8|20|1|5|4z|1|1|126|305|201|932|8|9|5|1g4ww.1fm2g.1g4og.1fsjc.1ft3k.1fgmp|||18
+Zoe die Sternenfängerin|d3lx|25|5|2|uv|0|1|85|146|551|932|5|0|8|1fymg.1fz3k.9d.1fsb4.1fmu8.1g4vk.1fz3k.1fs8w.1fgrl.1fgs0.1fgrk.ci.dc.dc|||-356
+Ravi Ogawa|dnnj|12|0|2|a|0|0|91|400|40|932|7|6|6|1g4sg.1ft0w.1fsg0.1g4tc.1fsy0.1fm2g|||-16
+Hanna die Mondkatze|3vnn|41|5|4|1c6|5|1|134|402|661|932|6|5|11|1fyyw.1fyh4.1fstt.a9.1fm9c.1fmhc.1g554.cg.1fyqg.1fgrd.1fgrs.d6.d5.dd|anzug||-398
+Pixel-Tim|ixvf|65|4|4|1q|5|0|68|316|180|931|5|4|5|1fssg.d5.88.1fsk8.1fmkg|||50
+Anouk Suzuki|d8h2|31|1|0|nl|2|1|48|188|400|931|9|6|3|1fm5e.1fml4.88.cx.d5.dc|||-84
+Schwester Yilmaz|2zmm|25|1|2|3l|0|1|36|208|370|931|13|16|4|1fs8w.1fz3k.1g4y0.1fyfl|||74
+Blitz-Takumi|d7x3|23|1|1|2j|3|0|61|157|240|931|24|27|3|1fmxs.1fg94.1fz5c|||57
+Sota der Turm|6t1o|9|0|5|h|3|0|52|188|280|930|7|8|3|1fgo0.1fz74.1fmk8|||71
+Lotus-Mila|jf49|67|4|5|1h|0|1|67|345|290|930|10|9|5|1s.1g4lk.1fgoo.1ft1s.1fmk8.1fgmg|||-20
+Prinzessin Albers|799i|10|0|5|n|4|1|70|151|170|930|6|6|3|1fsdk.1g54o.1fsi0|||175
+Goldzahn-Kenji|6ifk|12|0|4|u|0|0|123|270|61|930|5|3|4|1fsig.1fsgo.1fz1s.1fsa0|||76
+Kaugummi|hfby|23|1|5|3s|0|0|48|326|250|930|18|21|5|1fz14.1g58w.b4.1g4mw.1fg74|||-37
+Luis der Fuchs|kuud|13|0|4|12|3|0|75|133|320|930|9|8|3|8g.88.1fsox|||155
+Rolf der Wanderer|amp|29|5|4|6tw|3|0|118|250|451|929|6|4|9|1fssg.20.1g4l4.1fync.1fsns.1fm9s.1g56w.1s.1g4tc.dd.dc|||-120
+Walter Otte|f9t3|19|1|0|5s|2|0|140|327|201|929|21|25|5|1fyq8.1s.8w.1g4qg.8h|||9
+Glocken-Nanami|emsf|67|4|2|1o|4|1|128|365|260|929|22|21|5|1fsb4.1g4ow.1fsip.1fsjl.1fstc|||-26
+Rosa die Unbeugsame|3xi3|13|0|4|8|1|1|109|314|40|929|8|8|5|1fz4w.1fg41.1fmk0.1fsdc.1fsu8|||35
+Ohnefurcht|an5a|56|3|2|hc|3|1|45|218|441|929|4|4|9|8h.1fgmw.1g4sg.1fsy0.1fgmw.7c.1fmi0.1fz5c.3k|||79
+Pfeffer-Lina|32dr|8|0|2|9|2|1|141|525|181|929|5|3|8|1fsio.1fs7c.1fsjl.69.80.1fgps.1fgns.1fgk1|||-102
+Arda der Schweiger|itjw|13|0|1|k|5|0|78|268|110|929|6|4|4|1fysw.1fyew.1fz0g.1fyqg|||79
+Samt-Selin|a0jv|24|2|4|4o|1|1|64|577|400|928|40|49|9|1fyfl.7c.1fmvk.1g554.1fmi8.3k.1fmhc.1g4sg.1fsag|||-232
+Schatten-Ben|edyp|30|1|5|29|4|0|116|314|171|928|23|21|5|9.1fyqg.1g4z4.1g57k.1fsa8|||-13
+Samt-Amira|91uh|69|4|3|1a|3|1|112|313|350|928|10|12|5|1g4vc.1g560.1g4x4.1fsfk.1fgqg|||-4
+Aoi Brandt|4va6|10|0|3|q|5|1|119|405|220|928|10|11|6|1fmug.d5.1g5a0.1fmnk.1fslc.1g4so|||-172
+Klingen-Yuto|1q50|12|0|0|o|4|0|80|370|90|928|10|12|6|1fsa0.1fsts.1fgeh.1fg4x.1fsjs.1fgfc|||-40
+Karpfen-Carla|le7n|35|5|2|s3|5|1|99|336|381|927|4|2|10|1g4t0.1fyxk.1fz2o.1fsdk.1fsts.1fmio.1fz4w.1fykw.1fgig.1fmkg|||-8
+Ingrid Lang|h559|42|1|3|by|3|1|124|317|271|927|8|7|5|1g4qp.1fgd4.1fyi0.1fmxc.1g4uo|||-63
+Sternen-Helga|g0co|48|1|5|5m|2|1|87|154|231|927|19|18|3|1fyh5.1ffy8.1fmk8|||73
+Runen-Ella|85hy|10|0|1|i|4|1|120|388|180|927|7|4|6|1g4o0.1fmvk.1fgk0.1g4kg.7c.1fyso|||-40
+Lady Rau|dx91|70|4|2|o|3|1|68|177|130|927|17|17|3|1fg0o.1fmk0.1g4ps|||66
+Wal-Arda|7w8a|9|0|5|i|4|0|57|138|140|927|7|3|3|1fmm8.5c.1fmug|||94
+Rosa Demir|3kls|21|1|1|69|2|1|46|254|270|927|9|10|4|1fz2o.7c.1fsw1.1k|||54
+Papier-Hina|jqn6|36|3|5|gt|0|1|37|104|501|926|5|2|8|1fg9k.1g57c.1fg9k.1fs9l.1fgfs.1fsoh.1fg3c.1g54o|||77
+Silber-Kurt|4gwf|44|5|2|ko|1|0|66|191|491|926|9|10|8|1g53k.1fg0o.1fgc0.cg.1fz68.a0.8g.1fyh5|||-5
+Rolf Inoue|3q6k|28|1|5|2u|0|0|76|240|251|926|21|23|4|1fz3k.1g4qo.1fg94.1fmk8|||30
+Tim der Nachtfalke|7ykw|58|3|3|fm|0|0|99|394|452|925|10|12|11|1g4so.1fsjs.1fyxk.1fynk.1fm5c.1g52g.1g4og.1fyow.1fydk.1g4qg|||-118
+Hugo der Kartenhai|b4yj|11|0|3|s|2|0|126|288|41|925|8|9|4|1g534.1fyts.3k.1fg00|||33
+Zwielicht-Merle|gx36|27|5|3|fd|2|1|124|487|391|925|10|12|13|1fyu8.1fsjt.1fg4w.1fmds.1fma8.1fz1s.1fsvt.1fmk0.8g.1fyfk.1fsa1.1fg9k.1ft1s|||-206
+Sternschnuppe|3e9r|36|1|2|59|0|1|36|215|180|925|16|15|4|1fygg.1fm74.1fgiw.1g4sw|||71
+Rost-Mila|fygf|23|2|1|5d|4|1|50|339|370|925|47|62|5|1fyjt.1fg4w.1fsog.7k.1fsgp|||-33
+Wolken-Selin|67r4|29|1|0|3z|2|1|37|284|210|925|14|20|5|1fyxs.1fmhl.1g56w.1fm7k.1fmx4|||-4
+Takumi der Schweiger|2okx|34|1|0|1n|4|0|136|493|161|925|29|36|7|1g514.1g4nt.1fg3c.1fsjc.1t.1g53k.1fm3k|||-115
+Luchs-Lotte|7ex5|50|1|5|66|4|1|47|199|220|925|6|7|3|7k.1fyso.4o|||127
+Noah der Träumer|d5e8|47|1|4|59|2|0|76|150|461|925|22|27|3|1fyh4.1fgdl.1fsl4.20|||85
+Carla die Klinge|64ja|27|1|2|qk|2|1|156|294|321|924|12|16|4|8w.1fg28.1fmw0.1fm8g.1fgaw|||-7
+Yuna die Letzte|hylx|32|2|2|2p|2|1|124|499|181|924|49|56|8|1fg40.cw.1fgi0.4w.1fgns.1fz0o.88.1fypc|||-191
+Tempel-Moritz|jr2a|45|1|0|5p|1|0|113|447|171|924|16|16|7|1fge8.1fsts.1g56g.1fyi8.ag.1fgk0.1fmds|||-139
+Theo der Bluffer|hbai|31|5|5|ks|4|0|94|252|432|924|9|7|9|1fgeg.1fmug.1fgnc.7c.1fgow.1g576.7k.1fsy1.dc.dc.1fgq9.1fgs0.1fgr5.d4|||-414
+Kometen-Mila|fi74|26|1|0|2p|4|1|43|97|240|923|27|26|2|1g4s8.1fz89|||63
+Ingrid Inoue|cx2t|30|5|2|3n4|0|1|55|210|401|923|5|4|9|1fsvk.68.1g4ko.dc.1fyj4.7c.3k.1fmuh.1fgrs.1fgs0|duell||-164
+Nebel-Ole|6gig|44|5|5|su|0|0|86|211|551|923|5|5|8|1fgco.1fmog.1ffy9.1g4o1.1fyso.a0.1fylt.1fgag|||51
+Ravi der Sammlerkönig|21sf|36|3|1|fz|5|0|42|89|511|923|9|9|7|bc.1fszt.1g4m0.1fyts.1fmio.1g4q8.1ft0x|||124
+Ben Haas|6bcx|62|4|0|1m|3|0|90|392|100|923|15|16|6|7l.1fm4w.1g4k0.1g4y0.1g4xc.1fg00|||-81
+Herbstlaub63|itvl|65|4|5|1a|1|1|118|295|110|922|21|26|4|1g4ww.1fs94.1fse8.1fs9k|||-21
+Zwielicht-Haruto|1vf5|26|1|2|3d|2|0|135|356|191|922|15|18|5|1fgig.1ft1s.ag.1g4t4.1fgkw|||-55
+Luis Ziegler|dlyc|12|0|1|j|2|0|47|219|90|922|6|3|4|3k.1fma0.b4.1fm54|||22
+Kirsch-Riku|9ux8|12|0|1|1a|2|0|110|292|340|921|5|3|5|1fmjc.1fms8.1fmp4.1g4wo.1fyls|||11
+Karussell86|gl7w|26|3|3|cw|1|0|107|384|452|921|15|14|11|1fyeo.1fynk.1g51c.1g57k.1fmjc.1fsgo.1fyfk.a0.1fssg.1fsvs|||-154
+Matteo Yamada|86yw|65|4|3|u|0|0|47|207|310|921|6|5|4|1fs8w.1fmxc.1fgls.1fm2g|||26
+Diego der Sammlerkönig|1fug|40|1|0|3x|0|0|103|208|271|921|11|16|3|1g540.1fgfc.1fm9c|||82
+Bruder Hein|6oz5|24|2|2|2h|2|0|87|368|270|921|73|102|5|b4.68.1fyfk.1ft0g.1fgg0|||-32
+Graf Inoue|67uv|35|1|0|5s|4|0|105|362|221|921|7|6|5|1fgah.1fym0.48.1fywg.4o|||-66
+Thea die Schlaflose|gpnh|11|0|3|14|1|1|130|358|341|920|4|2|5|1fmu8.1fgoo.1fmvk.20.5d|||-15
+Tim Fujita|5voc|26|2|1|32|5|0|98|468|340|920|56|69|7|1fm3c.1fm9c.1fm5c.1g574.1fgfs.1s.1fgj4|||-128
+Lotus-Kaito|976b|26|1|0|53|3|0|75|198|360|920|15|16|3|1k.1fyfm.1fshs|||18
+Haruto Hayashi|9reg|21|1|5|2y|3|0|47|53|220|919|13|14|2|1ffuw.1fyeo|||158
+Wolken-Bodo|c4fh|13|0|5|j|1|0|85|366|50|919|7|9|6|1fgkg.1fgoo.1fsa0.1fg4g.1fmg1.1fss0|||-74
+Renate Ishida|3hjp|49|1|4|5b|3|1|51|197|261|918|17|19|3|1fmkg.1fsy0.1fmi0|||42
+Hiroshi Marx|87y7|10|0|3|h|1|0|36|106|40|918|9|10|3|1fmhc.1fg3d.1fsso|||103
+Krähen-Emil|cclj|36|1|0|4g|4|0|127|346|301|917|24|37|5|1g4o0.68.1fsdk.1fsl4.1fmp4|||-51
+Sota der Fuchs|hm1t|12|0|3|h|0|0|117|222|70|917|8|9|4|1fg68.1ffzs.1ffxk.1s|||26
+Wal-Kaan|eg49|14|0|4|t|0|0|90|203|101|917|16|25|3|7d.1fmkw.1fz1k|||83
+Mondschein-Takumi|hwzb|36|2|5|2e|0|0|132|545|181|917|88|106|9|ag.1fsko.1fmi0.68.1g4mo.1fmhk.1fm8g.1fm14|||-187
+Leyla Otte|j16p|69|4|1|10|1|1|118|248|110|917|4|5|4|1fyo0.1fsm8.1g4og.1g4nt|||76
+Glocken-Kenji|dox3|43|1|5|25|4|0|97|265|161|917|15|18|4|1fz14.1fyf5.1fsxc.1fg8g|||25
+Ren der Letzte|drjj|12|0|3|b|5|0|79|220|60|917|6|8|4|1fykx.1fsts.1fse9.7c|||62
+Frost-Haruto|snr|28|1|4|69|5|0|40|197|280|916|18|23|3|1fsag.1fg9k.1fgmh|||72
+Lina Falk|add8|11|0|4|s|3|1|38|76|100|916|4|2|2|1g4zc.1fyt4|||187
+Prinzessin Arnold|rp8|10|0|1|m|0|1|148|296|351|916|5|2|5|4o.1fgdk.48.1g4k0.1fz1s|||-8
+Hugo Franke|22ev|30|2|0|1t|3|0|132|607|121|915|57|86|10|1fmiw.7c.1fmuo.1fz08.1ft28.b4.20.1g4o0.1fz60.68|||-273
+Yusuf Suzuki|7h2t|46|3|5|nn|3|0|48|96|531|915|5|3|7|1g4kw.1fgoo.1g56g.20.1g594.bc.68.cx.1fgs0.1fgpt.dc.d4.cq|||-303
+Ida die Rechnerin|e9wm|9|0|2|g|5|1|101|380|130|915|6|5|6|1fyh4.8w.1fmw0.1fm5l.1g554.2o|||-72
+Lotus-Edda|7hs|12|0|2|g|2|1|47|186|200|914|5|4|3|1fz6w.1fsjt.8g|||57
+Shin der Blender|je1k|35|2|3|30|3|0|62|476|160|914|21|24|7|1g4og.1fym0.1fynk.a0.88.1ft0o.1fz68|||-170
+Lady Sander|7mc5|52|1|1|79|4|1|152|511|461|914|5|9|8|1g57c.1fmew.1fg7k.1fgmw.1fsa8.1fs7k.1fg9s.1fyt4|||-84
+Echo3|jmja|33|3|4|tk|2|0|71|231|461|914|8|9|9|a0.1fg3d.1fm5k.1fz0g.ag.1fsp4.1g548.1g4sw.1fsr4|||-5
+Hina Ueda|h9mz|50|1|1|mr|2|1|146|466|361|914|10|8|7|1fz3k.1s.1fyh4.1fg7k.7c.1g4zl.1fgkw|||-142
+Goldzahn-Shin|4499|26|2|2|2n|4|0|57|362|260|913|32|41|6|1g4lk.1fg29.1fyfc.1ffw8.1fydk.1fgds|||-73
+Jakob Köhler|4qik|22|2|3|22|4|0|91|466|190|913|66|96|7|b4.1fstc.1fs7k.1fslc.w.1g535.1g57k|||-127
+Yuna Demir|k6p0|42|1|3|4e|2|1|57|268|351|913|12|13|4|1fg69.1g4rt.1fmnk.1fmo1|||9
+Gisela die Listige|80hl|26|1|0|24|0|1|35|275|220|913|35|47|4|1fml4.1fgco.1fsr4.1fg9l|||-1
+Neon-Fabio|2yvd|8|0|0|1i|1|0|40|163|330|912|4|4|3|1g53f.a0.1fmk8|||112
+Eisbecher93|fscw|23|1|5|1l|4|0|56|315|180|912|7|8|5|1fywg.48.1fs9l.5c.1fsl5|||-63
+Nebel-Noah|6pl6|35|3|3|e6|4|0|133|280|442|911|8|11|9|1fgdl.1g53c.1fymg.1fyj4.1g4oo.b4.1fyqg.1fz3l.1fgq0|||-83
+Sternen-Takumi|97ow|10|0|2|m|3|0|100|401|360|911|6|3|6|1fsw0.1fsns.1fgjc.1ffvc.8g.b4|||-73
+Amira die Mondkatze|3wc5|33|5|0|xv|0|1|43|105|541|911|4|6|8|1fsko.1fmp4.1fsvs.8g.1fsap.1fyk0.1fgig.1fgpu.1fgs0.1fgrt.1fgrc.d4.cx.d4|kimono||-330
+Karim der Bluffer|jhkv|20|1|1|7q|4|0|99|370|361|911|19|27|6|1fmjk.1fmug.1fmeg.1fgcp.1fyfc.3k|||-75
+Kaito Kuhn|irz7|9|0|3|k|3|0|43|289|50|910|9|9|5|2o.1fgeg.1fm40.1fmds.1fsjs|||2
+Paul Ritter|gvp2|67|4|1|1n|0|0|52|121|180|910|6|5|3|1g4nk.4o.7k|||116
+Papier-Horst|dsyu|12|0|2|9|0|0|110|432|50|910|6|7|7|1fg0h.1g4ko.1g535.1fmf4.1fysp.w.1fmt4|||-83
+Thea die Flinke|71hj|49|3|0|l2|1|1|35|153|601|909|11|10|8|1s.1fgjc.1fykz.1fyqo.1k.1fyj4.1g4o8.8g|||-47
+Konrad der Schweiger|dx5k|10|0|1|s|0|0|58|230|370|909|5|4|4|7c.1g4ow.1fyp7.48|||31
+Glut-Yuto|cuxb|58|3|4|g6|0|0|122|347|472|909|5|5|10|1fmhc.1fyqo.1ft28.1g4r4.8g.4p.1ft20.1fz34.1fg74.7m|||-149
+Sora der Kartenhai|2p42|26|1|2|5q|2|0|57|128|221|909|22|24|3|1fgco.1g51s.1fyeo|||81
+Donner-Emi|jl3o|30|3|5|kv|5|1|40|57|441|908|10|19|7|1fsp4.1fsiw.1fg8g.cw.1fs94.1fg08.1g4kw|||75
+Wolken-Rin|ambp|50|1|4|2z|0|1|83|177|251|908|9|13|3|a0.1fse8.1g57k|||80
+Fabio Peters|huw5|18|2|4|2x|4|0|125|708|370|908|69|89|12|2o.1fz5c.1fsw0.1fsjs.1g4ps.5c.1fmlk.1g4oo.1g4so.1fz6o|||-382
+Glut-Clara|bb37|30|1|0|hx|4|1|155|293|291|907|12|15|5|1fz4w.1g57c.1fz0o.1fgls.1fyt5.1fgrd.d5.1fgrc.dc.1fgq0.d5.1fgrs|||-458
+Lina Jung|e98t|13|0|5|f|3|1|111|353|360|907|5|4|5|1fg08.1fs7k.20.1g4vk.1fmq0|||-42
+Milan der Letzte|g89v|25|1|0|4v|2|0|94|319|201|907|14|22|5|1fmm8.1fmi1.1ffxk.1fsq8.1g4t4|||-41
+Daichi der Turm|kbjg|21|2|4|2l|3|0|85|619|260|906|47|73|10|1fygg.1fsjl.1fg0g.1fg0p.1g4pc.1fgi0.1ft0g.1g4o8.1fz3l.1fsjk|||-245
+Sternen-Merle|e1r3|14|0|5|e|1|1|48|171|180|906|5|7|3|1fspt.1g4yx.1fypc|||85
+Riku der Letzte|4fgq|28|2|3|2h|4|0|55|339|240|906|44|65|5|1fm8o.1fg2g.4o.1fma0.1fz2o.1s|||-62
+Glocken-Aylin|bffj|34|2|5|3v|5|1|159|778|321|906|40|60|13|1fg08.1fssg.1fsw0.1fm94.1g528.1g4xc.1fyls.1g4k0.1fg7d.1fslk.1fma0.ag.1g4z4|||-356
+Chiyo die Dornige|4edg|23|1|5|6o|5|1|71|199|240|906|7|11|3|1fgls.1fgbk.7k|||86
+Kaori Shimizu|1tir|9|0|2|q|4|1|73|237|50|906|6|10|4|1fgjd.1fgeg.1fmcw.1ffy8|||64
+Zoe die Träumerin|583e|25|1|0|38|1|1|44|48|200|906|10|12|2|1g4vk.b4|||132
+KnickInDerKarte|fl2d|9|0|1|i|3|1|36|87|50|905|4|5|2|1g554.1g4tc|||169
+Nachtbus33|1k6x|8|0|1|h|5|0|36|236|190|905|4|5|4|1ffy8.1fyfs.1fsug.1fmnk|||51
+Samt-Anton|3gnb|47|1|2|5a|0|0|44|237|280|905|6|7|4|1fyts.1fsio.8x.1ft0w|||54
+Prinzessin Conrad|bnti|11|0|0|h|5|1|61|113|80|905|10|11|3|1g540.1fgds.1fs7c|||102
+Ingrid die Mondkatze|9a55|63|4|3|2t|2|1|37|108|330|905|7|8|3|1fss0.1fmf4.1fz21|||60
+Doktor Brandt|3jbg|34|5|3|57u|3|0|105|451|711|904|6|4|12|1fyls.1fg28.1fgjc.8g.1fyp4.1g4kx.b4.1fz34.1k.1fgeo.1fsm8.1fml4.1fgrs|duell||-291
+Regen-Chiyo|kyof|9|0|4|e|3|1|159|387|51|904|6|4|6|ag.1fyiw.1fmjs.1fyo0.1g4yw.1fmbt|||-103
+Helga Petrov|dnl7|13|0|0|n|4|1|84|355|150|904|4|2|5|1fgeg.5c.1fz60.1fmw0.1fsd4|||-98
+Hanna die Eiskönigin|dxc7|29|2|4|5a|5|1|136|676|380|904|63|86|11|49.1fmk0.1g4qh.1fmo0.1g4ww.1fsig.1ffzs.9l.8h.1g4p5.1fg08|||-354
+Onkel Falk|k2mh|64|4|0|23|4|0|97|270|330|904|8|6|4|1fmkg.7c.1g4ps.1fm14|||-15
+Walter der Letzte|377o|44|1|1|44|2|0|43|315|380|904|8|11|5|1ffw8.1fg08.1fyew.1fyt4.1fgkw|||-12
+Bambus-Elif|t6r|10|0|1|h|1|1|108|242|140|904|3|2|4|1fmkg.2o.1fz6o.1fsps.cg|||22
+Kometen-Sören|5z5u|32|2|4|2f|5|0|35|353|120|903|45|74|5|1fg7l.1fg3c.1fyeo.1fs9k.1fm3k|||-74
+Zucker-Thea|augh|9|0|1|o|1|1|35|107|40|902|3|2|3|1ffxs.1g4y0.1fg7k|||149
+Drachenzungen-Nele|7qun|27|3|1|n4|2|1|84|149|761|902|4|3|8|1g4qh.1g54o.1fsn4.1g534.4o.1fg4w.1fmi8.d4.dc.1fgrk.d4.d4.1fgr5.1fgrc|jog||-366
+Ivo der Wanderer|ihse|21|1|2|3j|2|0|55|304|291|901|18|28|5|1fsa0.1fsmo.1fm5c.1k.1fg9k|||-54
+Haruto Krämer|2vxm|14|0|2|a|3|0|43|227|40|901|14|18|4|b4.1g4vd.20.1fmjc|||8
+Runen-Tilda|h9bp|32|1|1|4n|4|1|39|156|430|901|8|10|3|1fmm9.1g4v4.1fma0|||84
+Tim Hartmann|cyvy|9|0|1|d|0|0|45|222|180|900|12|14|4|48.1fmgg.1fsug.1g4k0|||-12
+Nora Mori|2giw|23|2|2|14|3|1|107|640|150|900|53|97|10|1fydk.1fs8w.1g568.1g4o8.1fslc.1fm34.1fmog.1fz0g|||-221
+Bambus-Emi|dxc0|48|1|2|35|5|1|156|502|291|900|19|21|8|3s.1g4qg.1fgmg.1g548.b4.7c.1fz14.1fga8|||-156
+Gräfin Adler|5iub|63|4|0|j|5|1|42|220|100|900|12|16|4|1fslc.1ffwx.1fg3c.1fyp4|||31
+Kapitänin Rossi|jtqf|33|1|2|4l|0|1|143|393|331|899|22|38|6|1fgi0.ag.1fz3l.a0.1fg95.5c.1ffzd|||-104
+Luchs-Aylin|j1ho|11|0|1|f|3|1|38|189|70|899|7|6|3|1fmfk.x.1fync|||62
+Konrad Otte|b8qr|12|0|4|b|3|0|35|186|100|899|7|10|3|1fmb5.1g4k0.1fst4|||60
+Mondkeks44|8tw7|8|0|0|r|2|0|89|244|50|899|8|11|4|1fm8o.1fsp4.1fsxc.1fmnk.1fggo|||12
+Theo Hoshino|f8i2|12|0|0|u|1|0|159|305|211|899|5|5|5|ag.1ffw8.1fyp5.1fsa0.1g534|||-25
+Sternen-Yuto|kyrh|32|1|5|6p|2|0|86|240|201|899|13|15|4|1g4sh.1fslk.1fsy0.1fsjc|||-9
+Baron Sander|4snr|69|4|4|1v|2|0|80|284|260|898|8|8|4|1fglc.1g4mw.1fsa9.1fym0|||-9
+Yuto Kessler|1j92|32|1|3|35|0|0|37|68|230|898|5|7|2|1fsa8.1fsrc|||162
+Amira die Stürmische|egh9|11|0|2|z|2|1|147|301|360|898|4|4|5|1g4qg.1g540.8h.1fg0o.1ffy0|||4
+Jakob der Sammlerkönig|5f9x|11|0|4|s|4|0|35|165|150|897|9|9|3|1fss0.1fsjs.1fsgo|||17
+Nele Ishida|9uwj|26|1|1|25|5|1|78|134|181|897|15|18|3|1ffzs.1g4uw.1fmdt|||32
+Moritz der Sture|8qi4|12|0|5|a|4|0|82|260|50|897|5|4|4|co.8g.1fssw.7k|||-16
+Neon-Oskar|ft4w|8|0|0|l|3|0|128|371|41|896|8|11|5|1fsns.1g4uo.1fm94.1fgdc.1fz14|||-53
+Nebel-Oskar|dkur|47|1|4|47|3|0|97|330|491|896|17|25|5|1fgk0.1fm4o.1ffyg.1fg3l.1fslc|||-76
+Takumi der Sture|aeq1|43|1|0|3s|2|0|80|159|161|894|11|11|3|1fgow.1fsdd.1fsgh|||67
+Luchs-Ravi|9gw9|12|0|2|c|2|0|64|103|60|894|4|4|2|1fg8g.1fywg|||135
+Horst Yilmaz|44dt|18|2|1|1i|1|0|74|461|170|894|24|36|7|1ffy8.1g4sg.1fg00.1fmvk.1g4kw.7c.1g540|||-149
+Meister Reuter|lc0w|23|2|0|3c|3|0|64|328|230|894|27|44|5|1g4sx.1fsdk.1fz0g.1fyt4.1fmq0|||-39
+Pixel-Uschi|l9fa|33|3|4|nl|3|1|37|110|690|894|9|14|8|80.1fgrk.1fmq0.1fyu8.1fyds.1fg14.1fst4.1fyep|||-2
+Silber-Zoe|dvyx|38|5|0|vr|4|1|38|136|480|894|5|6|8|1fsmp.1fyo0.1fmfs.1ft1t.1g4z4.1fsag.1ffvk.5c.1fgaw|street||17
+Theo der Sammlerkönig|1btw|10|0|0|v|5|0|60|195|100|894|5|5|3|7k.1fgnc.1fg40|||43
+Ivo Sakai|cvll|11|0|1|d|1|0|36|297|80|894|6|8|5|1fm88.1fmdk.1fg01.1fsjk.1fmvk|||-7
+Baron Böhm|h1sm|40|1|3|38|5|0|36|165|310|893|10|16|3|1fmb4.1g4ko.1fgds|||80
+Jule die Unbeugsame|vcv|33|3|5|q4|4|1|76|192|571|893|3|3|8|1fmk8.1fs94.1fsag.1fsr4.1g4xc.1k.1fma8.1g4pc|||-23
+Misaki Hayashi|gkib|11|0|4|9|0|1|42|138|90|893|5|6|3|1fmp4.1g4o8.1fm55|||61
+Graf Ishida|8cz|20|1|3|56|3|0|104|188|161|893|11|14|3|1fyi0.68.1g541|||27
+Klingen-Tim|e82|35|5|4|35p|2|0|117|407|432|892|7|16|11|20.8w.1fgi8.7k.1fsa2.1fml5.1g528.1fms8.1fgd5.1fz5c.1fyeg.1fgrt.1fgs0.1fgs0|anzug||-373
+Rätsel-Lina|dreg|14|0|3|j|1|1|132|371|260|892|20|35|5|1fsvs.1fm88.1fyts.1fm5k.1fsk0|||-49
+Klingen-Lotte|g8jy|12|0|1|t|5|1|113|436|51|892|3|2|7|4o.1ft0g.2o.1g540.1g4o8.1fsaw.1g4og.1fgfs|||-87
+Ella die Kartenhexe|3ps0|33|3|3|nn|5|1|49|127|701|891|5|3|8|1fsjs.1fmug.1g515.1fyxk.1fmdd.1fmds.ag.dc.1fgrk.d5.1fgrl.1fgrk.1fgqg.1fgrk|||-382
+Ravi der Nachtfalke|apbm|13|0|4|b|4|0|84|224|40|891|5|9|4|7c.1g4o8.1ffzs.bs|||41
+Koboldking|1cmb|22|1|0|3g|0|0|153|458|461|890|14|19|7|1fsq8.1fg28.1fgew.1fsaw.1fsps.1fynk.1fshk|||-176
+Regen-Kaori|jk1q|20|1|0|2z|5|1|147|296|161|890|26|44|5|1s.1g534.1g4mw.1g4og.1fmk8|||-51
+Clara Köhler|awra|12|0|1|t|0|1|47|146|60|890|3|2|3|1fsyg.9c.1ft1s|||104
+Meisterin Franke|9rgv|65|4|4|58|5|1|41|97|100|890|12|17|2|1fsjs.1fyh4|||104
+Falken-Sören|66dh|18|2|4|2m|4|0|91|399|130|890|67|118|6|1fm4o.1g4qh.1g4s8.1fg08.1g514.68|||-110
+Yuna die Furchtlose|cypn|25|1|4|61|5|1|36|55|400|890|11|20|2|1fmk8.1fmj4|||125
+Donner-Sora|kc2u|32|2|1|1y|4|0|141|693|141|889|52|73|11|1g4sg.1fgkw.1fmjs.1fz34.1g4pc.1fyq8.1fma0.1fz1l.1g4o0.68|||-328
+Sören der Wanderer|5t8|48|3|0|ci|1|0|47|69|531|889|6|9|7|1fm8o.21.1fm8o.1fg68.1fyq0.1fg3c.1fmj4|||60
+Carla Hein|swh|10|0|4|q|1|1|44|99|110|889|3|2|2|1fsd4.1s|||144
+Schatten-Walter|i3x8|28|1|4|43|3|0|35|118|200|889|9|13|3|ag.1fg5k.1fm40|||104
+Ivo Winter|9fv|14|0|0|l|5|0|77|322|120|889|11|17|5|1fsq9.1ffxs.68.1g53k.1fs9k|||-53
+Ella Silva|588l|13|0|3|9|5|1|44|158|110|889|6|7|3|1g4oi.1fs94.1fgns|||42
+Akira Jansen|j6fy|47|3|0|tm|1|0|142|511|532|889|10|12|13|1fgiw.9k.1fg4w.80.1fmcw.1g4kh.1fsyw.1fgls.1fg08.1fgi0.1fz3k|||-187
+Romy die Klinge|b5am|37|2|2|17|3|1|100|483|130|889|30|42|7|7k.1fsag.1fgdc.9c.1fgeg.1g4qo.1g4sg|||-180
+Meister Horn|5n2a|66|4|3|1q|3|0|35|213|220|889|7|8|4|1g4wp.1fsqg.1g53k.a0|||43
+Neon-Anton|5waf|39|1|0|nm|2|0|148|364|201|888|11|16|5|1g4uw.1ffw8.1fgew.7k.21|||-80
+Papierkrieger|brzr|9|0|5|r|1|1|139|360|141|888|5|8|5|1fslc.1fmjl.1fsip.1fm8g.4p|||-36
+Schwester Rau|1fid|23|2|4|1o|4|1|106|626|331|887|64|100|10|1fz4g.1fgjk.1g4xc.1g4uw.1fgc0.1fz0g.1fshl.ag.1fshk.1g52g.1fgq0|||-369
+Emi die Stürmische|ao2q|12|0|1|x|4|1|99|253|230|887|5|8|4|68.b4.1fg3c.1fszs|||23
+Emi die Träumerin|8w4j|13|0|0|n|5|1|111|243|60|886|5|3|4|1fgg0.1fg28.1fsq0.1fyso.1fgmg|||-9
+Drachenei|z7i|30|1|5|32|1|1|111|363|261|886|9|20|5|1fyqg.1fgjc.4w.1fyt5.1fz20.1fg34|||-45
+Tilda Hartmann|le6m|10|0|3|v|2|1|48|176|140|886|3|3|3|1fs8g.1fmug.1fmi0|||103
+Ella Jung|kgn9|30|1|5|5d|2|1|137|339|171|885|12|22|5|1g53c.1fyt4.1s.1fsfk.1fg60|||-49
+Rosa die Hüterin|4ic|14|0|1|s|3|1|139|348|191|885|10|19|5|1fgeo.7k.1fmfs.1g57l.1fyi0|||-67
+Doktor Ulrich|hxjx|22|2|2|2l|0|0|47|303|120|885|62|108|5|1g4p5.1g4kg.1fmds.1ffvs.1fyp4|||-43
+Elif Krämer|ci0z|20|1|2|5u|1|1|51|146|160|885|7|8|3|1fmdd.1ffxs.1g4zl|||44
+Moritz der Wanderer|2ur1|9|0|0|o|5|0|36|263|80|884|6|8|4|1g4kw.1g4kw.1fykw.1g4q8|||-9
+Zoe die Kartenhexe|ja8h|34|1|4|4s|5|1|49|188|450|884|6|7|3|1fsip.1g4tc.7c.1l|||16
+Nanami die Klinge|icdf|43|5|2|3ac|3|1|86|311|701|883|6|12|10|1fsq0.1fgfk.1g53k.1fmuj.1fg08.1fg75.1fmmg.1fg8h.1fgeg.d5.dc.1fgs0|||-247
+Meister Costa|ai7|45|3|0|k9|2|0|81|249|591|883|3|4|9|1ft0p.ag.1fyp5.7d.1g4ls.1g4sw.1fsqo.1g4vk|jog||-59
+Karussell|41qt|13|0|3|f|5|0|137|321|111|883|5|7|5|1fgeo.1fmio.1g4og.1fmfs.1fgig|||-50
+Moos-Karim|dkgc|9|0|2|l|4|0|127|236|350|883|7|10|4|1fm9c.3s.1fmqg.1fsk8|||37
+Schatten-Frieda|7m8p|41|1|5|77|1|1|66|267|320|883|10|18|4|a0.2w.1fmio.1fshk|||-8
+Nele die Flinke|gqj2|22|1|5|4u|2|1|41|256|160|882|22|37|4|1fg74.1fm4o.9c.1fz5k|||-35
+Schatten-Nora|hrut|39|1|4|3r|2|1|37|277|220|882|10|12|4|1fgco.1fms8.1fgkw.1fgkx.1fgaw|||-21
+Tempel-Kaito|5rbz|9|0|1|8|3|0|113|439|50|882|5|7|7|1fgft.1fgdc.1g58x.1ft1s.1fmw8.1fgfk.1fg68|||-190
+Jakob der Turm|3fgu|32|2|1|3d|2|0|55|473|400|881|17|30|7|1fmw0.1ffxs.1fsq0.a0.1fg9l.1g4qp.1fslk|||-173
+Regen-Daichi|hv18|13|0|1|w|5|0|36|210|170|881|7|4|4|1fmvs.1fmgg.1g52g.1fsag|||-29
+Sora der Unbeugsame|3jyc|30|5|4|f4|3|0|132|460|382|881|4|5|12|1ft40.1fmg0.2p.1fmdc.1fz4g.1fse9.1g4sg.1fyjc.1fm9s.1fz1k.1fmi1.1fg08|||-227
+Karim Jung|jyiu|50|1|0|54|1|0|83|268|370|880|15|24|4|1fyt5.1fs94.1fyq0.1fgi0|||-26
+Horst Dietz|7wqn|33|5|1|x6|0|0|35|245|531|880|3|4|9|1fsd4.1fymg.1fypc.1fszs.1fmj4.1g4og.1fyq0.1fgns.1fyu8.1fgkh|||-66
+Moos-Hana|e3yz|8|0|2|k|0|1|53|285|50|880|5|10|5|1g4sg.1fm88.4o.1fyj4.9c|||-15
+Samt-Luis|jglk|37|1|2|5t|3|0|81|193|311|880|9|16|3|1fsq8.1ft0o.1fg6o|||56
+Donner-Bernd|geqg|9|0|0|c|3|0|135|259|71|879|3|4|4|1fg8g.1fgj4.1fszs.1g4yx|||15
+Professor Franke|51hy|31|1|5|69|0|0|46|66|230|879|13|21|2|1g51s.1fszs.1ffy9|||109
+Silber-Makoto|eong|38|5|4|u9|0|0|117|310|382|879|3|4|10|9k.1g540.1g4y0.1fmk8.1fyso.40.1fgfk.1fyvd.7d.1fg9k.1fgmh.1fgqi.1fgpt.dc|||-272
+Akari Thiel|1xta|64|4|4|q|1|1|41|69|110|878|5|8|2|1fgfs.1fyww|||121
+Lina Sander|6i5k|8|0|0|n|4|1|96|332|260|878|5|6|5|1fm8p.7k.1fg4w.1fg7k.1fsvs|||-75
+Noah der Ruhelose|42uy|28|2|3|38|3|0|37|464|300|878|48|86|7|1fsf4.1fyqg.1g4ko.1ft1s.1fm3c.1fs7k.1g4td|||-142
+Fabio der Bluffer|j347|10|0|0|l|3|0|101|319|101|877|5|5|5|1fmvk.1fsy0.1fg74.1fmdk.20|||-77
+Runen-Hana|j9vo|18|1|0|61|0|1|78|184|181|877|13|25|3|1g540.1fsts.1fz80|||1
+Runen-Horst|2ysk|13|0|3|e|5|0|42|259|50|876|9|11|4|1fmj4.1fm5k.1g4q9.1fg28|||-33
+DeckDoktor|2cjv|27|2|4|2i|5|1|148|735|281|876|46|75|13|1fs94.9c.1g568.b4.1fg0g.20.1g59l.1g4mw.48.20.1fsjt.1fsm8|||-460
+Ben Böhm|5hrv|11|0|4|t|4|0|78|236|70|876|6|12|4|1fz5c.1fz6o.1fs7c.68|||-5
+Feuer-Marlene|i249|10|0|0|b|0|1|94|219|40|876|3|6|4|ag.40.1ffy8.7d|||56
+Fliegenpilz92|fbji|47|5|5|iy|2|1|39|191|471|876|2|3|8|1fg08.1fsk8.1g4uw.1fyxl.1fyfs.1g4pc.1fynk.1g57c|||9
+Chrom-Frieda|kv0|9|0|2|10|1|1|138|336|181|875|5|5|5|1ffuw.1fsig.ag.a0.1g4nk|||-54
+Jakob Suzuki|d25w|12|0|1|y|5|0|36|273|250|874|7|11|4|1g5a0.1fypd.1fz1s.1g4kx|||-72
+Jule die Spielerin|79qj|12|0|5|t|2|1|53|101|300|874|2|2|2|1fgq0.1fgmw|||118
+Konrad der Turm|6ulz|13|0|4|e|5|0|155|392|41|874|8|9|6|1fssg.1fmiw.1g568.1fgdk.1fm9s.a8.1ffxc|||-105
+Regen-Arda|1pvh|34|1|3|59|3|0|101|181|191|874|14|23|3|1fge8.1fm14.1fmk2|||18
+Arda der Träumer|l0n0|10|0|3|g|3|0|46|108|100|874|2|4|3|8g.1fsw0.1ffyh|||119
+Chiyo die Eiskönigin|1tbj|46|1|1|3j|4|1|43|78|190|873|5|9|2|1fsk0.1fsq8|||128
+Lotte die Flinke|3mg3|49|3|0|ng|2|1|61|160|701|873|9|15|8|68.1fgoo.1fsqo.1fgo0.1g4yw.1g53c.1fssp.1fs9k.1fgrs|street||-162
+Greta Horn|8ywu|13|0|3|g|3|1|39|105|310|873|3|4|3|1g4jt.1g4zk.1fgfc|||114
+Kranich-Kenji|1b7x|12|0|1|x|5|0|142|383|181|873|4|7|6|1fgdk.1g4k0.1fswo.1s.1fyfs.1fmcw|||-76
+Jakob Fuchs|dh39|12|0|1|o|4|0|107|447|80|872|2|6|7|1g4mw.1fssw.a8.1fms8.1fym0.1ft1c.1fz08|||-43
+Ritter Sakai|9if|11|0|0|i|4|0|54|70|70|872|4|6|2|1fmjs.8o|||129
+Ritter Otte|7bio|25|1|4|e3|1|0|147|392|161|872|11|17|6|1fsqo.1g52g.1g4nk.1g514.1fmj5.9c|||-159
+Makoto Mori|jp6g|13|0|4|8|4|0|131|381|81|872|8|12|6|1fz4g.1fz3k.1g536.1g568.1g4o0.1fss0|||-123
+Goldzahn-Takumi|8111|13|0|0|i|4|0|39|267|170|872|11|16|4|1g54o.1fz0g.1fylk.1fm40|||-12
+Tiger-Lina|4r6v|69|4|3|1w|2|1|71|329|100|871|10|19|5|1fmuo.1fmoh.1s.1fmj4.8w|||-45
+Matteo Jansen|3gaj|39|1|4|69|2|0|35|226|190|871|10|12|4|1g4xc.1fg7k.1g4kw.1fsd4|||-26
+Greta Fuchs|bl0y|8|0|0|t|2|1|89|243|161|871|6|7|4|1fs7k.1k.1fsug.1fsr4|||-52
+Pixel-Ella|ai9|28|1|5|b7|5|1|36|127|170|870|7|13|3|1fg94.1fyeg.48|||35
+Bruder Sommer|5dmv|26|1|1|7k|1|0|56|341|311|870|11|18|5|1fsw0.1fm54.1fmcw.1fsa8.48|||-113
+Papier-Konrad|8xiy|16|2|1|2p|0|0|35|423|120|870|26|48|7|1fg8g.1fmdd.1fgkg.68.1g5a8.4p.a0|||-240
+Kirsch-Edda|hzpn|9|0|2|k|3|1|119|345|281|870|7|11|5|1g4x4.1fmgg.1g4y0.1g4kw.1fslc|||-75
+Lotus-Shin|y3a|33|1|0|3u|0|0|47|78|210|869|15|19|2|1fg40.1fyq0|||81
+Wolken-Helga|f34t|12|0|0|e|5|1|106|365|90|869|6|14|5|1fs94.1fsa0.68.1g501.1fm3c|||-111
+Helga die Letzte|evv9|21|1|4|8l|3|1|87|249|491|869|27|50|4|1fg9k.8o.1fse8.1g4ns|||-10
+Glut-Karim|9uc|12|0|4|8|3|0|107|278|170|869|4|5|4|1fsdl.w.1fm40.1fstc|||-9
+Yuna Wolff|awyg|30|2|2|2f|2|1|35|483|190|869|46|85|8|1fmds.1fg9k.1fm2g.b4.1s.1fyew.1g4ko.1g4uw|||-208
+Renate die Dornige|kgp6|9|0|5|u|1|1|111|448|340|869|4|4|7|1s.1fydk.1fygg.1fslc.1g4k0.1fyvl.1g4sg|||-142
+Regen-Paul|dvwe|9|0|5|m|0|0|36|103|40|869|5|7|3|1g4vk.1fg3c.1fse8|||57
+Diego Franke|ijod|13|0|1|k|2|0|51|103|310|869|6|11|3|1fg4g.1fsio.1fsps|||90
+Chrom-Sakura|gczu|9|0|1|k|5|1|85|283|40|868|2|3|4|1fsxc.7k.7c.1fsll.1fga0|||9
+Schatten-Kaan|7pm1|11|0|1|16|1|0|64|266|280|868|4|6|4|1fz2p.1g528.1fyq8.1fgjk|||10
+Konrad Reuter|99io|72|4|3|1x|2|0|50|318|130|867|10|16|5|80.1fg40.80.1g57k.1g4sg|||-54
+RamenRächer|7jji|12|0|3|8|1|0|60|268|120|866|4|6|4|1g4xc.1fsr4.1s.4o|||-20
+Donner-Anton|c31t|63|4|0|1o|0|0|47|216|110|866|8|16|4|1fszs.1fz40.1fssg.1fmew|||24
+Lady Engel|duzp|21|2|5|3o|1|1|41|296|280|866|26|45|5|1fyls.1fgh4.1fsr4.1ft0g.1fyi0|||-65
+Finn Tanaka|efjt|31|2|5|2j|0|0|108|480|161|866|44|85|7|1fypk.1fg2g.1fmu8.1fma8.1g594.1fsr4.1k|||-246
+Selin Matsuda|7ms0|10|0|5|v|3|1|54|246|250|866|5|5|4|1fg7k.1fg28.1fmbk.b4|||-43
+Chrom-Shin|5x9y|13|0|5|a|3|0|80|262|60|866|3|6|4|1fgmw.1fm8o.b4.1g514|||-13
+Bruder Engel|f9wd|22|1|1|6c|4|0|144|339|171|865|20|43|5|1fsr5.1fmdk.1fz5c.1fsr4.4w|||-66
+Drachenzungen-Ingrid|i6ge|62|4|3|23|3|1|118|266|290|865|4|8|4|1fsjk.1fsi0.1fg74.1fg08|||-5
+Zoe die Listige|53oy|12|0|0|u|4|1|109|199|270|865|5|6|3|1fsw1.1fs8x.1fsdl|||10
+Matteo Ihde|6qgw|10|0|5|b|0|0|143|277|161|865|3|6|4|1fsfk.20.1g52g.1g4ko|||-19
+Samt-Lina|azp8|35|1|1|pn|1|1|48|187|500|865|14|23|3|1fz0g.1fgeg.7l.1fgaw|||12
+Sake-Elif|88f9|9|0|2|x|5|1|101|271|360|864|5|6|4|1g4vs.1fsns.1fgew.1g528|||-34
+Hugo Winter|47h|32|1|3|3e|2|0|62|347|160|863|11|26|5|1g4sw.1g568.1g4p4.1fyeg.1fyeo|||-81
+Mondschein-Clara|k2vo|12|0|5|i|2|1|76|133|190|863|6|11|3|1fsgo.1g4ss.20|||7
+Ren Yamada|6nc5|13|0|3|n|3|0|143|437|280|863|7|10|7|4o.1fgfs.1g4t4.1g540.8.1fmk8.1g568.1fgjd|||-198
+Tusche-Lina|ddz4|13|0|2|y|2|1|45|170|320|863|3|11|3|40.1fmjk.5c|||72
+Rost-Greta|jx6c|44|1|4|5s|5|1|71|121|261|863|4|8|3|1fyfs.1fsr4.1g4yw|||56
+Schwester Krämer|7e4b|51|1|2|4u|1|1|40|138|190|862|24|40|3|1fse9.1g57k.7l|||30
+Sora Nakano|cvob|8|0|3|10|0|0|121|233|311|862|5|10|4|1fyfs.1fmvs.20.co|||-36
+Zwielicht-Selin|5gaa|22|1|3|3j|4|1|103|378|401|862|15|30|6|1fyh4.1fm7k.7k.1fye1.ah.20|||-104
+Kenji Bauer|a023|47|1|5|31|1|0|48|77|211|861|19|33|2|1fmm8.a9|||85
+Paul der Sammlerkönig|69ep|10|0|1|n|5|0|86|382|130|861|1|4|6|1fmdk.9k.1fsgo.1fm95.1fz80.1fgk0|||-88
+Zucker-Shin|la9s|14|0|3|d|4|0|137|406|201|861|4|6|6|1fm3k.1fgjk.1g4ps.1fsiw.1fg74.8p|||-102
+Nora die Stürmische|jmod|25|1|3|4g|1|1|124|284|391|861|28|53|4|1fss0.68.1fyh4.1fsq8|||-67
+Schwester Kessler|cud|11|0|3|w|1|1|35|86|250|861|6|14|2|cg.9c|||49
+Kaito der Schweiger|iy0q|19|1|4|36|0|0|41|144|400|861|12|27|3|1fyvs.68.1fyew|||53
+Amira die Sternenfängerin|hfln|10|0|3|h|4|1|115|290|311|861|3|3|5|1g4og.8o.1fsvc.1fgls.1g4y8|||-26
+Nanami die Flinke|l1rt|13|0|2|d|0|1|40|184|180|860|8|11|3|1g528.1g56g.1g4rs|||-6
+Bruder Petrov|8ssm|12|0|4|d|0|0|114|361|380|860|6|9|5|1fgdk.1fms0.a0.1fsw1.1fgds|||-99
+Runen-Akari|fcbr|32|1|1|62|0|1|49|200|380|860|4|11|3|8g.1g514.1fz60|||23
+Kirsch-Carla|abs4|31|1|4|5e|2|1|120|341|211|859|13|20|5|1fz55.1fg40.1ffy8.1fmuh.1g56w|||-96
+Sternen-Milan|aib2|29|1|4|7r|3|0|38|238|410|859|16|25|4|1fg6o.1g4zl.1fm9s.1fm34|||-21
+Kaori die Furchtlose|kte3|8|0|5|d|4|1|104|347|40|858|3|5|5|1ffzs.1fgeg.1g4nk.1ft0w.1fm2o|||-76
+Jule die Letzte|lczi|11|0|1|w|0|1|56|73|200|858|6|11|2|1g4mw.1ffyg|||74
+Rätsel-Matteo|52z8|35|1|4|28|4|0|159|349|251|858|3|8|5|1fszs.1fg5k.1fmuo.2w.40|||-33
+Sakura die Rechnerin|kefw|30|1|5|25|1|1|52|300|200|857|8|18|5|1fgi0.b4.1g4sg.1ffy8.1g4ns|||-56
+Ritter Brandt|g47c|13|0|2|o|1|0|154|355|141|857|2|5|5|1s.1fmew.1g51c.80.1g4yw|||-49
+Glut-Sota|820z|19|1|0|5i|2|0|115|268|311|857|13|28|4|1fsqo.8p.1fsqo.1g4yw|||-74
+Horst Peters|heom|73|4|3|1l|5|0|37|278|240|856|7|14|4|1fgco.1g56g.1fmdl.1fyt4|||-59
+Akira der Schweiger|g7o9|33|5|0|3ti|2|0|81|224|711|856|2|7|9|1g4js.1fg14.1g54p.1fgco.1fz7s.1fgdc.d4.8g.dc.1fgrm.1fgrt|anzug||-305
+Kenji Graf|azlz|10|0|3|i|3|0|36|285|310|856|3|5|5|7c.1fmgg.1fm5l.1fz61.68|||-56
+Tiger-Frieda|chkl|35|1|0|4d|2|1|38|197|170|854|5|7|3|1fg68.1fs9l.a0|||-12
+TanteGlanz|2w58|32|1|1|50|5|1|156|364|182|854|10|25|5|1g57k.1fg0w.1fgeg.1fyls.1fmg0|||-80
+Renate Winter|3q9t|12|0|0|x|0|1|135|457|300|853|6|14|7|1g53l.1fsvs.1fg61.1g4k0.1fsig.1fg94.1fyep|||-172
+Jakob Jansen|3wsu|13|0|2|f|3|0|104|389|200|853|8|18|6|1ffvs.1fgjk.1fg01.1fsqg.1g4sg.1fmdk|||-120
+Doktor Hein|5tvz|27|1|1|3x|4|0|66|110|210|852|10|18|3|1fse9.1fymo.1fgn4|||60
+Ravi der Tausendsassa|4zqd|20|1|5|1w|2|0|38|33|320|852|10|20|2|1fs9k.1fsr4|||86
+Chrom-Ella|9eae|10|0|0|w|2|1|66|244|170|852|4|9|4|1fg4w.4o.1fmui.1g4k0|||-23
 Koi-Ivo|3jxu|12|0|5|b|0|0|47|247|320|851|3|6|4|1fmqo.1fyts.1fmu8.4o|||-24
-Sora Lindner|ir3b|13|0|4|w|5|0|114|384|161|851|2|4|6|1fsb4.1fyqo.1g4so.1fym8.1fyk0.1fsns|||-113
-Gummibärin|4yos|30|2|4|3r|2|0|44|366|380|851|67|127|6|1g4zk.1fgi0.1fz5k.1fyxm.1fz3c.1fsvc|||-107
-Baron Böhm|h1sm|40|1|3|38|5|0|36|165|310|851|8|18|3|1fmb4.1g4ko.1fgds|||46
-Tante Silva|gmcb|70|4|0|k|3|1|139|437|131|851|11|22|7|1fmw9.1fmdc.1fgow.1fgo0.1fsq9.b4.1g4xc|||-235
-Karpfen-Kaori|ciqh|21|1|2|3s|5|1|135|312|281|850|8|15|5|1s.1fmjl.1fsag.1fmvs.1fsvs|||-84
-Koboldking61|fu6x|28|1|4|7d|1|0|94|222|401|849|13|27|4|1fgig.1fsa8.1g4sg.1ffxu|||-44
-Taschenlampe23|d2kj|12|0|2|f|2|0|38|247|50|849|4|7|4|1fsk0.1fsa8.8.1fmug|||-15
-Moritz der Sture|8qi4|12|0|5|a|4|0|82|260|50|849|4|5|4|co.8g.1fssw.7k|||-87
-KnickInDerKarte59|h1mf|9|0|3|a|2|1|59|171|140|848|2|4|3|1g4ps.1g4xd.1fg0w|||47
-Mei Sommer|l8ku|20|1|0|5p|1|1|149|274|371|848|3|8|4|b4.1fz3k.1fsjt.1fsq8.1fgs0|||-93
-Meister Vogel|bjvt|34|1|1|7y|1|0|78|287|371|848|23|42|5|1fsig.1ffvs.1g4y8.7c.1g56w|||-84
-Moos-Hana|e3yz|8|0|2|k|0|1|53|285|50|848|4|11|5|1g4sg.1fm88.4o.1fyj4.9c|||-47
-Papier-Luis|jbrs|10|0|0|9|1|0|83|330|80|848|6|16|5|8p.1fynk.20.1fsvs.1fsso|||-74
-Lina Hein|csev|10|0|2|c|3|1|150|431|141|848|4|14|6|1g4ns.1fgjk.7k.1fgjs.1fmkg.1ffy0|||-81
-Graf Engel|g9zv|44|1|1|5y|4|0|55|318|400|848|10|21|5|88.1g4ps.1fymg.1fz0g.ag|||-71
-Selin die Leise|i8g7|11|0|4|h|1|1|40|239|110|847|2|4|4|7c.1fma4.1g4so.1fsio|||-42
-Yuna Demir|k6p0|42|1|3|4e|2|1|57|268|351|846|10|15|4|1fg69.1g4rt.1fmnk.1fmo1|||-70
-Helga Petrov|dnl7|13|0|0|n|4|1|84|355|150|845|3|3|5|1fgeg.5c.1fz60.1fmw0.1fsd4|||-199
-Prinzessin Ernst|2fst|17|1|1|7r|0|1|36|105|320|845|12|27|3|1fm5t.1fyso.1fm2o|||65
-Tempel-Ivo|2pm|12|0|5|a|3|0|43|216|320|845|5|7|4|1fym8.1fmbt.1fyh4.1fm9c|||-23
-Schwester Conrad|k8n2|71|4|0|2c|5|1|96|185|250|844|6|12|3|1fg0o.1fsqg.1fmdk|||17
-Runen-Akari|fcbr|32|1|1|62|0|1|49|200|380|844|4|11|3|8g.1g514.1fz60|||7
-Runen-Tilda|h9bp|32|1|1|4n|4|1|39|156|430|843|6|12|3|1fmm9.1g4v4.1fma0|||31
-Walter der Kartenhai|6pg5|13|0|0|e|4|0|60|113|270|842|2|2|3|40.1fz6w.b4|||13
-Ben Marx|3yux|38|1|4|53|2|0|37|96|440|842|16|30|2|1fg7k.1fmvs|||58
-Tante Demir|93iw|21|1|2|5t|5|1|79|168|411|842|12|22|3|1fstc.1fmkg.1fz14|||7
-Takumi der Unbeugsame|il1f|34|1|2|4j|3|0|35|175|400|842|13|25|3|1g4r4.1g4z4.1g4sw|||-9
-Thea die Schlaflose|gpnh|11|0|3|14|1|1|130|358|341|841|2|4|5|1fmu8.1fgoo.1fmvk.20.5d|||-125
-Luchs-Aylin|j1ho|11|0|1|f|3|1|38|189|70|841|5|8|3|1fmfk.x.1fync|||9
-Sora der Sammlerkönig|emgh|45|1|5|fn|1|0|75|214|231|841|14|30|4|1fz40.1g540.1g4ps.1fz14|||-10
-Tempel-Kaito|5rbz|9|0|1|8|3|0|113|439|50|841|4|8|7|1fgft.1fgdc.1g58x.1ft1s.1fmw8.1fgfk.1fg68|||-239
-Tiger-Frieda|chkl|35|1|0|4d|2|1|38|197|170|840|5|7|3|1fg68.1fs9l.a0|||-32
-Regen-Arda|1pvh|34|1|3|59|3|0|101|181|191|840|12|25|3|1fge8.1fm14.1fmk2|||-7
-Ida die Rechnerin|e9wm|9|0|2|g|5|1|101|380|130|840|4|7|6|1fyh4.8w.1fmw0.1fm5l.1g554.2o|||-153
-Ritter Kessler|gq0v|11|0|5|q|0|0|131|329|101|839|2|6|5|1fsts.2w.1g53c.1fmj4.1g4so|||-58
-Graf Ishida|8cz|20|1|3|56|3|0|104|188|161|839|9|16|3|1fyi0.68.1g541|||-29
-Tusche-Bernd|5zaj|11|0|4|p|0|0|66|203|160|839|2|7|3|1fge8.1fg6o.x|||69
-Bernd der Kartenhai|dwvn|8|0|1|t|1|0|47|274|80|838|2|6|4|1fsio.1fml4.1fm54.1fgk0|||-39
-Leyla Otte|j16p|69|4|1|10|1|1|118|248|110|838|2|7|4|1fyo0.1fsm8.1g4og.1g4nt|||-13
-DieNummerEins|ffu0|12|0|3|s|5|0|51|269|270|838|9|18|4|1g4l4.1fsug.1fmlc.1g54o|||-54
-Drachenzungen-Haruto|5p0i|72|4|3|1g|5|0|65|315|180|838|11|22|5|1g528.7k.1fywg.1g554.1fm2g|||-92
-PackRatte|ghs9|11|0|1|g|2|1|50|66|170|837|3|12|2|1g4up.9d|||113
-Donner-Bernd|geqg|9|0|0|c|3|0|135|259|71|837|2|5|4|1fg8g.1fgj4.1fszs.1g4yx|||-35
-Kaan der Ruhelose|82eo|22|2|3|12|2|0|123|437|121|837|14|26|7|1fz60.1fml4.1ffxk.1fgls.b5.1fgep.7k|||-227
-Greta Fuchs|bl0y|8|0|0|t|2|1|89|243|161|837|5|8|4|1fs7k.1k.1fsug.1fsr4|||-93
-Amira die Sternenfängerin|hfln|10|0|3|h|4|1|115|290|311|837|2|4|5|1g4og.8o.1fsvc.1fgls.1g4y8|||-45
-Wolken-Helga|f34t|12|0|0|e|5|1|106|365|90|836|5|15|5|1fs94.1fsa0.68.1g501.1fm3c|||-133
-Frost-Haruto|snr|28|1|4|69|5|0|40|197|280|836|13|28|3|1fsag.1fg9k.1fgmh|||6
-Frieda die Kartenhexe|hnl0|11|0|2|i|4|1|70|243|340|836|3|8|4|1ft0g.1g514.8g.1fmuo|||-17
-Milan der Fuchs|l90j|41|1|3|6r|2|0|78|272|380|836|6|18|4|1fmjs.1fg28.7k.1fz3k.1ffy8|||-60
-Akari Thiel|1xta|64|4|4|q|1|1|41|69|110|835|4|9|2|1fgfs.1fyww|||68
-Sternen-Merle|e1r3|14|0|5|e|1|1|48|171|180|835|3|9|3|1fspt.1g4yx.1fypc|||13
-Rätsel-Matteo|52z8|35|1|4|28|4|0|159|349|251|835|2|9|5|1fszs.1fg5k.1fmuo.2w.40|||-28
-Kurt der Kartenhai|59aw|11|0|1|t|5|0|38|117|70|834|4|9|3|1fyow.68.1fyp4|||45
-Sota Lorenz|2159|11|0|5|8|5|0|36|50|40|834|3|5|2|1fyh4.1ffuz|||67
-Anouk die Dornige|hwsj|10|0|4|n|2|1|57|224|50|834|2|5|4|1fyso.1g4so.bc.1g4zk|||-33
-Fabio Sato|l285|69|4|2|16|2|0|108|325|100|833|9|22|5|7l.1fmjc.1g4og.1fgk0.7c|||-111
-Glocken-Nanami|emsf|67|4|2|1o|4|1|128|365|260|832|14|29|5|1fsb4.1g4ow.1fsip.1fsjl.1fstc|||-112
-Zwielicht-Selin|5gaa|22|1|3|3j|4|1|103|378|401|832|13|32|6|1fyh4.1fm7k.7k.1fye1.ah.20|||-125
-Riku Ziegler|aipi|8|0|0|s|2|0|46|278|350|831|3|6|4|1fyts.1fgdt.1g4o0.1fm54|||-90
-Kranich-Edda|7ktk|30|1|2|5y|5|1|39|285|250|831|5|14|5|8.68.1ft0o.2w.7c|||-47
-Falken-Ingrid|hfqq|25|2|0|13|1|1|88|373|130|830|47|104|6|1g54o.1g54o.1fg14.1g4q8.1fsi0.1fyi8|||-130
-Holofieber|gpae|10|0|2|1c|0|0|38|49|360|830|2|2|2|8g.7k|||45
-Konrad der Schweiger|dx5k|10|0|1|s|0|0|58|230|370|830|3|6|4|7c.1g4ow.1fyp7.48|||-67
-Samt-Anton|3gnb|47|1|2|5a|0|0|44|237|280|829|4|9|4|1fyts.1fsio.8x.1ft0w|||-29
-Blitz-Ravi|f7dk|9|0|4|10|0|0|58|198|160|829|5|12|3|1fyeg.1g4t4.1fz1k|||-25
-Jakob Lang|aoth|11|0|1|v|3|0|40|109|350|827|1|3|3|1fgdk.1fg3k.1fgls|||63
-Bodo Fujita|c5v1|19|2|0|11|1|0|100|501|170|827|11|30|8|1g4rs.1fsqo.1fz3k.1g4o0.1g58g.1fgds.1g4lt.1g554|||-282
-Meister Silva|a0h2|47|1|0|65|3|0|59|93|180|827|11|23|2|1fm34.1fygg|||60
-Emi die Stürmische|ao2q|12|0|1|x|4|1|99|253|230|827|3|10|4|68.b4.1fg3c.1fszs|||-30
-Ingrid die Flinke|4sef|8|0|1|h|3|1|50|161|100|827|2|5|3|1fyvt.5c.68.bc|||-12
-Moos-Uschi|16rx|34|5|4|oq|3|1|95|241|711|826|2|5|9|1g501.1fsxc.1fyxs.1g4ko.1g529.1g4uw.1g4sx.dd.1fgrt.1fgs1.d4.cp.1fgrc.1fgq0|||-523
-Bruder Petrov|8ssm|12|0|4|d|0|0|114|361|380|825|5|10|5|1fgdk.1fms0.a0.1fsw1.1fgds|||-130
-Pixel-Uschi|l9fa|33|3|4|nl|3|1|37|110|690|825|6|17|8|80.1fgrk.1fmq0.1fyu8.1fyds.1fg14.1fst4.1fyep|||-63
-Nudelkaiser|l5zx|26|1|3|8v|4|0|133|287|401|825|5|12|5|1fm74.68.1fmds.1fm14.1fg95|||-79
-Karussell86|gl7w|26|3|3|cw|1|0|107|384|452|824|10|19|11|1fyeo.1fynk.1g51c.1g57k.1fmjc.1fsgo.1fyfk.a0.1fssg.1fsvs|||-244
-Rosa die Hüterin|4ic|14|0|1|s|3|1|139|348|191|823|7|22|5|1fgeo.7k.1fmfs.1g57l.1fyi0|||-116
-Chrom-Luis|6p9v|51|1|3|49|4|0|54|202|190|823|13|32|3|1fg4x.1fmrs.1s|||-7
-Walter der Sture|bqko|32|2|3|20|3|0|67|316|300|822|50|125|5|1fsvl.a0.1fm14.1ffy8.1g4o8|||-88
-Tim Hartmann|cyvy|9|0|1|d|0|0|45|222|180|822|9|17|4|48.1fmgg.1fsug.1g4k0|||-86
-Akira der Nachtfalke|eepg|30|1|5|3n|1|0|59|328|191|822|8|21|5|1s.1fgdk.1fgdc.1fymg.1fstd|||-104
-Kaito der Schweiger|iy0q|19|1|4|36|0|0|41|144|400|822|10|29|3|1fyvs.68.1fyew|||27
-Diego Brandt|l014|11|0|0|l|3|0|73|331|330|821|3|6|5|1g56g.1fsi8.4o.1fsdk.1fyft|||-142
-Onkel Ernst|kxcx|18|1|4|4u|3|0|130|484|371|821|16|46|7|1g4mo.1fgew.1g4t4.1fsjs.1fg9s.1fsu8.1fmi0|||-177
-Luis der Fuchs|kuud|13|0|4|12|3|0|75|133|320|821|5|12|3|8g.88.1fsox|||27
-Sternen-Clara|ayk9|9|0|5|a|5|1|59|168|40|819|2|3|3|8o.b4.1g54o|||-26
-Sternen-Jakob|l6re|9|0|3|t|1|0|79|139|140|819|6|13|3|1ffuw.1fg40.20|||10
-Prinzessin Novak|l7vb|33|2|3|4k|2|1|72|360|450|819|13|35|5|1fydk.1ffvc.1fmsp.5c.1g4nk|||-115
-Jule die Letzte|lczi|11|0|1|w|0|1|56|73|200|819|5|12|2|1g4mw.1ffyg|||33
-Wal-Kaan|eg49|14|0|4|t|0|0|90|203|101|818|10|31|3|7d.1fmkw.1fz1k|||3
-Yusuf der Rechner|jnsx|11|0|4|f|5|0|117|352|90|818|3|9|5|1fmds.1fsts.ag.1fgoo.1fszt|||-119
-Zoe die Mondkatze|7uu8|13|0|2|h|0|1|73|180|50|818|1|3|3|1fydk.4o.1fsxc|||-14
-Neon-Kenji|9ry3|13|0|0|i|1|0|102|237|190|817|4|11|4|1fgmw.1fm4o.1fmhc.a0|||-69
-Makoto der Wanderer|3jiv|12|0|4|o|0|0|77|233|260|817|7|18|4|1g4r4.1fmfs.1ffxs.1g4x4|||-61
-Karpfen-Pia|gj73|19|1|0|7h|5|1|85|262|341|817|15|48|4|1fsht.1fg00.1fmmg.1fz0g|||-54
-Ingrid die Mondkatze|9a55|63|4|3|2t|2|1|37|108|330|817|4|11|3|1fss0.1fmf4.1fz21|||-26
-Aylin die Hüterin|ceum|13|0|3|16|4|1|110|302|370|817|1|3|5|1fsg0.1fsmo.1g4qh.1fyeg.1fynk|||-105
-Falken-Frieda|hvjy|9|0|4|r|2|1|53|104|110|816|2|5|2|1fmio.1fsm8.1fg7s|||19
-Luchs-Sören|il3h|25|1|1|4v|1|0|52|178|440|816|6|15|3|1g4kw.1fmuo.1fyi0|||-36
-Lotte Kessler|b13z|40|5|3|x4|0|1|37|98|460|816|1|6|7|1g568.1fmfs.1fgnt.1fmf4.b4.1g4x4.1fs95|||-13
-Papierkrieger|brzr|9|0|5|r|1|1|139|360|141|816|3|10|5|1fslc.1fmjl.1fsip.1fm8g.4p|||-114
-Regen-Kenji|jfd9|70|4|0|1d|1|0|147|453|141|816|8|18|7|1fsg1.1fgls.1fg40.1fsvc.1fmo8.1fsr4.1fmxk|||-239
-Yuto der Wanderer|e1om|10|0|2|r|3|0|122|242|41|815|3|7|4|1fmi8.8o.1fyls.1fszt|||-86
-Taschenlampe|ftai|63|4|5|95|0|0|137|407|300|814|12|27|6|21.1fs8w.1fspk.1fmbk.1g58o.1g4ps|||-199
-Ravi der Nachtfalke|apbm|13|0|4|b|4|0|84|224|40|814|3|11|4|7c.1g4o8.1ffzs.bs|||-40
-Onkel Adler|8oii|23|2|0|28|1|0|108|482|140|813|39|100|7|1fm40.1fz8g.1fmf4.1fmog.1fmeg.1fyew.1fg0o|||-273
-Emil der Eiserne|jpb2|50|1|1|32|3|0|78|190|171|813|17|47|3|1g548.1fmhc.1g4m0|||2
-Ren Kessler|56ua|11|0|5|16|5|0|68|168|300|813|4|9|3|1ffux.1g540.1fsdk.1ffwp|||-21
-Ingrid die Klinge|2sws|12|0|3|j|1|1|52|177|100|812|3|8|3|1fmu0.1fgft.1fypc|||-55
-Chrom-Haruto|khda|13|0|1|i|0|0|36|205|230|811|2|5|4|1fyqp.1fsq0.1g4mo.1g4ww|||-49
-Jakob Fuchs|dh39|12|0|1|o|4|0|107|447|80|811|1|7|7|1g4mw.1fssw.a8.1fms8.1fym0.1ft1c.1fz08|||-121
-Jakob der Sammlerkönig|5f9x|11|0|4|s|4|0|35|165|150|811|6|12|3|1fss0.1fsjs.1fsgo|||-68
-Zoe die Listige|53oy|12|0|0|u|4|1|109|199|270|811|3|8|3|1fsw1.1fs8x.1fsdl|||-41
-Hugo Franke|22ev|30|2|0|1t|3|0|132|607|121|810|37|106|10|1fmiw.7c.1fmuo.1fz08.1ft28.b4.20.1g4o0.1fz60.68|||-355
-Levi Bauer|2w5p|11|0|5|o|3|0|138|513|141|810|4|13|8|1fz0g.1fz6o.7c.1s.1fgnd.1g4vk.1g540.1fz6h|||-349
-Samt-Kaito|60fv|30|2|4|2s|3|0|35|435|170|808|33|80|7|1fgk0.1g4kw.1fg0o.1fyt4.1fgoo.1fg5k.1fsd4|||-198
-Ivo der Wanderer|ihse|21|1|2|3j|2|0|55|304|291|807|11|35|5|1fsa0.1fsmo.1fm5c.1k.1fg9k|||-120
-Kenji der Letzte|7yts|8|0|1|p|5|0|63|265|130|806|3|10|4|1fyyw.1fypc.1fmhc.1fsvk|||-79
-Kometen-Elif|jac1|10|0|5|t|0|1|77|238|90|806|2|6|4|1g4x4.1g56w.20.1g4lk|||-57
-Nudelkaiser6|fevn|12|0|3|z|3|0|95|231|161|806|2|5|4|1fga8.1fg7l.1ffww.1fsdk|||-60
-Pechvogel|1dt5|29|5|1|ui|2|1|38|36|481|806|0|4|7|1g58w.1fswo.1g4ko.1fg3c.1fyyw.1fgow.1fszs|||15
-Ritter Brandt|g47c|13|0|2|o|1|0|154|355|141|806|1|6|5|1s.1fmew.1g51c.80.1g4yw|||-100
-Gisela Hein|6y79|67|4|4|2r|3|1|38|255|200|804|4|11|4|1fyqh.7d.1fslk.1g4zk|||-85
-Jakob Köhler|4qik|22|2|3|22|4|0|91|466|190|804|43|119|7|b4.1fstc.1fs7k.1fslc.w.1g535.1g57k|||-208
-Karpfen-Ella|19sq|11|0|3|x|5|1|117|402|291|804|5|17|6|1fsjl.1g4pc.1s.1fm94.1fsig.1fsq1|||-166
-Silber-Zoe|dvyx|38|5|0|vr|4|1|38|136|480|802|3|8|8|1fsmp.1fyo0.1fmfs.1ft1t.1g4z4.1fsag.1ffvk.5c.1fgaw|street||-95
-Frieda Thiel|frit|9|0|1|t|4|1|59|125|90|801|4|10|3|1ft0g.1g4ko.1fydk.1fgl4|||-5
-Wolken-Jonas|2r9b|30|5|2|kc|3|0|42|95|381|800|3|13|7|1g4vs.48.1fsb4.2w.a0.1fg8g.1fz5k|||9
-Chrom-Rolf|6me1|9|0|5|j|4|0|69|344|110|800|3|10|5|1fgj4.3s.1fmjs.3k.1fssw|||-125
-Pfeffer-Bodo|3pm4|9|0|0|g|4|0|153|452|51|799|2|5|7|1fgdc.1fgeo.1fyp4.1fypk.1fyjs.1fsog.1fmvs|||-255
-Ritter Krämer|d16z|10|0|4|i|4|0|36|239|50|799|2|8|4|1fyeo.1g4kw.1fmso.1fmjs|||-60
-Daichi Vogel|gbhz|26|1|1|3c|4|0|67|143|170|799|2|8|3|1fg68.1ft2w.1fm74|||-21
-Wal-Hanna|imar|8|0|4|g|1|1|43|137|90|798|3|11|3|1fm3c.1fg8g.1g534|||10
-Kometen-Rolf|gxnr|9|0|0|p|1|0|37|98|140|798|2|9|2|4o.7c.1ffzs|||8
-Tilda Hartmann|le6m|10|0|3|v|2|1|48|176|140|798|2|4|3|1fs8g.1fmug.1fmi0|||-60
-Oskar der Blender|d41c|10|0|2|r|2|0|48|230|40|797|4|15|4|1fm2g.1fsr4.1g4mx.1fml5.1fg7s|||-60
-Akari die Leise|cj6r|13|0|1|1a|5|1|54|129|350|796|3|11|3|1fgo1.1fg8g.8g|||-15
-Samt-Romy|3cw9|8|0|0|x|1|1|93|394|260|796|2|5|6|1g4zk.1g4xc.1s.1k.5s.1fmdc|||-237
-Renate Ishida|3hjp|49|1|4|5b|3|1|51|197|261|796|9|27|3|1fmkg.1fsy0.1fmi0|||-58
-Ritter Sakai|9if|11|0|0|i|4|0|54|70|70|795|2|8|2|1fmjs.8o|||45
-Karim Jung|jyiu|50|1|0|54|1|0|83|268|370|794|10|29|4|1fyt5.1fs94.1fyq0.1fgi0|||-103
-Regen-Oskar|emqk|41|1|1|3j|5|0|152|299|181|794|5|20|5|1g4ps.1fglc.1fmvk.1fslk.1fg74|||-96
-Paul der Sammlerkönig|69ep|10|0|1|n|5|0|86|382|130|793|0|5|6|1fmdk.9k.1fsgo.1fm95.1fz80.1fgk0|||-175
-Noah der Turm|ibl4|35|1|1|4k|2|0|64|229|270|792|5|13|4|1g589.1g4z4.1g4kw.1g52g|||-137
-Emil Kobayashi|cimz|64|4|4|u|1|0|156|421|131|792|2|8|6|1g4pc.1fmcw.1g548.1fg2h.1fmkx.1g4ns|||-190
-Leyla die Rechnerin|9q35|36|2|5|6r|3|1|39|256|450|792|14|51|4|b5.1g57c.1fmp4.1g58o|||-122
-Bambus-Rolf|dply|13|0|0|a|5|0|116|295|70|791|5|14|5|1fsig.1fma0.1fm94.1fsk8.1fz1k|||-111
-Krähen-Ingrid|4pvc|11|0|3|j|2|1|44|147|280|791|3|10|3|1fsgo.1fz4w.1g4ns|||-34
-Amira die Stürmische|egh9|11|0|2|z|2|1|147|301|360|790|2|6|5|1g4qg.1g540.8h.1fg0o.1ffy0|||-143
-Jule die Spielerin|79qj|12|0|5|t|2|1|53|101|300|790|1|3|2|1fgq0.1fgmw|||-65
-Frost-Zoe|7prq|12|0|3|k|2|1|43|239|40|789|6|16|4|1fz4g.1g4qg.1g4yw.1g57c|||-99
-Glut-Sota|820z|19|1|0|5i|2|0|115|268|311|788|10|31|4|1fsqo.8p.1fsqo.1g4yw|||-139
-Tempel-Carla|gn23|11|0|5|d|2|1|50|180|290|788|1|5|3|1fyh4.1fmug.5s.1ffzs|||-67
-Karpfen-Daichi|7hpp|10|0|4|l|0|0|39|155|60|787|1|7|3|1fsyg.21.3t|||2
-Arda der Träumer|l0n0|10|0|3|g|3|0|46|108|100|787|1|5|3|8g.1fsw0.1ffyh|||-34
-Samt-Amira|91uh|69|4|3|1a|3|1|112|313|350|786|4|18|5|1g4vc.1g560.1g4x4.1fsfk.1fgqg|||-139
-Pfeffer-Kurt|h79e|8|0|0|p|5|0|54|126|40|784|3|14|3|a0.1fsq8.1fz5s|||6
-Amira die Träumerin|5v6j|12|0|0|c|5|1|50|164|90|784|2|6|3|1fglc.1fyxk.1fsqo|||-71
-Misaki Lang|fh2n|9|0|4|b|5|1|106|191|140|783|1|7|3|1fsvs.1fsm8.1fyts|||-41
-Bernd der Flüsterer|84x1|12|0|5|f|2|0|37|237|180|783|2|7|4|1fme0.1fgds.1g4vc.1fg5k|||-80
-RamenRächer|7jji|12|0|3|8|1|0|60|268|120|781|2|8|4|1g4xc.1fsr4.1s.4o|||-119
-Nanami die Rechnerin|dcla|9|0|2|d|2|1|40|264|60|781|1|7|4|a8.1fs7k.1g4ox.20|||-82
-Rost-Greta|jx6c|44|1|4|5s|5|1|71|121|261|777|2|10|3|1fyfs.1fsr4.1g4yw|||-31
-Regen-Akira|fkn|13|0|1|y|0|0|55|308|240|777|2|9|5|1fgeh.1g54o.3s.1ffx4.1fs8x|||-128
-Ella Silva|588l|13|0|3|9|5|1|44|158|110|776|3|10|3|1g4oi.1fs94.1fgns|||-82
-Matteo Ihde|6qgw|10|0|5|b|0|0|143|277|161|775|1|8|4|1fsfk.20.1g52g.1g4ko|||-110
-Feuer-Marlene|i249|10|0|0|b|0|1|94|219|40|771|1|8|4|ag.40.1ffy8.7d|||-64
-Drachenzungen-Noah|f1hc|25|1|3|8p|1|0|80|251|401|769|2|12|4|1fsko.1fz3l.4o.5c|||-119
-Horst Ueda|3pd4|50|1|0|6g|5|0|49|208|280|769|6|15|4|1g56g.1fmqg.1fgfl.1fm2o|||-104
-Hiroshi Marx|87y7|10|0|3|h|1|0|36|106|40|768|4|15|3|1fmhc.1fg3d.1fsso|||-41
-Meister Horn|5n2a|66|4|3|1q|3|0|35|213|220|768|3|12|4|1g4wp.1fsqg.1g53k.a0|||-65
-Silber-Walter|5xjf|9|0|4|p|3|0|36|239|320|767|2|9|4|1fs7k.1fg4w.b4.1ft1s|||-109
-Luchs-Nele|c0pg|68|4|5|40|0|1|45|205|410|766|2|9|4|1fyu8.1fyyw.1g4rs.1fz14|||-117
-Nebel-Noah|6pl6|35|3|3|e6|4|0|133|280|442|766|3|16|9|1fgdl.1g53c.1fymg.1fyj4.1g4oo.b4.1fyqg.1fz3l.1fgq0|||-209
-Chrom-Shin|5x9y|13|0|5|a|3|0|80|262|60|766|1|8|4|1fgmw.1fm8o.b4.1g514|||-122
-Sakura Kaya|i77|51|1|4|2a|2|1|63|130|300|765|10|36|3|1fyxk.1g4pc.1g4o8|||-47
-Paul Berger|7b8i|11|0|0|9|3|0|60|130|60|765|1|5|3|9c.1fyeo.1fga8|||-80
-NullPunkt87|iebi|9|0|0|i|1|1|82|250|60|764|0|4|4|1fgex.a8.bc.1fgeo|||-116
-Moritz der Eiserne|kqux|12|0|1|m|2|0|36|49|60|763|2|10|2|1fz14.1fslk|||15
-Theo Kuhn|hnyw|8|0|1|t|3|0|46|86|90|760|4|10|2|1fz40.1g4ow|||-22
-Feuer-Chiyo|csb4|13|0|3|a|0|1|57|222|70|760|2|8|4|1fypc.1g4z4.1fm54.1fs8w|||-147
-Leyla Köhler|51m0|10|0|5|c|4|1|47|177|160|760|0|5|3|1fslk.1fsxc.1g4so|||-81
-Frost-Ravi|ff5w|11|0|1|g|3|0|65|138|60|758|1|5|3|1fmio.1fsdk.1fm4o|||-104
-Regen-Paul|dvwe|9|0|5|m|0|0|36|103|40|758|2|10|3|1g4vk.1fg3c.1fse8|||-48
-Falken-Yui|63n3|8|0|5|a|4|1|119|441|180|758|3|18|7|1g4qo.1g4rs.1fmjk.1g4x4.20.1fm2g.1fyj5|||-203
-Bodo der Fuchs|aasq|25|1|4|2r|4|0|40|284|190|757|5|25|5|1fsw0.1fmfs.1fm2g.80.1fyk0|||-111
-Theo der Sammlerkönig|1btw|10|0|0|v|5|0|60|195|100|755|2|8|3|7k.1fgnc.1fg40|||-128
-Misaki Hayashi|gkib|11|0|4|9|0|1|42|138|90|753|2|9|3|1fmp4.1g4o8.1fm55|||-111
-Malik Ogawa|abqo|10|0|3|q|5|0|125|467|340|751|3|14|7|1fgdk.4o.1fz5c.1fsjs.1ffy8.1ft0p.1fg9k|||-280
-Runen-Horst|2ysk|13|0|3|e|5|0|42|259|50|746|4|16|4|1fmj4.1fm5k.1g4q9.1fg28|||-154
-Daichi der Nachtfalke|70te|13|0|0|o|4|0|53|168|60|746|1|6|3|1fmg0.8g.1g56w|||-110
-Ravi Wendt|9yp3|48|1|4|6z|5|0|122|233|281|744|7|36|4|1g4o0.1k.9d.1fg74|||-137
-Tim der Eiserne|ywg|11|0|4|n|3|0|63|183|370|739|0|5|3|1g568.1fg9s.1fgeo|||-106
-Schwester Fuchs|d7ri|13|0|0|b|0|1|94|402|40|739|1|13|6|1fgkw.1fg0g.7c.1fgep.1fmvs.b4|||-191
-Greta Horn|8ywu|13|0|3|g|3|1|39|105|310|736|1|6|3|1g4jt.1g4zk.1fgfc|||-88
-Neon-Oskar|ft4w|8|0|0|l|3|0|128|371|41|735|3|16|5|1fsns.1g4uo.1fm94.1fgdc.1fz14|||-203
-Sake-Kaori|2crk|13|0|2|b|2|1|79|350|150|733|1|8|5|1fsld.1fyko.1g4pc.1fm9s.1fgkw|||-239
-Prinzessin Albers|799i|10|0|5|n|4|1|70|151|170|733|1|11|3|1fsdk.1g54o.1fsi0|||-50
-Luis der Sture|c5pn|27|1|5|3a|3|0|63|265|260|732|5|29|4|1fsa9.1g4x4.2o.80.1fgjc|||-106
-Diego Franke|ijod|13|0|1|k|2|0|51|103|310|730|2|15|3|1fg4g.1fsio.1fsps|||-43
-Aoi Fuchs|jcbh|11|0|3|b|3|1|102|198|160|728|1|9|3|1fyqo.ag.1g4sg|||-141
-Tusche-Horst|drop|11|0|5|k|1|0|70|132|140|727|2|13|3|1fmjk.1fsag.1fmso|||-72
-Aylin Lorenz|6t8v|8|0|1|1b|4|1|83|249|280|725|2|17|4|1g4yo.1g4tc.1ft1s.1g4zl|||-116
-Pfeffer-Yuna|1w8h|14|0|1|19|0|1|50|255|370|722|2|20|4|1fgk0.1g4ko.1fmkh.1ffy0|||-110
-Hana die Dornige|istg|32|1|5|7s|2|1|43|156|480|719|7|48|3|1fml5.1fg3k.68|||-52
-Mondschein-Clara|k2vo|12|0|5|i|2|1|76|133|190|718|2|15|3|1fsgo.1g4ss.20|||-139
-Tante Kessler|4xf1|28|1|0|59|3|1|65|152|180|717|3|22|3|1g4oa.1fgag.1fyso|||-106
-Drachenzungen-Ingrid|i6ge|62|4|3|23|3|1|118|266|290|717|1|11|4|1fsjk.1fsi0.1fg74.1fg08|||-170
-Selin die Mondkatze|g6jt|23|2|5|40|3|1|53|306|380|715|10|52|5|1g54o.1fm5c.1fsf5.1fm2g.1fm35|||-171
-Schatten-Tilda|235g|9|0|0|s|4|1|43|186|340|714|1|11|3|1fz14.1fym0.1fsko|||-149
-Renate Winter|3q9t|12|0|0|x|0|1|135|457|300|709|2|18|7|1g53l.1fsvs.1fg61.1g4k0.1fsig.1fg94.1fyep|||-314
-Horst Lorenz|7yh3|29|1|2|3m|1|0|47|147|160|708|2|19|3|8g.1fz14.1fyxk|||-87
-Tusche-Lina|ddz4|13|0|2|y|2|1|45|170|320|702|0|14|3|40.1fmjk.5c|||-76
-Madame Seidel|8s0l|51|3|3|fg|0|1|52|93|611|695|3|17|7|1fz0g.1fgoo.1fsxd.1fmsp.1fmqo.1fm2o.1g4so|||-172
-Schatten-Hugo|6a89|9|0|1|f|0|0|68|228|50|687|1|13|4|1fm2h.7c.68.7k|||-182
-Ben der Sammlerkönig|1uc0|36|1|1|5z|3|0|40|108|400|687|10|57|3|1fma0.1fz1s.1fz14|||-77
-Sternen-Finn|l4g5|11|0|0|u|1|0|105|224|350|663|0|11|4|1fyjc.1fsih.20.1fsd4|||-171`;
+Wolken-Jonas|2r9b|30|5|2|kc|3|0|42|95|381|851|4|12|7|1g4vs.48.1fsb4.2w.a0.1fg8g.1fz5k|||56
+Elif Winter|ukh|64|4|4|24|2|1|96|243|101|851|6|11|4|1fgdc.1fsah.1g54o.1g4mw|||-37
+Makoto der Nachtfalke|ilij|31|2|5|34|0|0|65|382|150|851|41|92|6|1fm2g.1fyvs.1ft1s.1fsxc.1fsgg.1ft1c|||-107
+Glut-Edda|20fx|21|1|1|2z|2|1|152|340|181|851|20|41|5|8w.1g4mo.4w.1g4s8.1fynk|||-63
+Onkel Ishida|6ow1|41|1|4|37|2|0|43|316|160|850|5|10|5|1g4ko.1g528.9c.1fz54.1fz0w|||-77
+Baron Inoue|bkhi|67|4|0|2g|5|0|81|164|280|849|6|12|3|1fmo9.1fmlc.1fsjk.1fgkh|||7
+Bernd der Kartenhai|dwvn|8|0|1|t|1|0|47|274|80|849|2|6|4|1fsio.1fml4.1fm54.1fgk0|||-31
+Gisela Hein|6y79|67|4|4|2r|3|1|38|255|200|849|5|10|4|1fyqh.7d.1fslk.1g4zk|||-38
+Silber-Walter|5xjf|9|0|4|p|3|0|36|239|320|848|3|8|4|1fs7k.1fg4w.b4.1ft1s|||-9
+Frieda Berger|d0e9|26|2|0|38|1|1|138|590|241|848|46|88|9|1fg7c.1g4s9.1g4ps.1fz3k.1fyvs.8g.1g56w.1fmuo.1fsag|||-273
+Theo Demir|ei7d|8|0|5|b|5|0|127|282|81|848|1|3|4|1fm14.4o.7k.1g57c|||2
+Anton der Fuchs|59kf|26|1|5|7m|4|0|127|345|461|848|23|57|5|1fgk0.1fslk.1fysp.1fz1k.1fyls|||-91
+Bambus-Sakura|9r7j|36|2|3|2r|3|1|107|513|160|848|19|40|8|1fsw0.1fmb4.5c.1fsts.1fgew.4w.1fs8g.1fgew|||-219
+Falken-Yui|63n3|8|0|5|a|4|1|119|441|180|848|6|15|7|1g4qo.1g4rs.1fmjk.1g4x4.20.1fm2g.1fyj5|||-136
+Schatten-Nanami|86c0|8|0|0|r|3|1|37|53|160|848|5|9|2|1fmjk.1fmg0|||83
+Jule Berger|b5ks|9|0|4|f|5|1|125|326|41|847|5|10|5|1g4uo.1fmjc.1fsns.1fsog.1g4pc|||-127
+Kaori die Klinge|47zo|31|1|0|5z|4|1|136|257|171|846|15|26|4|1fg0o.1fywg.1fmdk.1fmbk|||-52
+Aylin Lorenz|6t8v|8|0|1|1b|4|1|83|249|280|845|5|14|4|1g4yo.1g4tc.1ft1s.1g4zl|||-10
+Holofieber|gpae|10|0|2|1c|0|0|38|49|360|845|2|2|2|8g.7k|||90
+Tilda die Eiskönigin|eehs|11|0|0|18|2|1|35|285|300|845|4|6|5|1fyyw.1fm5k.1fyls.1fg94.1fszs|||-103
+Emil Kobayashi|cimz|64|4|4|u|1|0|156|421|131|844|3|7|6|1g4pc.1fmcw.1g548.1fg2h.1fmkx.1g4ns|||-128
+Amira die Wölfin|aai2|29|1|1|51|1|1|35|284|330|844|6|15|5|1fmk1.1fsqh.1fg40.7l.1fg08|||-67
+Donner-Oskar|ke6c|13|0|1|v|1|0|145|417|161|843|9|17|6|1fgiw.5s.1ffux.1fs9d.1fm5c.7d|||-126
+Kaan Lorenz|6g1b|13|0|1|t|3|0|50|208|220|842|3|9|4|1fmq0.3s.1g4y0.5c|||-9
+Uschi Voss|gv4n|13|0|4|o|1|1|141|312|101|842|3|6|5|1fsdk.1fsgg.8g.1fmnk.1g568|||-74
+Tim der Eiserne|ywg|11|0|4|n|3|0|63|183|370|842|1|4|3|1g568.1fg9s.1fgeo|||66
+Horst Kimura|94e6|12|0|3|u|4|0|69|213|360|842|3|4|4|1fma0.1ft1s.1fyi8.1k|||-70
+Moritz der Eiserne|kqux|12|0|1|m|2|0|36|49|60|841|4|8|2|1fz14.1fslk|||86
+Zucker-Ella|15mo|8|0|2|h|5|1|60|333|180|841|1|5|5|1fs94.1fshn.48.1fz0o.1fg74|||-113
+Bruder Kobayashi|4s29|46|1|0|61|5|0|134|488|351|841|16|37|8|1g540.1fmjs.1fsqo.1fsvs.1fmx5.1fslc.3k.1fgeg|||-285
+Eisfaust-Tim|csuc|14|0|1|b|0|0|103|198|40|841|3|5|3|1s.1fywx.1g4ps|||2
+Rost-Paul|e52s|14|0|4|15|3|0|42|266|300|840|18|50|4|1fsf4.1fsts.1fgjs.68|||-20
+Feuer-Chiyo|csb4|13|0|3|a|0|1|57|222|70|840|3|7|4|1fypc.1g4z4.1fm54.1fs8w|||-34
+Zoe die Hüterin|9wjc|9|0|0|a|3|1|104|195|50|840|5|12|3|1s.1g56w.1g57c|||5
+Sternen-Clara|ayk9|9|0|5|a|5|1|59|168|40|839|2|3|3|8o.b4.1g54o|||22
+Samt-Fabio|aivz|68|4|5|1l|5|0|108|278|250|839|4|10|4|1fyqo.1ft20.1fg9k.1fgbl|||-46
+Lotus-Helga|ha5|45|1|2|4n|1|1|77|342|281|839|4|11|5|8.1fgd4.1fssg.b4.1fz34|||-97
+Horst Ueda|3pd4|50|1|0|6g|5|0|49|208|280|838|8|13|4|1g56g.1fmqg.1fgfl.1fm2o|||-46
+Selin die Leise|i8g7|11|0|4|h|1|1|40|239|110|838|2|4|4|7c.1fma4.1g4so.1fsio|||-66
+Arda der Bluffer|1l00|52|3|0|a8|4|0|67|277|601|838|7|19|9|1fyso.1g4ps.1fm74.1fsjt.1fsih.1fmvk.1fz0o.1fsdk|||-104
+Aylin die Hüterin|ceum|13|0|3|16|4|1|110|302|370|838|1|3|5|1fsg0.1fsmo.1g4qh.1fyeg.1fynk|||-46
+Meister Bauer|ktdm|30|1|1|5p|0|0|98|341|161|837|7|15|5|1fslc.a9.1fszs.1g4nt.1fync.1t|||-117
+Kaan der Letzte|hvj4|11|0|3|o|3|0|35|262|60|837|4|10|4|1fgkw.1fmnk.1fmkh.1fywg|||-47
+Sota Lorenz|2159|11|0|5|8|5|0|36|50|40|837|3|5|2|1fyh4.1ffuz|||72
+Drachenzungen-Haruto|5p0i|72|4|3|1g|5|0|65|315|180|837|10|23|5|1g528.7k.1fywg.1g554.1fm2g|||-95
+Aoi Horn|471k|11|0|2|z|1|1|123|376|300|837|5|9|6|1fsaw.1g4kw.1g548.1fgig.1fmvk.1fz3k|||-149
+Sternen-Jakob|l6re|9|0|3|t|1|0|79|139|140|836|6|13|3|1ffuw.1fg40.20|||25
+Oskar der Blender|d41c|10|0|2|r|2|0|48|230|40|836|5|14|4|1fm2g.1fsr4.1g4mx.1fml5.1fg7s|||-25
+Karpfen-Pia|gj73|19|1|0|7h|5|1|85|262|341|836|16|47|4|1fsht.1fg00.1fmmg.1fz0g|||-46
+Mondschein-Edda|fo6|46|5|3|vt|0|1|113|308|631|836|6|10|10|1fyp4.1g4ps.1fyu8.1fyo0.1fsl4.1fgnc.1fmi8.bc.1fgrl.1fgr5.1fgqa.d4.1fgrl.d4|leder||-541
+Frieda Matsuda|2q3p|12|0|0|l|3|1|50|90|50|835|2|6|2|1fmxs.1fyp5|||34
+Sake-Kaori|2crk|13|0|2|b|2|1|79|350|150|835|3|6|5|1fsld.1fyko.1g4pc.1fm9s.1fgkw|||-124
+Elif Seidel|35rb|71|4|0|1n|3|1|79|216|220|835|4|7|4|1g4sw.1fg74.1fmkg.5c|||-65
+Elif die Unbeugsame|1cwr|12|0|1|k|1|1|45|136|40|834|2|3|3|1fs8w.1fgew.1fgn5|||23
+Samt-Sakura|k7ni|9|0|3|k|2|1|66|209|240|834|3|7|4|1fyi0.1ft0o.1fma0.1fgco|||-43
+Anouk die Dornige|hwsj|10|0|4|n|2|1|57|224|50|834|2|5|4|1fyso.1g4so.bc.1g4zk|||-38
+Kurt der Kartenhai|59aw|11|0|1|t|5|0|38|117|70|833|4|9|3|1fyow.68.1fyp4|||35
+Malik Shimizu|br91|13|0|3|8|2|0|139|322|81|832|2|3|5|1fsq8.1g554.1fmu8.1g528.1g4qg|||-132
+Doktor Kuhn|64c5|32|3|2|wl|5|0|36|273|531|832|2|6|9|ag.1fgeg.1fg0o.21.1g4t5.1g514.1fyi9.1g4uo.1fyfs|||-125
+Kurt Horn|hov2|27|1|2|2p|4|0|41|111|190|831|6|16|3|1fg9k.3s.1fg0w|||59
+Schatten-Tilda|235g|9|0|0|s|4|1|43|186|340|831|4|8|3|1fz14.1fym0.1fsko|||-35
+Gräfin Ritter|5ql0|37|3|3|ld|0|1|37|126|441|830|3|11|8|1fmvk.1fyp4.1g4p4.7k.1fsnk.1fyeo.1fz5c.1fgd4|||-12
+Malik der Sammlerkönig|d8y8|8|0|0|r|5|0|50|70|150|830|3|6|2|1fmkg.1g4qg|||55
+Karim der Glücksritter|9v5j|14|0|4|s|5|0|151|337|191|830|11|28|5|1fgeh.1fz20.1fyvs.7k.1fyh4.1fgax|||-126
+Sora Lindner|ir3b|13|0|4|w|5|0|114|384|161|829|2|4|6|1fsb4.1fyqo.1g4so.1fym8.1fyk0.1fsns|||-160
+Blitz-Renate|j0t6|9|0|4|p|1|1|147|458|41|829|1|4|7|1g4m0.1fsa0.4w.1g588.1g4uo.9k.1fg00|||-189
+Milan der Schweiger|7dmp|11|0|0|d|5|0|41|265|50|827|2|3|4|1fmuo.1fz3l.1fsih.1g528|||-81
+Carla die Wölfin|1mey|19|2|4|37|2|1|159|646|201|827|28|66|11|1fyvs.1fg28.1fz2o.1fz20.be.1fz5c.1fsn4.1fm2g.1fg9k.1g4yw|||-374
+Levi Bauer|2w5p|11|0|5|o|3|0|138|513|141|827|4|13|8|1fz0g.1fz6o.7c.1s.1fgnd.1g4vk.1g540.1fz6h|||-326
+Anton Aoki|457y|10|0|4|u|4|0|83|168|230|827|4|12|3|1fyqa.1fyqw.1fsts|||22
+Fabio der Unbeugsame|4j9v|26|2|5|1a|4|0|150|588|151|827|52|145|9|1g4sw.4x.80.1fgqg.5c.1fsl4.1fstc.1g4qo.1fyxs|||-308
+Nanami Costa|7yjn|12|0|5|r|3|1|100|259|100|826|4|14|4|1fsa0.1fgi0.1fmuo.1fs7k|||-54
+Chrom-Haruto|khda|13|0|1|i|0|0|36|205|230|825|2|5|4|1fyqp.1fsq0.1g4mo.1g4ww|||-19
+Takumi der Eiserne|5z6b|8|0|3|m|0|0|152|473|91|825|2|11|7|bc.1g4ps.1fz0w.1g4m0.80.1g548.1g4k0|||-119
+Tiger-Kurt|1tay|70|4|4|1e|5|0|53|306|110|825|8|13|5|1fsw0.1g4m1.1ffy8.9k.1fsso.1fgag|||-155
+Arda der Fuchs|dqg3|10|0|2|u|3|0|49|267|310|824|4|6|4|9c.1g4y1.1fyew.1g548|||-121
+Kometen-Svea|45qn|12|0|1|u|3|1|67|174|270|823|4|11|3|7k.1fmew.1fg01|||8
+Goldzahn-Yuto|de3b|27|1|4|5a|5|0|42|198|160|823|5|11|3|5c.1fyo8.48|||-52
+Kenji der Letzte|7yts|8|0|1|p|5|0|63|265|130|822|3|10|4|1fyyw.1fypc.1fmhc.1fsvk|||-57
+Kranich-Paul|1qkn|48|1|2|77|0|0|66|238|450|822|7|17|4|1g4p4.9c.4o.1g4m1|||-56
+Theo Kuhn|hnyw|8|0|1|t|3|0|46|86|90|822|5|9|2|1fz40.1g4ow|||50
+Chrom-Rolf|6me1|9|0|5|j|4|0|69|344|110|822|3|10|5|1fgj4.3s.1fmjs.3k.1fssw|||-94
+Krähen-Rosa|4fb1|23|2|3|1k|0|1|41|436|420|821|37|96|7|1s.4o.1s.1fgeg.1fg08.1g568.1fg00|||-194
+Nanami die Rechnerin|dcla|9|0|2|d|2|1|40|264|60|821|2|6|4|a8.1fs7k.1g4ox.20|||-40
+Ingrid die Flinke|4sef|8|0|1|h|3|1|50|161|100|821|2|5|3|1fyvt.5c.68.bc|||-25
+Frost-Hanna|29nl|23|2|5|1b|4|1|124|710|131|819|24|62|12|1fslk.1fmnl.9c.bt.1fg88.1fslk.1fg61.1fg9k.1fmfl.1g54o|||-384
+Zoe die Mondkatze|7uu8|13|0|2|h|0|1|73|180|50|819|1|3|3|1fydk.4o.1fsxc|||-1
+Svea die Wölfin|hrvz|11|0|3|d|5|1|51|199|100|819|3|5|3|1fg0w.1fg28.1g4ps|||-57
+Sora Hoshino|1cak|57|3|3|vc|0|0|140|467|492|819|3|7|12|5s.1fg8g.68.1fg40.1ffy0.1fz34.1fsdc.1fgg0.1fyh4.1fyj4.1g4up|||-233
+Doktorin Novak|5oty|20|2|3|2t|5|1|40|312|340|818|27|78|5|1fydk.1g4og.3s.1fyj5.4o|||-94
+Jakob Lang|aoth|11|0|1|v|3|0|40|109|350|818|1|3|3|1fgdk.1fg3k.1fgls|||34
+Tusche-Horst|drop|11|0|5|k|1|0|70|132|140|818|4|11|3|1fmjk.1fsag.1fmso|||20
+Neon-Ella|ffm8|33|2|3|2s|1|1|38|263|230|817|19|49|4|1fsdk.1fstc.68.1g4ps|||-76
+Glocken-Yui|l5ja|13|0|3|q|2|1|128|334|251|817|2|8|5|8o.1k.1fm5c.1fsns.1g4kw|||-112
+Emil der Eiserne|jpb2|50|1|1|32|3|0|78|190|171|817|17|47|3|1g548.1fmhc.1g4m0|||-3
+Professor Otte|g297|49|3|4|sb|2|0|74|156|491|817|4|8|8|1fsyw.1fsld.1fgc0.1fz7k.1fg94.1fm2o.1fgqh.1g534|||-148
+Sota Ulrich|dd53|13|0|3|r|5|0|50|290|210|817|3|9|5|1fsmo.1g4t4.1fmds.7d.1fyxk.1fgkg|||-117
+Kirsch-Frieda|48je|11|0|4|g|0|1|149|275|151|816|1|4|4|a0.1fyei.bs.1g54p|||-85
+Prinzessin Novak|l7vb|33|2|3|4k|2|1|72|360|450|816|12|36|5|1fydk.1ffvc.1fmsp.5c.1g4nk|||-122
+Sakura Kaya|i77|51|1|4|2a|2|1|63|130|300|816|12|34|3|1fyxk.1g4pc.1g4o8|||-6
+Taschenlampe23|d2kj|12|0|2|f|2|0|38|247|50|816|3|8|4|1fsk0.1fsa8.8.1fmug|||-50
+Daichi Vogel|gbhz|26|1|1|3c|4|0|67|143|170|816|2|8|3|1fg68.1ft2w.1fm74|||4
+Kranich-Takumi|kj7q|10|0|3|15|1|0|37|236|290|815|2|11|4|1fsr5.1fyq0.1fsgg.7k|||-5
+Glut-Nora|ctvv|14|0|5|b|3|1|105|199|40|814|8|24|3|1g4mo.1g4kw.1g4pc|||-35
+Akira der Nachtfalke|eepg|30|1|5|3n|1|0|59|328|191|814|7|22|5|1s.1fgdk.1fgdc.1fymg.1fstd|||-116
+Kometen-Elif|jac1|10|0|5|t|0|1|77|238|90|813|2|6|4|1g4x4.1g56w.20.1g4lk|||-50
+Daichi Ritter|67y8|9|0|5|i|1|0|53|239|90|813|1|5|4|1fmf4.1fgns.1fm5s.4o|||-55
+Tusche-Bernd|5zaj|11|0|4|p|0|0|66|203|160|813|1|8|3|1fge8.1fg6o.x|||40
+Falken-Frieda|hvjy|9|0|4|r|2|1|53|104|110|812|2|5|2|1fmio.1fsm8.1fg7s|||14
+Samt-Romy|3cw9|8|0|0|x|1|1|93|394|260|811|2|5|6|1g4zk.1g4xc.1s.1k.5s.1fmdc|||-213
+Krähen-Ingrid|4pvc|11|0|3|j|2|1|44|147|280|811|3|10|3|1fsgo.1fz4w.1g4ns|||-11
+Frieda Thiel|frit|9|0|1|t|4|1|59|125|90|811|4|10|3|1ft0g.1g4ko.1fydk.1fgl4|||1
+Kranich-Yuto|bko3|13|0|2|c|4|0|40|257|110|811|2|8|4|4o.1fsb4.1g4uo.1fz4g|||-48
+Tante Demir|93iw|21|1|2|5t|5|1|79|168|411|810|9|25|3|1fstc.1fmkg.1fz14|||-19
+Lotus-Karim|i5n1|73|4|4|1c|4|0|41|215|250|810|4|11|4|1fs8g.1fyvs.1ft20.1fmgg|||-36
+Tiger-Walter|lcn9|45|1|4|7b|4|0|54|81|470|808|4|12|2|1fz14.1fmwh|||5
+Bruder Jung|17bb|61|4|1|1x|2|0|72|248|190|807|3|12|4|1g4zd.1g51c.1g57c.5c|||-68
+LordPommes|km0w|49|1|1|6l|2|1|54|86|290|806|9|36|2|1fgig.1ft1c.1fgpc|||49
+Drachenzungen-Noah|f1hc|25|1|3|8p|1|0|80|251|401|806|3|11|4|1fsko.1fz3l.4o.5c|||-103
+Nudelkaiser6|fevn|12|0|3|z|3|0|95|231|161|806|2|5|4|1fga8.1fg7l.1ffww.1fsdk|||-75
+Papier-Arda|ednw|64|4|0|2i|1|0|39|257|230|806|1|7|4|1fyh4.1fsqo.1fss0.1fz0w|||-74
+Edda Shimizu|8sp8|42|1|4|2s|4|1|158|302|161|806|7|18|5|1fm9s.1fmu0.1fgdt.7k.1fym8|||-131
+Walter der Kartenhai|6pg5|13|0|0|e|4|0|60|113|270|804|1|3|3|40.1fz6w.b4|||-52
+DieNummerEins|ffu0|12|0|3|s|5|0|51|269|270|804|7|20|4|1g4l4.1fsug.1fmlc.1g54o|||-89
+Tempel-Carla|gn23|11|0|5|d|2|1|50|180|290|804|1|5|3|1fyh4.1fmug.5s.1ffzs|||-43
+Frieda die Kartenhexe|hnl0|11|0|2|i|4|1|70|243|340|802|2|9|4|1ft0g.1g514.8g.1fmuo|||-55
+Pechvogel|1dt5|29|5|1|ui|2|1|38|36|481|801|0|4|7|1g58w.1fswo.1g4ko.1fg3c.1fyyw.1fgow.1fszs|||-4
+Rolf Engel|fpt0|10|0|3|p|1|0|142|347|61|800|1|4|5|b4.4o.1fm4p.1fymg.1ffvc.1ffy0|||-165
+Ravi Wendt|9yp3|48|1|4|6z|5|0|122|233|281|800|9|34|4|1g4o0.1k.9d.1fg74|||-89
+Bernd der Flüsterer|84x1|12|0|5|f|2|0|37|237|180|799|2|7|4|1fme0.1fgds.1g4vc.1fg5k|||-50
+Pfeffer-Yuna|1w8h|14|0|1|19|0|1|50|255|370|799|4|18|4|1fgk0.1g4ko.1fmkh.1ffy0|||-53
+Lina Hein|csev|10|0|2|c|3|1|150|431|141|799|2|16|6|1g4ns.1fgjk.7k.1fgjs.1fmkg.1ffy0|||-122
+Prinzessin Ernst|2fst|17|1|1|7r|0|1|36|105|320|798|8|31|3|1fm5t.1fyso.1fm2o|||30
+Sora der Sammlerkönig|emgh|45|1|5|fn|1|0|75|214|231|798|10|34|4|1fz40.1g540.1g4ps.1fz14|||-48
+Takumi der Unbeugsame|il1f|34|1|2|4j|3|0|35|175|400|798|9|29|3|1g4r4.1g4z4.1g4sw|||-41
+KnickInDerKarte59|h1mf|9|0|3|a|2|1|59|171|140|797|1|5|3|1g4ps.1g4xd.1fg0w|||-30
+Kaan der Ruhelose|82eo|22|2|3|12|2|0|123|437|121|796|10|30|7|1fz60.1fml4.1ffxk.1fgls.b5.1fgep.7k|||-259
+Akira Seidel|hbm9|9|0|1|q|0|0|50|178|60|796|2|7|3|1g4vc.1fmjc.1g4so|||-78
+Schwester Fuchs|d7ri|13|0|0|b|0|1|94|402|40|796|2|12|6|1fgkw.1fg0g.7c.1fgep.1fmvs.b4|||-156
+Henry der Leise|fxgl|38|2|0|2o|4|0|104|514|221|795|16|58|8|1fz20.1fgi0.1fmfl.1fsnt.1fs94.1fsq1.1fse8.ah|||-278
+Yuto der Wanderer|e1om|10|0|2|r|3|0|122|242|41|794|2|8|4|1fmi8.8o.1fyls.1fszt|||-96
+Moos-Uschi|16rx|34|5|4|oq|3|1|95|241|711|794|1|6|9|1g501.1fsxc.1fyxs.1g4ko.1g529.1g4uw.1g4sx.dd.1fgrt.1fgs1.d4.cp.1fgrc.1fgq0|||-554
+Wal-Hanna|imar|8|0|4|g|1|1|43|137|90|793|3|11|3|1fm3c.1fg8g.1g534|||-16
+Daichi der Nachtfalke|70te|13|0|0|o|4|0|53|168|60|792|2|5|3|1fmg0.8g.1g56w|||-90
+Runen-Selin|ec2n|30|2|5|3u|1|1|127|628|341|792|21|76|10|1g4kg.1fgs0.1fsag.1fmo8.1fsio.a0.1fse8.1fz20.1fm4p|||-416
+Romy Voss|k1q1|20|1|5|71|1|1|38|186|320|792|4|14|3|80.1fm4w.1fgdl|||-32
+Malik Ogawa|abqo|10|0|3|q|5|0|125|467|340|791|3|14|7|1fgdk.4o.1fz5c.1fsjs.1ffy8.1ft0p.1fg9k|||-232
+Ben der Sammlerkönig|1uc0|36|1|1|5z|3|0|40|108|400|791|16|51|3|1fma0.1fz1s.1fz14|||2
+Bodo Fujita|c5v1|19|2|0|11|1|0|100|501|170|790|8|33|8|1g4rs.1fsqo.1fz3k.1g4o0.1g58g.1fgds.1g4lt.1g554|||-316
+Falken-Henry|l7ha|42|1|3|3l|4|0|119|285|281|790|10|31|4|1fyfk.1fgd4.1fmbs.1fmcw|||-125
+Tante Kessler|4xf1|28|1|0|59|3|1|65|152|180|789|5|20|3|1g4oa.1fgag.1fyso|||-47
+Sake-Thea|3o22|29|1|2|5b|2|1|45|80|160|788|8|33|2|1fm9s.1fyo8|||43
+Paul Berger|7b8i|11|0|0|9|3|0|60|130|60|788|1|5|3|9c.1fyeo.1fga8|||-48
+Ivo der Träumer|5xn4|36|1|3|67|2|0|120|300|351|787|6|28|5|5s.b4.2w.1g568.1ffxk|||-111
+Fabio Sato|l285|69|4|2|16|2|0|108|325|100|787|6|25|5|7l.1fmjc.1g4og.1fgk0.7c|||-151
+Aoi Yamada|77fc|50|1|4|5u|0|1|40|144|180|786|6|20|3|1fmjk.4p.1fmds|||-42
+Hanna die Hüterin|d30k|13|0|5|8|0|1|147|440|151|784|1|11|7|1g4ps.1fg88.1fyfs.9.1fgns.1fmi0.1fmfs|||-176
+Samt-Walter|hk2b|48|1|4|8l|4|0|39|264|420|784|1|8|4|1fyvs.1fgjc.1fstc.b4|||-81
+Schwester Conrad|k8n2|71|4|0|2c|5|1|96|185|250|783|3|15|3|1fg0o.1fsqg.1fmdk|||-34
+Tilda Sato|h1yf|10|0|5|o|3|1|35|109|50|783|1|5|3|7c.1fyls.1fsvs|||-37
+Bambus-Rolf|dply|13|0|0|a|5|0|116|295|70|781|4|15|5|1fsig.1fma0.1fm94.1fsk8.1fz1k|||-131
+Ritter Kessler|gq0v|11|0|5|q|0|0|131|329|101|781|1|7|5|1fsts.2w.1g53c.1fmj4.1g4so|||-156
+Mondschein-Tilda|h3p7|10|0|2|j|1|1|147|295|41|777|1|6|5|1fsgg.7c.1g4yx.1fsl4.1fgjk|||-151
+Hana die Dornige|istg|32|1|5|7s|2|1|43|156|480|777|11|44|3|1fml5.1fg3k.68|||-19
+NullPunkt87|iebi|9|0|0|i|1|1|82|250|60|776|0|4|4|1fgex.a8.bc.1fgeo|||-102
+Regen-Kaan|fads|30|2|4|2f|1|0|141|737|151|775|44|173|13|1fg60.1fydt.1g4ko.ag.1fmjs.1fmkw.7l.1fstc.1g57k.1fg7k.1fyt4.1fmvs|||-444
+Luchs-Nele|c0pg|68|4|5|40|0|1|45|205|410|771|2|9|4|1fyu8.1fyyw.1g4rs.1fz14|||-124
+Taschenlampe|ftai|63|4|5|95|0|0|137|407|300|769|8|31|6|21.1fs8w.1fspk.1fmbk.1g58o.1g4ps|||-235
+Bodo der Fuchs|aasq|25|1|4|2r|4|0|40|284|190|769|5|25|5|1fsw0.1fmfs.1fm2g.80.1fyk0|||-105
+Kenji der Schweiger|degf|11|0|0|f|4|0|35|96|220|768|3|13|2|1fyew.5c|||-32
+Onkel Bauer|em0z|24|2|4|3d|4|0|87|527|130|768|14|59|8|1ffww.7d.1g560.1fgkw.3k.ag.1fs94.1g514|||-333
+Neon-Kenji|9ry3|13|0|0|i|1|0|102|237|190|767|2|13|4|1fgmw.1fm4o.1fmhc.a0|||-107
+Blitz-Ravi|f7dk|9|0|4|10|0|0|58|198|160|766|3|14|3|1fyeg.1g4t4.1fz1k|||-91
+Luchs-Bodo|9c3h|45|3|4|bg|4|0|54|119|511|766|3|20|8|1fyfs.1fyfs.1fywg.1fmg8.a0.1g4pc.1ft1s.1fg9k.80|||-75
+Regen-Luis|6tpy|28|3|5|ij|3|0|48|57|501|766|2|12|7|1fyts.1fmf4.5s.1ft0o.1fsgo.1fykw.1fmhc|||-84
+Ben Novak|iv49|11|0|5|1a|5|0|36|275|350|765|1|8|4|1g4zc.1g56g.1g4p4.1g4ns|||-135
+Leyla Köhler|51m0|10|0|5|c|4|1|47|177|160|765|0|5|3|1fslk.1fsxc.1g4so|||-82
+Matteo der Bluffer|afni|29|2|1|2h|1|0|68|441|180|764|26|102|7|69.7f.1g588.1fyxs.1g568.1g50w.1g4ns|||-281
+Pfeffer-Bodo|3pm4|9|0|0|g|4|0|153|452|51|763|1|6|7|1fgdc.1fgeo.1fyp4.1fypk.1fyjs.1fsog.1fmvs|||-298
+Tempel-Ivo|2pm|12|0|5|a|3|0|43|216|320|760|3|9|4|1fym8.1fmbt.1fyh4.1fm9c|||-125
+Amira die Träumerin|5v6j|12|0|0|c|5|1|50|164|90|760|1|7|3|1fglc.1fyxk.1fsqo|||-87
+Meisterin Inoue|5ttw|64|4|0|1f|5|1|116|282|110|760|3|12|4|1fg7k.1fmfs.1fyfk.68|||-161
+Frost-Ravi|ff5w|11|0|1|g|3|0|65|138|60|758|1|5|3|1fmio.1fsdk.1fm4o|||-131
+Ole Stark|fgag|48|1|3|4p|5|0|69|196|191|758|6|24|3|1fm2o.1fsq8.1fme0|||-72
+Emil Wendt|cpgb|48|1|2|41|2|0|40|246|170|758|5|32|4|1fm9c.1fm7k.1g4ps.7k|||-86
+Pfeffer-Kurt|h79e|8|0|0|p|5|0|54|126|40|757|2|15|3|a0.1fsq8.1fz5s|||-26
+Chrom-Helga|kltw|10|0|3|m|2|1|50|199|210|755|2|14|3|1fyxk.1fmcw.7c|||-78
+Kometen-Rolf|gxnr|9|0|0|p|1|0|37|98|140|753|1|10|2|4o.7c.1ffzs|||-46
+Karpfen-Daichi|7hpp|10|0|4|l|0|0|39|155|60|751|0|8|3|1fsyg.21.3t|||-14
+Schatten-Hugo|6a89|9|0|1|f|0|0|68|228|50|746|2|12|4|1fm2h.7c.68.7k|||-136
+Tusche-Pia|27aa|12|0|5|w|2|1|106|260|290|746|2|14|4|1fsgg.1ffvc.1fge8.8w|||-94
+Horst Lorenz|7yh3|29|1|2|3m|1|0|47|147|160|744|3|18|3|8g.1fz14.1fyxk|||-63
+Lotte Kessler|b13z|40|5|3|x4|0|1|37|98|460|739|0|7|7|1g568.1fmfs.1fgnt.1fmf4.b4.1g4x4.1fs95|||-107
+Ren Kessler|56ua|11|0|5|16|5|0|68|168|300|739|2|11|3|1ffux.1g540.1fsdk.1ffwp|||-87
+Moos-Finn|38g|11|0|1|f|3|0|46|226|40|736|2|10|4|1fmdk.1fsy0.1fg28.1g4oo|||-201
+Zucker-Henry|5mjd|38|1|4|45|4|0|52|167|360|735|3|27|3|1ffxs.1fysw.7k|||-34
+Aoi Fuchs|jcbh|11|0|3|b|3|1|102|198|160|733|1|9|3|1fyqo.ag.1g4sg|||-130
+Karpfen-Ella|19sq|11|0|3|x|5|1|117|402|291|733|3|19|6|1fsjl.1g4pc.1s.1fm94.1fsig.1fsq1|||-244
+Regen-Akira|fkn|13|0|1|y|0|0|55|308|240|732|1|10|5|1fgeh.1g54o.3s.1ffx4.1fs8x|||-178
+Misaki Lang|fh2n|9|0|4|b|5|1|106|191|140|730|0|8|3|1fsvs.1fsm8.1fyts|||-98
+Luchs-Sören|il3h|25|1|1|4v|1|0|52|178|440|728|3|18|3|1g4kw.1fmuo.1fyi0|||-115
+Sternen-Finn|l4g5|11|0|0|u|1|0|105|224|350|727|1|10|4|1fyjc.1fsih.20.1fsd4|||-133
+Ritter Krämer|d16z|10|0|4|i|4|0|36|239|50|725|1|9|4|1fyeo.1g4kw.1fmso.1fmjs|||-157
+Nanami Fujita|brky|21|2|2|x|3|1|82|420|120|722|12|74|6|1g4l4.1fstc.1fs94.1fse8.1g4og.1fgq8|||-282
+Kometen-Greta|eeta|34|2|0|38|4|1|47|284|310|719|37|193|5|1fz0o.1fym0.1fg0o.1fyqg.8g|||-182
+Luchs-Rosa|98va|30|3|2|o7|4|1|43|47|481|718|2|20|7|1fmg0.a8.1fz0o.9l.1g4ps.b5.cx.cq.1fgr4.1fgs0.cx.1fgs0.d5.d4|||-515
+Madame Seidel|8s0l|51|3|3|fg|0|1|52|93|611|717|3|17|7|1fz0g.1fgoo.1fsxd.1fmsp.1fmqo.1fm2o.1g4so|||-133
+Nudelkaiser|l5zx|26|1|3|8v|4|0|133|287|401|717|2|15|5|1fm74.68.1fmds.1fm14.1fg95|||-188
+Makoto der Wanderer|3jiv|12|0|4|o|0|0|77|233|260|715|3|22|4|1g4r4.1fmfs.1ffxs.1g4x4|||-162
+Meister Silva|a0h2|47|1|0|65|3|0|59|93|180|714|5|29|2|1fm34.1fygg|||-47
+PackRatte|ghs9|11|0|1|g|2|1|50|66|170|709|0|15|2|1g4up.9d|||-10
+Oskar Demir|geq|9|0|4|a|0|0|108|250|111|708|2|19|4|1g4ko.1fgag.1ffvc.1ffxs|||-174
+Chrom-Luis|6p9v|51|1|3|49|4|0|54|202|190|702|5|40|3|1fg4x.1fmrs.1s|||-116
+Luis der Sture|c5pn|27|1|5|3a|3|0|63|265|260|695|3|31|4|1fsa9.1g4x4.2o.80.1fgjc|||-142
+Frost-Zoe|7prq|12|0|3|k|2|1|43|239|40|687|2|20|4|1fz4g.1g4qg.1g4yw.1g57c|||-195
+Leyla Costa|6wc|12|0|2|x|0|1|104|198|200|687|0|12|3|1fg74.1fz14.1fsxc|||-178
+Samt-Kaito|60fv|30|2|4|2s|3|0|35|435|170|663|12|101|7|1fgk0.1g4kw.1fg0o.1fyt4.1fgoo.1fg5k.1fsd4|||-318`;
 
 ;
 /* vorzeit.js */
 /* ---------- Die Rangliste hat eine Vorgeschichte und lebt weiter ----------
-   Vor dem Bau wurde sie einmal wirklich gespielt (tools/vorzeit.sh, vorzeit.js in tools): Jeder der tausend Leute trat mit seinem Deck gegen alle anderen an, immer bis zwei Siege.
+   Vor dem Bau wurde sie einmal wirklich gespielt (tools/vorzeit.sh, vorzeit.js in tools): Jeder der tausend Leute trat mit seinem Deck gegen rund 400 andere an, immer bis zwei Siege.
    2 zu 0 gibt 3 Punkte, 2 zu 1 gibt 2, 1 zu 2 noch einen. Daraus kommen Stärke, Platz und Siegquote in vorzeitdaten.js.
    Danach heruntergerechnet: Jeder hat nur so viele Spiele auf dem Zettel, wie er nach Alter, Eifer und Zeit in der Stadt geschafft hat.
    a.w Siege, a.v Niederlagen (zählen über Saisons weiter), a.z Wertung, a.q Zuschlag auf kraft(a), damit die Rechnung zur gespielten Stärke passt. S.vzr 1: Vorgeschichte ist da */
@@ -10274,7 +10274,7 @@ const vzZu=()=>{const N=S.pop.length;for(const a of S.pop)if(!(a.w||a.v)){const 
 const vzE=(a,b)=>1/(1+Math.pow(10,(b-a)/240)),vzSt=a=>kraft(a)+(a.q||0);
 let vzB=0,vzBt=-1e9;const vzSeite=s=>{const d=s.deck.slice();for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)),x=d[i];d[i]=d[j];d[j]=x}return{...s,vor:0,deck:d,hand:[],f:[],tot:[],tr:[],dz:[]}};
 /* Zwei Leute wirklich spielen lassen, bis zwei Siege. Gibt null, wenn gerade keine Rechenzeit übrig ist, dann entscheidet die Rechnung */
-function vzEcht(a,b){const t=performance.now();if(t-vzBt>5000){vzBt=t;vzB=60}if(vzB<=0||DV||ZALT||typeof mkBau!=='function')return null;const f=mkBau();if(!f)return null;try{const A=foeSide(a),B=foeSide(b);let x=0,y=0,g=Math.random()<.5?0:1;while(x<2&&y<2){const q=vzSeite(A),r=vzSeite(B);r.anf=g;g=1-g;f(q,r)===0?x++:y++}return x>y}catch(e){console.error('Stadtduell',e);vzB=-1e9;return null}finally{vzB-=performance.now()-t}}
+function vzEcht(a,b){const t=performance.now();if(t-vzBt>5000){vzBt=t;vzB=60}if(vzB<=0||DV||ZALT||typeof mkBau!=='function')return null;const f=mkBau();if(!f)return null;try{const A=foeSide(a),B=foeSide(b);let x=0,y=0,g=Math.random()<.5?0:1;while(x<2&&y<2){const q=vzSeite(A),r=vzSeite(B);r.anf=g;g=1-g;const da=q.deck.slice(),db=r.deck.slice(),s=f(q,r)===0;s?x++:y++;skLern(da,db,s)}return x>y}catch(e){console.error('Stadtduell',e);vzB=-1e9;return null}finally{vzB-=performance.now()-t}}
 duellZu=function(a,b){const w=vzEcht(a,b)??Math.random()<vzE(vzSt(a),vzSt(b)),x=w?a:b,y=w?b:a,d=18*(1-vzE(x.z,y.z));if(y.z-x.z>190&&y.z>1180)ereig(`${x.n} schlägt überraschend ${y.n}`,'duell',x);x.z=Math.round(x.z+d);y.z=Math.round(y.z-d);x.w=(x.w||0)+1;y.v=(y.v||0)+1;for(const[q,f]of[[x,.16],[y,.24]])q.k=+Math.min(100,(q.k||0)+f*(q.g||.7)*(1-(q.k||0)/104)).toFixed(2);return x};
 /* Sechs Stunden in der Stadt: Wer Lust hat, spielt. Die einen gegen ihresgleichen, die anderen gegen irgendwen */
 function vzRunde(){const X=[];for(const a of S.pop){let r=vzRate(a)/4;while(r>0){if(Math.random()<r)X.push(a);r--}}const N=[],I=[];for(const a of X)(Math.random()<.55?N:I).push(a);let n=0;const paar=L=>{for(let i=0;i+1<L.length;i+=2)if(L[i]!==L[i+1]){duellZu(L[i],L[i+1]);n++}};
@@ -10283,7 +10283,7 @@ function vzRunde(){const X=[];for(const a of S.pop){let r=vzRate(a)/4;while(r>0)
 /* ===== 4. Neue Booster: Die Starken und die Reichen haben die besten neuen Karten zuerst und bauen sie sofort ein ===== */
 /* S.vzs bekannte Sets, S.vzw laufende Wellen [{m Set, d Schritt, n versorgt}] */
 function vzEinbau(a,m,viel){foeDeck(a);const k=a.dk;if(!k?.L?.length)return 0;const el={},zaehl=id=>k.L.filter(x=>x===id).length;for(const id of k.L){const c=card(id);if(c)el[c.el]=(el[c.el]||0)+1}
- const C=setOf(m).L.map((_,i)=>m*100+i+1).map(id=>[id,card(id)]).filter(x=>x[1]&&lim(x[0])>0).map(([id,c])=>[id,c,krZ(c,0)+(el[c.el]>5?.8:el[c.el]?0:-3)]).sort((x,y)=>y[2]-x[2]).slice(0,40),W=k.L.map((id,i)=>[krZ(card(id),0),i]).sort((x,y)=>x[0]-y[0]).slice(0,12);let n=0;
+ const C=setOf(m).L.map((_,i)=>m*100+i+1).map(id=>[id,card(id)]).filter(x=>x[1]&&lim(x[0])>0&&!nurZus(x[1])).map(([id,c])=>[id,c,krZ(c,0)+(el[c.el]>5?.8:el[c.el]?0:-3)]).sort((x,y)=>y[2]-x[2]).slice(0,40),W=k.L.map((id,i)=>[krZ(card(id),0),i]).filter(x=>!nurZus(card(k.L[x[1]]))).sort((x,y)=>x[0]-y[0]).slice(0,12);let n=0;
  for(const[w,i]of W){if(n>=viel)break;const o=card(k.L[i]),e=C.find(([id,c,z])=>z>w+.6&&(c.plan==='relikt')===(o.plan==='relikt')&&Math.abs(c.cost-o.cost)<2&&zaehl(id)<Math.min(2,lim(id))&&!opfV(k.L,id,i)&&val(id,0)<=Math.max(a.m*.4,ldMaxP(a)*1.5));if(!e)continue;a.m=Math.max(0,a.m-val(e[0],0));if(!ldHat(a,e[0]))hold(a,K(e[0],0));ldTausch(k,i,e[0],S.d);n++}return n}
 function vzNeuheit(){const L=nowSets();if(!S.vzs){S.vzs=L.slice();return}for(const m of L)if(!S.vzs.includes(m))(S.vzw=S.vzw||[]).push({m,d:S.d,n:0});S.vzs=L.slice();if(!S.vzw?.length)return;
  const R=rang(),V=new Map([...S.pop].sort((a,b)=>b.m-a.m).map((a,i)=>[a,i]));for(const w of S.vzw){const Q=R.map((a,i)=>[Math.min(i,V.get(a)*1.4),a]).sort((x,y)=>x[0]-y[0]).slice(0,240).map(x=>x[1]).filter(a=>a.nbs!==w.m).slice(0,16);for(const a of Q){a.nbs=w.m;const n=vzEinbau(a,w.m,w.n<60?5:3);w.n++;if(n>1&&w.n<4)ereig(`${a.n} spielt schon ${mz(n,'neue Karte','neue Karten')} aus ${setOf(w.m).n}`,'deck',a)}/* Baut jemand von der Spitze später um, kommen die neuen Karten wieder hinein */for(let i=0;i<10;i++){const a=R[ri(0,Math.min(99,R.length-1))];if(a?.nbs===w.m&&a.dk?.L&&!a.dk.L.some(id=>Math.floor(id/100)===w.m))vzEinbau(a,w.m,4)}if(S.d-w.d>160)w.aus=1}S.vzw=S.vzw.filter(w=>!w.aus)}
@@ -10362,13 +10362,26 @@ const SKS=new Map();function skSchaetz(c){let p=SKS.get(c.id);if(p!=null&&!c.own
 const skZ=()=>zaI(),skNeu=id=>!skE(id),skG=()=>RGD.gen;
 /* Startwert, dazu was das Spiel seither gelernt hat (skD). Fehlt ein Zeitalter, gilt das nächste, in dem es die Karte gibt */
 function sk0(id,z=skZ()){const e=skE(id);if(!e){const c=card(id);return c?skSchaetz(c):0}for(const d of[0,1,2,3,4,-1,-2,-3,-4]){const y=z+d;if(y<0||y>4)continue;const x=e.substr(y*2,2);if(x!=='zz')return(sk36(x)-200)/4}return 0}
-let skD=()=>0;const skP=(id,z=skZ())=>sk0(id,z)+skD(id,z),skRa=(id,z)=>skRg(skP(id,z)),skDa=(id,z)=>{const e=skE(id);return!e||e.substr(z*2,2)!=='zz'};
+/* Abweichung vom Startwert, gelernt aus den Duellen im Spiel. S.sk={z Zeitalter, c:{Nummer:[Punkte mal 100, Duelle]}, r:{Nummer: geänderter Rang}, l:[[Tag, Nummer, alter Rang]], d letzter Tag} */
+const skS=()=>{let s=S.sk;const z=skZ();if(!s)s=S.sk={z,c:{},r:{},l:[],d:S.d};else if(s.z!==z){/* Neues Zeitalter: Was gelernt wurde, gilt nur noch halb */for(const id in s.c){const q=s.c[id];q[0]=Math.round(q[0]/2);q[1]=q[1]>>1;if(!q[0])delete s.c[id]}s.z=z;s.r={};s.l=[]}return s},skD=(id,z)=>S?.sk&&S.sk.z===z&&S.sk.c[id]?S.sk.c[id][0]/100:0;
+const skP=(id,z=skZ())=>sk0(id,z)+skD(id,z),skRa=(id,z=skZ())=>S?.sk?.z===z&&S.sk.r[id]!=null?S.sk.r[id]:skRg(sk0(id,z)),skDa=(id,z)=>{const e=skE(id);return!e||e.substr(z*2,2)!=='zz'};
 const skT=id=>{const e=skE(id);if(e)return[0,1,2].map(i=>RGD.T[sk36(e.substr(10+i*2,2))]);const c=card(id),p=skSchaetz(c);return[p>1?'Ihre Werte und Fähigkeiten versprechen viel.':'Noch nicht im Duell gewogen.','Noch nicht im Duell gewogen.','Das zeigt sich erst im Duell.']};
+/* ===== Weiterlernen =====
+   Nach jedem Duell: Was haben die acht zuerst gezogenen Karten beider Seiten erwarten lassen, und wie ging es aus? Der Unterschied verschiebt sie ein winziges Stück, und die Karten desselben Decks, die unten geblieben sind, in die Gegenrichtung.
+   So zählt nur, was die Karte selbst bringt, nicht wie gut ihr Deck ist. Der Startwert zählt so viel wie 1.500 Duelle, darum wirft ein einzelnes nichts um. a und b: Stapel vor dem Duell, oben ist hinten. s: Seite a hat gewonnen */
+const SKG=1500,SKM=950;function skLern(a,b,s){try{if(!S||ZALT||typeof RGD==='undefined')return;const Q=skS(),z=Q.z,A=a.slice(-8),B=b.slice(-8);if(A.length<8||B.length<8)return;let e=0;for(const x of A)e+=skP(x.id??x,z);for(const x of B)e-=skP(x.id??x,z);const d=(s?1:0)-Math.max(.05,Math.min(.95,.5+e/100));const zu=(x,v,n)=>{const id=x.id??x;if(id>=9e6)return;const q=Q.c[id]=Q.c[id]||[0,0];/* mit Zufall runden, sonst gehen kleine Schritte verloren */q[0]+=Math.floor(1e4*v/(SKG+Math.min(4500,q[1]))+Math.random());q[1]+=n};for(const[L,G,v]of[[A,a,d],[B,b,-d]]){for(const x of L)zu(x,v,1);const u=G.slice(0,-8);for(const x of u)zu(x,-v*8/u.length,0)}}catch(e){console.error('Rang lernen',e)}}
+/* Einmal am Tag: Ränge nachziehen. Erst deutlich über der Grenze wechselt einer, sonst würde er ständig springen */
+function skTag(){const Q=skS();if(Q.d===S.d)return;Q.d=S.d;Q.l=Q.l.filter(x=>S.d-x[0]<8);const D=new Set(S.deck);let top=null;for(const k in Q.c){const id=+k;if(Q.c[k][1]<12)continue;const p=skP(id,Q.z),r=skRa(id,Q.z);let n=r;if(skRg(p-.3)<r)n=skRg(p-.3);else if(skRg(p+.3)>r)n=skRg(p+.3);if(n===r)continue;if(!Q.l.some(x=>x[1]===id))Q.l.push([S.d,id,r]);if(n===skRg(sk0(id,Q.z)))delete Q.r[id];else Q.r[id]=n;if(D.has(id)&&(!top||Math.abs(n-r)>Math.abs(top[2]-top[1])))top=[id,r,n]}
+ /* Nicht mehr merken als nötig */const K=Object.keys(Q.c);if(K.length>SKM){K.sort((x,y)=>Math.abs(Q.c[x][0])*Math.min(60,Q.c[x][1])-Math.abs(Q.c[y][0])*Math.min(60,Q.c[y][1]));for(const k of K.slice(0,K.length-SKM+80))if(!D.has(+k)&&Q.r[k]==null)delete Q.c[k]}if(Q.l.length>120)Q.l=Q.l.slice(-120);
+ if(top&&(S.duT||S.un?.duell))news(`${kn(card(top[0]))} aus deinem Deck ${top[2]<top[1]?'steigt auf':'fällt'}: Rang ${SKN[top[2]]} statt ${SKN[top[1]]} im Duell.`,0)}
+const skTrend=id=>{const x=S?.sk?.l.find(x=>x[1]===id&&S.d-x[0]<8);return x?Math.sign(x[2]-skRa(id)):0};
+{const c0=closeBooks;closeBooks=function(...x){const R=c0.apply(this,x);try{skTag()}catch(e){console.error('Rang am Tag',e)}return R}}
+/* Die eigenen Duelle zählen genauso, Rätsel und geliehene Lagen nicht */
+{const w0=watch;watch=function(op,...a){const v=DV;w0(op,...a);const D=DV;if(D&&D!==v&&!op.nb&&!op.are?.lage&&!op.k2?.lg)D.sk0=[D.A,D.B].map(s=>[...s.deck,...s.hand])};const e0=dvE;dvE=function(w){const D=DV;if(D?.sk0&&(w===0||w===1)){skLern(D.sk0[0],D.sk0[1],w===0);D.sk0=null}return e0(w)}}
 /* ===== 2. Ein ganzes Deck: Schnitt seiner Karten. Die Grenzen liegen so, dass ein übliches Deck der Stadt bei B steht ===== */
-const SKDG=[4.6,3.9,3.3,2.8,2.4,2,1.5,.9,.3,-.3,-1,-1.8],skDeckP=D=>{let s=0,n=0;for(const id of D||[])if(card(id)){s+=skP(id);n++}return n?s/n:0},skDeckR=D=>{const p=skDeckP(D);for(let i=0;i<SKDG.length;i++)if(p>=SKDG[i])return i;return 12};
+const SKDG=[5,4.4,3.8,3.1,2.4,1.9,1.4,1,.6,.3,0,-.4],skDeckP=D=>{let s=0,n=0;for(const id of D||[])if(card(id)){s+=skP(id);n++}return n?s/n:0},skDeckR=D=>{const p=skDeckP(D);for(let i=0;i<SKDG.length;i++)if(p>=SKDG[i])return i;return 12};
 /* ===== 3. Anzeige ===== */
 const skB=(r,g='')=>`<b class="skb sk${skK(r)} ${g}">${SKN[r].replace(/[+−]/,x=>`<sup>${x}</sup>`)}</b>`,skPf=id=>{const d=skTrend(id);return d?`<i class="skpf ${d>0?'auf':'ab'}" aria-label="${d>0?'gestiegen':'gefallen'}">${d>0?'▲':'▼'}</i>`:''};
-let skTrend=()=>0;
 function skH(id){const z=skZ(),r=skRa(id,z),[a,b,g]=skT(id),neu=skNeu(id),p=skP(id,z),q=Math.round(Math.abs(p));return`<div class="skk"><div class="skg">${skB(r,'gr')}<span><small>Rang im Duell</small><strong>${esc(ZA[z].n)}${skPf(id)}</strong><small>${neu?'Neu, wird noch gewogen':q<1?'Früh gezogen so gut wie eine übliche Karte für gleiche Energie':`Früh gezogen gewinnst du ${q} von 100 Duellen ${p>0?'mehr':'weniger'} als mit einer üblichen Karte für gleiche Energie`}</small></span></div><p><em class="po">Stärke</em>${esc(a)}</p><p><em class="ne">Schwäche</em>${esc(b)}</p><p><em>Dagegen hilft</em>${esc(g)}</p><button class="skz" data-skz="${id}">Ränge in anderen Zeitaltern</button></div>`}
 const skZH=id=>`<div class="skzl">${ZA.map((Z,i)=>`<span class="${i===skZ()?'an':''}">${skDa(id,i)?skB(skRa(id,i)):'<b class="skb">·</b>'}<small>${esc(Z.n.replace(/^Zeit (der|des) /,''))}</small></span>`).join('')}</div><small class="skge">${skNeu(id)?'Geschätzt aus ihren Werten und Fähigkeiten.':`Gewogen am ${esc(RGD.stand)} in ${num(RGD.duelle)} Duellen. Genau auf etwa ${Math.round(skG())} Punkte, ein Nachbarrang ist also möglich.`}</small>`;
 {const s0=showCard;showCard=function(id,v=0,gi=null){s0(id,v,gi);try{const B=$('dlg')?.querySelector('.bx'),c=card(id);if(!B||!c||c.own||!S.duT&&!S.un?.duell)return;const k=B.querySelector('.krk');if(k){k.firstElementChild?.remove();const t=k.nextElementSibling;if(t?.matches('.krt')){const m=t.textContent.match(/Am besten im Themendeck.*/);m?t.textContent=m[0]:t.remove()}if(!k.children.length)k.remove()}const z=B.querySelector('.krk')||[...B.querySelectorAll('.ln')].find(e=>/Marktwert/.test(e.textContent));z?.insertAdjacentHTML('beforebegin',skH(id))}catch(e){console.error('Rang',e)}}}
@@ -10383,7 +10396,7 @@ function skListe(neu){const D=new Set(S.deck),A=dkPool().map(id=>[id,skP(id)]).s
 {const o0=PG.ordner;PG.ordner=function(...a){const h=o0.apply(this,a);return BO||!S.duT&&!S.un?.duell?h:h.replace('<div class="wrap">',`<div class="wrap"><button class="gz skknopf" data-skl="auf">${skB(1,'mi')}<span><strong>Nach Rang</strong><small>Welche deiner Karten im Duell am meisten bringen</small></span><i>›</i></button>`)}}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[data-skl]');if(!b)return;if(b.dataset.skz){b.outerHTML=skZH(+b.dataset.skz);return kl('klick',.5)}const k=b.dataset.skl;if(k==='mehr'){SKL.n+=36;return skListe(2)}if(k!=='auf')SKL.g=k;kl('klick',.5);skListe(k!=='auf')});
 {const st=document.createElement('style');st.textContent=`.skb{--f:#cfd6e6;--g:#6f7a94;display:inline-block;font:900 20px/1 'Alegreya SC',Georgia,serif;font-style:normal;background:linear-gradient(180deg,#fff 8%,var(--f) 44%,var(--g) 96%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 1px #000c);white-space:nowrap}.skb sup{font-size:.62em;line-height:0;vertical-align:.52em;margin-left:.03em}.skS{--f:#ffd257;--g:#d2561c}.skA{--f:#e3a4ff;--g:#7a35c8}.skB{--f:#8fd0ff;--g:#2667b8}.skC{--f:#a8e0b4;--g:#3f7a55}.skD{--f:#c0b8b4;--g:#6c625e}
-.skb.gr{font-size:66px;min-width:88px;text-align:center}.skb.mi{font-size:38px;min-width:54px;text-align:center}.skk{margin:12px 0;padding:13px 14px;border-radius:16px;background:linear-gradient(160deg,#ffffff12,#0000 60%),#1a0812;box-shadow:inset 0 0 0 1.5px #d9a34a77,0 6px 20px #0006;text-align:left}.skg{display:flex;align-items:center;gap:12px;margin-bottom:6px}.skg span{display:grid;gap:1px}.skg strong{font-size:18px}.skg small{font-size:14px;opacity:.85;line-height:1.3}.skk p{margin:7px 0 0;font-size:16px;line-height:1.35}.skk em{display:block;font-style:normal;font-weight:800;font-size:13px;color:#ffd98a}.skk em.po{color:#8fe6a2}.skk em.ne{color:#ff9d86}.skz{margin-top:9px;background:none;border:0;padding:8px 0;color:#ffd98a;font-weight:700;font-size:15px;text-decoration:underline}
+.skb.in{display:block;font-size:21px;margin:2px auto 0;text-align:center}.skb.gr{font-size:66px;min-width:88px;text-align:center}.skb.mi{font-size:38px;min-width:54px;text-align:center}.skk{margin:12px 0;padding:13px 14px;border-radius:16px;background:linear-gradient(160deg,#ffffff12,#0000 60%),#1a0812;box-shadow:inset 0 0 0 1.5px #d9a34a77,0 6px 20px #0006;text-align:left}.skg{display:flex;align-items:center;gap:12px;margin-bottom:6px}.skg span{display:grid;gap:1px}.skg strong{font-size:18px}.skg small{font-size:14px;opacity:.85;line-height:1.3}.skk p{margin:7px 0 0;font-size:16px;line-height:1.35}.skk em{display:block;font-style:normal;font-weight:800;font-size:13px;color:#ffd98a}.skk em.po{color:#8fe6a2}.skk em.ne{color:#ff9d86}.skz{margin-top:9px;background:none;border:0;padding:8px 0;color:#ffd98a;font-weight:700;font-size:15px;text-decoration:underline}
 .skzl{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:10px}.skzl span{display:grid;justify-items:center;gap:3px;padding:7px 2px;border-radius:10px;background:#ffffff0c}.skzl span.an{box-shadow:inset 0 0 0 1.5px #ffd98a}.skzl small{font-size:11.5px;text-align:center;line-height:1.15}.skge{display:block;margin-top:7px;font-size:13px;opacity:.8}.skpf{font-style:normal;font-size:14px;margin-left:6px}.skpf.auf{color:#7fe39a}.skpf.ab{color:#ff8d76}
 .k{position:relative}.skb.kl{position:absolute;right:-3px;top:22%;z-index:2;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;font-size:19px;background:#12060cf2;color:var(--f);box-shadow:0 0 0 1.5px var(--g),0 2px 6px #000a;filter:none;-webkit-background-clip:border-box;background-clip:border-box}.skb.kl sup{vertical-align:0;align-self:flex-start;margin-top:.55em}.dke .skb.kl{width:26px;height:26px;font-size:14px;right:auto;top:auto;left:-3px;bottom:-3px}.skd,.skknopf{display:flex;align-items:center;gap:10px;margin:10px 0;padding:9px 12px;border-radius:14px;background:#ffffff0d;box-shadow:inset 0 0 0 1px #d9a34a55;text-align:left}.skd span,.skknopf span{display:grid;flex:1}.skd small,.skknopf small{font-size:14px;opacity:.85}.skknopf{width:100%;border:0;color:inherit}.skknopf>i{font-style:normal;font-size:24px;color:#ffd98a}`;document.head.append(st)}
 
@@ -10392,6 +10405,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.2.56','28. Dezember 2026',['Die Ränge lernen jetzt mit: Jedes deiner Duelle und die Duelle der Stadt verschieben sie langsam, kleine Pfeile zeigen, was steigt und was fällt.','Steigt oder fällt eine Karte aus deinem Deck, erfährst du es in den Neuigkeiten, höchstens einmal am Tag.','Die Rangliste ist mit Riesen, Ritualen und Urahnen neu ausgespielt, rund 480.000 Duelle.','Die Kartenmeister sind genauer ausgewogen, und jedes größere Haus bringt gleichmäßig etwas mehr ein als das davor.']],
 ['0.2.55','28. Dezember 2026',['Jede Karte hat jetzt einen Rang für Duelle, von S+ bis D, gemessen in 90.000 Duellen, mit Stärke, Schwäche und dem, was gegen sie hilft.','Im Ordner findest du unter „Nach Rang“ deine besten Karten, und beim Deckbau steht der Rang an jeder Karte.','Auch dein Deck hat einen Rang und sagt dir, welche Karte du am ehesten tauschen solltest.','Der Hinweis auf den nächsten Ausbau steht jetzt gut sichtbar oben an der Theke.']],
 ['0.2.54','28. Dezember 2026',['Drei Urahnen führen im Wurzelthron alte Familien an: Opfere zwei Wesen aus ihrer Familie, dann stehen auch früher Gefallene wieder auf.','Drei werden eins: Liegen Skarnulf, Kestrax und Arghon aus der Sternenwerkstatt auf deinem Feld, verschmelzen sie sofort zu Karvokan.','Auf der Packs-Seite stehen die Packs jetzt ganz oben, darunter nur noch der Balken, der am weitesten ist.','Kleine Läden kaufen günstiger ein und behalten mehr Geld in der Kasse, so kommst du schneller zum größeren Haus.','Kennerpack, Meisterwahl und der Großmeister-Karton lassen sich wieder kaufen und öffnen.','Tippst du nach einem Duell eine gewonnene Karte an, siehst du sie sofort.']],
 ['0.2.53','28. Dezember 2026',['An der Theke wollen nie mehr zwei Leute dieselbe Karte, und niemand sagt mehr denselben Satz wie der Nebenmann.','In den Neuigkeiten steht wieder die richtige Zeit.','Bei den Packs siehst du, für wie viele Packs deine Marken reichen.','Die ersten Kartenmeister sind neu ausgewogen: Severin und Tadashi waren viel zu leicht, Fumi zu schwer.','Der Ladebalken beim ersten Start passt jetzt genau zur Zahl.']],
@@ -10555,8 +10569,8 @@ function ldPflege(a,f0,t){const k=a.dk,R=rng((a.s|0)*7+t*31),f=ldEifer(a);let D=
  /* Verbotene Karten müssen raus */for(let i=0;i<D.length;i++)if(D.filter(x=>x===D[i]).length>lim(D[i])){const e=ldSuch(D,i,ldMaxP(a)*2,R,-99);if(e){ldTausch(k,i,e,t,1)}}
  if(R()>f*.62)return;
  /* Umbau: nur wer viel nachdenkt und es sich leisten kann, und nicht öfter als alle paar Wochen */if(!ldKind(a)&&t-(k.b||0)>112&&R()<.05+f*.05&&a.m>ldMaxP(a)*9){a.m-=ldMaxP(a)*6;k.n++;k.b=t;const alt=k.L;k.L=ldNeu(a,f0);k.h=[[t,0,0]];return}
- /* Die schwächste Karte kommt auf den Prüfstand. Zuerst das, was er schon besitzt */const S_=D.map((id,i)=>[krZ(card(id),0)+R()*1.2,i]).sort((x,y)=>x[0]-y[0]).slice(0,3);const i=S_[Math.floor(R()*S_.length)][1],c=card(D[i]);
- for(const q of a.c){const x=card(q>>3);if(!x||D.includes(x.id)||lim(x.id)<1||x.plan!==c.plan&&(x.plan==='relikt'||c.plan==='relikt')||Math.abs(x.cost-c.cost)>1||krZ(x,0)<krZ(c,0)+.6||!D.some(d=>card(d).el===x.el)||opfV(D,x.id,i))continue;return ldTausch(k,i,x.id,t)}
+ /* Die schwächste Karte kommt auf den Prüfstand. Zuerst das, was er schon besitzt */const S_=D.map((id,i)=>[krZ(card(id),0)+R()*1.2,i]).filter(x=>!nurZus(card(D[x[1]]))).sort((x,y)=>x[0]-y[0]).slice(0,3);if(!S_.length)return;const i=S_[Math.floor(R()*S_.length)][1],c=card(D[i]);
+ for(const q of a.c){const x=card(q>>3);if(!x||D.includes(x.id)||nurZus(x)||lim(x.id)<1||x.plan!==c.plan&&(x.plan==='relikt'||c.plan==='relikt')||Math.abs(x.cost-c.cost)>1||krZ(x,0)<krZ(c,0)+.6||!D.some(d=>card(d).el===x.el)||opfV(D,x.id,i))continue;return ldTausch(k,i,x.id,t)}
  const max=Math.min(ldMaxP(a),a.m*.4),e=max>.05?ldSuch(D,i,max,R,.5):0;if(e){a.m=Math.max(0,a.m-val(e,0));push(e,1.0015);ldTausch(k,i,e,t)}}
 function ldTausch(k,i,e,t,muss){k.h.unshift([t,k.L[i],e,muss?1:0]);k.h.length=Math.min(3,k.h.length);k.L=k.L.slice();k.L[i]=e;k.n++}
 {const f0=foeDeck;let IN=0;foeDeck=function(a){if(IN||!a?.n||a.s==null||!Array.isArray(a.c)||!S.pop.includes(a))return f0(a);IN=1;try{const k=ldDeck(a,f0),B={};for(const q of a.c)B[q>>3]=Math.max(B[q>>3]||0,q&7);return k.L.map(id=>({id,v:B[id]||0}))}catch(e){console.error('Deck von',a.n,e);return f0(a)}finally{IN=0}}}
