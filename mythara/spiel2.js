@@ -7917,6 +7917,7 @@ window.LZ=window.LZ||{};LZ.arenen={stand:()=>({umgebung:dua().u||'gegner',matte:
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.2.31','28. Dezember 2026',['Behoben: Das automatische Auffüllen hat die Kasse fast leer geräumt. Jetzt bleibt immer etwa die Hälfte deines Geldes in der Kasse, je nachdem, was du unter Laden, Regal einstellst.']],
 ['0.2.30','28. Dezember 2026',['Das Abendturnier ist da: jeden Abend um 20 Uhr in der Arena, mit 224 Leuten. Es kostet nichts, und jeder mit einem Deck darf mitmachen.','Spiel selbst oder überspring die leichten Partien. Du kannst jederzeit aufhören und bis 8 Uhr früh weitermachen.','Je stärker die Gegner, die du schlägst, desto mehr Preisgeld. Sammle die sieben Laternen, dann gehört dir eine Matte, die es sonst nirgends gibt.','Das Gemurmel im Laden und in der Stadt ist weg. Türklingel, Regen und leise Handgriffe bleiben.']],
 ['0.2.29','28. Dezember 2026',['Alle Leute gehen jetzt richtig: Die Füße bleiben auf dem Boden, niemand gleitet oder kniet mehr. Große gehen ruhig mit langen Schritten, Kinder flink, Alte bedächtig.','Mäntel, Röcke und Haare schwingen mit, und im Schnee sind Fußspuren genau dort, wo jemand hingetreten ist.','Dein Regal füllt sich jetzt den ganzen Tag von selbst auf, auch nachts und wenn du weg bist. Unter Laden, Regal wählst du, wie viel Geld dafür weg darf.']],
 ['0.2.28','28. Dezember 2026',['Neu anfangen: Du musst nie mehr auf die nächste Erklärung warten. Was du dir verdient hast, tippst du sofort an.','Decks öffnen sich jetzt gleich zusammen mit der Kampagne. So kannst du von Anfang an basteln.','Du kennst das Spiel schon? Unter der Zeile „Als Nächstes“ öffnest du alles auf einmal.','Handynachrichten: Der Fehler auf dem Weg zum iPhone ist behoben.']],
@@ -8368,14 +8369,14 @@ setInterval(()=>{if(!S||document.hidden||S.intro)return;try{if(!S.wz){S.wz=1;S.r
 /* ---------- Nachschub: Jemand hält das Regal den ganzen Tag voll, nicht nur abends ---------- */
 'use strict';
 /* S.ab an oder aus, S.abk wie viel Geld dafür da ist (0 wenig, 1 normal, 2 viel), S.ns {n verkaufte Packs der letzten 24 Stunden (klingt aus), t zuletzt gezählt (ms), z letzte Bestellung [ms, Packs, Preis]} */
-const NSK=[['Wenig',.25],['Normal',.5],['Viel',.8]],nsS=()=>S.ns=S.ns||{n:(S.day?.n||0)*2,t:Date.now(),z:null};
+const NSK=[['Wenig',.35],['Normal',.55],['Viel',.8]],nsS=()=>S.ns=S.ns||{n:(S.day?.n||0)*2,t:Date.now(),z:null};
 const nsSets=()=>nowSets().filter(m=>window.LZ?.weg?.frei?!!LZ.weg.frei(m):true);
-/* So viele Packs sollten dastehen: gut ein Tag Verkauf, am Anfang wenigstens zwei Kisten voll */
-function nsZiel(){const s=nsS(),v=s.n*Math.exp(-(Date.now()-s.t)/864e5);return Math.round(Math.max(Math.min(24,LV[S.lvl].reg),Math.min(LV[S.lvl].reg*.95,v*1.15+8*LV[S.lvl].x)))}
+/* So viele Packs sollten dastehen: ein halber Tag Verkauf, am Anfang wenigstens zwei Kisten voll. Mehr würde nur Geld im Regal festhalten, nachbestellt wird ja laufend */
+function nsZiel(){const s=nsS(),v=s.n*Math.exp(-(Date.now()-s.t)/864e5);return Math.round(Math.max(Math.min(24,LV[S.lvl].reg),Math.min(LV[S.lvl].reg*.95,v*.5+10*LV[S.lvl].x)))}
 /* Bestellt nur, wenn wirklich etwas fehlt. sofort: auch kleine Lücken schließen */
 function nachschub(sofort){if(!S?.ab||!S.pop)return 0;const N=nsSets();if(!N.length)return 0;const Z=nsZiel(),w=m=>rM()-relM(m)<2?1.7:1,g=N.reduce((a,m)=>a+w(m),0),L=N.map(m=>[m,Math.max(1,Math.round(Z*w(m)/g))]);
  if(!sofort&&shelf()>=Z*.6&&!L.some(([m,z])=>z>2&&packN(m)<z*.25))return 0;
- let bud=S.money*NSK[S.abk??1][1],pl=LV[S.lvl].reg-shelf(),n=0,p=0;/* zuerst, was am meisten fehlt */for(const[m,z]of L.map(x=>[...x,packN(x[0])/x[1]]).sort((a,b)=>a[2]-b[2])){const e=whole(m),k=Math.min(z-packN(m),Math.floor(bud/e),pl);if(k<1)continue;const c=e*k;S.money-=c;bud-=c;pl-=k;S.day.aus-=c;packs(m,k);n+=k;p+=c}
+ /* Der Anteil gilt für Kasse und Regal zusammen. Sonst ginge jedes Mal wieder die Hälfte vom Rest weg, bis die Kasse leer ist */let wr=0;for(const k in S.packs)if(S.packs[k]>0)wr+=whole(+k)*S.packs[k];let bud=Math.min((S.money+wr)*NSK[S.abk??1][1]-wr,S.money*.8),pl=LV[S.lvl].reg-shelf(),n=0,p=0;/* zuerst, was am meisten fehlt */for(const[m,z]of L.map(x=>[...x,packN(x[0])/x[1]]).sort((a,b)=>a[2]-b[2])){const e=whole(m),k=Math.min(z-packN(m),Math.floor(bud/e),pl);if(k<1)continue;const c=e*k;S.money-=c;bud-=c;pl-=k;S.day.aus-=c;packs(m,k);n+=k;p+=c}
  if(n){nsS().z=[Date.now(),n,p];dirty=true}return n}
 restock=function(){nachschub(1)};
 /* Jeder Verkauf zählt mit, und ist das Regal danach zu leer, wird gleich nachbestellt. Das gilt auch, wenn du weg bist */
@@ -8383,7 +8384,7 @@ restock=function(){nachschub(1)};
 setInterval(()=>{if(!S||S.intro||document.hidden||!S.open||!S.ab||!S.st.order&&S.st.deals<1)return;try{if(nachschub()){save();if(page==='laden'&&tab.laden==='lager'&&!$('dlg')&&!down)render()}}catch(e){console.error('Nachschub',e)}},6000);
 /* Im Regal: ein Schalter, darunter eine Wahl */
 const nsUhr=t=>{const x=new Date(t+bzO(t));return`${String(x.getUTCHours()).padStart(2,'0')}:${String(x.getUTCMinutes()).padStart(2,'0')}`};
-function nsH(){const z=nsS().z;return`${schS('data-x="autob"',S.ab,'Regal von selbst auffüllen',S.ab?'Sobald etwas fehlt, Tag und Nacht':'Du bestellst alles selbst')}${S.ab?`<p class="nsp">Wie viel Geld darf dafür weg?</p><div class="tabs nst">${NSK.map(([n,f],i)=>`<button data-nsk="${i}" class="${(S.abk??1)===i?'an':''}">${n}<small>bis ${Math.round(f*100)} %</small></button>`).join('')}</div><p class="nsp">${z?`Zuletzt um ${nsUhr(z[0])} Uhr: ${mz(z[1],'Pack','Packs')} für ${eur(z[2])}`:'Noch nichts nachbestellt'}</p>`:''}`}
+function nsH(){const z=nsS().z;return`${schS('data-x="autob"',S.ab,'Regal von selbst auffüllen',S.ab?'Sobald etwas fehlt, Tag und Nacht':'Du bestellst alles selbst')}${S.ab?`<p class="nsp">Wie viel von deinem Geld darf im Regal stehen? Der Rest bleibt in der Kasse.</p><div class="tabs nst">${NSK.map(([n,f],i)=>`<button data-nsk="${i}" class="${(S.abk??1)===i?'an':''}">${n}<small>bis ${Math.round(f*100)} %</small></button>`).join('')}</div><p class="nsp">${z?`Zuletzt um ${nsUhr(z[0])} Uhr: ${mz(z[1],'Pack','Packs')} für ${eur(z[2])}`:'Noch nichts nachbestellt'}</p>`:''}`}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-nsk]');if(!b||!S)return;kl('klick',.6);S.abk=+b.dataset.nsk;nachschub();save();render()});
 {const a0=act;act=function(x,b){const r=a0(x,b);if(x==='autob'&&S.ab){if(nachschub(1)){save();render()}}return r}}
 {const st=document.createElement('style');st.textContent='.nsp{margin:8px 2px 6px;font-size:14.5px}.nst{display:grid!important;grid-template-columns:repeat(3,1fr);gap:7px;margin:0 0 4px!important}.nst button small{display:block;font-size:13px;font-weight:700;opacity:.85}';document.head.append(st)}
