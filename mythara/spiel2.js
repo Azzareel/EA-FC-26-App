@@ -5490,6 +5490,252 @@ MNI['t,tage']=MNI['t,stadt'];
 window.LZ=window.LZ||{};LZ.alltag={stand:()=>S?.alt?{kapitel:Object.values(S.alt.p).reduce((a,p)=>a+p[0],0),fertig:atFin(),wartet:S.alt.w.length}:null};
 
 ;
+/* klang.js */
+/* ---------- Klang: ruhige Handgriffe und leise Räume. Alles wird im Spiel selbst gerechnet, es gibt keine Aufnahmen und keine Dateien ----------
+   klWerk   das Klangwerk: rechnet jeden Klang einmal als Zahlenreihe, nebenher in einem eigenen Arbeiter, damit nichts stockt
+   kl(…)    kennt jetzt auch: huelle ablage umschlag klebe stempel muenzen seite gong glocke. karte wisch riss raschel geld kasse tuer klingen neu und weich
+   RKL      der Raumklang: Laden bei Tag, Abend und Nacht, Stadt, Regen, Wind, Schnee, Gewitter und die neun Duellumgebungen. Schalter S.rkl (0 aus), Zeile für die Einstellungen: RKL.zeile()
+   Alles läuft über MU.k, denselben Ausgang wie die übrigen Klänge. Der Regler „Klänge“ gilt also auch hier */
+'use strict';
+/* Steht ganz für sich allein, damit es auch im Arbeiter läuft. SR: Abtastwerte je Sekunde */
+function klWerk(SR){
+ const TAU=Math.PI*2,{sin,cos,exp,pow,min,max,abs,sqrt,floor,tan,log10}=Math;let sa=1;
+ const R=()=>{sa=sa+0x6D2B79F5|0;let t=Math.imul(sa^sa>>>15,1|sa);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296},z=(a,b)=>a+(b-a)*R(),N=d=>new Float32Array(Math.round(d*SR)),
+  rau=(o=1)=>(R()+R()+R()-1.5)*1.15*o,smo=(a,b,x)=>{x=max(0,min(1,(x-a)/(b-a)));return x*x*(3-2*x)},
+  /* Hüllkurve: Stützpunkte [Zeit, Wert], weich verbunden */
+  hk=(...P)=>t=>{if(t<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++)if(t<P[i][0]){const a=P[i-1],b=P[i];return a[1]+(b[1]-a[1])*smo(a[0],b[0],t)}return P[P.length-1][1]},
+  dazu=(o,x,t=0,g=1)=>{const k=Math.round(t*SR);for(let i=max(0,-k),e=min(x.length,o.length-k);i<e;i++)o[k+i]+=x[i]*g;return o},
+  mal=(x,f)=>{if(typeof f==='number')for(let i=0;i<x.length;i++)x[i]*=f;else for(let i=0;i<x.length;i++)x[i]*=f(i/SR);return x};
+ /* Filter mit beweglicher Frequenz. a: t tief, b Band, h hoch */
+ const fil=(x,a,f,q=.7)=>{const fn=typeof f==='function';let g=tan(Math.PI*min(.46,(fn?f(0):f)/SR)),k=1/q,a1=1/(1+g*(g+k)),a2=g*a1,a3=g*a2,p=0,r=0;for(let i=0;i<x.length;i++){if(fn&&!(i&15)){g=tan(Math.PI*min(.46,max(15,f(i/SR))/SR));a1=1/(1+g*(g+k));a2=g*a1;a3=g*a2}const w=x[i],v3=w-r,v1=a1*p+a2*v3,v2=r+a2*p+a3*v3;p=2*v1-p;r=2*v2-r;x[i]=a==='t'?v2:a==='b'?v1*k:w-k*v1-v2}return x};
+ const tp=(x,f,q)=>fil(x,'t',f,q),bp=(x,f,q)=>fil(x,'b',f,q),hp=(x,f,q)=>fil(x,'h',f,q);
+ const rausch=(d,f,q,h,s=1)=>{const x=N(d);for(let i=0;i<x.length;i++)x[i]=rau();if(f)bp(x,f,q);return mal(x,h?t=>h(t)*s:s)};
+ /* Klingende Teile: Sinus mit Ausklang. L: [Frequenz, Stärke, Sekunden bis auf ein Drittel], an: Einschwingen */
+ const mode=(o,t,L,g=1,an=.0015)=>{const k=Math.round(t*SR);for(const[f,a,s,an_]of L){const c=an_||an,n=min(o.length-k,Math.round((s*7+c)*SR)),w=TAU*f/SR,kk=2*cos(w),de=exp(-1/(s*SR));let y1=0,y2=-sin(w),e=a*g;/* Drehzeiger statt Sinus je Wert */const na=max(1,Math.round(c*SR));for(let i=0;i<n;i++){o[k+i]+=y1*e*(i<na?smo(0,na,i):1);const y=kk*y1-y2;y2=y1;y1=y;e*=de}}return o};
+ /* Ein kurzes Körnchen: Rauschen im Band, fällt sofort ab */
+ const korn=(o,t,f,q,s,g)=>{const k=Math.round(t*SR),n=min(o.length-k,Math.round(s*7*SR));if(n<2)return;const w=tan(Math.PI*min(.45,f/SR)),r=1/q,a1=1/(1+w*(w+r)),a2=w*a1,a3=w*a2,de=exp(-1/(s*SR));let p=0,u=0,e=g*r;for(let i=0;i<n;i++){const v3=rau(e*min(1,(i+1)/5))-u,v1=a1*p+a2*v3,v2=u+a2*p+a3*v3;p=2*v1-p;u=2*v2-u;o[k+i]+=v1;e*=de}};
+ /* Weicher Stoß: der Anschlag braucht an Sekunden, so klopft nichts hart */
+ const sto=(o,t,f,q,s,g,an=.0022)=>dazu(o,bp(rausch(s*7+an,0,1,u=>exp(-u/s)*min(1,u/an),g),f,q),t);
+ /* Knistern: viele Körnchen, wie dicht sagt h(t) in Stück je Sekunde. Die meisten sind leise, wenige laut */
+ const knis=(o,t0,d,h,f0,f1,g,s0=.0008,s1=.003,q=1.1)=>{for(let t=0;t<d;){const r=max(1,h(t));t+=-Math.log(1-R()*.999)/r;if(t<d&&R()<min(1,h(t)/r))korn(o,t0+t,f0*pow(f1/f0,R()),q,z(s0,s1),g*(.12+pow(R(),3.2)))}return o};
+ /* Tropfen: kurze Blase, deren Ton steigt */
+ const trop=(o,t,f,s,g,hub=.5)=>{const k=Math.round(t*SR),n=min(o.length-k,Math.round(s*6*SR));let ph=0;for(let i=0;i<n;i++){const u=i/SR;ph+=TAU*f*(1+hub*(1-exp(-u/s)))/SR;o[k+i]+=sin(ph)*g*exp(-u/s)*min(1,u/.0012)}};
+ /* Hallraum: acht Schleifen, Höhen verklingen zuerst. nass: Anteil, rt Sekunden, da Dämpfung der Höhen in Hz. zwei: zwei Ohren */
+ const hall=(x,rt,nass,da=2600,gr=1,vor=.008,zwei=0)=>{const L=[.0297,.0371,.0411,.0437,.0533,.0601,.0677,.0731].map(l=>max(8,Math.round(l*gr*SR))),B=L.map(l=>new Float32Array(l)),P=L.map(()=>0),D=L.map(()=>0),G=L.map(l=>pow(10,-3*l/SR/rt)),al=1-exp(-TAU*da/SR),v=Math.round(vor*SR),o=new Float32Array(x.length),o2=zwei?new Float32Array(x.length):null;
+  for(let i=0;i<x.length;i++){const e=i>=v?x[i-v]:0;let s=0,a=0,b=0;const y=[0,0,0,0,0,0,0,0];for(let j=0;j<8;j++){D[j]+=al*(B[j][P[j]]-D[j]);y[j]=D[j]*G[j];s+=y[j]}s*=.25;for(let j=0;j<8;j++){B[j][P[j]]=e*(j&1?-.35:.35)+y[j]-s;if(++P[j]>=L[j])P[j]=0;j&1?b+=y[j]*(j&2?-1:1):a+=y[j]*(j&2?-1:1)}if(o2){o[i]=x[i]+nass*(a+b*.25);o2[i]=x[i]+nass*(b-a*.25)}else o[i]=x[i]+nass*(a+b)*.7}return o2?[o,o2]:o};
+ /* ---- Lautheit wie beim Rundfunk gemessen: lauteste 0,4 Sekunden ---- */
+ const kf=(x,B,A)=>{let a=0,b=0,c=0,d=0;for(let i=0;i<x.length;i++){const w=x[i],y=B[0]*w+B[1]*a+B[2]*b-A[0]*c-A[1]*d;b=a;a=w;d=c;c=y;x[i]=y}return x};
+ const laut=X=>{let P=null;const m=Math.round(.4*SR);for(const c of X){const x=new Float32Array(c.length+m);x.set(c);let K=tan(Math.PI*1681.97/SR),V=pow(10,.2),W=pow(V,.499666),Q=.70718,a0=1+K/Q+K*K;kf(x,[(V+W*K/Q+K*K)/a0,2*(K*K-V)/a0,(V-W*K/Q+K*K)/a0],[2*(K*K-1)/a0,(1-K/Q+K*K)/a0]);K=tan(Math.PI*38.1355/SR);Q=.500327;a0=1+K/Q+K*K;kf(x,[1,-2,1],[2*(K*K-1)/a0,(1-K/Q+K*K)/a0]);P=P||new Float64Array(x.length);for(let i=0;i<x.length;i++)P[i]+=x[i]*x[i]}let s=0,b=0;for(let i=0;i<P.length;i++){s+=P[i];if(i>=m)s-=P[i-m];if(s>b)b=s}/* eine Spur klingt später auf beiden Seiten */return-.691+10*log10(b/m*(X.length<2?2:1)+1e-12)};
+ /* Auf Lautheit bringen, Spitzen weich fassen, Ränder sauber */
+ const fert=(x,lu,sp=.5,aus=.03,mitte=0)=>{const X=Array.isArray(x)?x:[x];for(const c of X)if(mitte){/* im Kreis: der Filter kommt schon eingeschwungen am Anfang an */const k=Math.round(.4*SR),n=c.length,y=new Float32Array(n+k);y.set(c.subarray(n-k));y.set(c,k);hp(y,45,.6);c.set(y.subarray(k))}else hp(c,45,.6);for(let r=0;r<3;r++){const g=pow(10,(lu-laut(X))/20);let m=0;for(const c of X){mal(c,g);for(let i=0;i<c.length;i++)m=max(m,abs(c[i]))}if(m<=sp)break;/* Begrenzer: schaut 2 ms voraus, lässt langsam los */const n=X[0].length,v=Math.round(.002*SR),re=exp(-1/(.05*SR)),G=new Float32Array(n);let e=1;for(let i=n-1;i>=0;i--){let p=0;for(const c of X)p=max(p,abs(c[i]));const w=p>sp?sp/p:1;e=w<e?w:min(1,e+(1-e)/v*3);G[i]=e}e=1;for(let i=0;i<n;i++){e=G[i]<e?G[i]:1-(1-e)*re;const w=min(e,G[i]);for(const c of X)c[i]*=w}}
+  for(const c of X){const n=c.length,k=Math.round(aus*SR);if(!mitte){for(let i=0;i<k;i++)c[n-1-i]*=smo(0,k,i);for(let i=0;i<24;i++)c[i]*=i/24}}return X};
+ /* Kreis ohne Naht: das Ende geht gleich laut in den Anfang über */
+ const kreis=(x,d)=>{const n=Math.round(d*SR),u=x.length-n,o=x.slice(0,n);for(let i=0;i<u;i++){const w=i/u*Math.PI/2;o[i]=x[i]*sin(w)+x[n+i]*cos(w)}return o};
+ /* Langsames Auf und Ab, das im Kreis aufgeht */
+ const wog=(d,n0,n1,m=4)=>{const L=Array.from({length:m},()=>[Math.round(z(n0,n1)),R()*TAU,z(.5,1)]),s=L.reduce((a,b)=>a+b[2],0);return t=>L.reduce((a,[k,p,g])=>a+g*sin(TAU*k*t/d+p),0)/s};
+ /* ---- Stimmen ohne Worte: Stimmbänder, drei Klangfarben des Mundes, Silben und Pausen ---- */
+ const stimme=(o,f0,g,fr,dicht=1)=>{const d=o.length/SR,x=N(d),r=N(d);let t=z(0,2)*(1-dicht*.5);const F=[[],[],[]],E=[],T=[];while(t<d){const satz=z(.8,2.6),fr_=R()<.25;let e=t+satz,k=z(.88,1.14);for(;t<e;){const l=z(.13,.27),a=R();E.push([t,l,z(.45,1)*(1-.35*(1-(e-t)/satz))]);{const u=1-(e-t)/satz;T.push([t,f0*k*(1.10-.24*u+(fr_&&u>.8?.28:0)+(R()<.3?z(.06,.18):z(-.05,.03)))])};F[0].push([t,z(300,720)]);F[1].push([t,z(850,1900)]);F[2].push([t,z(2200,2700)]);if(a<.35)korn(r,t,z(1800,2900),.9,z(.008,.02),z(.02,.07));t+=l*z(.92,1.12)}t+=z(.35,2.6)/dicht}
+  let ph=0,j=0,f=f0,ei=0,lv=0;for(let i=0;i<x.length;i++){const u=i/SR;while(j<T.length-1&&T[j+1][0]<=u)j++;if(T[j]&&T[j][0]<=u)f+=(T[j][1]*(1+.05*sin(TAU*1.7*(u-T[j][0])))-f)*.0011;while(ei<E.length-1&&E[ei+1][0]<=u)ei++;const q=E[ei],w=q&&u>=q[0]&&u<q[0]+q[1]?q[2]*pow(sin(Math.PI*(u-q[0])/q[1]),.6):0;lv+=(w-lv)*.004;ph+=f*(1+.006*sin(u*31+f0))/SR;ph-=floor(ph);/* weicher Stoß statt harter Kante */const s=ph<.38?sin(Math.PI*ph/.38):0;x[i]=(pow(s,1.5)-.24+rau(.05))*lv}
+  const gl=L=>{let i=0,v=L[0]?.[1]||500;return u=>{while(i<L.length-1&&L[i+1][0]<=u)i++;if(L[i])v+=(L[i][1]-v)*.02;return v}},y=N(d);dazu(y,bp(x.slice(),gl(F[0]),4),0,1);dazu(y,bp(x.slice(),gl(F[1]),6),0,1.7);dazu(y,bp(x.slice(),gl(F[2]),7),0,1.3);dazu(y,r,0,1);return dazu(o,tp(y,fr,.6),0,g)};
+ /* ---- Schritte. ab: Absatz, tt: Tonteile des Bodens, sp: Fußspitze ---- */
+ const tritt=(i,lu,f,tt,sp,g2=.5,extra)=>{const o=N(.42),t=.006,r=.075+R()*.02,k=z(.94,1.06);sto(o,t,f*k*.55,.5,.011,1.5,.003);mode(o,t,tt.map(([a,b,c])=>[a*k*z(.985,1.015),b*z(.8,1.1),c]));dazu(o,rausch(.09,sp*k,.8,hk([0,0],[.018,1],[.09,0]),g2),t+r);mode(o,t+r,tt.map(([a,b,c])=>[a*1.12*k,b*.35,c*.8]));extra&&extra(o,t,r);return fert(tp(hall(o,.32,.10,2200,.7),3200,.6),lu,.075)};
+ /* ===== Verzeichnis: n Fassungen, f(i) rechnet eine ===== */
+ const W={
+  /* Karte umdrehen: Luftzug, ein weicher Knick, dann liegt sie auf Filz */
+  karte:[4,()=>{const o=N(.42),k=z(.93,1.07);dazu(o,rausch(.17,hk([0,1100*k],[.08,2300*k],[.17,850]),.8,hk([0,0],[.07,1],[.17,0]),.28));for(let i=0;i<3;i++)korn(o,.055+i*.024+R()*.012,z(1300,2200),1.4,.0022,z(.7,1.4));const t=.142;sto(o,t,800*k,.55,.014,2.2);mode(o,t,[[212*k,.30,.022],[371*k,.30,.016],[655*k,.18,.010]]);return fert(tp(hall(o,.3,.12,2400,.7),4600,.6),-21.8,.34)}],
+  /* Karte ablegen: erst die Kante, dann die ganze Fläche auf Holz */
+  ablage:[4,()=>{const o=N(.5),k=z(.94,1.06);korn(o,.012,1500*k,1,.003,1.1);const t=.046+R()*.012;sto(o,t,680*k,.55,.016,2.0);mode(o,t,[[168*k,.34,.030],[287*k,.36,.024],[468*k,.24,.016],[760*k,.10,.009]]);dazu(o,rausch(.13,1300*k,.7,hk([0,0],[.03,1],[.13,0]),.20),t+.03);knis(o,t,.10,()=>90,1000,2200,.5);return fert(tp(hall(o,.34,.14,2200,.8),4000,.6),-22,.36)}],
+  /* Karte aus der Hülle: Folie gibt sie langsam frei, am Ende löst sie sich */
+  huelle:[3,()=>{const o=N(.72),k=z(.94,1.06),d=.4,x=rausch(d,hk([0,1300*k],[d*.8,2300*k],[d,1900*k]),.9,hk([0,0],[.07,.75],[.28,1],[d,0]));/* leichtes Haften und Gleiten */const m=N(d);for(let i=0;i<m.length;i++)m[i]=rau(8);tp(m,70,.7);mal(x,t=>.45+.55*min(1.6,abs(m[min(m.length-1,floor(t*SR))])));dazu(o,x,.01,.62);knis(o,.03,.36,()=>110,1500,2900,.85);korn(o,.40,1300*k,1.2,.005,1);mode(o,.401,[[340*k,.16,.016],[540*k,.13,.011]]);return fert(tp(hall(o,.3,.12,2600,.7),4300,.6),-22.5,.28)}],
+  /* Umschlag: Papier biegt sich, die Karte gleitet hinein, die Lasche fällt */
+  umschlag:[3,()=>{const o=N(1.1),k=z(.95,1.05);knis(o,.0,.75,hk([0,40],[.10,340],[.24,90],[.42,300],[.75,10]),800,2500,1.25,.001,.0045,1.3);dazu(o,rausch(.46,hk([0,650],[.2,1250*k],[.46,800]),.8,hk([0,0],[.14,.8],[.32,1],[.46,0]),.20),.10);const t=.60;sto(o,t,540*k,.55,.024,1.2,.004);mode(o,t,[[186*k,.16,.034],[302*k,.16,.024]]);knis(o,t,.16,hk([0,260],[.16,30]),800,2200,.8,.001,.004);return fert(tp(hall(o,.36,.13,2300,.8),4000,.6),-21.5,.34)}],
+  /* Klebestreifen: abziehen, abreißen, glattstreichen */
+  klebe:[3,()=>{const o=N(1.15),k=z(.94,1.06);for(let t=.02;t<.40;){const u=t/.40;korn(o,t,z(900,2000)*k,1.3,.0016,(.4+.8*u)*z(.3,1));t+=z(.7,1.3)/(150+190*u)}dazu(o,rausch(.4,1150*k,.8,hk([0,0],[.2,.5],[.37,1],[.4,0]),.10),.01);korn(o,.415,1700*k,1.1,.005,1.3);mode(o,.415,[[330*k,.12,.016]]);for(const[t,g]of[[.55,.9],[.76,.6]])dazu(o,rausch(.18,hk([0,620*k],[.18,980*k]),.75,hk([0,0],[.06,1],[.18,0]),.40*g),t);knis(o,.56,.34,()=>50,800,1900,.35);return fert(tp(hall(o,.32,.11,2300,.75),3700,.6),-21.8,.30)}],
+  /* Stempel: satter Aufschlag auf Holz, dann löst sich das Kissen */
+  stempel:[3,()=>{const o=N(.85),k=z(.96,1.04),t=.02;sto(o,t,600*k,.55,.016,2.6);mode(o,t,[[132*k,.42,.050],[207*k,.56,.050],[352*k,.55,.038],[566*k,.34,.026],[905*k,.14,.014]]);dazu(o,rausch(.10,700*k,.8,hk([0,0],[.03,1],[.10,0]),.16),t+.05);korn(o,t+.235,1100*k,1,.006,.6);dazu(o,rausch(.06,850,.8,hk([0,0],[.02,1],[.06,0]),.10),t+.22);return fert(tp(hall(o,.42,.17,2000,.9),3400,.6),-19.2,.50)}],
+  /* Ein paar Münzen fallen in die Holzschale. Bewusst dumpf, nichts klirrt */
+  muenzen:[4,()=>{const o=N(1.05);let t=.01;const n=4+floor(R()*2);for(let i=0;i<n;i++){const f=z(1250,2050),g=z(.5,1)*(1-.09*i),B=[0,z(.055,.075),z(.095,.12)];for(let j=0;j<(i%2?2:3);j++){const v=g*pow(.42,j),u=t+B[j];mode(o,u,[[f,.26*v,.085],[f*1.004,.16*v,.075],[f*1.73,.12*v,.05],[f*2.33,.06*v,.03]],1,.0008);mode(o,u,[[232*z(.95,1.05),.34*v,.030],[388,.18*v,.02]]);korn(o,u,1500,1,.0018,.3*v)}t+=z(.055,.13)}return fert(tp(hall(o,.4,.14,2300,.8),4400,.6),-21,.32)}],
+  /* Kasse: ein leises Glöckchen, die Lade rollt auf und stößt an */
+  kasse:[3,()=>{const o=N(1.7),k=z(.985,1.015),b=880*k;mode(o,.015,[[b,.30,.34],[b*1.0035,.18,.30],[b*2.01,.10,.18],[b*2.76,.055,.10]],1,.002);dazu(o,rausch(.36,hk([0,300],[.36,470]),1,hk([0,0],[.08,.8],[.30,1],[.36,0]),.30),.09);knis(o,.10,.34,()=>80,480,1300,.7,.002,.005);const t=.45;sto(o,t,560,.55,.018,1.6,.003);mode(o,t,[[128*k,.26,.055],[214*k,.34,.045],[371*k,.28,.034],[590*k,.12,.02]]);for(let i=0;i<3;i++){const u=t+.03+i*z(.04,.06),f=z(1400,1900);mode(o,u,[[f,.055,.05],[f*1.73,.02,.03]],1,.0008)}return fert(tp(hall(o,.45,.17,2300,.9),4200,.6),-19.5,.38)}],
+  /* Ordnerseite: greifen, umschlagen, die Seite legt sich mit einem Hauch Luft */
+  seite:[4,()=>{const o=N(.95),k=z(.92,1.08);knis(o,0,.16,()=>170,1000,2500,.8,.001,.003);dazu(o,rausch(.42,hk([0,620*k],[.2,1750*k],[.42,720*k]),.75,hk([0,0],[.09,.35],[.22,1],[.42,0]),.34),.07);knis(o,.13,.33,hk([0,60],[.16,300],[.33,30]),850,2400,1.0,.001,.0045,1.2);const t=.47;sto(o,t,480*k,.5,.030,1.0,.008);mode(o,t,[[158*k,.12,.034],[262*k,.12,.026]]);knis(o,t,.16,hk([0,160],[.16,20]),850,2000,.6);return fert(tp(hall(o,.34,.13,2300,.8),4000,.6),-21.5,.28)}],
+  /* Pack aufreißen: die Folie gibt in kleinen Rucken nach, dann strömt Luft heraus */
+  riss:[3,()=>{const o=N(1.15),k=z(.94,1.06),d=.5,ru=N(d+.02);for(let i=0;i<ru.length;i++)ru[i]=rau(14);tp(ru,17,.8);const rk=t=>.35+min(1.3,abs(ru[min(ru.length-1,floor(max(0,t)*SR))]));dazu(o,rausch(d,hk([0,1050*k],[d*.7,2000*k],[d,2350*k]),.75,t=>hk([0,0],[.05,.5],[.36,1],[d,0])(t)*rk(t),.34),.01);knis(o,.01,d,t=>(170+420*t/d)*rk(t)*.8,1000,3100,2.0,.0008,.0034,1.1);const t=.51;sto(o,t,420*k,.5,.050,1.6,.006);mode(o,t,[[176*k,.24,.045],[281*k,.16,.03]]);knis(o,t+.02,.46,hk([0,190],[.46,8]),900,2600,.9,.001,.0035);return fert(tp(hall(o,.4,.13,2600,.85),4700,.6),-20.3,.42)}],
+  /* Folie knistert leise in der Hand */
+  raschel:[4,()=>{const o=N(.5),k=z(.9,1.1);knis(o,0,.24,hk([0,60],[.08,310],[.24,10]),1000*k,2700*k,1,.001,.0035);dazu(o,rausch(.22,1250*k,.8,hk([0,0],[.08,1],[.22,0]),.10),.01);return fert(tp(hall(o,.3,.12,2300,.7),3900,.6),-23.5,.28)}],
+  /* Karte gleitet über Filz */
+  wisch:[4,()=>{const o=N(.5),k=z(.92,1.08);dazu(o,rausch(.26,hk([0,620*k],[.10,1500*k],[.26,700*k]),.7,hk([0,0],[.09,1],[.26,0]),.6));knis(o,.03,.2,()=>90,800,2000,.4);mode(o,.235,[[216*k,.05,.022],[390*k,.04,.014]]);return fert(tp(hall(o,.3,.12,2300,.7),3800,.6),-23,.26)}],
+  /* Türglocke: ein Messingglöckchen an der Feder, davor die Tür */
+  glocke:[4,()=>{const o=N(2.7),x=N(2.7),f=z(.985,1.02)*1174.7;let t=.12,g=1;for(let i=0;i<4+floor(R()*2);i++){mode(x,t,[[f,.40*g,.52],[f*1.0028,.26*g,.47],[f*2.42,.10*g,.22],[f*2.431,.07*g,.19],[f*3.86,.028*g,.09]],1,.0022);korn(x,t,1700,1,.002,.10*g);t+=z(.15,.21)*(1+.12*i);g*=z(.52,.68)}dazu(o,tp(x,3600,.6));dazu(o,rausch(.24,260,.8,hk([0,0],[.10,1],[.24,0]),.20));mode(o,.015,[[205,.14,.030],[338,.12,.020]]);korn(o,.015,900,.9,.004,.3);return fert(tp(hall(o,.75,.24,2100,1.2,.014),4200,.6),-21,.26)}],
+  /* Turniergong: ein großes Becken aus Bronze. Erst der dunkle Schlag, dann blühen die höheren Töne auf */
+  gong:[1,()=>{const d=7.5,a=[N(d),N(d)],f0=87.3,V=[1,1.483,1.985,2.41,2.93,3.42,3.97,4.63,5.21,5.94,6.72,7.58,8.4,9.51,10.7,12.1,13.8,15.6,17.9,20.7];V.forEach((v,i)=>{const f=f0*v,g=[.42,.62,.9,1,.95][i]??pow(i-2,-.62),s=3/pow(v,.40),an=.004+.030*min(12,v);for(let c=0;c<2;c++){mode(a[c],.02,[[f*(1+z(-.0012,.0012)),g*.30,s,an],[f*(1+z(.0016,.0042)),g*.20,s*.92,an]])}});const sch=tp(rausch(.2,0,1,u=>exp(-u/.03),1.5),620,.7);for(const c of a){dazu(c,sch,.02);mode(c,.02,[[74,.34,.16],[146,.42,.11],[231,.3,.07]])}const m=a[0].map((q,i)=>(q+a[1][i])*.5),h=hall(m,3.2,.30,1700,1.9,.03,1);return fert([0,1].map(c=>tp(dazu(a[c],h[c].map((q,i)=>q-m[i])),3400,.6)),-13.5,.6,1.2)}],
+  /* Ferne Autos: ein weiches An- und Abschwellen */
+  auto:[3,()=>{const d=6.5,o=N(d),m=z(2.7,3.5),w=z(1.1,1.5),e=t=>exp(-pow((t-m)/w,2)),dop=t=>1+.10*(.5-smo(m-.9,m+.9,t));dazu(o,rausch(d,t=>330*dop(t),.8,e,.9));dazu(o,rausch(d,t=>760*dop(t),.7,t=>pow(e(t),1.8),.28));const f=z(62,84);let p=0;for(let i=0;i<o.length;i++){const t=i/SR;p+=TAU*f*dop(t)/SR;o[i]+=(sin(p)+.5*sin(2*p+1)+.3*sin(3*p))*.10*e(t)}return fert(tp(hall(o,1.4,.4,900,1.8,.03),1100,.6),-37,.3,.6)}],
+  /* ---- Räume, Kreise ohne Anfang und Ende ---- */
+  /* Gedämpftes Gemurmel: elf Leute, die keine echten Worte sagen */
+  murmel:[1,()=>{const d=17,o=N(d+1.2);for(let i=0;i<11;i++){const fr=i%3===1,f=fr?z(165,215):z(92,138);stimme(o,f,z(.35,1),z(1100,2200),z(.45,.9))}hp(o,150,.6);return fert(kreis(tp(hall(o,.5,.42,1500,1.3,.015),1900,.6),d),-37,.3,0,1)},'k'],
+  /* Regen draußen: ein weicher Schleier und einzelne Tropfen auf Stein */
+  regen:[1,()=>{const d=13,D=d+1,o=N(D),w=wog(d,1,5);const x=rausch(D);tp(x,2300,.5);hp(x,260,.6);dazu(o,mal(x,t=>.55+.09*w(t)));dazu(o,bp(rausch(D),420,.5),0,.30);knis(o,0,D-.1,()=>130,900,2700,3.4,.0008,.0024);for(let t=0;t<D-.1;t+=-Math.log(1-R()*.99)/7)trop(o,t,z(480,1250),z(.006,.013),.75*pow(R(),2),.45);return fert(kreis(tp(o,3700,.6),d),-35,.07,0,1)},'k'],
+  /* Regen am Fenster, von innen: dumpfer Schleier, Tropfen auf Glas und auf dem Fensterbrett */
+  fenster:[1,()=>{const d=15,D=d+1,o=N(D),w=wog(d,1,6);const x=rausch(D);tp(x,760,.5);hp(x,130,.6);dazu(o,mal(x,t=>.62+.13*w(t)));for(let t=0;t<D-.1;t+=-Math.log(1-R()*.99)/15){const f=z(620,1350),g=.75*(.12+pow(R(),2.4));mode(o,t,[[f,g,.006],[f*1.62,g*.4,.004]],1,.0006);korn(o,t,z(900,1700),.9,.0016,g*1.1)}for(let t=.4;t<D-.2;t+=z(.5,1.5)){const g=z(.25,.6),f=z(270,430);mode(o,t,[[f,g,.022],[f*1.9,g*.35,.012]],1,.0008);korn(o,t,800,.9,.002,g)}return fert(kreis(tp(hall(o,.4,.16,1500,.9),2300,.6),d),-36,.07,0,1)},'k'],
+  /* Wind: zwei weiche Luftströme, die langsam atmen. Kein Pfeifen */
+  wind:[1,()=>{const d=21,D=d+1.5,o=N(D),a=wog(d,1,4,3),b=wog(d,2,7,4);dazu(o,rausch(D,t=>240+70*a(t),.75,t=>.16+.9*pow(.55+.42*a(t),1.5)));dazu(o,rausch(D,t=>520+190*b(t),.9,t=>.34*pow(max(0,.5+.5*b(t)),2)));return fert(kreis(tp(o,1500,.5),d),-36,.3,0,1)},'k'],
+  /* Die Stadt atmet: ferner Verkehr als weiches Rollen */
+  ferne:[1,()=>{const d=19,D=d+1.5,o=N(D),a=wog(d,1,5,4),b=wog(d,2,6,3);dazu(o,rausch(D,190,.55,t=>.9+.22*a(t)));dazu(o,rausch(D,430,.6,t=>.34+.14*b(t)));dazu(o,rausch(D,900,.6,t=>.07+.04*a(t)));return fert(kreis(tp(hall(o,1.2,.35,900,1.7,.02),1300,.6),d),-39,.3,0,1)},'k'],
+  /* Brunnen: Strahlen fallen ins Becken, darin steigen Blasen auf */
+  brunnen:[1,()=>{const d=11,D=d+1,o=N(D),a=wog(d,3,17,5);const x=rausch(D);bp(x,1250,.45);dazu(o,mal(x,t=>.26+.05*a(t)));dazu(o,rausch(D,460,.6,t=>.16+.03*a(t)));for(let t=0;t<D-.1;t+=-Math.log(1-R()*.99)/170)trop(o,t,380*pow(4.2,R()),z(.006,.020),.42*(.06+pow(R(),2.6)),z(.1,.35));knis(o,0,D-.1,()=>110,900,2500,.5,.001,.003);return fert(kreis(tp(hall(o,.6,.16,1900,1.2),3300,.6),d),-31,.12,0,1)},'k'],
+  /* Grillen am Sommerabend: drei Tiere im Gras, weit weg, tief gestimmt */
+  grillen:[1,()=>{const d=12,D=d+.8,o=N(D);for(const[f,n,m,g,v]of[[2480,14,4,1,.0],[2790,11,3,.6,.31],[2260,17,5,.38,.12]]){const x=N(D);for(let i=0;i*d/n<D-.3;i++){const t=v+i*d/n;for(let j=0;j<m;j++){const k=Math.round((t+j*.033)*SR),l=Math.round(.022*SR);for(let q=0;q<l&&k+q<x.length;q++)x[k+q]+=sin(TAU*f*(1+.004*j)*q/SR)*pow(sin(Math.PI*q/l),1.6)*(.65+.35*sin(Math.PI*(j+.5)/m))}}dazu(o,x,0,g)}return fert(kreis(tp(hall(o,.9,.5,1900,1.6,.02),2700,.5),d),-41,.2,0,1)},'k'],
+  /* Wanduhr: Pendel, alle Sekunde ein Schlag aus Holz */
+  uhr:[1,()=>{const d=8,o=N(d+.6);for(let i=0;i<9;i++){const a=i%2,k=a?.86:1,g=z(.9,1.05),t=.05+i;mode(o,t,[[790*k,.34*g,.010],[1240*k,.16*g,.006],[318*k,.42*g,.030],[171*k,.34*g,.045]]);korn(o,t,1500*k,1,.0016,.20*g);korn(o,t+.028,1200*k,1,.0014,.08*g)}const x=tp(hall(o,.5,.24,1500,1),2500,.6),n=Math.round(d*SR),y=x.slice(0,n);for(let i=n;i<x.length;i++)y[i-n]+=x[i];return fert(y,-41,.05,0,1)},'k'],
+  /* Radio im Nebenzimmer: eine ruhige Stimme, kein Wort zu verstehen, kein Lied */
+  radio:[1,()=>{const d=23,D=d+1.2,o=N(D);stimme(o,108,1,2400,1);stimme(o,172,.5,2200,.3);bp(o,900,.5);dazu(o,rausch(D,900,.6,null,.018));for(let i=0;i<o.length;i++)o[i]=Math.tanh(o[i]*2.2);return fert(kreis(tp(hall(o,.6,.75,1100,1.3,.012),1250,.6),d),-42,.25,0,1)},'k'],
+  /* Vulkan: dunkles Rollen, leises Knistern, ab und zu wirft die Glut eine Blase */
+  glut:[1,()=>{const d=17,D=d+1.4,o=N(D),a=wog(d,1,5,4);dazu(o,rausch(D,150,.5,t=>.85+.3*a(t)));dazu(o,rausch(D,390,.6,t=>.26+.12*a(t)));knis(o,0,D-.1,()=>13,480,1700,1.7,.001,.006);for(let t=.5;t<D-.6;t+=z(.7,2.2))trop(o,t,z(120,210),z(.04,.07),z(.12,.3),.7);return fert(kreis(tp(hall(o,.9,.25,1100,1.5,.015),1700,.6),d),-38,.09,0,1)},'k'],
+  /* Versunkener Tempel: Tropfen fallen in einer großen Halle in stilles Wasser */
+  tropf:[1,()=>{const d=19,D=d+2,o=N(D),a=wog(d,1,4,3);for(let t=.2;t<D-.4;t+=z(.35,2.2)){const f=z(430,980),g=z(.12,.5);trop(o,t,f,z(.010,.020),g,.35);if(R()<.4)trop(o,t+z(.09,.16),f*z(1.1,1.4),.010,g*.4,.3)}dazu(o,rausch(D,330,.6,t=>.055+.03*a(t)));return fert(kreis(tp(hall(o,3,.9,1700,1.9,.03),2300,.6),d),-39,.09,0,1)},'k'],
+  /* Uhrwerkkathedrale: ein großes Pendel, dazwischen kleine Räder */
+  werk:[1,()=>{const d=16,o=N(d+3);for(let i=0;i<33;i++){const t=.05+i*.5,g=z(.85,1.1);if(i%4===0){const k=i%8?.89:1;mode(o,t,[[104*k,.34*g,.09],[182*k,.42*g,.07],[331*k,.30*g,.04],[560*k,.10*g,.02]]);sto(o,t,480*k,.55,.014,.7*g,.003)}mode(o,t,[[660,.05*g,.012],[1040,.028*g,.008]]);if(i%4===2)for(let j=0;j<4;j++)mode(o,t+j*.052,[[840+j*30,.030*g,.008]])}const n=Math.round(d*SR);for(let i=0;i<o.length;i++)o[i]+=.012*(sin(TAU*62.5*i/SR)+.7*sin(TAU*125*i/SR));const x=tp(hall(o,2,.42,1500,1.8,.03),2200,.6),y=x.slice(0,n);for(let i=n;i<x.length;i++)y[i-n]+=x[i]*smo(x.length,n+SR*.5,i);return fert(y,-41,.07,0,1)},'k'],
+  /* Tiefe: ein dunkler Atem ohne Melodie. Schneller abgespielt wird daraus das Licht der Sterne */
+  tiefe_:[1,()=>{const d=23,D=d+2,o=N(D);[[73.4,1],[110,.9],[146.8,.8],[220,.55],[293.7,.36],[440,.2]].forEach(([f,g],i)=>{const a=wog(d,1,4,3);dazu(o,rausch(D,f,34,t=>g*pow(max(.03,.55+.5*a(t)),1.6)))});return fert(kreis(tp(hall(o,2.6,.6,1100,1.9,.03),1200,.6),d),-40,.09,0,1)},'k'],
+  /* Donner, sehr weit weg */
+  donner:[2,()=>{const d=8,o=N(d),L=Array.from({length:5},()=>[z(.4,3.4),z(.35,1),z(.4,1.2)]),e=t=>L.reduce((a,[s,g,b])=>a+g*(t<s?exp(-pow((t-s)/.16,2)):exp(-(t-s)/b)),0)*smo(0,.5,t);dazu(o,rausch(d,105,.55,e));dazu(o,rausch(d,250,.6,t=>.45*e(t)));return fert(tp(hall(o,2.4,.5,600,1.9,.04),560,.6),-33,.25,1.2)}],
+  /* ---- Schritte nach Boden ---- */
+  tPlatte:[4,()=>tritt(0,-37,1500,[[176,.22,.016],[415,.20,.009],[880,.12,.006]],1300,.26)],
+  tKlinker:[4,()=>tritt(0,-37.5,1250,[[168,.22,.016],[350,.18,.009],[640,.08,.006]],1050,.36,(o,t,r)=>knis(o,t+r,.05,()=>220,900,2000,.5))],
+  tAsphalt:[4,()=>tritt(0,-38.5,900,[[152,.22,.016],[298,.16,.010]],800,.40)],
+  tMarmor:[4,()=>tritt(0,-37.5,1900,[[196,.16,.015],[520,.22,.011],[1040,.14,.008]],1500,.18)],
+  tHolz:[4,()=>tritt(0,-36.5,780,[[118,.26,.036],[188,.42,.036],[317,.40,.026],[505,.20,.014]],720,.26)],
+  tStoff:[4,()=>tritt(0,-41,520,[[150,.16,.018],[260,.08,.012]],560,.40)],
+  tSchnee:[4,()=>{const o=N(.5);knis(o,.005,.17,hk([0,900],[.05,1500],[.17,120]),420,1500,1.1,.001,.004,.9);dazu(o,rausch(.2,hk([0,480],[.2,330]),.8,hk([0,0],[.03,1],[.09,.6],[.2,0]),.34));knis(o,.16,.12,hk([0,500],[.12,60]),420,1300,.6,.001,.004,.9);return fert(tp(o,1900,.6),-38,.07)}],
+  tNass:[4,()=>{const o=N(.42);dazu(o,rausch(.16,hk([0,900],[.16,1500]),.7,hk([0,0],[.015,1],[.05,.5],[.16,0]),.5),.01);for(let i=0;i<6;i++)trop(o,.02+R()*.14,z(500,1100),z(.006,.014),z(.04,.14),.5);return fert(tp(o,2900,.6),-40,.06)}]
+ };
+ /* Aufdecken, Stufe 1 bis 6: Jede Stufe liegt tiefer, klingt länger und kommt aus einem größeren Raum. Liegt unter den vorhandenen Klängen s1 bis s6 */
+ [[293.7,1.6,.7,.16,-26],[196,2.5,1.0,.20,-21.5],[130.8,4,1.7,.26,-17],[98,5.6,2.4,.30,-14.5],[73.4,7.4,3.1,.34,-12.3],[55,9,3.8,.38,-10.8]].forEach(([f,d,rt,na,lu],i)=>{W['tief'+(i+1)]=[1,()=>{const a=[N(d),N(d)],s=.32+.44*i;for(const c of a){/* Klangschale */const ti=[1,1,.8,.62,.5,.42][i],ob=[1,1.1,1.5,2,2.6,3.2][i];mode(c,.004,[[f,.50*ti,s],[f*(1+.0022/(1+i*.3)),.34*ti,s*.95],[f*2,.10*ob,s*.7],[f*2.71,.17*ob,s*.5],[f*2.717,.11*ob,s*.46],[f*5.15,.055*ob,s*.3],[f*8.2,.018*ob,s*.18]],1,.006+.004*i);
+   /* tiefe Trommel ab Stufe 2, das Fell gibt nach */if(i){let p=0;const g=.35+.16*i,e=.10+.05*i,b=max(46,f*.75);for(let q=0,n=min(c.length,Math.round(e*7*SR));q<n;q++){const t=q/SR;p+=TAU*b*(1+.8*exp(-t/.03))/SR;c[q]+=Math.tanh(1.4*sin(p))*g*exp(-t/e)*min(1,t/.002)}mode(c,.002,[[b*2.3,.34*g,e*.6],[b*3.6,.26*g,e*.4],[b*5.4,.14*g,e*.25]]);sto(c,.002,480,.5,.014,.9*g)}
+   /* ab Stufe 4 blüht Bronze auf */if(i>2)for(let v=0;v<9;v++){const h=f*[2,2.98,3.61,4.42,5.3,6.24,7.7,9.1,11.3][v];mode(c,.01,[[h*(1+z(-.002,.002)),(.24+.05*i)/pow(v+1,.42),(1.1+.28*i)/pow(v+1,.35),.05+.035*v]])}}
+  if(i>1){/* ein tiefer Atem wie ein ferner Chor */const L=[2,3,4,6];for(const c of a)for(const h of L){const x=rausch(d,f*h*z(.998,1.002),46,hk([0,0],[.25+.12*i,1],[.8+.3*i,.7],[d*.92,0]));dazu(c,x,0,(.42+.12*i)/pow(h,.55))}}
+  const m=a[0].map((q,j)=>(q+a[1][j])*.5),h=hall(m,rt,na,1500+100*i,1+.2*i,.012+.006*i,1);return fert([0,1].map(c=>tp(dazu(a[c],h[c].map((q,j)=>q-m[j])),2600,.6)),lu,.55,.7)}]});
+ let NR=0;const nr={};for(const n in W)nr[n]=++NR*7919;
+ return{W,laut,mach:(n,i)=>{sa=nr[n]+i*104729+17;for(let q=0;q<9;q++)R();return W[n][1](i)}}}
+/* ENDE WERK */
+/* ===== Abspielen ===== */
+const RKL=(()=>{
+ const SR=24000,WK=klWerk(SR),B=new Map(),jetzt=()=>performance.now(),zf=(a,b)=>a+(b-a)*Math.random(),beg=(x,a,b)=>Math.max(a,Math.min(b,x));
+ /* Am Ausgang bleibt immer etwas Luft: Auch wenn alles zugleich klingt, kommt keine Spitze über −3 dB */
+ {const m0=muKette;muKette=function(c){m0(c);const g=c.createGain();g.gain.value=.82;MU.a.disconnect();MU.a.connect(g).connect(c.destination)}}
+ /* ---- Rechnen: nebenher im Arbeiter. Geht das nicht, in Häppchen im Spiel selbst ---- */
+ let arb=null,ruht=0,nr=0;const off=new Map();
+ function arbeiter(){if(arb||arb===0)return arb;try{const u=URL.createObjectURL(new Blob([`const w=(${klWerk})(${SR});onmessage=e=>{const[q,n,i]=e.data;let X=[];try{X=w.mach(n,i)}catch{}postMessage([q,X],X.map(x=>x.buffer))}`],{type:'text/javascript'}));arb=new Worker(u);arb.onmessage=e=>{const[q,X]=e.data,f=off.get(q);off.delete(q);f?.(X);if(!off.size){clearTimeout(ruht);ruht=setTimeout(()=>{if(arb&&!off.size){arb.terminate();arb=null}},2e4)}};arb.onerror=()=>{arb=0;for(const f of off.values())f(null);off.clear()};setTimeout(()=>URL.revokeObjectURL(u),5e3)}catch{arb=0}return arb}
+ const rechne=(n,i)=>new Promise(o=>{const a=arbeiter(),selbst=()=>setTimeout(()=>{/* ohne Arbeiter entfallen die großen Kreise, sie würden das Spiel aufhalten */if(WK.W[n][2]==='k'&&n!=='uhr'&&n!=='fenster')return o([]);try{o(WK.mach(n,i))}catch{o([])}},30);if(!a)return selbst();const q=++nr;off.set(q,X=>X?o(X):selbst());a.postMessage([q,n,i])});
+ function hol(n,i=0){const k=n+i;let q=B.get(k);/* Der Arbeiter antwortet nicht mehr, etwa nach langer Sperre: neu anfangen */if(q&&!q.b&&jetzt()-q.a>25e3){B.delete(k);q=null;if(arb){arb.terminate();arb=null}}if(!q){q={b:null,a:jetzt()};B.set(k,q);q.p=rechne(n,i).then(X=>{if(!X.length||!MU.c)throw 0;const b=MU.c.createBuffer(X.length,X[0].length,SR);X.forEach((x,c)=>b.copyToChannel?b.copyToChannel(x,c):b.getChannelData(c).set(x));return q.b=b}).catch(()=>{setTimeout(()=>B.delete(k),8e3);return null})}q.t=jetzt();return q}
+ const alle=L=>{for(const n of L)for(let i=0;i<WK.W[n][0];i++)hol(n,i)},HAND='karte wisch raschel riss seite huelle ablage umschlag klebe stempel muenzen kasse glocke'.split(' '),STUF=[1,2,3,4,5,6].map(i=>'tief'+i);
+ /* ---- Stimmen: nie mehr als sechs zugleich. Großes darf Kleines verdrängen, nicht umgekehrt ---- */
+ let ST=[],stc=null;const GROSS=new Set('s2 s3 s4 s5 s6 s6a s6b herz riser grollen lade gong bruell drache oni tiefe ritter vogel geist koloss wucht evo'.split(' ').concat(STUF,Object.keys(KLJ2).filter(k=>k.endsWith('2'))));
+ const platz=gr=>{/* neuer Tonteil nach einer Sperre: die alten Stimmen gibt es nicht mehr */if(stc!==MU.c){stc=MU.c;ST=[]}const t=MU.c.currentTime;ST=ST.filter(x=>x.e>t);if(ST.length<6)return 1;if(!gr)return 0;const x=ST.find(q=>!q.gr)||ST[0];ST.splice(ST.indexOf(x),1);try{x.g.gain.cancelScheduledValues(t);x.g.gain.setValueAtTime(x.g.gain.value,t);x.g.gain.linearRampToValueAtTime(0,t+.07);x.s.stop(t+.09)}catch{}return 1};
+ const LEB=new Set(),nimm=(s,g,e,gr)=>{if(ST.some(x=>x.s===s)||LEB.has(s))return;ST.push({s,g,e,gr});LEB.add(s);s.addEventListener('ended',()=>LEB.delete(s))};
+ /* ---- Wiederholung: Folgt derselbe Klang dicht auf sich selbst, tritt er zurück ---- */
+ const LET=new Map(),wdh=(n,T=2600)=>{const t=jetzt(),e=LET.get(n)||{t:0,z:0};e.z=Math.max(0,e.z-(t-e.t)/T);const f=Math.max(.42,Math.pow(.8,e.z));e.z=Math.min(5,e.z+1);e.t=t;LET.set(n,e);return f};
+ /* Ein eigener Klang. fern: gedämpft wie aus dem hinteren Teil des Raums. Jede Wiederholung klingt etwas anders */
+ const VAR_=new Map();
+ function spiel(n,v,h=0,w=0,{fern=0,ziel=MU.k,pan=null,gr=GROSS.has(n),o=0}={}){const c=MU.c,L=WK.W[n];let i=Math.floor(Math.random()*L[0]);if(L[0]>1&&i===VAR_.get(n))i=(i+1)%L[0];let q=B.get(n+i);if(!q?.b){hol(n,i);q=null;for(let j=0;j<L[0]&&!q;j++)if(B.get(n+j)?.b){i=j;q=B.get(n+j)}if(!q)return null}
+  if(!platz(gr))return 0;VAR_.set(n,i);q.t=jetzt();const t=c.currentTime+w,s=c.createBufferSource(),g=c.createGain(),r=Math.pow(2,(h+(gr?0:zf(-.45,.45)))/12);s.buffer=q.b;s.playbackRate.value=r;g.gain.value=v*(gr?1:Math.pow(10,zf(-1.6,.8)/20));const K=[s];
+  if(!gr){const f=c.createBiquadFilter();f.type='lowpass';f.Q.value=.5;f.frequency.value=fern?zf(1300,1900):zf(3400,6000);K.push(f)}K.push(g);if(!gr&&c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=pan??zf(-.14,.14);K.push(p)}K.push(ziel);for(let j=1;j<K.length;j++)K[j-1].connect(K[j]);
+  const d=q.b.duration-o;s.onended=()=>{for(let j=0;j<K.length-1;j++)K[j].disconnect()};s.start(t,o);nimm(s,g,t+d/r*(gr?.6:.8),gr);return s}
+ /* ---- kl kennt die neuen Klänge. Name alt: [neu, Lautstärke] ---- */
+ const NEU={karte:['karte',1],wisch:['wisch',1],riss:['riss',1],raschel:['raschel',1],geld:['muenzen',1],kasse:['kasse',1],tuer:['glocke',1]},LEISER={gut:.66,mies:.7,s1:.85,magie:.75,glanz:.85,hit:.55},EIGEN=new Set([...HAND,'gong',...STUF]);
+ let UE=null;/* für einen Augenblick heißen Klänge anders, etwa beim Einpacken */
+ const imDuell=()=>typeof DV!=='undefined'&&DV&&$('du');
+ {const k0=kl;kl=function(n,v=1,h=0,w=0,o=0){if(!S||document.hidden||MU.still||!klV()||!muCtx())return;if(UE&&UE[n]&&jetzt()<UE.t){n=UE[n];v=1}const gr=GROSS.has(n),q=NEU[n],eig=q?q[0]:EIGEN.has(n)?n:'',du=imDuell();
+   if(!gr&&n!=='zahl'){/* Im Duell gilt die Wahl aus den Einstellungen: sanft, voll oder leise. Alte Klänge dämpft leise.js selbst */if(du&&eig){const sp=DV.sp||1;v*=([.62,1,.36][S.duK||0]??.62)*(sp>3?.55:sp>1?.75:.95)*wdh(eig,4200)}else if(!du){v*=wdh(eig||n)*(eig?1:LEISER[n]||1);/* Was von allein geschieht, klingt wie aus dem Hintergrund */if(eig&&jetzt()-MU.tap>2500&&!$('op'))v*=.55}if(v<.03)return}
+   if(eig){const c=MU.c;if(c.state!=='running'){muWeck();if(jetzt()-MU.tap>400)return}if(MU.st>1)return;const s=spiel(eig,v*(q?q[1]:1),h,w,{fern:!du&&!gr&&jetzt()-MU.tap>2500&&!$('op')?1:0});if(s!==null){if(gr&&s&&v>.4)duck(.3,1.5+B.get(eig+'0').b.duration*.35);return s||undefined}
+    /* noch nicht gerechnet: der alte Klang springt ein, neue kommen gleich nach */if(!q){const t=jetzt();hol(eig,0).p.then(b=>{if(b&&jetzt()-t<260&&!document.hidden)spiel(eig,v,h,w)});return}}
+   if(!platz(gr))return;const s=k0(n,v,h,w,o),z=MU.kz[n],d=(KLJ[n]||KLJ2[n])?.[0]?.[1]||1;if(s){if(z&&z.s===s)nimm(s,z.g,z.e-(d>2?d*.35:0),gr),du&&!gr&&S.duK!==1&&z.weich!==s&&weich(z,v);if(gr&&v>.4)duck(.35,Math.min(4,d*.6))}return s}}
+ /* Gewöhnliche Treffer im Duell: ohne harten Anschlag und ohne scharfe Höhen */
+ function weich(z,v){z.weich=z.s;const c=MU.c,f=c.createBiquadFilter(),q=c.createGain(),t=Math.max(z.t||0,c.currentTime);f.type='lowpass';f.Q.value=.5;f.frequency.value=2600;q.gain.setValueAtTime(.25,t);q.gain.linearRampToValueAtTime(.85,t+.02);z.g.disconnect();z.g.connect(f).connect(q).connect(MU.k);z.s.addEventListener('ended',()=>{f.disconnect();q.disconnect()})}
+ /* Aufdecken: unter jede Stufe legt sich ein Ton, der mit der Seltenheit tiefer und größer wird */
+ for(const[i,v]of[[4,.86],[5,.86],[6,.88]])ENTH[i][1]*=v;
+ {const e0=klEnth;klEnth=function(t,g=0){const d=e0(t,g),i=Math.min(6,t|0);if(i)kl('tief'+i,1,0,d);return d}}
+ {const p0=openPk;openPk=function(...a){if(MU.c)alle(STUF);return p0(...a)}}
+ /* ===== Raumklang ===== */
+ const an=()=>S.rkl!==0,BE=new Map(),RA=new Map();let bus=null,fi=null,du_=null,ctx=null,lief=0;
+ /* Regler gleiten. Fertige Verläufe werden gelöscht, sonst rechnet das iPhone jeden Abtastwert einzeln nach */
+ const rampe=(p,z,d)=>{const t=MU.c.currentTime,v=p.value;p.cancelScheduledValues(t);p.setValueAtTime(v,t);p.linearRampToValueAtTime(z,t+d);RA.set(p,{z,e:t+d})},putz=()=>{const t=MU.c.currentTime;for(const[p,r]of RA)if(t>r.e+.15){p.cancelScheduledValues(0);p.value=r.z;RA.delete(p)}};
+ function weg(b){for(const s of b.S)try{s.stop()}catch{}for(const k of b.K)k.disconnect()}
+ function aufbau(){for(const b of BE.values())weg(b);BE.clear();RA.clear();try{du_?.disconnect()}catch{}const c=ctx=MU.c;bus=c.createGain();fi=c.createBiquadFilter();du_=c.createGain();bus.gain.value=0;fi.type='lowpass';fi.Q.value=.4;fi.frequency.value=8000;fi.z=8000;bus.connect(fi).connect(du_).connect(MU.k);lief=0}
+ /* Ein großer Klang schafft sich Platz: der Raum tritt zurück und kommt langsam wieder */
+ let duB=0;function duck(a,d){if(!du_||ctx!==MU.c)return;const t=MU.c.currentTime,p=du_.gain;if(t<duB&&t+d<duB)return;duB=t+d;const v=p.value;p.cancelScheduledValues(t);p.setValueAtTime(v,t);p.linearRampToValueAtTime(a,t+.18);p.setValueAtTime(a,t+d);p.linearRampToValueAtTime(1,t+d+2);RA.set(p,{z:1,e:t+d+2})}
+ /* Betten: Kreise ohne Naht. Meist laufen zwei versetzt, links und rechts, so hört man nie eine Wiederholung. w: Breite, e: eine Quelle genügt */
+ const BT={murmel:{w:.55},regen:{w:.8},fenster:{w:.6},wind:{w:.7},ferne:{w:.7},brunnen:{w:.0,e:1},grillen:{w:.65},uhr:{w:-.25,e:1},radio:{w:.35,e:1},glut:{w:.6},tropf:{w:.7},werk:{w:0,e:1},tiefe_:{w:.7}};
+ function bett(n,z,d=3.2,pan,tm=1){let b=BE.get(n);if(!b){if(z<.01)return;const q=hol(n);if(!q.b)return;const c=MU.c,T=BT[n],zwei=!T.e&&!(typeof gfx==='function'&&gfx('q')===0),g=c.createGain(),K=[g],Q=[],l=q.b.duration,o=Math.random()*l;g.gain.value=0;g.connect(bus);b={g,K,S:Q,P:[],z:0,n};for(let i=0;i<(zwei?2:1);i++){const s=c.createBufferSource(),m=c.createGain();s.buffer=q.b;s.loop=true;s.playbackRate.value=(i?.973:1)*tm;m.gain.value=zwei?.71:1;s.connect(m);K.push(s,m);if(c.createStereoPanner){const p=c.createStereoPanner();p.pan.value=zwei?(i?-T.w:T.w):T.w;m.connect(p).connect(g);K.push(p);b.P.push(p)}else m.connect(g);s.start(0,(o+i*l*.43)%l);Q.push(s)}BE.set(n,b)}
+  const q=B.get(n+'0');if(q)q.t=jetzt();if(pan!=null&&b.P[0]&&Math.abs(pan-(b.pan||0))>.04){b.pan=pan;rampe(b.P[0].pan,pan,.6)}if(Math.abs(z-b.z)>Math.max(.012,b.z*.06)||!z&&b.z){b.z=z;rampe(b.g.gain,z,d)}if(!z&&!b.z&&!RA.has(b.g.gain)){weg(b);BE.delete(n)}}
+ /* ---- Wetter: kommt aus wetter.js. Fehlt es, regnet es in manchen Nächten ---- */
+ function wet(){let w=null;try{w=typeof wetter==='function'?wetter():null}catch{}if(!w){const n=Math.floor(uhrH()<12?KT()-.5:KT()),r=rng(n*37+5)()<.42&&KQ()>1;return{re:r?.55:0,fl:0,sn:0,wi:.2,na:r?.7:0,ne:0,ei:0,gr:12}}
+  const re=/regen|gewitter/.test(w.art)||w.gew>.3&&w.fall>0?beg(w.fall??w.st??.5,.12,1):0;return{re,fl:w.art==='schnee'?beg(w.fall??w.st??.5,0,1):0,sn:beg(+w.schnee||0,0,1),wi:beg(+w.wind||0,0,1),na:beg(+w.nass||0,0,1),ne:beg(+w.neb||0,0,1),ei:beg(+w.eis||0,0,1),gr:w.temp??12,gw:beg(+w.gew||0,0,1)}}
+ /* ---- Worauf läuft man? Der Platz hat Platten und einen Ring aus Klinker, die Straßen Asphalt in der Mitte und Klinker am Rand ---- */
+ const IB={ich0:'tHolz',ich1:'tHolz',ich2:'tPlatte',ich3:'tPlatte',ich4:'tMarmor',ich5:'tMarmor',r0:'tMarmor',r1:'tHolz',r2:'tPlatte',r3:'tMarmor',r4:'tHolz',auk:'tHolz',gra:'tMarmor',ver:'tHolz',kle:'tHolz',caf:'tHolz',are:'tPlatte',gro:'tAsphalt',rat:'tMarmor'};
+ let boden=(x,z)=>{if(IN3){/* vor der Tür liegt eine Matte */const R=IN3.R;return R&&z>R.D-1.15&&Math.abs(x)<1.1?'tStoff':IB[IN3.k]||'tHolz'}const r=Math.hypot(x,z),P=19.6;if(Math.abs(x)<P&&Math.abs(z)<P)return r>9&&r<12.4?'tKlinker':'tPlatte';if(z>P)return z<78?'tKlinker':'tPlatte';if(x<-78)return'tPlatte';return Math.abs(z)<3.1?'tAsphalt':'tKlinker'};
+ let sk=0,geh=0,gt=0,fs_=0;
+ function schrittK(dt){const v=P3.v;if(v<.35){gt+=dt;if(gt>3)geh=0;return}gt=0;geh+=dt;/* Fersen treffen, wenn das Bein ganz vorn ist */const k=Math.floor(P3.ph/Math.PI+.5);if(k===sk)return;sk=k;if(!bereit()||P3.fly>.2)return;const c=MU.c;if(stc===c&&ST.filter(x=>x.e>c.currentTime).length>4)return;const W=IN3?{sn:0,na:0,re:0}:wet(),b=W.sn>.3?'tSchnee':boden(P3.x,P3.z);fs_^=1;
+  /* Wer lange läuft, hört die eigenen Schritte immer weniger */const l=(.62+.38*beg(v/4,0,1))*(1-.5*beg((geh-6)/14,0,1))*(T3?.kx>.5?.35:1)*(b==='tSchnee'?1:1-.35*W.sn);spiel(b,l*zf(.8,1.05),zf(-.6,.4),0,{ziel:bus,pan:fs_?.07:-.07});if(b!=='tSchnee'&&W.na>.25)spiel('tNass',l*beg(W.na,0,1)*zf(.5,.9),zf(-1,1),.012,{ziel:bus,pan:fs_?.07:-.07})}
+ const bereit=()=>bus&&lief&&ctx===MU.c&&MU.c.state==='running'&&MU.st<2&&!document.hidden&&!MU.still&&an()&&klV()>0;
+ /* Einzelne Geräusche im Raum: Seiten, Glocke, ferne Autos */
+ const wann={bl:0,au:0,ab:0,ev:0,do:0,gl:-1e9};
+ const neben=(n,v,o={})=>{if(bereit())spiel(n,v,(o.h||0)+zf(-1,.6),0,{ziel:bus,fern:1,pan:zf(-.6,.6),gr:false,...o})};
+ function klingel(){const t=jetzt();if(t-wann.gl<24e3||imDuell()||$('op')||!bereit())return;wann.gl=t;neben('glocke',zf(.30,.45),{fern:0,pan:-.3})}
+ /* Sperren, Anruf, andere App: alles hört sofort ganz auf, auch halb gespielte Klänge. Danach bleibt es still, bis wieder jemand tippt */
+ let vt=-1e9;function stille(){vt=jetzt();for(const b of BE.values())weg(b);BE.clear();for(const s of LEB)try{s.stop()}catch{}LEB.clear();ST=[];lief=0;duB=0;UE=null;if(bus&&ctx===MU.c)for(const[g,v]of[[bus.gain,0],[du_.gain,1]])try{g.cancelScheduledValues(0);g.value=v}catch{}RA.clear()}
+ /* Klang der Duellumgebungen. Je Bett die Stärke, t Tempo der Tiefe, ev: ferne Einzelklänge [Name, Stärke, Sekunden von, bis, Halbtöne] */
+ const DU={kirsch:{grillen:.55,wind:.22,brunnen:.16},vulkan:{glut:.95},tempel:{tropf:.95,brunnen:.10},winter:{wind:.6,hell:3000,ev:['glocke',.10,18,40,-9]},sturm:{wind:1,ev:['donner',.8,14,34,0]},uhrwerk:{werk:.95,ferne:.45},grab:{tiefe_:.85,wind:.18},stern:{tiefe_:.75,t:2.24},arena:{murmel:.75,ferne:.4}};
+ const blitz_=(w,s)=>{const t=jetzt();if(!(w.gw>.3)){wann.do=0;return}if(t>wann.do){if(wann.do)neben('donner',s*zf(.5,1)*w.gw,{fern:0});wann.do=t+zf(16e3,45e3)}};
+ let duV=null,duU='';const umg=()=>{if(duV!==DV){duV=DV;duU='';try{duU=arWahl(DV)?.k||''}catch{}}return DU[duU]||DU.arena};
+ /* ---- Was soll gerade klingen? ---- */
+ function lage(){const Z={},w=wet(),na=ezNa(),nacht=na>.5,t=jetzt();let hell=8000;
+  if(imDuell()){const U=umg();for(const k in BT)if(U[k])Z[k]=U[k];Z.tm=U.t;if(U.ev&&t>wann.ev){if(wann.ev)neben(U.ev[0],U.ev[1]*zf(.7,1),{fern:U.ev[0]==='donner'?0:1,h:U.ev[4]});wann.ev=t+zf(U.ev[2],U.ev[3])*1e3}return[Z,U.hell||hell]}wann.ev=0;const leise=$('op')?.3:S.intro?.4:1;
+  if(page==='stadt'&&!IN3){if(!T3)return[Z,hell];const d=Math.hypot(P3.x,P3.z),e=Math.max(0,d-3.6),st=1-.55*w.sn,km=T3.kx>.5?.6:1;
+   Z.ferne=(.95-.4*na)*st;Z.wind=beg(w.wi*1.25-.08,.06,1)*(1-.3*w.sn);Z.murmel=.34*(1-.75*na)*st*(1-.5*w.re)*beg(1.25-Math.max(0,d-20)/45,.35,1);if(w.re)Z.regen=.35+.65*w.re;
+   const br=1/(1+Math.pow(e/4.2,2))*(1-.85*w.ei)*(1-.2*na);Z.brunnen=br>.03?br*.9:0;if(Z.brunnen){const a=Math.atan2(-P3.x,-P3.z)-P3.ca;Z.pan=beg(-Math.sin(a)*Math.min(1,d/5)*.7,-.7,.7)}
+   const m=kDat().getUTCMonth();if(m>4&&m<9&&!w.re&&w.gr>13&&w.wi<.6)Z.grillen=beg((ezLi()-.80)/.16,0,1)*.85*(1-.5*w.wi);
+   for(const k in Z)if(k!=='pan')Z[k]*=km;hell=w.sn>.25?5200-3000*w.sn:w.ne>.3?6500-2500*w.ne:8000;
+   if(t>wann.au){if(wann.au)neben('auto',zf(.5,1)*(1-.5*na)*st);wann.au=t+zf(14e3,40e3)*(1+na)}blitz_(w,1)}
+  else if(page==='stadt'){const k=IN3.o?.k,n=(T3.L?.length||0)+(IN3.pu||0);Z.murmel=beg(n/11,.1,1)*(k==='are'?1.15:k==='caf'?1:.85)*(k==='gra'?.6:1);if(w.re)Z.fenster=.3+.5*w.re;if(n<4){Z.uhr=.7}if(k==='ich'&&na>.5)Z.radio=.7;if(t>wann.bl){if(wann.bl&&n>1&&k!=='gro'&&k!=='are')neben('seite',zf(.13,.26));wann.bl=t+zf(12e3,34e3)}}
+  else{const da=page==='laden',f=(da?1:.6)*leise,n=CU.length,abend=typeof nachtS==='function'?nachtS():nacht,tisch=abend&&typeof nzPh==='function'&&nzPh()===1;
+   if(w.re)Z.fenster=((abend?.45:.25)+.5*w.re)*f;
+   if(!abend){Z.murmel=(.3+.6*beg(n/4,0,1))*f;Z.uhr=.22*f}
+   else{/* Abends sitzen ein paar Leute leise am Tisch, in der tiefen Nacht gehört der Laden Uhr und Radio */Z.uhr=(tisch?.5:.85)*f;Z.radio=(tisch?.55:.9)*f;const m=(tisch?.26:0)+.22*beg(n/3,0,1);if(m)Z.murmel=m*f;if(t>wann.ab){if(wann.ab&&tisch&&!$('op'))neben(Math.random()<.5?'ablage':'karte',zf(.16,.3)*(da?1:.6),{pan:.4});wann.ab=t+zf(7e3,24e3)}}
+   if(t>wann.bl){if(wann.bl&&n&&!$('op'))neben('seite',zf(.13,.26)*(da?1:.6)*(abend?.7:1));wann.bl=t+zf(14e3,42e3)}
+   blitz_(w,.6*f);
+   if(!w.re&&w.wi>.45)Z.wind=(w.wi-.35)*.7*f;if(w.sn>.4)hell=5000}
+  return[Z,hell]}
+ function takt_(){if(!S||document.hidden||!MU.c||MU.c.state!=='running'||MU.st>1){if(lief||LEB.size||BE.size)stille();return}
+  if(MU.tap<vt)return;if(ctx!==MU.c)aufbau();putz();const aus=!an()||!klV();if(!aus&&!lief){/* nach Sperre, Anruf oder Start weich herein */lief=1;rampe(bus.gain,1.45,2.5);alle(HAND)}
+  const[Z,hell]=aus?[{},8000]:lage();if(Math.abs(hell-fi.z)>250){fi.z=hell;rampe(fi.frequency,hell,2.5)}
+  for(const n in BT)bett(n,Z[n]||0,aus?.6:n==='brunnen'?.6:Z[n]?3.2:2.6,n==='brunnen'?Z.pan??0:undefined,n==='tiefe_'?Z.tm||1:1);
+  if(page==='stadt'&&an()&&T3&&!B.has('tPlatte0'))alle(Object.keys(WK.W).filter(n=>/^t[A-Z]/.test(n)));
+  /* Was lange nicht klang, gibt seinen Speicher zurück */if((takt_.n=(takt_.n||0)+1)%40===0)for(const[k,q]of B)if(q.b&&jetzt()-q.t>(q.b.duration>3?12e4:9e5)&&!BE.has(k.slice(0,-1)))B.delete(k)}
+ setInterval(()=>{try{takt_()}catch(e){if(!takt_.f){takt_.f=1;console.error('Raumklang',e)}}},400);
+ for(const[e,z]of[['visibilitychange',document],['pagehide',window],['freeze',document]])z.addEventListener(e,()=>{if(e!=='visibilitychange'||document.hidden)stille()});
+ /* ===== Handgriffe im Spiel ===== */
+ let zug=0;
+ function haken(){
+  {const s0=schritt;schritt=function(dt){s0(dt);try{schrittK(dt)}catch{}}}
+  {const n0=newCust;newCust=function(...a){const n=CU.length,r=n0(...a);if(!MU.still&&CU.length>n&&page==='laden'&&!document.hidden)klingel();return r}}
+  /* Einpacken: Hineinlegen, Kleben, Stempeln, dann das Trinkgeld */
+  {const p0=pakTipp;pakTipp=function(){const v=PAK,s=v?.s,z=v?.z;UE={s1:'umschlag',klick:'klebe',gut:'stempel',t:jetzt()+420};p0();if(v&&!z&&s===2&&v.s===3)kl('muenzen',.6,0,.95)}}
+  if(typeof tuSpiel==='function'){const t0=tuSpiel;tuSpiel=function(op){const s=TU?.s||[0,0];muWeg(.35,3.2);kl('gong',s[0]+s[1]?.5:.85);return t0(op)}}
+  {const c0=closeDlg;closeDlg=function(...a){if(zug&&!a[0]&&$('dlg')){zug=0;kl('ablage',.8)}return c0(...a)}}
+  {const t0=turH;turH=function(...a){if(MU.c)hol('gong');return t0(...a)}}}
+ /* erst wenn alle Module da sind, sonst überschreiben spätere die Haken */
+ if(document.readyState==='complete')haken();else addEventListener('load',haken,{once:true});
+ /* Karte aus dem Ordner nehmen und zurückstecken, Seite umblättern */
+ document.addEventListener('click',e=>{const b=e.target.closest?.('.seiten [data-card],.seiten [data-gr]');if(b&&!b.classList.contains('fach')){zug=1;kl('huelle',.85)}},true);
+ let sI=0,sE=null;document.addEventListener('scroll',e=>{const s=e.target;if(!s.classList?.contains('seiten')||s.scrollWidth<s.clientWidth*1.3)return;const i=Math.round(s.scrollLeft/s.clientWidth);if(sE!==s){sE=s;sI=i;return}if(i!==sI){sI=i;kl('seite',.9)}},{capture:true,passive:true});
+ /* Schalter für die Einstellungen */
+ const zeile=()=>`<div class="eiz"><span><strong>Raumklang</strong><small>Regen, Schritte und leises Treiben im Laden</small></span><button class="eisw" role="switch" aria-checked="${an()}" aria-label="Raumklang" data-rkl="1"><i></i></button></div>`;
+ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rkl]');if(!b||!S)return;S.rkl=an()?0:1;b.setAttribute('aria-checked',an());save();kl('klick',.6)});
+ return{zeile,an,stille,get leb(){return LEB.size},WK,B,BE,lage,wet,hol,alle,takt:takt_,fuss:schrittK,get ST(){return ST},get boden(){return boden},set boden(f){boden=f},get bus(){return bus},HAND,STUF,GROSS}})();
+
+;
 /* kamp2texte.js */
 /* ---------- Kampagne, zweiter Teil: Texte. Vier Akte, zwölf Kapitel, zweiundsiebzig Stufen ---------- */
 'use strict';
@@ -6949,6 +7195,7 @@ window.LZ=window.LZ||{};LZ.arenen={stand:()=>({umgebung:dua().u||'gegner',matte:
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.2.12','28. Dezember 2026',['Sieben neue Musikstücke mit Koto und Bambusflöte. Die Musik passt jetzt zu Ort, Uhrzeit, Jahreszeit und Wetter.','Spannende Duelle, die Wohntürme und der zweite Teil der Kampagne haben eigene Stücke. Zwischen zwei Stücken ist es kurz still.','Papier, Karten, Münzen, Kasse und Türglocke klingen neu und viel sanfter.','Jeder Ort hat seine eigene leise Stimmung: Laden, Abendtisch, Platz, Regen, Schnee und alle neun Duellorte. In den Einstellungen heißt das „Raumklang“ und lässt sich ausschalten.','Je seltener die Karte, desto tiefer und größer klingt das Aufdecken.']],
 ['0.2.11','28. Dezember 2026',['Dein Laden zum Hineingehen ist jetzt groß und edel. Geh in der Stadt durch deine Tür, wische zur Seite und schau dich um.','Mit jeder Ladenstufe wird er schöner, vom Holzladen bis zum Meisterhaus. Schilder führen dich zu Theke, Regal, Vitrine, Galerie und Lager.','Die Galerie ist ein kleines Museum: Dort hängen deine 17 wertvollsten Karten im Licht, davor stehen Besucher.','Auch die Tauschecke ist neu, mit eigener Stimmung am Abend.','Die Leute stehen im Laden nicht mehr übereinander, und ihre Sprechblasen auch nicht. Im Winter schneit es vor dem Fenster.','Deine Einrichtung für Splitter steht neu gestaltet im Raum.']],
 ['0.2.10','28. Dezember 2026',['Neue Gesichter für alle 1.000 Leute, gezeichnet wie die Hauptfiguren: in Gesprächen, Listen und vor jedem Duell.','Duelle finden jetzt an neun Orten statt, vom Vulkanthron bis zum Winterschrein. Du suchst dir einen aus, oder jeder Gegner bringt seinen eigenen mit.','Fünfzehn Spielmatten, für Splitter oder als Belohnung.','Deine Wesen stehen größer und räumlich über den Karten. Starke Karten landen mit Wucht, und wenn es knapp wird, verdunkelt sich die Umgebung.','Die Kampagne geht weiter: Nach Stufe 60 warten 72 neue Stufen in vier Akten. Deine Entscheidungen zählen und wirken später nach.','Neu in der Geschichte: Kaya Sturmfeder, Kiro Aschenherz und Morea Nachtglas. Dazu zwölf geflickte Karten, neue Titel und Andenken für deinen Laden.']],
 ['0.2.9','28. Dezember 2026',['Die Leute in deinem Laden und in der Garderobe sind neu gezeichnet, im selben Tuschestil wie die Hauptfiguren. Jeder hat eigene Haare, Kleidung und Statur.','Alle Hauptfiguren haben einen eigenen Gang.','Vier hohe Wohntürme stehen an der Arena: Kranichturm, Laternenhaus, Drachenzahn und Torhaus. Jeder der 1.000 Leute hat jetzt eine eigene Adresse, geht abends heim und kommt morgens aus dieser Tür.','Klingel bei den Leuten: Auf der Klingeltafel siehst du, wer zu Hause ist. Wer aufmacht, spielt oder tauscht mit dir.','In der Stadt warten immer drei kleine Entdeckungen, zum Beispiel eine verlorene Karte oder der Abendhändler. Sind alle gefunden, kommen bald neue.']],
@@ -6988,7 +7235,7 @@ const VERS=[
  ['0.1.1','27. Dezember 2026',['Lagerhaus, Vitrine, Wert des Ladens, Kleidung und Kartenskins']],
  ['0.1.0','26. Dezember 2026',['Die erste Version als eigene App']]];
 const VER=VERS[0][0],PLAN=[
- ['Als Nächstes','Die Leute draußen auf der Straße im neuen Stil. Feinere Klänge und neue Musik.'],
+ ['Als Nächstes','Die Leute draußen auf der Straße im neuen Stil. Spannendere Duelle, in denen ein guter Anfang mehr zählt.'],
  ['Zweite Auflage','Alte Booster werden neu gedruckt. Gleiche Karten, gut für neue Decks, aber viel weniger wert als die erste Auflage.'],
  ['Größere Städte','Du beginnst in der Vorstadt mit 1.000 Leuten. Wer oben ankommt, zieht weiter: erst eine Stadt mit 5.000, dann eine Metropole im Stil von Tokio mit 10.000.'],
  ['Mehrspieler','Das große Ziel: mit und gegen echte Menschen spielen und handeln.']];
@@ -7162,7 +7409,7 @@ const EIZ='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.200 2.600h3.
  einstB=()=>`<button class="kalk eikn" data-ei="auf"><i>${EIZ}</i><span><strong>Einstellungen</strong><small>Ton, Songs, Duell, Grafik, Version</small></span><b>Öffnen</b></button>`;
 let einst;
 {const TB=[['ton','Ton','M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15 9a4.200 4.200 0 010 6M17.500 6.300a8 8 0 010 11.400'],['songs','Songs','M9 17.500V5.500l10-2v12M9 17.500a2.500 2.500 0 11-5 0 2.500 2.500 0 015 0zM19 15.500a2.500 2.500 0 11-5 0 2.500 2.500 0 015 0zM9 9l10-2'],['duell','Duell',MNI['spiel:duell']],['bild','Grafik','M3.500 5h17v11.500h-17zM9 20h6M12 16.500V20M7 13l3-3.500 2.500 2.500 2-2 2.500 3'],['ver','Version','M12 21a9 9 0 100-18 9 9 0 000 18zM12 11v5.500M12 7.300v.4']],
- RUH=['r1','r2','r3','r4','r5','r6','r7','r8'],GRO=[['k1','Vor starken Gegnern'],['k2','Im Finale und gegen die besten Zehn']],
+ /* beide Listen kommen aus mukal.js */RUH=mkRu(),GRO=mkGr(),
  TMP=[['1×','Ruhig'],['2×','Zügig'],['4×','Schnell'],['8×','Blitz']],KLA=[['Sanft','Alltägliches ist gedämpft'],['Voll','Alles in ganzer Stärke'],['Leise','Kaum mehr als ein Rascheln']],
  QT=[['Sparsam','Halbe Bildrate, leere Straßen, keine Spiegelungen. So hält der Akku am längsten.'],['Normal','Flüssig und schön auf jedem Handy. Braucht wenig Akku.'],['Hoch','Schärferes Bild, vollere Straßen, nasser Glanz. Braucht spürbar mehr Akku.'],['Volle Pracht','Volle Schärfe, dichtes Gedränge, alles in Bewegung. Nur für starke Geräte, der Akku leert sich schnell.']],
  KT_=['Karten liegen still. Das spart Akku.','Große Karten neigen sich, und ihre Folie glänzt.','Dazu schimmern seltene Karten auch im Ordner, und auf dem Duellfeld fliegen mehr Funken.'],
@@ -7175,10 +7422,10 @@ const imDu=()=>!!$('du'),lx=()=>S.lx||(S.lx={}),pz=v=>Math.round(v)+' %',mV=()=>
  wahl=(L,an,akt,st='')=>`<div class="eiw"${st}>${L.map((x,i)=>`<button data-ei="${akt},${i}" class="${i===an?'an':''}" aria-pressed="${i===an}">${x}</button>`).join('')}</div>`,
  laeuft=()=>LIED[MH.n]?.[0]&&muV()&&MH.e&&!MH.e.paused?MH.n:'';
 /* ===== Die fünf Bereiche ===== */
-const jetzt=()=>{const n=laeuft();return n?`Gerade läuft „${LIED[n][0]}“`:muV()?RUH.every(x=>lx()[x])?'Alle ruhigen Stücke sind ausgeschaltet':'Gleich kommt das nächste Stück':'Die Musik ist aus'},
- IN={ton:()=>`${zeile('Ton','Ausgeschaltet ist das ganze Spiel still.',sw(!S.stu,'stu','Ton an oder aus'))}${regler('mus','Musik','Ruhige Stücke im Hintergrund',mV())}<div class="eij"><small id="eij">${jetzt()}</small><button class="alt" data-ei="naechst">Anderes Stück</button></div>${regler('kla','Klänge','Karten, Kasse, Kundschaft und Duelle',kV())}${handy()?'<p class="eih">Hörst du nichts? Bei stumm geschaltetem Handy bleibt auch das Spiel still.</p>':''}`,
+const jetzt=()=>{const n=laeuft();return n?`Gerade läuft „${LIED[n][0]}“`:muV()?RUH.every(x=>lx()[x])?'Alle ruhigen Stücke sind ausgeschaltet':'Kurze Stille, dann kommt das nächste Stück':'Die Musik ist aus'},
+ IN={ton:()=>`${zeile('Ton','Ausgeschaltet ist das ganze Spiel still.',sw(!S.stu,'stu','Ton an oder aus'))}${regler('mus','Musik','Ruhige Stücke im Hintergrund',mV())}<div class="eij"><small id="eij">${jetzt()}</small><button class="alt" data-ei="naechst">Anderes Stück</button></div>${regler('kla','Klänge','Karten, Kasse, Kundschaft und Duelle',kV())}${typeof RKL==='object'?RKL.zeile():''}${handy()?'<p class="eih">Hörst du nichts? Bei stumm geschaltetem Handy bleibt auch das Spiel still.</p>':''}`,
  songs:()=>{const z=(n,s)=>{const an=!lx()[n],v=vor===n;return`<div class="eiz eis${an?'':' aus'}" data-st="${n}"><button class="eip${v?' an':''}" data-ei="hoer,${n}" aria-label="${v?'Anhalten':`„${LIED[n][0]}“ anhören`}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${v?'M7 5h3.500v14H7zM13.500 5H17v14h-3.500z':'M8 5l11 7-11 7z'}"/></svg></button><span><strong>${LIED[n][0]}</strong><small>${s}</small></span>${sw(an,'song,'+n,`„${LIED[n][0]}“ spielen`)}</div>`},ra=RUH.every(n=>lx()[n]),ga=GRO.every(x=>lx()[x[0]]);
-  return`<p>Was du ausschaltest, läuft nie wieder.</p><h3>Ruhige Stücke</h3><p class="eih">Laufen im Laden, in der Stadt, beim Öffnen und in einfachen Duellen, immer gemischt.</p>${ra?'<p class="eiw_">Alle sind aus. Dort bleibt es jetzt still.</p>':''}${RUH.map(n=>z(n,'')).join('')}<h3>Große Duelle</h3>${ga?'<p class="eiw_">Beide sind aus. In großen Duellen laufen dann einfach die ruhigen Stücke weiter.</p>':''}${GRO.map(([n,s])=>z(n,s)).join('')}`},
+  return`<p>Was du ausschaltest, läuft nie wieder.</p><h3>Ruhige Stücke</h3><p class="eih">Laufen im Laden, in der Stadt, beim Öffnen und in einfachen Duellen. Welches kommt, richtet sich nach Uhrzeit, Jahreszeit und Wetter. Dazwischen ist es ein bis drei Minuten still.</p>${ra?'<p class="eiw_">Alle sind aus. Dort bleibt es jetzt still.</p>':''}${RUH.map(n=>z(n,LIED[n][3]||'')).join('')}<h3>Große Duelle</h3>${ga?'<p class="eiw_">Alle sind aus. In großen Duellen laufen dann einfach die ruhigen Stücke weiter.</p>':''}${GRO.map(([n,s])=>z(n,s)).join('')}`},
  duell:()=>`${imDu()&&DV?`<div class="eid"><strong>Dein Duell wartet auf dich</strong><small>Es geht weiter, sobald du dieses Fenster schließt.</small><div class="btns"><button class="go" data-x="cl">Weiterspielen</button><button class="alt" data-du="log">Verlauf ansehen</button></div></div>`:''}<h3>Tempo</h3><p class="eih">Gilt ab sofort für jedes Duell.</p>${wahl(TMP.map(([a,b])=>`${b}<small>${a}</small>`),Math.max(0,SPD.indexOf(S.dsp||1)),'tempo',' style="--n:4"')}<h3>Klang im Duell</h3>${wahl(KLA.map(x=>x[0]),S.duK||0,'klang',' style="--n:3"')}<p class="eih" id="eik">${KLA[S.duK||0][1]}. Große Auftritte bleiben immer laut.</p>`,
  bild:()=>{const g=S.gf,q=gfx('q'),k=gfx('karten');return`${zeile('Automatisch',`Das Spiel wählt, was dein Gerät gut schafft.${g.auto?` Gerade: ${QT[q][0]}.`:''}`,sw(g.auto,'auto','Grafik automatisch wählen'))}<div class="eiq" role="radiogroup" aria-label="Grafik">${QT.map(([t,s],i)=>`<button role="radio" aria-checked="${i===q}" class="${i===q?'an':''}" data-ei="q,${i}"><i></i><span><strong>${t}</strong><small>${s}</small></span></button>`).join('')}</div>${zeile('Schatten','Häuser und Leute werfen Schatten, in der Stadt und in den Läden.',sw(gfx('schatten'),'schatten','Schatten'))}<h3>Kartenbewegung</h3>${wahl(['Aus','Normal','Voll'],k,'karten',' style="--n:3"')}<p class="eih">${calm?'Dein Gerät ist auf „Bewegung reduzieren“ gestellt. Deshalb bleiben die Karten ruhig.':KT_[k]}</p>`},
  ver:()=>{/* je Punkt nur der erste Satz, ausführlich steht es unter „Alle anzeigen“ */const[n,d,L]=VERS[0],K=L.slice(0,4).map(x=>x.replace(/([.!?]) .*$/,'$1'));return`<div class="eiv"><b>${n}</b><span><strong>Version ${n}</strong><small>vom ${d}${window.APPV?`, hochgeladen am ${window.APPV}`:''}</small></span></div><h3>Neu</h3><ul class="hl">${K.map(t=>`<li>${t}</li>`).join('')}</ul><div class="btns"><button class="alt" data-ei="alle">Alle anzeigen</button><button class="alt" data-ei="plan">Was noch kommt</button></div><h3>Dein Spiel</h3>${zeile('Spielzeit',`${zeitT(S.sec||0)}, heute ${zeitT(S.spt?.[zTag()]||0)}`,imDu()?'':'<button class="alt" data-spt="">Ansehen</button>')}${imDu()?'':`${zeile('Einführung','Alle Schritte noch einmal. Dein Laden bleibt, wie er ist.','<button class="alt" data-ei="lehre">Wiederholen</button>')}${window.APP?zeile('Spielstand','Als Datei aufheben oder zurückholen','<div class="eib"><button class="alt" data-app="sichern">Sichern</button><button class="alt" data-app="laden">Laden</button></div>'):''}${zeile('Neues Spiel','Dein jetziger Laden wird aufgehoben','<button class="alt" data-x="neu">Beginnen</button>')}`}`}};

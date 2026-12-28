@@ -6716,3 +6716,61 @@ function klBoss(c,v=.85,w=.3){if(!c)return 0;const[n,h,b]=klStimme(c),a=Math.max
 function klRuf(c,evo=0){if(!c)return;evo?kl('evo',.9):kl('ruf',.95,Math.max(-5,Math.min(3,3-(c.cost||3))));if((evo||c.r>2)&&KLJ2[c.el])kl(c.el,.45,0,evo?.5:.1)}
 const BE={klick:'klick',karte:'karte',geld:'geld',kasse:'kasse',gut:'gut',riss:'riss',tuer:'tuer',jackpot:'s3',hit:'hit',mies:'mies',tipp:'klick'};
 beep=function(k){/* der Schlussklang eines Duells steht allein */if((k==='jackpot'||k==='mies')&&muJ()-MU.kt<500)return;kl(BE[k]||'klick',k==='jackpot'?.8:1);if(k==='jackpot')muWeg(.4,1.8)};
+
+;
+/* mukal.js */
+/* ---------- Musikwahl: neue japanisch angehauchte Stücke. Welches läuft, richtet sich nach Ort, Uhrzeit, Jahreszeit und Wetter ----------
+   LIED[n]: Titel, Länge des Kreises in Abtastwerten bei 44100 je Sekunde, Schläge je Minute, Ort für die Songliste
+   MKZ[n]:  wann ein Stück passt. nur() verbietet es sonst ganz, gut() macht es wahrscheinlicher, ab 4 gehört es fest zum Ort
+   S.mkh    {Stück: Minute, in der es zuletzt begann}, damit lange nicht Gehörtes zuerst kommt
+   Songliste in einst.js: mkRu() sind alle ruhigen Stücke, mkGr() die für große Kämpfe. Neue Stücke entstehen in werk/ */
+'use strict';
+Object.assign(LIED,{a1:['Feierabend',6469470,72,'Abends und nachts im Laden'],a2:['Tropfen am Fenster',4532598,126,'Wenn es regnet'],a3:['Erster Schnee',5945562,57,'In der Stadt im Winter'],a4:['Laternenweg',4794552,53,'Abends, vor allem in der Stadt'],a8:['Tausend Fenster',5643918,60,'Bei den Wohntürmen'],a9:['Die goldene Naht',6413904,66,'In der Kampagne, zweiter Teil'],d1:['Klingen im Nebel',5524848,92,'Vor starken Gegnern und am Ende eines Kapitels']});
+for(const[n,t]of Object.entries({r1:'Überall, gern bei Regen',r2:'Überall, gern am Vormittag',r3:'Überall, gern am Abend',r4:'Überall, gern spät am Abend',r5:'Überall, gern früh am Morgen',r6:'Überall, gern im Frühling und Sommer',r7:'Überall, gern in der Nacht',r8:'Überall, gern im Laden'}))LIED[n][3]=t;
+const mkRu=()=>Object.keys(LIED).filter(n=>/^[ra]\d/.test(n)),mkGr=()=>[['k1','Vor starken Gegnern'],['d1',LIED.d1[3]],['k2','Im Finale und gegen die besten Zehn']];
+/* Lage: h Uhrzeit, m Kalendermonat ab 0, r Regen, s Schnee, d dunkel, o Seite, z zweiter Teil der Kampagne, t bei den Wohntürmen */
+function mkLa(){let w=null;try{w=typeof wetter==='function'?wetter():null}catch{}const o=w&&typeof w==='object'?w:{},t=String(typeof w==='string'?w:o.art??'').toLowerCase(),kalt=(o.temp??9)<1.2,f=(o.fall??0)>.12,h=typeof uhrH==='function'?uhrH():new Date().getHours();
+ return{h,m:typeof kmo_==='function'?kmo_()%12:new Date().getMonth(),w:!!w,r:/regen|niesel|gewitter|schauer/.test(t)||f&&!kalt,s:/schnee/.test(t)||f&&kalt||(o.schnee??0)>.3,d:typeof ezLi==='function'?ezLi()>.7:h<6||h>19,o:page,z:mkK2()>0||page==='spiel'&&tab?.spiel==='kamp'&&(S.ka||0)>=60,t:mkTu()}}
+/* Stufe im zweiten Teil der Kampagne, solange dort ein Duell läuft, sonst 0 */
+const mkK2=()=>{const n=$('du')&&DV?+(/^Stufe (\d+):/.exec(MKA.ti)?.[1]||0):0;return n>60?n-60:0},
+/* Im Hof der Wohntürme oder in einem Raum, der zu ihnen gehört */
+mkTu=()=>{try{return page==='stadt'&&(typeof IN3!=='undefined'&&IN3?IN3.o?.wh!=null||/turm|halle/.test(IN3.k||''):P3.x<-74)}catch{return false}};
+const mkZw=(h,a,b)=>a<b?h>=a&&h<b:h>=a||h<b,
+MKZ={r1:{gut:x=>x.r?2:1},r2:{gut:x=>mkZw(x.h,8,13)?1.6:1},r3:{gut:x=>mkZw(x.h,17,23)?1.6:1},r4:{gut:x=>mkZw(x.h,20,2)?1.6:.9},r5:{gut:x=>mkZw(x.h,5,10)?2:.8},r6:{gut:x=>x.m>1&&x.m<8?1.5:.7},r7:{gut:x=>mkZw(x.h,21,5)?1.8:.8},r8:{gut:x=>x.o==='laden'?1.5:1},
+ a1:{nur:x=>mkZw(x.h,18,6),gut:x=>x.o==='laden'?5:1.4},
+ a2:{/* Ohne Wetter im Spiel gehört es in den Herbst */nur:x=>x.w?x.r:x.m>7&&x.m<11,gut:x=>x.r?3.5:1.2},
+ a3:{nur:x=>x.s||x.m>10||x.m<2,gut:x=>x.o==='stadt'?6:x.s?2:1},
+ a4:{nur:x=>x.d,gut:x=>x.o==='stadt'?3.5:1.2},
+ a8:{gut:x=>x.t?9:.5},
+ a9:{nur:x=>x.z||x.o==='spiel',gut:x=>x.z?9:.6}};
+/* Losen nach Gewicht. Nie zweimal dasselbe hintereinander, eben Gehörtes ruht einen Tag, und jede Woche pausiert ein anderes Viertel der alten Stücke */
+function mkWahl(nie){if(!S)return'';const x=mkLa(),H=S.mkh||{},j=Date.now()/6e4,an=mkRu().filter(n=>!S.lx?.[n]),da=an.filter(n=>n!==MKA.zu&&n!==nie),wo=typeof kWo==='function'?kWo():0;let L=da.filter(n=>!MKZ[n].nur||MKZ[n].nur(x));if(!L.length)L=da.length?da:an;let s=0;
+ const G=L.map(n=>{const alt=H[n]==null?1:Math.min(1,Math.max(.03,Math.abs(j-H[n])/1440));return s+=MKZ[n].gut(x)*alt*(n[0]==='r'&&(+n[1]+wo)%4===0?.2:1)});let z=Math.random()*s;const i=G.findIndex(g=>g>=z);return L[i<0?L.length-1:i]||''}
+const MKA={zu:'',r:{},ti:'',v:0};
+/* Ein Kreis geht nahtlos in den nächsten über, weil jeder Rahmen der Datei für sich steht. So läuft ein Stück ein- bis zweimal durch und klingt dann aus */
+function mkRund(a,n){const b=new Uint8Array(a),F=[];let p=0,sr=44100;while(p+4<b.length){const br=MHB[b[p+2]>>4];if(b[p]!==255||(b[p+1]&0xfe)!==0xfa||!br){p++;continue}sr=[44100,48000,32000][b[p+2]>>2&3]||44100;F.push(p);p+=Math.floor(144e3*br/sr)+(b[p+2]>>1&1)}F.push(p);
+ const R=Math.round(LIED[n][1]/44100*sr/1152),k=MKA.r[n]||1;if(k<2||F.length<R+2)return a;const K=F[1],A=F[1+R],N=F.length-2+R*(k-1),o=new Uint8Array(K+(A-K)*k+b.length-A);o.set(b.subarray(0,K));for(let i=0;i<k;i++)o.set(b.subarray(K,A),K+(A-K)*i);o.set(b.subarray(A),K+(A-K)*k);
+ /* Kopf anpassen: Rahmenzahl, Länge und Sprungtabelle */
+ const w=(q,v)=>{for(let i=0;i<4;i++)o[q+i]=v>>>(24-8*i)&255},g=i=>i<R*k?(F[1+i%R]-K)+(A-K)*Math.floor(i/R):F[1+i-R*(k-1)]-A+(A-K)*k;w(44,N);w(48,o.length);for(let i=0;i<100;i++)o[52+i]=Math.min(255,Math.floor((K+g(Math.floor(i/100*N)))/o.length*256));return o.buffer}
+{const h0=mhRoh;mhRoh=async function(n){const a=await h0(n);return/^[ad]\d/.test(n)?mkRund(a,n):a};
+ /* Rahmen bei 32000 Abtastwerten dauern länger, die Blenden rechnen aber mit 44100 */
+ const l0=mhLaut;mhLaut=function(a,db,aus,ab=0){const q=new Uint8Array(a,0,Math.min(4,a.byteLength)),k=q[0]===255&&(q[2]>>2&3)===2?32000/44100:1;return l0(a,db,aus*k,ab>0?ab*k:ab)};
+ /* Stille zwischen den ruhigen Stücken: ein bis drei Minuten */
+ const e0=mhEl;mhEl=function(){const neu=!MH.e,e=e0();if(neu)e.addEventListener('ended',()=>{if(MH.e===e&&!muHart(MH.w)&&MH.w!=='d1')MH.da=muJ()+6e4+Math.random()*12e4});return e};
+ const s0=mhSpiel;mhSpiel=async function(n,ab=0,sanft=0){if(n&&!ab)MKA.r[n]=n==='d1'?3:Math.random()<.6?1:2;const r=await s0(n,ab,sanft);if(n&&MH.n===n){po=-1;pz=muJ();if(!ab){MKA.zu=n;(S.mkh||(S.mkh={}))[n]=Math.floor(Date.now()/6e4)}}/* nicht erlaubt oder abgebrochen: beim nächsten Tippen an derselben Stelle weiter */else if(n&&ab>5&&!MH.n&&!hart(n))MH.halt=[n,ab];return r};
+ const hart=n=>muHart(n)||n==='d1';
+ /* Welches Duell läuft? Der Titel verrät die Stufe */
+ const w0=watch;watch=function(...a){MKA.ti=typeof a[2]==='string'?a[2]:'';return w0(...a)};
+ /* Spannende Duelle: Vor starken Gegnern wechseln sich zwei Stücke ab, am Ende jedes Kapitels im zweiten Teil der Kampagne läuft das neue */
+ const g0=muGross;muGross=function(){const g=g0();if(!S||g==='k2'||!($('du')&&DV))return g;const z=mkK2(),aus=S.lx?.d1;if(z&&z%6===0)return aus?g||(S.lx?.k1?'':'k1'):'d1';if(g!=='k1')return g;if(DV.mk==null)DV.mk=(MKA.v=1-MKA.v);return aus||!DV.mk&&!S.lx?.k1?g:'d1'};
+ const k0=musik;musik=function(k){if((k==='sieg'||k==='aus')&&MH.n==='d1')return void muKurz(k);return k0(k)};window.musik=musik;
+ /* Nach Sperre, Anruf oder Wechsel der App darf die Musik nicht hängen bleiben. Steht die Uhr des Stücks, obwohl es laufen soll, wird erst neu angestoßen,
+    dann die Datei neu eingelegt und zuletzt ein frisches Abspielelement genommen. Es geht immer dort weiter, wo es stehen blieb */
+ let po=-1,pz=0,st=0;const wach=j=>{const e=MH.e,n=MH.n;if(!e||!n||!muV()||j<MU.ruhe||MH.laut&&j-MH.laut<9000){pz=j;return}if(!e.paused&&!e.error&&e.currentTime>0&&e.currentTime!==po){po=e.currentTime;pz=j;st=0;return}
+  const getippt=j-MU.tap<900;if(!MH.frei&&!getippt&&!e.error)return;if(j-pz<2600&&!(getippt&&e.paused&&!MH.frei))return;pz=j;const ab=Math.max(0,po>0?po:e.currentTime||0);st++;
+  if(st===1&&!e.error)return void e.play().then(()=>{MH.frei=1}).catch(()=>{});
+  if(st>2||e.error){st=0;try{e.pause();e.removeAttribute('src');e.load()}catch{}MH.e=null;MH.frei=1}MH.laut=0;if(!hart(n)&&ab>5){MH.n='';MH.halt=[n,ab];MH.da=0}else if(!hart(n)){MH.n='';MH.vor=n;MH.da=0}else MH.n=''};
+ document.addEventListener('visibilitychange',()=>{pz=muJ();st=0});addEventListener('pageshow',()=>{if(!document.hidden)setTimeout(()=>mhTick(),300)});
+ const t0=mhTick;mhTick=function(){if(S&&!document.hidden){const j=muJ();wach(j);const g=muGross();if(MH.n==='d1'&&!g){MH.e?.pause();MH.n='';MH.da=0}
+   if(!g&&!MH.halt&&muV()&&(!MH.n||muHart(MH.n))){let n='';if(j>=(MH.da||0))n=MH.vor||mkWahl();/* Ein Ort mit eigenem Stück wartet die lange Stille nicht ab, wenn es heute noch neu ist */else if(MH.da-j<17e4&&(MKA.t=(MKA.t||0)+1)%8===0){const x=mkLa(),k=mkRu().find(q=>!S.lx?.[q]&&MKZ[q].gut(x)>=5&&(!MKZ[q].nur||MKZ[q].nur(x))&&Date.now()/6e4-(S.mkh?.[q]||0)>45);if(k){n=k;MH.da=0}}if(n)MH.vor=n}}t0()};
+ mhNeu=function(){if(muGross()||!muV())return;const n=mkWahl(MH.n);if(!n)return;MH.halt=null;MH.da=0;MU.tap=muJ();MH.vor=n;mhSpiel(n);say(`„${LIED[n][0]}“`)};window.mhNeu=mhNeu}
