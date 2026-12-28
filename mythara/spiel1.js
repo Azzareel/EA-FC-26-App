@@ -6891,7 +6891,10 @@ function mkRund(a,n){const b=new Uint8Array(a),F=[];let p=0,sr=44100;while(p+4<b
    Fehlt ein Lied, ist es ausgeschaltet oder noch nicht geladen, läuft die bisherige Musik aus mukal.js
    Die Dateien sind MP3, weil das iPhone einer Webseite nicht erlaubt, die Lautstärke eines Stücks zu ändern. musik.js schreibt sie deshalb in jeden Rahmen, das geht nur bei MP3 */
 'use strict';
-const LDL={/*LISTE*/};/*ENDE LISTE*/
+const LDL={/*LISTE*/
+ L06a:["Das Duell",6,"d1ee0de9",97.5,1.4,92,2],
+ L07a:["Das große Duell",7,"d27827bb",162.4,2.3,104,5]
+};/*ENDE LISTE*/
 const LQT={1:'In deinem Laden am Tag',2:'In deinem Laden am Abend und in der Nacht',3:'An der Tauschecke',4:'In Hanazaka am Tag',5:'In Hanazaka bei Nacht und Schnee',6:'In gewöhnlichen Duellen',7:'Im Finale und gegen die Besten',8:'Beim Öffnen von Packs',9:'Zur Begrüßung',10:'In deinem Laden am Morgen',11:'Bei Karten-Kalle',12:'Bei Foliant',13:'In der Nerdhöhle',14:'Im Goldenen Pack',15:'Bei Spielzeug Brandt',16:'In deiner Galerie',17:'Im Café Libelle',18:'Im Auktionshaus',19:'Im Haus der Prüfer',20:'In der Arena',21:'Beim Abendturnier',22:'Nach einem großen Sieg',23:'Nach einer großen Niederlage',24:'In der Kampagne',25:'In der Kampagne, zweiter Teil',26:'Im Nachtbuch',27:'Im Frühling',28:'An Sommerabenden',29:'Im Herbst und bei Regen',30:'Im Winter im Laden',31:'Gegen Fumi',32:'Gegen Ishimaru',33:'Gegen Nanami',34:'Gegen Ansgar',35:'Gegen Haru',36:'Gegen Enju',37:'Gegen Severin',38:'Gegen Tadashi'},
 /* 1 gewöhnliches Duell, 2 großes Duell mit Schlussklang, 0 ruhig */
 lqH=n=>n===6?1:n===7||n===21||n>30?2:0,LQK=n=>n===22||n===23;
