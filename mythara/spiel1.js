@@ -1561,6 +1561,77 @@ function brettM(el){if(window.ResizeObserver){BRO?.disconnect();BRO=new ResizeOb
  g.fillStyle=E.g||E.l;const m=g.createLinearGradient(0,hv-7,0,hv+7);m.addColorStop(0,'#fff0');m.addColorStop(.5,al('#ffe9a8',.95));m.addColorStop(1,'#fff0');g.fillStyle=m;g.fillRect(0,hv-7,W,14)}
 
 ;
+/* meisterki.js */
+/* ---------- Die Meister denken: vorausschauende Zugwahl, nur mit dem, was ein Mensch am Tisch auch sieht ----------
+   Kein Schummeln: Die Hand des Gegners, verdeckte Karten und die Reihenfolge beider Stapel sind unbekannt. mkSicht() ersetzt sie durch Vermutungen.
+   So geht es: Aus der echten Duellmaschine (duell.js) wird beim ersten Gebrauch eine stumme, schnelle Fassung gebaut, ohne Texte und Pausen, die mitten im Zug anfangen kann.
+   Damit spielt der Meister vor jeder Entscheidung einige hundert Fortsetzungen durch: seinen ganzen Zug, die Antwort des Gegners und die Runden danach.
+   Wer eine Seite s.ki=1 (oder {z:Stärke 0 bis 1}) setzt, lässt sie so denken. Alle anderen Gegner und die Automatik des Spielers bleiben, wie sie sind */
+'use strict';
+const mkRoh=duel;let MKF=null,MKW=null;
+/* ===== 1. Stumme Fassung der Maschine: yield-Schritte entfallen, Wahlen gehen an MKW ===== */
+const mkBau=()=>{if(MKF!==null)return MKF;try{let q=mkRoh.toString();const muss=(a,b)=>{if(!q.includes(a))throw Error('Stelle fehlt: '+a.slice(0,50));q=q.replace(a,()=>b)};
+ /* Ende eines Ausdrucks ab i: überspringt Texte und Klammern */const ende=(s,i)=>{let t=0;for(;i<s.length;i++){const c=s[i];if(c==="'"||c==='"'){for(i++;s[i]!==c;i++)if(s[i]==='\\')i++}else if(c==='`'){for(i++;s[i]!=='`';i++){if(s[i]==='\\')i++;else if(s[i]==='$'&&s[i+1]==='{'){let k=1;i+=2;for(;k;i++){const d=s[i];if(d==="'"||d==='"'){for(i++;s[i]!==d;i++)if(s[i]==='\\')i++}else if(d==='`'){i=ende(s,i)-1}else if(d==='{')k++;else if(d==='}')k--}i--}}}else if('([{'.includes(c))t++;else if(')]}'.includes(c)){if(!t)return i;t--;if(!t&&c==='}'&&!/[.,?:+\-*/&|=]/.test(s[i+1]))return i+1}else if(!t&&(c===';'||c===','))return i;if(c==='`'&&!t)return i+1}return i};
+ q=q.replace(/\/\*[\s\S]*?\*\//g,'');let o='',i=0;for(;;){const j=q.indexOf('yield',i);if(j<0){o+=q.slice(i);break}o+=q.slice(i,j);let k=j+5;if(q[k]==='*'){i=k+1;continue}const e=ende(q,q[k]==='('?k:k),x=q.slice(k,e);if(/^\{k:'wahl'/.test(x))o+=`MKW(${x},S_,z,first)`;else if(/^\{k:'ende'/.test(x))o+=' '+x.replace(/^\{k:'ende',w:/,'(').replace(/\}$/,')');else o+=' 0';i=e}
+ q=o.replace(/function\*/g,'function');
+ muss('for(const s of S_){','if(!Z)for(const s of S_){');muss('let t=B.anf??','let t=Z?Z.t:B.anf??');muss('const first=t;','const first=Z?Z.first:t;');muss('let fat=0','let fat=Z?Z.fat:0');muss('for(let z=0;z<90;z++){','for(let z=Z?Z.z:0,P0=Z?Z.ph:0,EN=z+(Z?.n||99);z<90;z++){if(z>=EN){Z.zz=z;Z.tt=t;Z.ft=fat;return-1}');
+ /* Zugbeginn nur, wenn wir nicht mitten im Zug einsteigen */muss('me.mx=Math.min(9,me.mx+1);','if(!P0){me.mx=Math.min(9,me.mx+1);');const a=q.indexOf('let ge=0;');if(a<0)throw Error('ge');q=q.slice(0,a)+'}let ge=P0?1:0;if(P0<2)'+q.slice(a+9);
+ muss('if(!ge&&z<12&&me.hand.length)me.leer++;','');muss('if(R_.dv&&!me.man)for(const u of[...me.f])','if(P0<2&&R_.dv&&!me.man)for(const u of[...me.f])');muss('t=1-t}','t=1-t;P0=0}');
+ q=q.replace(/^function duel0?\s*\(A,B\)|^function\s*\(A,B\)/,'function(A,B,Z)');if(!/^function\(A,B,Z\)/.test(q))throw Error('Kopf '+q.slice(0,40));
+ MKF=(0,eval)('('+q+')')}catch(e){console.error('Meisterzug',e);MKF=0}return MKF};
+
+/* ===== 2. Stellung bewerten: kleines gelerntes Netz, Sicht der Seite a, am Zug ist als Nächstes die Seite n (0 a, 1 b) ===== */
+const mkMerk=(a,b,n)=>{const o=[],L=L0,S_=(s,g)=>{let at=0,hp=0,z=0,sh=0,wa=0,fl=0,gi=0,dp=0,mxa=0,vd=0,df=0,bo=0;for(const u of s.f){z++;if(u.vd){vd++;hp+=3;continue}const x=Math.max(0,atkOf(s,u));at+=u.df?0:x*(dopp(s,u)?2:1);if(u.df)df++;hp+=Math.max(0,u.h);if(x>mxa)mxa=x;if(u.sh)sh++;if(u.kw.wacht)wa++;if(u.kw.flug)fl+=x;if(u.kw.gift)gi++;if(dopp(s,u))dp++;if(u.kw.boss)bo++;if(u.fr)at-=x*.7}
+  o.push(s.life/L,Math.sqrt(Math.max(0,s.life)/L),at/10,hp/14,z/3,mxa/6,sh/2,wa/2,fl/6,gi/2,(vd+df)/2,s.hand.length/5,s.tr.length/2,s.dz.length,Math.min(3,at/Math.max(1,g.life))/1.5,s.deck.length<3?1:0)};S_(a,b);S_(b,a);o.push(n?1:-1,a.mx/9,L/20,L/20*(a.life-b.life)/L);return o};
+let MKN={W:[[.29,-.08,.08,-.01,.03,-.18,.04,-.02,.14,.01,.07,-.46,-.03,-.03,.16,-.05,-.1,-.18,.02,-.02,-.06,.12,-.02,-.01,.06,-.02,-.01,-.32,-.12,.11,-.0,-.04,-.26,-.11,-.15,-.2],[-.47,-.02,.11,-.35,-.56,-.46,.16,-.43,.22,.13,-.08,.59,-.1,-.43,.66,.06,-.01,.08,-.22,.04,-.24,.38,.15,.12,.04,.3,-.08,-.01,.32,.07,.58,.71,.45,-.16,-.53,-1.09],[-.18,.04,-.73,-1.2,-.73,-.56,.3,-.12,-.2,.28,-.2,.11,.11,-.45,-.49,.02,.17,.3,.26,.09,-.05,-.03,-.17,-.19,.18,-.01,-.28,.18,-.13,.2,.33,.33,-.06,-.18,-.05,-.98],[.14,.12,-.42,.14,-.23,-.26,-.09,-.12,.05,-.17,.22,.21,-.05,-.04,.22,.72,-.62,.23,.11,-.36,-.95,.01,-.24,-.75,-.3,.56,.07,-.01,.13,-.71,.1,.15,.03,-.21,.02,.85],[.36,.17,.29,.35,.05,.16,-.16,-.38,.21,.51,-.14,-.13,.0,-.06,.26,.13,-.33,-.34,-.06,-.52,-.4,-.04,.34,-.43,.38,-.08,-.58,.19,.67,-.4,-.21,.18,.21,-.31,-.08,.63],[-.4,.05,-.04,-.02,-.04,-.3,-.06,-.25,-.1,-.11,.02,.12,.52,-.03,.4,-.58,.15,.12,.27,.36,-.24,.3,.18,.46,-.21,-.19,-.78,-.11,.07,-.06,.19,-.6,.48,-.14,-.19,.46],[.05,-.18,.2,-.07,.32,-.04,-.1,.01,-.33,.05,-.11,-.07,-.34,-.09,.09,.06,.06,.31,.25,.07,-.12,.1,.17,-.03,.13,.31,-.01,-.27,-.11,.13,.4,.04,.44,-.22,-.22,.09],[-.87,.36,-.12,-.6,.3,.09,.05,-.66,.08,.21,.1,-.15,.08,-.0,-.28,.08,.31,-.04,.15,.52,.22,.29,-.29,-.21,-.29,.23,.04,.37,-.0,-.38,.08,.36,-.03,-.12,.05,-.43],[-.16,.1,.25,.3,.19,-.1,-.04,.06,.03,.13,-.46,.02,.47,-.26,.11,-.39,-.14,.38,-.15,-.38,.04,-.37,.24,.09,-.07,-.17,.54,.03,.14,-.09,-.41,-.55,.18,-.38,.07,-.37],[.21,.29,.02,.45,-.09,.26,.04,.28,-.53,-.01,.28,-.14,-.35,-.38,-.45,.06,-.15,.3,.07,.04,-.04,.08,-.05,.12,.05,-.02,.08,.15,.0,.18,.02,.01,.01,.13,-.11,-.02],[.0,.37,-.13,.5,.01,.33,.22,-.35,.19,.18,.17,-.03,.39,-.09,.79,.17,.54,-.12,-.19,.12,.26,.13,-.35,.04,.16,-.01,-.13,-.03,-.18,-.0,-.07,.31,-.26,.31,-.14,-.01],[-.52,.18,-.32,-.05,-.49,-.14,.05,-.11,-.17,.32,-.73,-.12,.22,.42,-.39,.46,.55,.03,-.35,-.09,.15,.41,-.03,-.53,.3,.0,.16,-.04,.42,-.2,.22,.19,-.23,-.25,.31,.49],[.36,.05,.4,.08,-.17,.08,.19,.14,-.02,.19,-.66,.4,-.09,.2,.02,.53,-.28,.26,-.75,-.59,-.77,-.89,.24,-.48,-.39,.24,-.65,-.07,-.07,-.7,.1,.19,-.02,-.24,-.12,1.14],[.07,-.24,-.19,-.43,-.31,.22,-.12,-.09,-.19,.02,-.0,.05,.21,-.26,-.49,.26,.43,.14,.25,.45,.27,-.19,-.11,.02,-.17,-.03,-.43,.02,.21,-.31,-.34,.27,-.52,-.12,-.12,-.06],[.02,.16,-.09,-.08,.27,.42,.11,-.06,.21,-.4,.03,-.2,-.13,.29,-.0,-.26,.39,-.02,.02,.55,.3,.18,.3,-.3,.29,.39,.52,-.0,.25,-.24,.14,-.88,.68,.0,-.09,1.0],[-.24,-.23,-.49,-.17,-.97,-.29,.1,-.18,1.01,.42,-.33,-.22,.38,-.69,-.29,.31,.16,.49,-.23,-.01,.16,.08,.02,-.24,.13,.49,.2,.2,-.25,-.26,.06,.43,.01,.34,-.02,-.85]],V:[.17,-.44,-.37,.72,.5,-.27,-.29,-.19,.36,.03,.61,-.22,.49,-.64,-.5,-.38],b:[-.01,.01,-.15,-.02,.02,.06,-.09,-.02,.04,.07,.15,-.03,-.03,-.09,.23,.01],c:.01};/* Gewichte, siehe unten */
+const mkWert=(a,b,n)=>{if(a.life<=0)return 0;if(b.life<=0)return 1;const x=mkMerk(a,b,n);if(!MKN){const q=(a.life-b.life)/L0*3+(x[2]-x[18])*1.6+(x[3]-x[19])*1.1+(x[11]-x[27])*.9+(x[12]-x[28])*.5;return 1/(1+Math.exp(-q))}
+ const{W,V,b:B,c}=MKN;let y=c;for(let i=0;i<W.length;i++){let h=B[i];const w=W[i];for(let j=0;j<x.length;j++)h+=w[j]*x[j];y+=V[i]*(h>0?h:h*.05)}return 1/(1+Math.exp(-y))};
+/* ===== 3. Was der Meister sieht. Alles Unbekannte wird durch Vermutungen ersetzt ===== */
+const mkU=u=>({...u}),mkKop=s=>({...s,dz:s.dz.map(q=>({...q})),deck:s.deck.slice(),hand:s.hand.slice(),tr:s.tr.slice(),tot:s.tot.slice(),f:s.f.map(mkU)});
+const mkMisch=L=>{for(let i=L.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)),x=L[i];L[i]=L[j];L[j]=x}return L};
+/* Übliche Decks der Stadt: die Decks der Szene. Welches passt zu dem, was bisher zu sehen war? */
+let MKD=null,MKDk='';const mkDecks=()=>{const k=S.d+'_'+(S.meta?.n||0);if(MKD&&MKDk===k)return MKD;MKDk=k;let P=S.meta?.P;if(!P?.length){try{mStart();P=S.meta.P}catch{P=[]}}MKD=P.map(p=>{const D=erwD(p.D.map(id=>({id,v:0}))).map(x=>x.id),e={},t={};for(const id of D){const c=card(id);e[c.el]=(e[c.el]||0)+1;if(c.th)t[c.th]=(t[c.th]||0)+1}return{D,s:new Set(D),e,t,z:(p.z||.05)}});return MKD};
+/* seh: gesehene Karten dieses Gegners in diesem Duell, alt: aus früheren Spielen derselben Begegnung */
+const mkGed=s=>s.kg||(s.kg={seh:[],alt:[]});
+const mkVerm=(op,G)=>{const L=mkDecks(),off=op.f.filter(u=>!u.vd).map(u=>u.id),sah=[...new Set([...G.seh,...off,...op.tot.map(u=>u.id),...G.alt])],n=op.hand.length+op.deck.length,fa=op.tr.length,vd=op.f.filter(u=>u.vd).length;
+ const ge={},gt={};for(const id of sah){const c=card(id);ge[c.el]=(ge[c.el]||0)+1;if(c.th)gt[c.th]=(gt[c.th]||0)+1}const N=Math.max(1,sah.length);
+ let b=L[0],bw=-9;for(const d of L){let w=Math.log(.03+d.z)*.5-Math.log(-Math.log(Math.random()+1e-9));for(const id of sah)if(d.s.has(id))w+=1.4;for(const e in ge)w+=Math.min(ge[e]/N,(d.e[e]||0)/d.D.length)*4;for(const t in gt)if(gt[t]>1)w+=(d.t[t]||0)/d.D.length*7;if(op.th?.th&&op.th.a)w+=(d.t[op.th.th]||0)/d.D.length*9;if(w>bw){bw=w;b=d}}
+ const weg={};for(const id of G.seh)weg[id]=(weg[id]||0)+1;const X=G.alt.filter(id=>weg[id]?(weg[id]--,0):1),U=[];if(b)for(const id of b.D){if(weg[id]>0){weg[id]--;continue}U.push(id)}mkMisch(U);
+ /* was man aus früheren Spielen kennt, ist sicher noch im Stapel oder auf der Hand */for(const id of X)U.unshift(id);const F=[],W=[];for(const id of U)(isF(card(id))?F:W).push(id);const P=[...F,...W];
+ return{fa:Array.from({length:fa},(_,i)=>{const id=F[i%Math.max(1,F.length)]??mkFal();return{id,v:0,c:card(id)}}),F:F.slice(fa),W,vd,n}};
+let MKFa=null,MKFk='';const mkFal=()=>{const k=S.d+'';if(!MKFa||MKFk!==k){MKFk=k;MKFa=[];for(const d of mkDecks())for(const id of d.D)if(isF(card(id)))MKFa.push(id);if(!MKFa.length)for(const id of mPool())if(isF(card(id)))MKFa.push(id)}return MKFa.length?pick(MKFa):null};
+const mkWes=()=>{const L=mPool();for(let i=0;i<60;i++){const id=pick(L);if(card(id).plan!=='relikt')return id}return L.find(id=>card(id).plan!=='relikt')};
+/* Eine mögliche Welt: eigene Seite echt, nur der Stapel neu gemischt; Gegner vermutet */
+const mkWelt=(me,op)=>{const a=mkKop(me),b=mkKop(op),G=mkGed(me),V=mkVerm(op,G);mkMisch(a.deck);b.kg=a.kg=null;b.tr=V.fa.filter(q=>q.c);b.st=1;b.sk=1;b.sig=null;b.tk=null;a.sk=1;
+ const R=V.W.slice(),nimm=f=>{const i=R.findIndex(f);return i<0?null:R.splice(i,1)[0]};
+ b.f=b.f.map(u=>{if(!u.vd)return u;let id=nimm(id=>{const c=card(id);return c.plan!=='relikt'&&!c.kw.eile&&c.cost<=b.mx+1&&c.hp>1})??R.find(id=>card(id).plan!=='relikt');if(id==null)id=mkWes();const w=unit({id,v:0},b.th);w.vd=w.df=1;w.q=u.q;w.neu=u.neu;w.dr=u.dr;w.fr=u.fr;w.rdy=u.rdy;w.h+=2;w.mh+=2;return w});
+ const A=mkMisch([...R,...V.F]);while(A.length<V.n)A.push(R.length?pick(R):pick(mPool()));b.hand=[];b.deck=[];const h=op.hand.length;for(let i=0;i<V.n;i++)(i<h?b.hand:b.deck).push({id:A[i],v:0});return[a,b]};
+/* ===== 4. Suche: Baum über den eigenen Zug, danach Fortsetzungen mit der gewöhnlichen Spielweise ===== */
+const mkS={hor:4,cp:.9,T:.9};
+const mkUq=u=>u.q||'n'+u.id,mkMoegl=(x,me,op)=>{const o=[],da=new Set(),zu=(k,v,w)=>{if(!da.has(k)){da.add(k);o.push([k,v,w])}};
+ if(x.p==='haupt'){/* Liegt beim Gegner etwas verdeckt, zählt die Vorschätzung der Maschine für Zauber nicht: Sie kennt die Werte darunter, er nicht */const vd=op.f.some(u=>u.vd),wg=c=>vd&&c.c.plan==='relikt'?4:c.w;let m=0;for(const c of x.C)if(wg(c)>m)m=wg(c);x.C.forEach((c,i)=>{const k=c.x.id+'_'+c.x.v+(c.ev>=0?'>'+mkUq(me.f[c.ev]):'');zu('p'+k,i,wg(c));if(RG.dv&&c.c.plan!=='relikt'&&!c.ov&&c.ev<0&&!c.c.kw.eile)zu('v'+k,{vd:i},c.w*.5-1+(c.c.kw.hint?3:0))});zu('e','ende',m>3?.5:2.5);if(RG.dv)me.f.forEach((u,i)=>{if(!u.neu&&!u.dr&&!u.fr)zu('h'+mkUq(u),{h:i},u.df?3:.8)})}
+ else{x.M.forEach((m,i)=>zu('a'+mkUq(m[0])+'>'+(m[1]?mkUq(m[1]):'x'),i,m[2]));zu('E','ende',1.2);if(RG.dv)me.f.forEach((u,i)=>{if(!u.neu&&!u.dr&&!u.fr&&!u.hit&&u.rdy&&!u.df)zu('H'+mkUq(u),{h:i},.3)})}return o};
+const mkKn=()=>({n:0,w:0,k:null});
+/* Ein Durchlauf ab der Wahl x. Der Baum merkt sich, welche eigenen Züge gut ausgehen */
+const mkLauf=(me,op,s,z,t0,ph,wu)=>{const f=mkBau(),[a,b]=mkWelt(me,op);let kn=wu,frei=0;const PF=[wu];a.man=1;b.man=0;
+ MKW=(x,S_,zz)=>{const m=S_[s],o=S_[1-s];if(frei||zz!==z){m.man=0;return}const L=mkMoegl(x,m,o);if(!L.length){m.man=0;return'ende'}if(!kn.k)kn.k=new Map();
+  let mw=-9;for(const q of L)if(q[2]>mw)mw=q[2];let sp=0;for(const q of L)sp+=q[3]=Math.exp((Math.max(q[2],mw-6)-mw)/(1.6/mkS.T));
+  const wn=Math.sqrt(kn.n+1);let B=null,bv=-9;const Q0=kn.n?kn.w/kn.n:.5;for(const q of L){const c=kn.k.get(q[0]),v=(c&&c.n?c.w/c.n:Q0-.04)+mkS.cp*q[3]/sp*wn/(1+(c?c.n:0));if(v>bv){bv=v;B=q}}
+  let c=kn.k.get(B[0]);if(!c){c=mkKn();c.v=B[2];kn.k.set(B[0],c);frei=1}else if(!c.n)frei=1;kn=c;PF.push(c);if(frei)m.man=0;return B[1]};
+ const Z={z,t:s,first:t0,ph,n:mkS.hor,fat:0},S2=s?[b,a]:[a,b],r=f(S2[0],S2[1],Z);MKW=null;const v=r<0?mkWert(a,b,Z.tt===s?0:1):r===s?1:0;for(const k of PF){k.n++;k.w+=v}return v};
+/* Eine Entscheidung. Gibt zwischendurch ab, damit das Bild nicht stockt. bud {ms, n}: höchste Rechenzeit und höchste Zahl der Durchläufe */
+const mkNam=s=>{const da=new Set(s.f.map(u=>u.q));for(const u of s.f)if(!u.q){/* verdeckt: ein Name, der nichts verrät */let k=u.vd?'v':'n'+u.id;while(da.has(k))k+='b';da.add(k);u.q=k}};
+function*mkDenk(x,me,op,s,z,t0,bud){mkNam(me);mkNam(op);const L=mkMoegl(x,me,op);if(L.length<2)return L.length?L[0][1]:'ende';let W=me.kn_;if(!W||W.z!==z||!W.k)W=me.kn_={z,k:mkKn()};const kn=W.k,ph=x.p==='haupt'?1:2,t0_=performance.now();/* Gezählt wird nur die eigene Rechenzeit, nicht das Warten auf das nächste Bild */let l=t0_,ges=0;let i=0;const tk=L.map(q=>q[0]);
+ for(;i<bud.n;i++){mkLauf(me,op,s,z,t0,ph,kn);const j=performance.now();if((i&7)===7||j-l>5){ges+=j-l;if(ges>bud.ms||j-t0_>bud.ms*6)break;/* Schon klar? */if(i>63&&kn.k){let a=0,b=0;for(const c of kn.k.values())if(c.n>a){b=a;a=c.n}else if(c.n>b)b=c.n;if(a-b>bud.n-i)break}yield i;l=performance.now()}}
+ let b=null,bk='';for(const q of L){const c=kn.k?.get(q[0]);if(c&&(!b||c.n>b.n||c.n===b.n&&c.w/c.n>b.w/b.n)){b=c;bk=q[0]}}
+ const E=b?L.find(q=>q[0]===bk):L.reduce((p,q)=>q[2]>p[2]?q:p);W.k=b||mkKn();W.q=b?b.w/b.n:.5;MKI={n:i,q:W.q,L:L.map(q=>[q[0],kn.k?.get(q[0])?.n||0])};return E[1]}
+let MKI=null;const mkBud={ms:320,n:500},mkKurz={ms:45,n:90};
+/* ===== 5. Einhängen: Eine Seite mit ki antwortet selbst. Innerste Schicht, damit alles andere davon nichts merkt ===== */
+duel=function*(A,B){if(!A.ki&&!B.ki||!mkBau())return yield*mkRoh(A,B);const S_=[A,B];for(const s of S_)if(s.ki)s.man=true;const it=mkRoh(A,B);let v,z=0,t=0,t0=-1;for(;;){const n=it.next(v);v=undefined;if(n.done)return n.value;const e=n.value;if(e.k==='zug'){z=e.z;t=e.s;if(t0<0)t0=t}
+ /* Nur Offenes merken: gewirkte Zauber, ausgelöste Fallen, aufgedeckte Karten */if(e.id&&!e.vd&&(e.k==='zauber'||e.k==='falle'||e.k==='ruf'||e.k==='evo'||e.k==='auf')){const g=S_[1-e.s];if(g.ki){const G=mkGed(g);if(e.k!=='ruf'||e.c)G.seh.push(e.id)}}
+ if(e.k==='wahl'&&S_[t].ki){const me=S_[t],op=S_[1-t],d=mkDenk(e,me,op,t,z,t0,me.bud||mkKurz);if(me.wart)v=yield{k:'denk',d,s:t};else{let q;while(!(q=d.next()).done);v=q.value}continue}v=yield e}};
+
+;
 /* kampagne.js */
 /* ---------- Kampagne: Das Erbe von Mythara. Zehn Kapitel, sechzig Duelle, neun Ursprungskarten ---------- */
 'use strict';
