@@ -22,7 +22,7 @@
 <link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="i/start-828x1792.jpg">
 <link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="i/start-1284x2778.jpg">
 <style>html.solo #top{padding-top:calc(30px + env(safe-area-inset-top,0px))}html.solo #du{padding-top:calc(24px + env(safe-area-inset-top,0px))}
-html.hoch{height:calc(100% + var(--unt,0px))}html.hoch body{height:100%}html.hoch body{transform:translateZ(0)}
+html.hoch{height:var(--hh,100%)}html.hoch body{height:100%}html.hoch body{transform:translateZ(0)}
 #lade{position:fixed;inset:0;z-index:999;background:#12030a url(i/lade.webp) 50% 0/cover no-repeat;color:#fff4e6;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:0 26px calc(42px + env(safe-area-inset-bottom,0px));transition:opacity .6s,transform .6s;overflow:hidden}
 #lade.weg{opacity:0;transform:scale(1.06);pointer-events:none}
 #lade h1{font:900 clamp(34px,11.5vw,58px)/.98 "Alegreya SC",Georgia,"Times New Roman",serif;margin:0;background:linear-gradient(#fff3c9,#f0b94e 55%,#b06a1c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 10px #000)}
@@ -294,15 +294,14 @@ input[type=text]{border:1px solid #c98f3c88;background:#12030a}
 .fe .sl.kann canvas{box-shadow:0 0 0 3px var(--mint),0 0 18px var(--mint)}.fe .sl.an canvas,.fe .an canvas{box-shadow:0 0 0 4px var(--mint),0 0 28px var(--mint)}.geg .fe .sl.an canvas{box-shadow:0 0 0 4px #ff7a63,0 0 28px #ff7a63}.fe .sl.zl canvas{filter:none;box-shadow:0 0 0 4px #ffd36b,0 0 22px #ffb03a}
 </style>
 <div id="lay"></div>
-<div id="lade"><h1><small>Kartenladen</small>Mythara</h1><div id="ldi"><div class="bk"><i id="ldb"></i></div><p id="ldt">Wird geöffnet</p><p id="ldv">Version 0.2.41, Alpha</p></div></div>
+<div id="lade"><h1><small>Kartenladen</small>Mythara</h1><div id="ldi"><div class="bk"><i id="ldb"></i></div><p id="ldt">Wird geöffnet</p><p id="ldv">Version 0.2.42, Alpha</p></div></div>
 <script>/* App-Start: Dateien aufs Gerät holen, Neues nachladen, Spiel starten */
-window.APP=1;window.APPV='28.12., 15:28 Uhr';
+window.APP=1;window.APPV='28.12., 15:52 Uhr';
 /* Vom Home-Bildschirm gestartet meldet das iPhone die Seite um die Höhe der Statusleiste zu klein. Der Streifen unten blieb sonst leer */
 (()=>{if(navigator.standalone!==true)return;const H=document.documentElement,O=Object.getOwnPropertyDescriptor(window,'innerHeight')||Object.getOwnPropertyDescriptor(Window.prototype,'innerHeight'),echt=()=>O?.get?O.get.call(window):H.clientHeight;H.classList.add('solo');
- /* Manchmal meldet das iPhone die volle Höhe, zeigt die Seite aber trotzdem zu kurz. Deshalb misst zusätzlich ein unsichtbarer Streifen nach, und das nicht nur beim Start */
- const P=document.createElement('i');P.style.cssText='position:fixed;left:0;top:0;bottom:0;width:0;visibility:hidden;pointer-events:none';H.appendChild(P);let u=0,b=echt();
- const mess=()=>{const a=echt(),r=P.getBoundingClientRect().height,h=r>300&&r<a?Math.round(r):a,q=innerWidth>h,d=q?0:screen.height-h;if(d<0||d>=90)return;const n=d>12?d:0;if(n===u&&h===b)return;u=n;b=h;H.style.setProperty('--unt',u+'px');H.classList.toggle('hoch',u>0);setTimeout(()=>dispatchEvent(new Event('resize')),0)};
- try{Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>b+u});mess();for(const e of['resize','pageshow','focus'])addEventListener(e,mess,true);document.addEventListener('visibilitychange',()=>{for(const t of[0,250,900])setTimeout(mess,t)});window.visualViewport?.addEventListener('resize',mess);addEventListener('orientationchange',()=>setTimeout(mess,300));setInterval(()=>document.hidden||mess(),1200)}catch{}})();
+ /* Das iPhone meldet die Höhe mal zu kurz, mal richtig, und das wechselt von selbst. Deshalb wird im Hochformat nie nachgemessen, sondern immer die feste Höhe des Bildschirms genommen. So kann nichts springen */
+ let an=null;const lage=()=>{const w=innerWidth,d=screen.height-echt(),n=Math.abs(w-screen.width)<3&&screen.height>w&&d>=0&&d<90;if(n===an)return;an=n;H.style.setProperty('--hh',screen.height+'px');H.classList.toggle('hoch',n);setTimeout(()=>dispatchEvent(new Event('resize')),0)};
+ try{Object.defineProperty(window,'innerHeight',{configurable:true,get:()=>an?screen.height:echt()});lage();addEventListener('resize',lage,true);addEventListener('orientationchange',()=>setTimeout(lage,300))}catch{}})();
 (()=>{const B=new URL('./',location.href).pathname,C='mythara',$_=i=>document.getElementById(i),L=$_('lade'),APP_=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true,
  IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,MB=n=>Math.max(1,Math.round(n/1e6)),txt=h=>{$_('ldt').innerHTML=h},bar=x=>{$_('ldb').style.transform=`scaleX(${Math.min(1,x)})`},warte=ms=>new Promise(r=>setTimeout(r,ms));
  const CODE=/^(index\.html|[a-z0-9]+\.js)$/;

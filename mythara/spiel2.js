@@ -8818,6 +8818,7 @@ function kmwDlg(i){const K=kmwS(),M=KMD[i],n=K.n,da=i<n,kennt=da||i===n&&(K.v[i]
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.2.42','28. Dezember 2026',['Behoben: Der Bildschirm ist ständig hoch und runter gesprungen.']],
 ['0.2.41','28. Dezember 2026',['Neuer Duell-Bildschirm: Das Spielfeld geht über die ganze Breite, deine Handkarten sind mehr als doppelt so groß. Der Textblock und der Gewinnbalken sind weg.','Selbst spielen geht jetzt leicht: Karte antippen, groß ansehen, Ausspielen. Oder zieh sie einfach aufs Feld.','Was gerade passiert ist, steht in einer kleinen Zeile unter dem Feld.','Halte eine beliebige Karte gedrückt, um sie groß zu sehen.']],
 ['0.2.40','28. Dezember 2026',['Behoben: Oben war alles verschwommen und unten blieb ein leerer Streifen, wenn du die App vom Startbildschirm geöffnet hast.','Kleine Verbesserungen im Laden innen: Im Holzladen hängen deine vier schönsten Karten an einer Schnur.']],
 ['0.2.39','28. Dezember 2026',['Dein Laden wächst jetzt auch innen. Der Holzladen ist ein kleines, gemütliches Zimmer mit Ofen, getauscht wird direkt an der Theke.','Im Kartenladen kommt die Tauschecke dazu, im Eckhaus die Galerie. Danach wird es mit jeder Stufe größer und edler, bis zur großen Halle im Meisterhaus.','Im Bauplan siehst du vorher, wie dein nächster Laden aussieht. Gekaufte Ausstattung steht sichtbar im Raum.','Das Gerede im Laden ist ganz weg.']],
