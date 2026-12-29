@@ -10696,6 +10696,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.5.4','29. Dezember 2026',['Neuer Ladebildschirm mit deinem eigenen Bild: die drei Götter, drei Halbgötter und der Wanderer. Die Sonne und der Strudel leuchten ruhig dazu.']],
 ['0.5.3','29. Dezember 2026',['Neuer Ladebildschirm: deine drei Götter als echte Karten, Solvorath vorne, mit ruhigem Folienglanz.','Der Stempel „1. Auflage“ auf den Packs ist wieder ganz lesbar.']],
 ['0.5.2','29. Dezember 2026',['Neues Symbol fürs Handy: der Drache, der die Sonne verschlingt. Vor dem Austauschen unbedingt die Sicherung im Netz einschalten, in den Einstellungen unter Version.']],
 ['0.5.1','29. Dezember 2026',['Neue Packs: Jeder Booster hat bis zu fünf verschiedene Packbilder mit seinen wertvollsten Karten, auch mit den Halbgöttern. Auf der Seite Packs suchst du dir eins aus. Das Bild sagt nichts über den Inhalt.','Nach dem Aufreißen hältst du die Karten offen in der Hand, die wertvollste steckt ganz hinten. Wisch eine Karte weg oder tippe sie an.','Der Preis großer Treffer steht jetzt frei zwischen Karte und Ablage.','Die neuen Namen hängen jetzt auch als Schilder an den Häusern, und auf der Stadtkarte steht darunter, was es dort gibt.']],

@@ -36,9 +36,12 @@ html.hoch{height:var(--hh,100%)}html.hoch body{height:100%}html.hoch body{transf
 @media(prefers-reduced-motion:reduce){#lade.weg{transform:none}}
 #lade #ldv{min-height:0;margin-top:10px;font-size:14px;font-weight:700;color:#c9a37c;letter-spacing:.03em}
 html.solo #oq{padding-top:calc(24px + env(safe-area-inset-top,0px))}
-/* Folienglanz zieht ruhig über die vordere Karte. Maße wie in ladebild.py: Karte 700x980, Mitte bei 42,8 % von 2532 */
-#lade{--k:max(calc(100vw/1170),calc(100vh/2532))}#lade::after{content:"";position:absolute;z-index:-1;left:50%;top:calc(var(--k)*594);width:calc(var(--k)*700);height:calc(var(--k)*980);margin-left:calc(var(--k)*-350);border-radius:calc(var(--k)*34);background:linear-gradient(112deg,#0000 40%,#ffe9b01f 45%,#fff6dc66 50%,#ffd98a1f 55%,#0000 60%) 130% 0/260% 100% no-repeat;mix-blend-mode:screen;animation:ldsch 4.6s ease-in-out infinite;pointer-events:none}#lade.anl::after{display:none}@keyframes ldsch{0%,18%{background-position:130% 0}72%,100%{background-position:-40% 0}}@media(prefers-reduced-motion:reduce){#lade::after{display:none}}
-/* kurze Bildschirme: ganzes Bild auf die Höhe, Seiten weich ins Dunkel, sonst läge der Name auf der Karte */@media(min-aspect-ratio:1/2){#lade:not(.anl){--k:calc(100vh/2532);background:linear-gradient(90deg,#12030a calc(50% - var(--k)*580),#0000 calc(50% - var(--k)*380),#0000 calc(50% + var(--k)*380),#12030a calc(50% + var(--k)*580)),#12030a url(i/lade.webp) 50% 0/auto 100% no-repeat}}
+/* Ramons Bild, 1170x2532. Die Sonne im Rachen und der Strudel atmen ganz ruhig, sonst bewegt sich nichts */
+#lade{--k:max(calc(100vw/1170),calc(100vh/2532));background-color:#040b15}#lade::before,#lade::after{content:"";position:absolute;z-index:-1;left:calc(50% + var(--k)*var(--x));top:calc(var(--k)*var(--y));width:calc(var(--k)*var(--g));height:calc(var(--k)*var(--g));margin:calc(var(--k)*var(--g)*-.5) 0 0 calc(var(--k)*var(--g)*-.5);border-radius:50%;mix-blend-mode:screen;opacity:.15;animation:ldatm 3.6s ease-in-out infinite alternate;pointer-events:none}
+#lade::before{--x:-198;--y:868;--g:620;background:radial-gradient(#ffd070b0,#ff962a50 34%,#ff7a1000 70%)}#lade::after{--x:356;--y:1549;--g:480;background:radial-gradient(#d08affa0,#8a3aff48 36%,#6a20ff00 70%);animation-delay:-1.8s}
+#lade.anl::after{display:none}#lade.anl::before{left:0;top:0;width:auto;height:auto;margin:0;border-radius:0;mix-blend-mode:normal;opacity:1;animation:none;background:linear-gradient(#0000 34%,#040b15cc 48%,#040b15 58%)}
+@keyframes ldatm{to{opacity:.95}}@media(prefers-reduced-motion:reduce){#lade:not(.anl)::before,#lade::after{animation:none;opacity:.4}}
+/* kurze Bildschirme: ganzes Bild auf die Höhe, Seiten weich ins Dunkel, sonst läge der Name auf den Figuren */@media(min-aspect-ratio:1/2){#lade:not(.anl){--k:calc(100vh/2532);background:linear-gradient(90deg,#040b15 calc(50% - var(--k)*584),#0000 calc(50% - var(--k)*430),#0000 calc(50% + var(--k)*430),#040b15 calc(50% + var(--k)*584)),#040b15 url(i/lade.webp) 50% 0/auto 100% no-repeat}}
 </style>
 <link id="schrift" rel="stylesheet" media="print" onload="this.media='all';this.da=1;window.schriftDa&&schriftDa()" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@800;900&family=Alegreya+Sans:ital,wght@0,500;0,700;0,900;1,500&display=swap">
 <style>
@@ -298,9 +301,9 @@ input[type=text]{border:1px solid #c98f3c88;background:#12030a}
 .fe .sl.kann canvas{box-shadow:0 0 0 3px var(--mint),0 0 18px var(--mint)}.fe .sl.an canvas,.fe .an canvas{box-shadow:0 0 0 4px var(--mint),0 0 28px var(--mint)}.geg .fe .sl.an canvas{box-shadow:0 0 0 4px #ff7a63,0 0 28px #ff7a63}.fe .sl.zl canvas{filter:none;box-shadow:0 0 0 4px #ffd36b,0 0 22px #ffb03a}
 </style>
 <div id="lay"></div>
-<div id="lade"><h1><small>Kartenladen</small>Mythara</h1><div id="ldi"><div class="bk"><i id="ldb"></i></div><p id="ldt">Wird geöffnet</p><p id="ldv">Version 0.5.3, Beta</p></div></div>
+<div id="lade"><h1><small>Kartenladen</small>Mythara</h1><div id="ldi"><div class="bk"><i id="ldb"></i></div><p id="ldt">Wird geöffnet</p><p id="ldv">Version 0.5.4, Beta</p></div></div>
 <script>/* App-Start: Dateien aufs Gerät holen, Neues nachladen, Spiel starten */
-window.APP=1;window.APPV='29.12., 17:33 Uhr';
+window.APP=1;window.APPV='29.12., 17:42 Uhr';
 /* Vom Home-Bildschirm gestartet meldet das iPhone die Seite um die Höhe der Statusleiste zu klein. Der Streifen unten blieb sonst leer */
 (()=>{if(navigator.standalone!==true)return;const H=document.documentElement,O=Object.getOwnPropertyDescriptor(window,'innerHeight')||Object.getOwnPropertyDescriptor(Window.prototype,'innerHeight'),echt=()=>O?.get?O.get.call(window):H.clientHeight;H.classList.add('solo');
  /* Das iPhone meldet die Höhe mal zu kurz, mal richtig, und das wechselt von selbst. Deshalb wird im Hochformat nie nachgemessen, sondern immer die feste Höhe des Bildschirms genommen. So kann nichts springen */
