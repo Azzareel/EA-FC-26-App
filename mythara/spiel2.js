@@ -10621,6 +10621,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.3.7','29. Dezember 2026',['Schnell zweimal auf „Ausspielen“ getippt schlägt nicht mehr die nächste Karte auf.']],
 ['0.3.6','29. Dezember 2026',['Die großen Knöpfe unten im Duell sind weg: „Zum Ende“ und „Selbst spielen“ sitzen klein neben deiner Energie, die Handkarten sind größer und ganz frei.','„Zum Ende“ fragt jetzt erst nach, damit nichts aus Versehen passiert.','Neue Wesen steigen aus einer Lichtsäule, gespielte Karten fliegen aufs Feld, Handkarten kommen vom Stapel.','Werte springen kurz auf, wenn sie sich ändern, und verlorene Lebenspunkte laufen sichtbar nach.']],
 ['0.3.5','29. Dezember 2026',['Hologramme sind im Duell wieder etwas Besonderes: Die Wesen schweben in einem Lichtkegel über ihrer dunklen Karte, leuchten am Rand und schillern.','Energie ist jetzt ein geschliffener Stein in Gold, Angriff und Leben stehen auf dunklen Schildern mit Goldrand.','Beim Zuschauen verdecken die Werte den Kartennamen nicht mehr.']],
 ['0.3.4','29. Dezember 2026',['Das allererste Duell in einem neuen Laden sieht wieder richtig aus, nichts ist mehr verschoben.']],
@@ -12529,7 +12530,7 @@ SETC.clear();CARDC.clear();KRC.clear();RZP.clear();TRC.clear();RIDX.clear();
 #du.ti:not(.man):not(.ra) #dst [data-du=skip]{display:none}#du.ti:not(.man):not(.ra) #dst.frag [data-sc],#du.ti:not(.man):not(.ra) #dst.frag [data-du=selbst]{display:none}
 #du.ti:not(.man):not(.ra) #dst.frag [data-du=skip]{display:block;overflow:hidden;width:158px;font:900 15.5px/1 "Alegreya Sans",sans-serif;color:#2a0a08;text-shadow:none;background:linear-gradient(180deg,#ffe39a,#c98f3c);border:1px solid #fff0c0;box-shadow:0 3px 12px #000a,0 0 18px #ffb84a66;animation:scFr .3s cubic-bezier(.2,1.2,.3,1)}@keyframes scFr{0%{transform:scaleX(.3);opacity:0;pointer-events:none}}
 #du.ti:not(.man):not(.ra) #dst.frag [data-du=skip]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#5a1420;transform-origin:0 50%;animation:scZt 2.8s linear forwards}@keyframes scZt{to{transform:scaleX(0)}}
-#du.ti.dran .hk.kann:not(.sel):not(.weg){animation:scHau 1.7s ease-in-out infinite alternate}@keyframes scHau{to{translate:0 -5px}}
+#du.ti.dran .hk.kann:not(.sel):not(.weg){animation:scHau 1.7s ease-in-out infinite alternate}@keyframes scHau{to{translate:0 4px}}
 #du.ti:not(.man):not(.ra) #dst [data-sc] svg{width:21px;height:21px;fill:currentColor;display:block}
 #du.ti:not(.man):not(.ra) #dst [data-du=selbst]{width:auto;padding:0 11px;font:900 15.5px/1 "Alegreya Sans",sans-serif;letter-spacing:.1px;color:#b9fff0;background:linear-gradient(180deg,#12463d,#072420);border:1px solid #6fe9d0;box-shadow:0 3px 10px #000a,inset 0 0 12px #4fe0c433;text-shadow:0 1px 2px #000}
 #du.ti:not(.man):not(.ra) #dst [data-du=selbst]::after{content:"";position:absolute;inset:-1px;border-radius:inherit;box-shadow:0 0 16px #4fe0c4aa;opacity:.25;animation:scAt 3.2s ease-in-out infinite;pointer-events:none}@keyframes scAt{50%{opacity:.9}}
@@ -12553,6 +12554,8 @@ const SCW=new WeakMap();
 /* Neue Wesen: Lichtsäule, Ring auf der Matte, Funken. Die Schweren haben schon ihre Landung (arenen.js) */
 {const f0=feldSync;feldSync=function(){f0();const F=F3,D=F?.D;if(!D||arK()<1)return;for(const[u,v]of F.U){if(v.sc_===(u.vd?1:2))continue;const neu=v.sc_==null||v.sc_===1&&!u.vd;v.sc_=u.vd?1:2;if(!neu||u.vd||v.sw||v.tr||D.sp>4)continue;const x=v.dx??arX(v.sl),z=(v.s?-1:1)*AR_.Z,k=1+Math.min(3,v.r||0)*.14;arFx({m:11,x,y:1.5,z,w:.95*k,h:3.6*k,c:v.c,k:.95,d:.62});arFx({m:4,x,y:.05,z,w:.7,c:v.c,k:1.05,d:.62,bo:1,wa:2.7*k});arFx({m:1,x,y:.06,z,w:1.9*k,c:v.c,k:.9,d:.7,bo:1,wa:.9});arSt([x,.25,z],v.c,Math.round(16*k),1.7,{g:.2,d:1.05,sz:.9})}}}
 {let zu=0;document.addEventListener('click',e=>{const b=e.target.closest?.('[data-sc=ende]'),d=$('dst');if(!d)return;clearTimeout(zu);if(!b)return d.classList.remove('frag');kl?.('klick',.5);d.classList.add('frag');const k=d.querySelector('[data-du=skip]');/* kurz taub, damit ein Doppeltipp nicht gleich durchgeht */k.style.pointerEvents='none';setTimeout(()=>{k.style.pointerEvents=''},420);zu=setTimeout(()=>d.classList.remove('frag'),2800)})}
+/* Nach dem Ausspielen sind Karten einen Moment taub: Ein schneller zweiter Tipp soll nicht die nächste Handkarte aufschlagen */
+window.addEventListener('click',e=>{if(DV&&e.target.closest?.('[data-hs]'))setTimeout(()=>{tiStumm=Math.max(tiStumm,performance.now()+450)},0)},true);
 
 ;
 /* lehre.js */
