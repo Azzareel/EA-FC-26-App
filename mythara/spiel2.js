@@ -10623,6 +10623,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.3.9','29. Dezember 2026',['Im Duell rutscht die Anzeige beim Ausspielen einer Karte nicht mehr kurz nach oben.']],
 ['0.3.8','29. Dezember 2026',['Angreifer holen aus, springen hinüber, treffen spürbar und kehren zurück.','Besiegte Wesen zerfallen in Licht und ziehen in den Friedhof.','Zauber und Fallen drehen sich auf und entladen sich je Element anders: Glut, Flut, Hain, Sturm, Fels, Licht und Schatten.','Karten kommen sichtbar vom Stapel, verdeckte Karten klappen wirklich um, Sieg und Niederlage haben ihren eigenen Moment.']],
 ['0.3.7','29. Dezember 2026',['Schnell zweimal auf „Ausspielen“ getippt schlägt nicht mehr die nächste Karte auf.']],
 ['0.3.6','29. Dezember 2026',['Die großen Knöpfe unten im Duell sind weg: „Zum Ende“ und „Selbst spielen“ sitzen klein neben deiner Energie, die Handkarten sind größer und ganz frei.','„Zum Ende“ fragt jetzt erst nach, damit nichts aus Versehen passiert.','Neue Wesen steigen aus einer Lichtsäule, gespielte Karten fliegen aufs Feld, Handkarten kommen vom Stapel.','Werte springen kurz auf, wenn sie sich ändern, und verlorene Lebenspunkte laufen sichtbar nach.']],
@@ -12542,7 +12543,7 @@ SETC.clear();CARDC.clear();KRC.clear();RZP.clear();TRC.clear();RIDX.clear();
 /* Leben: der Verlust bleibt kurz hell stehen und läuft dann nach */
 #du.ti .hb .lb i{position:relative;overflow:hidden}#du.ti .hb .lb i u{position:relative;z-index:1;transition:width .28s ease-out}#du.ti .hb .lb i s{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#ffb39a,#fff1d8);text-decoration:none;transition:width .75s cubic-bezier(.5,0,.2,1) .34s}
 #du .tikw span{border:1px solid #d7a955;border-radius:10px;text-shadow:0 1px 2px #000}#du .tikw .ko{background:linear-gradient(180deg,#2b6fc0,#0f3268 60%,#071d47)!important}#du .tikw .ua{background:linear-gradient(180deg,#6b2413,#34100a 60%,#1f0806);color:#ffd2ae}#du .tikw .uh{background:linear-gradient(180deg,#1c4a80,#0c2447 60%,#06142b);color:#c3e4ff}
-#scf{position:absolute;z-index:8;pointer-events:none;border-radius:9px;overflow:hidden;box-shadow:0 0 26px #ffe2a0aa}#scf canvas{width:100%;height:100%;display:block}`;document.head.append(st)}
+#du>#scf{position:absolute!important;z-index:8;pointer-events:none;border-radius:9px;overflow:hidden;box-shadow:0 0 26px #ffe2a0aa}#scf canvas{width:100%;height:100%;display:block}`;document.head.append(st)}
 const SCI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.200v13.600a.9.900 0 0 0 1.400.750L12 14.200v4.600a.9.900 0 0 0 1.400.750l7.200-5.400V19h2V5h-2v4.850l-7.200-5.400A.9.900 0 0 0 12 5.200v4.600L4.400 4.450A.9.900 0 0 0 3 5.200z"/></svg>';
 const scAn=(e,k,ms,x={})=>{try{return e?.animate(k,{duration:ms/Math.max(1,Math.sqrt(DV?.sp||1)),easing:'cubic-bezier(.2,.9,.3,1)',...x})}catch{}};
 /* Eine Karte verlässt die Hand: Sie hebt ab und löst sich über dem Feld auf */
