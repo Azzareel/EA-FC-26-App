@@ -340,6 +340,21 @@ const GRN={10:'Makellos',9.5:'Fast makellos',9:'Neuwertig',8:'Sehr gut',7:'Gut',
 function drawSlab(g,c,v,gr){g.save();rr(g,2,2,326,516,18);const q=g.createLinearGradient(0,0,330,520);q.addColorStop(0,'#f4fbff');q.addColorStop(.5,'#c3d3de');q.addColorStop(1,'#eaf3f8');g.fillStyle=q;g.fill();g.strokeStyle='#8ea3b2';g.lineWidth=2;g.stroke();const top=gr>=10?['#ffe89a','#d99a1e']:gr>=9?['#e9f0ff','#6f86b8']:['#f2efe9','#8f8578'];const t=g.createLinearGradient(0,12,0,76);t.addColorStop(0,top[0]);t.addColorStop(1,top[1]);g.fillStyle=t;rr(g,14,12,302,66,9);g.fill();g.fillStyle='#1c0a12';g.textAlign='left';fitT(g,c.n,26,35,206,19,CF);g.font=`600 13px ${TF}`;g.fillText(c.own?'Eigene Karte':c.s.n+', '+c.s.code+' '+c.num,26,51);g.fillText(RAR[c.r].n+(v?' '+VAR[v].n+(VAR[v].z?' /'+VAR[v].z:''):''),26,67);g.textAlign='center';g.font=`900 38px ${TF}`;g.fillText(String(gr).replace('.',','),277,49);g.font=`700 11.500px ${TF}`;g.fillText(GRN[gr]||'',277,67);g.save();g.translate(15,88);g.shadowColor='rgba(20,10,20,.5)';g.shadowBlur=12;g.fillStyle='#222';rr(g,0,0,300,420,15);g.fill();g.shadowBlur=0;drawCard(g,c,v);g.restore();g.fillStyle='rgba(255,255,255,.2)';g.beginPath();g.moveTo(30,86);g.lineTo(120,86);g.lineTo(20,420);g.lineTo(15,420);g.lineTo(15,130);g.fill();g.restore()}
 
 ;
+/* gottdaten.js */
+/* Mythara: Götter und Halbgötter, gemeinsame Grundlage. Namen, Nummern, Zugehörigkeit, Bildschlüssel. Regeln stehen in gottregel.js, Kartenbild in gottbild.js, Auftritt im Duell in gottauf.js */
+'use strict';
+/* Nummern: GTX*100+1 bis 3 die Götter, +4 bis +18 die Halbgötter in der Reihenfolge unten */
+const GTX=5780,GTG=[
+ {k:'sonne',n:'Gott der Sonne',jp:'陽',set:0,el:'glut',c:'#ff9a30',c2:'#ffd070',H:[['morgenrot','Morgenrot'],['mittag','Mittag'],['abendrot','Abendrot'],['finsternis','Finsternis'],['glut','Glut']]},
+ {k:'atem',n:'Gott des Atems',jp:'息',set:3000,el:'hain',c:'#8affc0',c2:'#d8ffe8',H:[['hauch','Hauch'],['boee','Böe'],['sturm','Sturm'],['stille','Stille'],['echo','Echo']]},
+ {k:'gezeiten',n:'Gott der Gezeiten',jp:'潮',set:3010,el:'flut',c:'#b070ff',c2:'#d8a8ff',H:[['ebbe','Ebbe'],['flut','Flut'],['strudel','Strudel'],['nebel','Nebel'],['tiefe','Tiefe']]}];
+const gtId=(g,h)=>GTX*100+(h==null?g+1:4+g*5+h),istGott=id=>id>GTX*100&&id<GTX*100+4,istHalb=id=>id>GTX*100+3&&id<GTX*100+19,istGT=id=>id>GTX*100&&id<GTX*100+19;
+/* gtWer(id): {g:0..2, h:0..4 oder null, G:Gott, k:Bildschlüssel} oder null */
+const gtWer=id=>{if(!istGT(id))return null;const j=id-GTX*100;if(j<4)return{g:j-1,h:null,G:GTG[j-1],k:GTG[j-1].k};const g=Math.floor((j-4)/5),h=(j-4)%5;return{g,h,G:GTG[g],k:GTG[g].H[h][0]}};
+/* Alle fünf Halbgötter eines Gottes */
+const gtHalbe=g=>[0,1,2,3,4].map(h=>gtId(g,h));
+
+;
 /* sets.js */
 /* ---------- Große Booster: fünf zum Start mit bis zu 150 Karten, später jedes halbe Jahr einer ---------- */
 /* Schlüssel: 0,1,2… sind die Monate der alten Sets. Große neue Sets heißen 3000, 3010, 3020…; Kartennummer = Schlüssel*100 + Platz */
