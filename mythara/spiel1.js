@@ -344,10 +344,11 @@ function drawSlab(g,c,v,gr){g.save();rr(g,2,2,326,516,18);const q=g.createLinear
 /* Mythara: Götter und Halbgötter, gemeinsame Grundlage. Namen, Nummern, Zugehörigkeit, Bildschlüssel. Regeln stehen in gottregel.js, Kartenbild in gottbild.js, Auftritt im Duell in gottauf.js */
 'use strict';
 /* Nummern: GTX*100+1 bis 3 die Götter, +4 bis +18 die Halbgötter in der Reihenfolge unten */
+/* N: eigener Name, n: Titel. H: [Bildschlüssel, eigener Name, wovon er Halbgott ist] */
 const GTX=5780,GTG=[
- {k:'sonne',n:'Gott der Sonne',jp:'陽',set:0,el:'glut',c:'#ff9a30',c2:'#ffd070',H:[['morgenrot','Morgenrot'],['mittag','Mittag'],['abendrot','Abendrot'],['finsternis','Finsternis'],['glut','Glut']]},
- {k:'atem',n:'Gott des Atems',jp:'息',set:3000,el:'hain',c:'#8affc0',c2:'#d8ffe8',H:[['hauch','Hauch'],['boee','Böe'],['sturm','Sturm'],['stille','Stille'],['echo','Echo']]},
- {k:'gezeiten',n:'Gott der Gezeiten',jp:'潮',set:3010,el:'flut',c:'#b070ff',c2:'#d8a8ff',H:[['ebbe','Ebbe'],['flut','Flut'],['strudel','Strudel'],['nebel','Nebel'],['tiefe','Tiefe']]}];
+ {k:'sonne',N:'Solvorath',n:'Gott der Sonne',jp:'陽',set:0,el:'glut',c:'#ff9a30',c2:'#ffd070',H:[['morgenrot','Eoriax','des Morgenrots'],['mittag','Meridrex','des Mittags'],['abendrot','Occarubis','des Abendrots'],['finsternis','Caligorn','der Finsternis'],['glut','Cinardor','der Glut']]},
+ {k:'atem',N:'Halystrix',n:'Gott des Atems',jp:'息',set:3000,el:'hain',c:'#8affc0',c2:'#d8ffe8',H:[['hauch','Lenauris','des Hauchs'],['boee','Impetaur','der Böe'],['sturm','Procellarch','des Sturms'],['stille','Tacithron','der Stille'],['echo','Voxumbra','des Echos']]},
+ {k:'gezeiten',N:'Morvaestus',n:'Gott der Gezeiten',jp:'潮',set:3010,el:'flut',c:'#b070ff',c2:'#d8a8ff',H:[['ebbe','Vadumar','der Ebbe'],['flut','Diluviath','der Flut'],['strudel','Voragyr','des Strudels'],['nebel','Velnebris','des Nebels'],['tiefe','Abythos','der Tiefe']]}];
 const gtId=(g,h)=>GTX*100+(h==null?g+1:4+g*5+h),istGott=id=>id>GTX*100&&id<GTX*100+4,istHalb=id=>id>GTX*100+3&&id<GTX*100+19,istGT=id=>id>GTX*100&&id<GTX*100+19;
 /* gtWer(id): {g:0..2, h:0..4 oder null, G:Gott, k:Bildschlüssel} oder null */
 const gtWer=id=>{if(!istGT(id))return null;const j=id-GTX*100;if(j<4)return{g:j-1,h:null,G:GTG[j-1],k:GTG[j-1].k};const g=Math.floor((j-4)/5),h=(j-4)%5;return{g,h,G:GTG[g],k:GTG[g].H[h][0]}};
