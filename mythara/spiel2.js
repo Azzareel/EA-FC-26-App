@@ -6260,7 +6260,10 @@ function atKa(k,q,ja){const K=atKap(k),b=K.a,id=q>>3,v=q&7,w=val(id,v),i=atFerti
  /* Paket: ganz normal einpacken, die Post holt es sonst um 14 Uhr */const o=Math.max(0,ORTE.findIndex(x=>x[0]===b[1])),V=S.ver=S.ver||[];V.push({o,n:b[3],t:`Von ${atName(k)}, aus deinem Laden.`,w:['k',q],p:+Math.max(1,w).toFixed(2),d:S.d,g:1});const r=atTx(K.r,k,atKD(k)[0]+'0'),e=atEnde(k,'0',null);atQ={k,i,r,e};kl('gut',.5);pakDlg(V.length-1)}
 /* Was nach einem Duell oder Paket noch gesagt wird, wartet, bis der Bildschirm frei ist */
 let atQ=null;const atBesch=()=>$('dlg')||$('du')||$('op')||$('dia')||$('vs')||typeof DVe!=='undefined'&&DVe||typeof DV!=='undefined'&&DV;
-function atDuell(k,b,i){if(!S.un?.duell)return;const g=b.n?b:STG[k]||{n:CHAR[k].n,ti:CHAR[k].ti,q:CHAR[k].q,el:CHAR[k].el},el=b.el||g.el,P=b.n?atBau('du_'+b.n,b,b.X):atP(k,i),q=cl(.20+(b.st||0)+(S.k||25)/420+S.lvl*.05,.1,1),sd=(g.q||77)+i*13+(i<0?KT():0),op=side(b.n||g.n,kDeck(el,q,sd,0,1),sd%3,P,cl(.2+q*.8,.2,1));op.el=el;op.ti=b.ti||g.ti;op.f_={n:op.n,ti:op.ti,P,k:'at'+sd};op.kenn='at'+k+i+'_'+(i<0?KT():0);op.spr=pick(['Ich habe nichts zu verlieren. Außer das hier.','Mach langsam. Ich möchte etwas davon haben.','Ein Zug nach dem anderen.']);
+/* Wie stark jemand im Laden spielt: wächst mit deiner Sammlung, deinem Können, dem Laden und dem Zeitalter. Ab dem zweiten kommt eine Runde Vorsprung an Energie dazu, gegen ein sehr starkes Deck noch eine. Eingemessen auf rund 60 % Siege der Automatik */
+const atVor=()=>(zaI()>0)+(S.deck.length>19&&S.deck.reduce((a,id)=>a+(card(id)?krZ(card(id),0):0),0)/S.deck.length>6.4);
+const atStk=st=>cl(.3+.36*cl((S.st.uni||0)/250,0,1)+(st||0)+(S.k||25)/420+S.lvl*.05+zaI()*.24,.1,1.45);
+function atDuell(k,b,i){if(!S.un?.duell)return;const g=b.n?b:STG[k]||{n:CHAR[k].n,ti:CHAR[k].ti,q:CHAR[k].q,el:CHAR[k].el},el=b.el||g.el,P=b.n?atBau('du_'+b.n,b,b.X):atP(k,i),q=atStk(b.st),sd=(g.q||77)+i*13+(i<0?KT():0),op=side(b.n||g.n,kDeck(el,q,sd,0,1),sd%3,P,cl(.2+q*.8,.2,1));op.el=el;op.vor=atVor();op.ti=b.ti||g.ti;op.f_={n:op.n,ti:op.ti,P,k:'at'+sd};op.kenn='at'+k+i+'_'+(i<0?KT():0);op.spr=pick(['Ich habe nichts zu verlieren. Außer das hier.','Mach langsam. Ich möchte etwas davon haben.','Ein Zug nach dem anderen.']);
  deckTor({t:`Duell mit ${esc(b.n||atName(k))}`,op,s:'Es geht um nichts als um die Partie. Die Geschichte geht weiter, wie auch immer es ausgeht.',k:'Zum Tisch',rueck:()=>atAuf(k),los:()=>watch(dtrOp({op}),w=>{ueb();const s=w===0;if(s){S.st.duel++;prog('duel')}xp(s?12:6);const K=atKap(k),r=atTx(K.r,k,atKD(k)[0]+(s?'0':'1')),e=atEnde(k,s?'0':'1',null);if(s){S.gems+=3;e.L.unshift(['Splitter','+3'])}atQ={k,i,r,e};save();return s?'Gewonnen. Das wird noch erzählt werden.':'Verloren. Auch das wird noch erzählt werden.'},`Duell mit ${b.n||atName(k)}`)})}
 /* ===== Freunde ===== */
 function atFrAuf(k){const a=S.alt;if(atFertigP(k)){const K=atKlein(k);return K.a?atBitte(k,-1,K,K.t):atFrage(k,-1,K,K.t)}const i=a.p[k]?.[0]||0,E=STFR[k].K[i],c=CHAR[k],f=E.g?atGeg(E):null;kl('klick',.6);
@@ -9024,7 +9027,7 @@ const KMWH=[[.8,0,0,.18],[1,0,0,0],[1.3,0,0,-.2],[1.5,1,0,-.41],[1.5,1,1,-.88],[
 {const d0=duel;duel=function*(A,B){for(let n=B?.hd||0;n>0&&B.deck.length;n--)B.hand.push(B.deck.pop());return yield*d0(A,B)}}
 const kmwSeite=(i,D,h)=>{const M=KMD[i],s=side(M.n,D.map(id=>({id,v:0})),1,CHAR[M.k].P,1);{const[l,k,v]=kmwH(h);s.life=s.mlife=Math.max(4,Math.round(L0*l));if(k)s.hd=k;if(v)s.vor=v}s.tk=kmKid(i);s.el=M.el;s.ti=M.ti;s.f_=CHAR[M.k];s.mst=i;return s};
 /* Vorteil durch das Denken, gemessen im Schnelllauf mit tools/meistermess.sh: Quote der Probeduelle (alte Zugwahl auf beiden Seiten) minus Quote eines gut spielenden Menschen gegen den denkenden Meister, als Logit je Spiel. Reihen: erstes, zweites, ab dem dritten Zeitalter. KMWA: um so viel schwächer spielt deine Automatik als ein guter Spieler */
-const KMWV=[[.4,-.08,.2,.22,.36,.35,.2,.36],[.3,-.15,0,.1,.15,.9,.55,.2],[0,-.1,-.1,.1,.35,.42,0,0]],KMWA=1.1,kmwVor=i=>KMWV[Math.min(2,zaI())][i],lgt=p=>Math.log(p/(1-p)),lgi=x=>1/(1+Math.exp(-x));
+const KMWV=[[.4,-.08,.2,.22,.36,.35,.2,.36],[.22,.08,.07,.23,.36,.23,.2,.42],[0,-.05,-.03,-.2,.05,.5,.15,.2]],KMWA=1.1,kmwVor=i=>KMWV[Math.min(2,zaI())][i],lgt=p=>Math.log(p/(1-p)),lgi=x=>1/(1+Math.exp(-x));
 /* Sucht ein Deck, das zu deiner Stärke passt: Ziel ist die Quote zk aus meisterdaten.js, gemeint für einen Menschen, der gut spielt. Schwächer oder stärker als die Karten der Stadt es hergeben, wird es nie. In Häppchen */
 function*kmwSuch(i){const M=KMD[i],K=kmwS(),alt=K.dk[i],ziel=lgi(lgt(M.zk)+kmwVor(i)),C=[];let st=1,re={};const probe=(c,n)=>{for(let j=0;j<n;j++){const A=ichS();A.probe=1;c.n++;if(runD(A,kmwSeite(i,c.D))===0)c.w++}},p=c=>(c.w+1)/(c.n+2),neu=q=>{const c={q:cl(q,i<2?-2.4:-1,1),D:null,n:0,w:0};c.D=kmwBau(i,c.q,st,re);C.push(c);return c};
  for(const q of i<2?[-2.2,-1.4,-.7,-.1,.4,.9]:[-.8,-.4,0,.3,.65,1]){const c=neu(q);for(let k=0;k<6;k++){probe(c,4);yield C.length/14}}
@@ -9170,13 +9173,15 @@ const RZE=[0,4,4,4],RZT=['','Riese','Koloss','Titan'],RZK={
 /* Spätere Booster suchen sich ihre Größten selbst: beste Krone, dann die nächsten Kronen und Geheimen, dann die teuersten übrigen. Die nächste Geheime bleibt frei */
 /* Figuren, die durch ein Ritual kommen (ritual.js) */
 const RIN=['Gryvorn','Haldrun','Homurai','Eibrax','Orrhexis'];
+/* Reihenfolge der höchsten Werte: Riese, Koloss, Titan, Halbgott, Gott. Ein Koloss hat höchstens 3200 Angriff und 3200 Leben, ein Titan höchstens 3600 und 3800. Kolosse haben 200 Leben weniger als früher, weil sie mehr brachten als die selteneren Titanen */
+const rzMax=(o,a,h)=>{const g=a+h;if(o===2)a=Math.min(a,16),h=Math.min(h-1,16);if(o>2){a=cl(a+2,17,18);h=Math.min(19,Math.max(h+1,Math.min(18,g-a)))}return[a,h]};
 const RZP=new Map(),RZM=['flug','wacht','gift','bann','schild','saug','wieder','welle','segen','ruft','rache','funke','sucht'],RZX=['beb','fbr','mit'];let RZB=0;
 function rzPlan(m){let P=RZP.get(m);if(P)return P;RZP.set(m,P=new Map());const s=setOf(m);if(!s?.big&&m!==0)return P;const F=RZK[m];
- if(F){for(const[n,o,a,h,kw]of F){const i=s.L.findIndex(x=>x.n.startsWith(n+',')&&x.r>2);if(i>=0)P.set(m*100+i+1,[o,a,h,kw])}const i=s.L.findIndex(x=>x.r===5&&RIN.includes(x.n.split(',')[0]));P.ri=i<0?0:m*100+i+1;return P}
+ if(F){for(const[n,o,a,h,kw]of F){const i=s.L.findIndex(x=>x.n.startsWith(n+',')&&x.r>2);if(i>=0)P.set(m*100+i+1,[o,...rzMax(o,a,h),kw])}const i=s.L.findIndex(x=>x.r===5&&RIN.includes(x.n.split(',')[0]));P.ri=i<0?0:m*100+i+1;return P}
  RZB=1;try{const W=[];s.L.forEach((x,i)=>{if(x.pl==='relikt'||x.f||x.r<3||x.r>6)return;const id=m*100+i+1,da=CARDC.has(id),c=card(id);if(!da)CARDC.delete(id);if(c)W.push([id,c.r,c.cost,c.atk,c.hp,c.kw])});/* Eine Geheime bleibt für das Ritual, am liebsten eine Figur, die es schon kennt */
   const st=(a,b)=>b[1]-a[1]||b[2]-a[2]||b[3]+b[4]-a[3]-a[4]||b[0]-a[0],K=W.filter(x=>x[1]===6).sort(st),T=K.shift(),G5=W.filter(x=>x[1]===5).sort(st),f0=G5.find(x=>RIN.includes(s.L[x[0]%1000-1].n.split(',')[0])),Z=[...K,...G5.filter(x=>x!==f0)].slice(0,2),fr=f0||G5.find(x=>!Z.includes(x))||W.filter(x=>x[1]===4).sort(st)[0],R=W.filter(x=>x!==T&&!Z.includes(x)&&x!==fr&&x[1]<6).sort((a,b)=>Math.min(7,b[2])-Math.min(7,a[2])||st(a,b)).slice(0,3);
   const zu=(x,o)=>{if(!x)return;const[id,,,a,h,k]=x,kw={},R_=rng(id*3+1),q=RZM.find(z=>k[z]),v=a/(a+h);if(o>2)kw.unb=1;if(q&&(o<2||R_()<.6))kw[q]=q==='welle'?Math.min(2,k[q]):k[q];else{const z=RZX[o>2?R_()<.5?0:2:Math.floor(R_()*3)];kw[z]=1}
-   let g=[0,20,29,36][o]-(kw.welle?2:kw.schild?2:kw.wieder||kw.segen||kw.bann?1:0)+(kw.wacht?1:0);const A=Math.round(g*cl(v,.36,.6));P.set(id,[o,A,g-A,kw])};
+   let g=[0,20,29,36][o]-(kw.welle?2:kw.schild?2:kw.wieder||kw.segen||kw.bann?1:0)+(kw.wacht?1:0);const A=Math.round(g*cl(v,.36,.6));P.set(id,[o,...rzMax(o,A,g-A),kw])};
   P.ri=fr?.[0]||0;zu(T,3);for(const x of Z)zu(x,2);for(const x of R)zu(x,1)}finally{RZB=0}return P}
 const rzOf=c=>c&&!c.own&&(c.s?.big||c.m===0)&&c.r>2&&c.plan!=='relikt'?rzPlan(c.s.m).get(c.id):0;
 {const s0=stats;stats=function(c,R){s0(c,R);if(RZB)return;const z=rzOf(c);if(!z)return;c.alt={...c,kw:{...c.kw},txt:[...(c.txt||[])]};const[o,a,h,kw]=z;/* Obsidia ist als Riese eine Ultra. Erst hier, damit ihre alten Werte bleiben, wie sie waren */if(c.m===0&&c.r===3)c.r=4;c.opf=o;c.cost=RZE[o];c.atk=a;c.hp=h;c.kw={opf:o,...kw};c.txt=Object.keys(c.kw).map(k=>KW[k](c.kw[k],c));c.rn=`${RZT[o]}, ${RAR[c.r].n}`;/* Eigener Grundpreis, die Beliebtheit schwankt weniger */c.pop=+Math.sqrt(c.pop).toFixed(3);c.rzb=RZPF[o]*(o===1?Math.max(RZW[1],1.05*rzUl(c.s)/c.pop):/* In Sets mit ohnehin teuren Karten etwas günstiger, sonst brächte ein Pack mehr ein, als es kostet */Math.max(o===2?1.4*rzUl(c.s)/c.pop:0,RZW[o]*Math.max(.7,Math.min(1,12/(rzUl(c.s)||1)))))}}
@@ -10455,6 +10460,7 @@ function vzNeuheit(){const L=nowSets();if(!S.vzs){S.vzs=L.slice();return}for(con
 /* ausgleich.js */
 /* Ausgleich nach der Kartenwaage: nur die äußersten Karten, Nummer:[Angriff, Leben, Energie] dazu oder weg. Eine Einheit sind 200 Punkte.
    Sonderlagen (Rätsel, Nachtbuch) behalten ihre alten Werte */
+/* Diese Nummern tragen in neuen Läden eine andere Karte. Der Ausgleich gilt nur für die genannte */const AGN={301109:'Hvitrok',310095:'Velkaroth'};
 const AGL={
 520016:[-2,-1,1],
 520037:[-1,-2,1],
@@ -10485,9 +10491,6 @@ const AGL={
 301144:[-2,-3,0],
 301146:[-2,-2,0],
 307126:[-2,-2,0],
-611022:[2,3,-1],
-611046:[2,3,-1],
-611070:[2,3,-1],
 5303:[1,1,0],
 2509:[1,1,0],
 4911:[1,2,0],
@@ -10496,14 +10499,20 @@ const AGL={
 200610:[0,1,-1],
 200210:[0,1,-1]
 };
+/* Monatsmeisterschaft: Diese sechs Figuren waren die schwächsten Karten des Spiels, obwohl man sie sich verdienen muss. Alle Proben einer Figur gleich */
+for(let i=611000;i<611096;i+=24){for(const n of[1,2,5,6,13,14,23,24])AGL[i+n]=[0,0,-1];for(const n of[11,12])AGL[i+n]=[1,1,-1];for(const n of[21,22])AGL[i+n]=[1,1,-1]}
+/* Kronen, die für ihre Energie zu wenig Werte hatten, kosten in jedem Set eine weniger */
+const AGF=new Set(['Tetsuren','Thessamor','Ossgard','Korvadun']);
 /* Zauber und Fallen, die kaum etwas brachten, wirken stärker; die Fallgrube kostet eine Energie mehr. Die Wirkung selbst steht in duell.js (R_.dir), die alten Texte gelten in Sonderlagen weiter */
-const AGZ=new Set([13,16]),AGK=[0,2,3,11,12,13,14,15,16,32],AGA=Object.fromEntries(AGK.map(k=>[k,[SPC[k],SPT[k]]]));
+const AGZ=new Set([13,16]),AGK=[0,2,3,5,11,12,13,14,15,16,27,32],AGA=Object.fromEntries(AGK.map(k=>[k,[SPC[k],SPT[k]]]));
 SPC[0]=1;SPT[0]='Heile dich um 2000 und ziehe eine Karte.';SPC[2]=1;SPT[3]='600 Schaden an allen gegnerischen Wesen.';SPC[11]=3;SPC[14]=1;
 SPT[12]='Verdeckt legen. Ein Angriff wird aufgehalten, der Angreifer nimmt 600 Schaden.';SPT[13]+=' Danach ziehst du eine Karte.';
 SPT[14]='Verdeckt legen. Ein direkter Angriff heilt dich, und der Angreifer trifft sich selbst.';SPT[15]=SPT[15].replace('800 Schaden','1200 Schaden');
-SPT[16]='Verdeckt legen. Fällt dein Wesen, kehrt es auf die Hand zurück. Du bekommst 800 Leben und ziehst eine Karte.';SPT[32]='Verdeckt legen. Ein direkter Angriff, der dich unter 2.000 Leben bringt, heilt dich stattdessen um 4.000. Alle Angreifer ruhen.';
+SPT[16]='Verdeckt legen. Fällt dein Wesen, kehrt es auf die Hand zurück. Du bekommst 1.600 Leben und ziehst eine Karte.';SPT[32]='Verdeckt legen. Ein direkter Angriff, der dich unter 2.000 Leben bringt, heilt dich stattdessen um 4.000. Alle Angreifer ruhen.';
+/* Zweite Runde, 29. Dezember 2026: Das Sturmhorn gibt +400 statt +200, „Vergiss mich nicht“ heilt mehr, der Blutzoll gibt 1 statt 3 Energie */
+SPT[5]='Alle deine Wesen bekommen +400 Angriff und Leben.';SPT[27]='Bezahle 800 Leben. Du bekommst in diesem Zug 1 Energie und ziehst eine Karte.';
 {const s0=stats;stats=function(c,R){s0(c,R);if(RZB)return;if(c.plan==='relikt'){const o=AGA[c.k];if(o)c.alt={...c,cost:o[0],txt:[o[1]]};return}
- const g=AGL[c.id];if(!g||c.own)return;c.alt=c.alt||{...c};c.atk=Math.max(0,c.atk+g[0]);c.hp=Math.max(1,c.hp+g[1]);c.cost=Math.max(0,c.cost+g[2])}}
+ const g=AGL[c.id]||(c.s?.big&&c.r===4&&!c.opf&&c.atk+c.hp<=2*c.cost-2&&AGF.has(c.n.split(',')[0])?[0,0,-1]:0);if(!g||c.own||AGN[c.id]&&!c.n.startsWith(AGN[c.id]))return;c.alt=c.alt||{...c};c.atk=Math.max(0,c.atk+g[0]);c.hp=Math.max(1,c.hp+g[1]);c.cost=Math.max(0,c.cost+g[2])}}
 for(const[k]of CARDC)if(k<9e6)CARDC.delete(k);KRC.clear();
 
 ;
@@ -10630,6 +10639,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.4.2','29. Dezember 2026',['Götter haben jetzt die höchsten Werte im Spiel: mindestens 4.200 Angriff und 4.400 Leben. Kein Halbgott und kein Titan kommt darüber, auch nicht als Unikat.','Große Halbgötter haben höchstens 3.400 Angriff, ihre Kräfte bleiben.','Kraftkurve aufgeräumt: Kein Koloss ist mehr stärker als ein Titan, und 72 zu schwache Karten sind billiger oder stärker, vor allem die Preise der Monatsmeisterschaft.','Blutzoll gibt nur noch 1 Energie, Sturmhorn bringt 400 Angriff, „Vergiss mich nicht“ heilt 1.600.','Gegner im Laden, in der Kampagne und die Kartenmeister wachsen jetzt besser mit deiner Sammlung mit.','Die Szene, in der ein Gott zusammengenäht wird, wartet jetzt, bis ein Gespräch zu Ende ist.']],
 ['0.4.1','29. Dezember 2026',['Götter und Halbgötter glänzen jetzt richtig: Ihr Name ist aus Metall gegossen, und beim Kippen wandert das Licht über eine fein gravierte Folie. Saphir, Prisma, Rubin und Unikat haben jeweils ihr eigenes Leuchten.','Alle Götter und Halbgötter haben jetzt eigene Namen, zum Beispiel Solvorath, Halystrix und Morvaestus. Darunter steht, wovon sie der Gott oder Halbgott sind.']],
 ['0.4.0','29. Dezember 2026',['Die Götter sind da: Sonne, Atem und Gezeiten, jeder mit fünf Halbgöttern, gemalt nach deinen eigenen Bildern.','Halbgötter stecken in Urfunken, Drachenpfad und Perlenmeer, etwa einer in 1.500 Packs, und du kannst sie auch von anderen kaufen.','Wer alle fünf Halbgötter eines Gottes hat, näht ihn mit rotem Faden zusammen und bekommt ihn für immer.','Im Ordner zeigt die Seite Götter, welche du schon hast.','Am Samstag um 8 Uhr kann dein Handy melden, was neu im Laden ist.','Viele Kleinigkeiten in den ersten Stunden sind aufgeräumt: nichts liegt mehr übereinander, Texte stimmen wieder.']],
 ['0.3.9','29. Dezember 2026',['Im Duell rutscht die Anzeige beim Ausspielen einer Karte nicht mehr kurz nach oben.']],
@@ -12708,25 +12718,26 @@ Object.assign(KRWN,{gwk:'weckt Gefallene auf',gfi:'lässt alle Gegner aussetzen'
 /* So gefährlich ist es, sie liegen zu lassen */Object.assign(VSK,{ggl:4,gwa:3,geb:2,gnb:1.5,gti:2,geo:-1,gwl:8,gfr:8});
 /* ===== 2. Karten: [Opfer, Energie, Angriff, Leben, Macht, Bauplan, Preis in Euro (nur Halbgötter), Spruch] in der Reihenfolge aus gottdaten.js ===== */
 /* Vorhandene Mächte, hier in ganzen Sätzen */const GTT={boss:n=>`Solange er liegt, haben deine anderen Wesen +${n*PT} Angriff.`,seele:n=>`Fällt ein anderes deiner Wesen, wächst es um ${n*PT} Angriff und Leben.`,doppel:()=>'Greift jede Runde zweimal an.',rru:()=>'Greift er ein Wesen an, trifft er alle anderen genauso hart.',welle:n=>`Beim Rufen ${n*PT} Schaden an allen Wesen des Gegners.`};
+/* Rangordnung (Ramon, 29.12.): Kein Wesen hat mehr Angriff oder Leben als ein Gott, auch nicht als Unikat (+600). Halbgötter höchstens 3400 Angriff und 3600 Leben, Titanen 3600 und 3800, Götter mindestens 4200 und 4400 */
 const GTC=[
-[3,7,16,18,{gwk:4,eile:1},'ritter',0,'Man hat ihn fünfmal begraben. Er kam fünfmal wieder.'],
-[3,7,16,16,{gfr:1,eile:1},'drache',0,'Er holt Luft. Danach fehlt immer jemand.'],
-[3,7,17,19,{gnb:1,gti:1,gwl:1},'schlange',0,'Das Meer behält nichts. Es gibt nur alles an einen anderen Ort zurück.'],
+[3,7,22,22,{gwk:4,eile:1},'ritter',0,'Man hat ihn fünfmal begraben. Er kam fünfmal wieder.'],
+[3,7,21,22,{gfr:1,eile:1},'drache',0,'Er holt Luft. Danach fehlt immer jemand.'],
+[3,7,21,24,{gnb:1,gti:1,gwl:1},'schlange',0,'Das Meer behält nichts. Es gibt nur alles an einen anderen Ort zurück.'],
 [1,5,11,11,{gwk:1},'vogel',1000,'Wer es sieht, hat die Nacht überlebt.'],
-[2,4,20,19,{boss:3},'ritter',900,'Um zwölf wirft niemand einen Schatten. Auch er nicht.'],
+[2,4,17,17,{boss:4},'ritter',900,'Um zwölf wirft niemand einen Schatten. Auch er nicht.'],
 [1,4,12,12,{seele:2},'geist',950,'Es wird röter, je mehr gegangen sind.'],
-[2,4,20,19,{gfi:1},'geist',1000,'Sieben Minuten lang hielt die ganze Stadt den Atem an.'],
-[2,4,19,18,{ggl:2},'golem',950,'Das Feuer war längst aus. Das war das Gefährliche.'],
+[2,4,17,16,{gfi:1},'geist',1000,'Sieben Minuten lang hielt die ganze Stadt den Atem an.'],
+[2,4,16,15,{ggl:2},'golem',950,'Das Feuer war längst aus. Das war das Gefährliche.'],
 [1,4,11,12,{gwa:3},'pflanze',850,'Zuerst bewegte sich nur ein einziges Blatt.'],
 [1,5,11,11,{doppel:1},'vogel',1000,'Man spürt sie erst, wenn der Hut schon fort ist.'],
-[2,4,19,18,{rru:1},'drache',950,'Er hat keinen Weg. Er nimmt alle.'],
-[2,4,20,19,{gsl:1},'geist',1100,'Danach konnte sich keiner erinnern, was er sagen wollte.'],
+[2,4,17,16,{rru:1},'drache',950,'Er hat keinen Weg. Er nimmt alle.'],
+[2,4,17,17,{gsl:1},'geist',1100,'Danach konnte sich keiner erinnern, was er sagen wollte.'],
 [2,4,16,12,{geo:1},'geist',1100,'Man rief nur einmal. Geantwortet hat es zweimal.'],
 [1,4,11,12,{geb:1},'krake',950,'Das Wasser zog sich zurück, als hätte es etwas vergessen.'],
-[2,4,18,17,{welle:4},'schlange',850,'Sie klopft nicht an.'],
+[2,4,17,16,{welle:4},'schlange',850,'Sie klopft nicht an.'],
 [2,4,16,15,{gst:1},'schlange',1200,'Ganz unten dreht er sich nicht mehr. Ganz unten wartet er.'],
-[2,4,13,15,{gnb:1},'geist',1200,'Wer hineinging, fand nicht einmal sich selbst.'],
-[2,4,19,20,{gti:1},'krake',1000,'Dort unten hat kein Wort je etwas bewirkt.']];
+[2,5,12,13,{gnb:1},'geist',1200,'Wer hineinging, fand nicht einmal sich selbst.'],
+[2,4,16,18,{gti:1},'krake',1000,'Dort unten hat kein Wort je etwas bewirkt.']];
 {const s0=setOf;setOf=function(m){if(m!==GTX)return s0(m);if(SETC.has(m))return SETC.get(m);const s={m,main:false,k:93,n:'Die Götter',jp:'神々',code:'GT',cnt:18,el:'glut',q:1,c1:'#12060a',c2:'#ffb060',c3:'#050205',era:2,sym:5,pack:1,yr:1,mo:0,w:['glut','hain','flut'],nam:1,dz:1};s.L=GTC.map(([o,co,a,h,kw,pl,,lo],i)=>{const W=gtWer(GTX*100+i+1);return{n:W.h==null?W.G.N:W.G.H[W.h][1],el:W.G.el,pl,st:3,r:6,lo,rn:W.h==null?'Gott':'Halbgott',gt:W.g+1,fx_:[co,a,h,{...kw}]}});SETC.set(m,s);return s}}
 {const s0=stats;stats=function(c,R){if(!c.gt||c.m!==GTX)return s0(c,R);const[o,co,a,h,kw]=GTC[c.num-1],G=o>2;c.opf=o;c.cost=co;c.atk=a;c.hp=h;c.kw=G?{opf:o,unb:1,...kw}:{opf:o,...kw};c.pop=1;
  c.gtx=G?c.num===3?'Zauber und Fallen des Gegners wirken nicht mehr':Object.keys(kw).map(k=>KW[k](kw[k],c)).join(' '):'';
@@ -12761,7 +12772,7 @@ function gtZeil(m){const g=gtFam(m);return g<0?'':`<div class="ln"><span style="
 const GTV=[1,1.25,1.6,2,2.6,6];
 {const v0=val;val=function(id,v=0,g){return istGT(id)?(GTC[id-GTX*100-1][6]||5000)*inf()*GTV[v]*(g?Math.max(1,Math.min(1.6,GM(g))):1):v0(id,v,g)}}
 /* Rang im Duell. GTM: so viele von 100 Duellen gewinnt, wer die Karte aus einer Lage ruft, in der es ohne sie 50 zu 50 stünde (pruef/gott_lage.js, zweites und drittes Zeitalter gemittelt) */
-const GTM=[75,76,71,62,62,63,64,63,60,64,63,65,65,61,61,66,68,64],GTS=[['Ein volles Feld auf einen Schlag.','Ohne drei Opfer und sieben Energie bleibt er auf der Hand.','Wellen über das ganze Feld.'],['Jede Runde verschwindet ein Wesen, und er wächst.','Er frisst auch deine eigenen Wesen.','Ein Wesen mit Gift, oder Stille.'],['Der Gegner spielt ohne Zauber und Fallen.','Er greift erst in der nächsten Runde an.','Viele kleine Wesen, oder Stille.']];
+const GTM=[90,92,87,65,63,66,66,63,64,65,62,62,67,63,64,69,66,64],GTS=[['Ein volles Feld auf einen Schlag.','Ohne drei Opfer und sieben Energie bleibt er auf der Hand.','Wellen über das ganze Feld.'],['Jede Runde verschwindet ein Wesen, und er wächst.','Er frisst auch deine eigenen Wesen.','Ein Wesen mit Gift, oder Stille.'],['Der Gegner spielt ohne Zauber und Fallen.','Er greift erst in der nächsten Runde an.','Viele kleine Wesen, oder Stille.']];
 {const t=x=>x.toString(36).padStart(2,'0'),z=RGD.T.push('Kostet ein Wesen, das schon liegt.','Zwei Opfer, danach ist dein Feld fast leer.','Eine Karte, die ein Wesen zerstört.')-3,K=RGD.K[GTX]={};GTC.forEach((q,i)=>{const p=t(Math.round((q[0]>2?14:(GTM[i]-50)*.6)*4+200)),n=RGD.T.length,k=Object.keys(q[4]).pop();K[i+1]=p.repeat(5)+(q[0]>2?(RGD.T.push(...GTS[i]),t(n)+t(n+1)+t(n+2)):(RGD.T.push((KRWN[k]||'wächst mit jedem deiner Gefallenen').replace(/^./,x=>x.toUpperCase())+'.'),t(n)+t(z+q[0]-1)+t(z+2)))})}
 /* ===== 7. Götter gehen nirgends weg: Liebling, unverkäuflich in der Vitrine, niemand fragt danach ===== */
 const gtS=()=>{const s=S.goet=S.goet||{};s.n=s.n||[0,0,0];s.h=s.h||{};/* v: verdient. Lagen alle fünf einmal gleichzeitig bei dir, kommt der Gott, auch wenn du gleich danach einen hergibst */s.v=s.v||[0,0,0];return s},gtSchutz=()=>{for(let g=0;g<3;g++){const id=gtId(g);if(!(S.own?.[K(id,0)]>0))continue;if(Array.isArray(S.fav)&&!S.fav.includes(K(id,0)))S.fav.push(K(id,0));for(const x of S.vt||[])if(x.id===id)x.p=-1}};
@@ -12787,7 +12798,7 @@ const gtOffen=()=>S&&((S.st?.packs||0)>9||GTG.some((_,g)=>gtHat(g)));
 /* ===== 9. Fund melden, beim fünften nähen ===== */
 /* Bei jeder Karte, die kommt oder geht: Der fünfte Halbgott zählt sofort. Und ein genähter Gott geht auf keinem Weg verloren */
 {const n0=window.ndAdd;window.ndAdd=(k,n)=>{n0?.(k,n);try{const id=k>>3;if(n>0&&istHalb(id)){const g=gtWer(id).g,s=gtS();if(!s.n[g]&&gtHat(g)===5)s.v[g]=1}if(n<0&&istGott(id)&&S.goet?.n?.[gtWer(id).g]&&!tot(id))S.own[K(id,0)]=1}catch(e){console.error('Götter',e)}}}
-const gtRuhe=()=>!S||DV||DVe||TU||OP||DL||$('dlg')||$('gto')||$('kmo')||S.packs==null||document.hidden;
+const gtRuhe=()=>!S||DV||DVe||TU||OP||DL||$('dlg')||['dia','auk','nsz','k2sz','flm'].some($)||$('gto')||$('kmo')||S.packs==null||document.hidden;
 function gtPruef(){if(gtRuhe())return;const s=gtS();for(let g=0;g<3;g++){for(const id of gtHalbe(g))if(gtBei(id)&&!s.h[id]){s.h[id]=1;const n=gtHat(g),t=`${card(id).n} gefunden: Am ${GTG[g].n} ${n===1?'leuchtet der erste Stich':`leuchten ${n} von 5 Stichen`}.`;news(t,1);say(t);save()}if(!s.n[g]&&(s.v[g]||gtHat(g)===5)){s.n[g]=1;add(gtId(g),0);gtSchutz();news(`${GTG[g].N}, der ${GTG[g].n}, ist genäht. Er gehört dir.`,1);save(true);if(typeof window.gottNaht==='function')try{window.gottNaht(g);return}catch(e){console.error('Götter',e)}return gtSzene(g)}}}
 /* Schlichte Szene: Ein Stich nach dem anderen leuchtet auf, die Naht zieht sich zu, der Gott schlägt die Augen auf */
 function gtSzene(g){const G=GTG[g],o=document.createElement('div');o.id='gto';o.style.setProperty('--g',G.c);o.innerHTML=`<div class="gtk"><canvas data-gtu="${g}"></canvas>${gtNahtS([0,0,0,0,0])}<canvas class="gtv" data-c="${gtId(g)},0" data-big="1"></canvas></div><p></p><h1>${G.N}</h1><div class="btns"><button class="go" data-gt="fertig,${g}">Annehmen</button></div>`;document.body.append(o);hyd(o);const p=o.querySelector('p'),S5=[...o.querySelectorAll('.gtn g')],T=calm?60:850;S5.forEach((q,i)=>setTimeout(()=>{if(!o.isConnected)return;q.classList.add('an');p.textContent=G.H[i][1];kl('s'+Math.min(4,i+1),.8)},700+i*T));setTimeout(()=>{if(!o.isConnected)return;o.querySelector('.gtn').classList.add('zu');p.textContent='Die Naht schließt sich';kl('wucht',.8)},900+5*T);setTimeout(()=>{if(!o.isConnected)return;o.classList.add('da');p.textContent='Er gehört dir. Für immer.';kl('gut')},900+5*T+(calm?100:1700))}
