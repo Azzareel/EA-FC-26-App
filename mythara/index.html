@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Kartenladen Mythara</title>
+<title>Mythara</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -25,8 +25,7 @@
 html.hoch{height:var(--hh,100%)}html.hoch body{height:100%}html.hoch body{transform:translateZ(0)}
 #lade{position:fixed;inset:0;z-index:999;background:#12030a url(i/lade.webp) 50% 0/cover no-repeat;color:#fff4e6;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center;padding:0 26px calc(42px + env(safe-area-inset-bottom,0px));transition:opacity .6s,transform .6s;overflow:hidden}
 #lade.weg{opacity:0;transform:scale(1.06);pointer-events:none}
-#lade h1{font:900 clamp(34px,11.5vw,58px)/.98 "Alegreya SC",Georgia,"Times New Roman",serif;margin:0;background:linear-gradient(#fff3c9,#f0b94e 55%,#b06a1c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 10px #000)}
-#lade h1 small{display:block;font:700 .4em/1.3 "Alegreya SC",Georgia,serif;letter-spacing:.14em;color:#f6dcae;-webkit-text-fill-color:#f6dcae}
+#lade h1{margin:0;line-height:0}#lade h1 img{width:min(330px,80vw);height:auto;filter:drop-shadow(0 4px 14px #000)}
 #lade .bk{width:min(320px,78vw);height:12px;border-radius:8px;margin:28px 0 12px;background:#0a0206;box-shadow:0 0 0 1.5px #c98f3c,0 0 0 4px #1a060d,0 6px 20px #000;overflow:hidden}
 #lade .bk i{display:block;height:100%;width:100%;transform:scaleX(0);transform-origin:0 50%;border-radius:8px;background:linear-gradient(90deg,#1fae96,#7ff0d8);box-shadow:0 0 14px #5fe6cc}
 #lade p{margin:0;font-size:16.5px;line-height:1.35;color:#e9c9b4;min-height:46px;max-width:330px}#lade p b{color:#ffe2a0}
@@ -42,6 +41,10 @@ html.solo #oq{padding-top:calc(24px + env(safe-area-inset-top,0px))}
 #lade.anl::after{display:none}#lade.anl::before{left:0;top:0;width:auto;height:auto;margin:0;border-radius:0;mix-blend-mode:normal;opacity:1;animation:none;background:linear-gradient(#0000 34%,#040b15cc 48%,#040b15 58%)}
 @keyframes ldatm{to{opacity:.95}}@media(prefers-reduced-motion:reduce){#lade:not(.anl)::before,#lade::after{animation:none;opacity:.4}}
 /* kurze Bildschirme: ganzes Bild auf die Höhe, Seiten weich ins Dunkel, sonst läge der Name auf den Figuren */@media(min-aspect-ratio:1/2){#lade:not(.anl){--k:calc(100vh/2532);background:linear-gradient(90deg,#040b15 calc(50% - var(--k)*584),#0000 calc(50% - var(--k)*430),#0000 calc(50% + var(--k)*430),#040b15 calc(50% + var(--k)*584)),#040b15 url(i/lade.webp) 50% 0/auto 100% no-repeat}}
+
+/* Startbildschirm: Fortsetzen */
+#lade .ldf{display:block;width:min(290px,74vw);min-height:58px;margin:20px auto 14px;border-radius:16px;border:1.5px solid #ffe7a6;background:linear-gradient(#ffe9a8,#e9b24a 52%,#c07f22);color:#2c1403;font:900 23px/1 "Alegreya Sans",system-ui,sans-serif;letter-spacing:.02em;box-shadow:0 0 0 4px #0a0c14b0,0 10px 28px #000c,0 0 34px #ffb84a55;transition:transform .12s,filter .12s}#lade .ldf:active,#lade .ldf.an{transform:scale(.97);filter:brightness(1.12)}
+#lade .ldspz{min-height:0;margin:0 0 4px;line-height:1.2}#lade .ldspz small{display:block;font-size:14px;color:#c9b69a}#lade .ldspz b{font-size:19px;color:#ffe2a0;font-variant-numeric:tabular-nums}#lade.da #ldi{animation:ldauf .5s ease-out}@keyframes ldauf{0%{opacity:0}}@media(prefers-reduced-motion:reduce){#lade.da #ldi{animation:none}}
 </style>
 <link id="schrift" rel="stylesheet" media="print" onload="this.media='all';this.da=1;window.schriftDa&&schriftDa()" href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@800;900&family=Alegreya+Sans:ital,wght@0,500;0,700;0,900;1,500&display=swap">
 <style>
@@ -301,9 +304,9 @@ input[type=text]{border:1px solid #c98f3c88;background:#12030a}
 .fe .sl.kann canvas{box-shadow:0 0 0 3px var(--mint),0 0 18px var(--mint)}.fe .sl.an canvas,.fe .an canvas{box-shadow:0 0 0 4px var(--mint),0 0 28px var(--mint)}.geg .fe .sl.an canvas{box-shadow:0 0 0 4px #ff7a63,0 0 28px #ff7a63}.fe .sl.zl canvas{filter:none;box-shadow:0 0 0 4px #ffd36b,0 0 22px #ffb03a}
 </style>
 <div id="lay"></div>
-<div id="lade"><h1><small>Kartenladen</small>Mythara</h1><div id="ldi"><div class="bk"><i id="ldb"></i></div><p id="ldt">Wird geöffnet</p><p id="ldv">Version 0.5.4, Beta</p></div></div>
+<div id="lade"><h1><img src="i/mythara.webp" alt="Mythara" width="900" height="179"></h1><div id="ldi"><div class="bk"><i id="ldb"></i></div><p id="ldt">Wird geöffnet</p><p id="ldv">Version 0.5.5, Beta</p></div></div>
 <script>/* App-Start: Dateien aufs Gerät holen, Neues nachladen, Spiel starten */
-window.APP=1;window.APPV='29.12., 17:42 Uhr';
+window.APP=1;window.APPV='29.12., 17:48 Uhr';
 /* Vom Home-Bildschirm gestartet meldet das iPhone die Seite um die Höhe der Statusleiste zu klein. Der Streifen unten blieb sonst leer */
 (()=>{if(navigator.standalone!==true)return;const H=document.documentElement,O=Object.getOwnPropertyDescriptor(window,'innerHeight')||Object.getOwnPropertyDescriptor(Window.prototype,'innerHeight'),echt=()=>O?.get?O.get.call(window):H.clientHeight;H.classList.add('solo');
  /* Das iPhone meldet die Höhe mal zu kurz, mal richtig, und das wechselt von selbst. Deshalb wird im Hochformat nie nachgemessen, sondern immer die feste Höhe des Bildschirms genommen. So kann nichts springen */
@@ -315,7 +318,7 @@ window.APP=1;window.APPV='29.12., 17:42 Uhr';
  function anleitung(){L.classList.add('anl');$_('ldi').innerHTML=`<ol><li><span>Tippe in Safari auf <b>Teilen</b> <svg viewBox="0 0 24 24" fill="none" stroke="#ffe2a0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 6.500 12 3l4 3.500M7 10H5v11h14V10h-2"/></svg>, falls du es nicht siehst, erst auf <b>•••</b></span></li><li><span>Wähle <b>Zum Home-Bildschirm</b>, vielleicht unter „Mehr“</span></li><li><span>Tippe auf <b>Hinzufügen</b> und starte das Spiel über das neue Symbol</span></li></ol><button class="kn zw" id="ldw">Lieber hier im Browser spielen</button>`;$_('ldw').onclick=()=>{L.classList.remove('anl');$_('ldi').innerHTML='<div class="bk"><i id="ldb"></i></div><p id="ldt">Wird geöffnet</p>';los()}}
  async function hol(d,n=0){try{const r=await fetch(`${d.p}?h=${d.h}`,{cache:'no-store'});if(!r.ok)throw r.status;const b=await r.blob();if(b.size!==d.g)throw 'unvollständig';return new Response(b,{headers:{'content-type':r.headers.get('content-type')||'application/octet-stream','content-length':String(b.size),'x-h':d.h}})}catch(e){if(n>3)throw e;await warte(400*2**n);return hol(d,n+1)}}
  /* Während des Spielens nachsehen, ob eine neue Version da ist */
- function wache(v){let t=0;const seh=async()=>{if(document.hidden||Date.now()-t<24e4)return;t=Date.now();try{const n=await fetch('dateien.json?t='+t,{cache:'no-store'}).then(r=>r.ok?r.json():null);if(n?.v&&n.v!==v)window.verNeu?.(n.v)}catch{}};setInterval(seh,6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(seh,1500)})}
+ function wache(v){let t=0;const seh=async()=>{if(document.hidden||Date.now()-t<24e4)return;t=Date.now();try{const n=await fetch('dateien.json?t='+t,{cache:'no-store'}).then(r=>r.ok?r.json():null);if(n?.v&&n.v!==v)window.LDW?location.reload():window.verNeu?.(n.v)}catch{}};setInterval(seh,6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(seh,1500)})}
  async function los(){let c=null,alt=null,neu=null;
   try{if('serviceWorker'in navigator&&window.caches){await navigator.serviceWorker.register('sw.js');await Promise.race([navigator.serviceWorker.ready,warte(4000)]);if(!navigator.serviceWorker.controller)await Promise.race([new Promise(r=>navigator.serviceWorker.addEventListener('controllerchange',r,{once:true})),warte(2500)]);c=await caches.open(C);navigator.storage?.persist?.().catch(()=>{})}}catch(e){console.warn('App',e);c=null}
   if(!c)return start();/* ohne Speicher läuft das Spiel direkt aus dem Netz */
@@ -338,8 +341,16 @@ window.APP=1;window.APPV='29.12., 17:42 Uhr';
   start()}
  function fehler(t){txt(t);let k=$_('ldn');if(!k){k=document.createElement('button');k.id='ldn';k.className='kn';k.textContent='Noch einmal versuchen';$_('ldi').append(k)}k.onclick=()=>{k.remove();txt('Wird geöffnet');los()}}
  const skript=s=>new Promise((o,x)=>{const e=document.createElement('script');e.src=s;e.onload=o;e.onerror=x;document.body.append(e)});
- async function start(){bar(1);txt('Der Laden wird aufgeschlossen');try{await skript('spiel1.js');const e=document.createElement('script');e.textContent='const ALT={paint,scene}';document.body.append(e);await skript('spiel2.js')}catch(e){return fehler('Das Spiel konnte nicht geöffnet werden.')}
-  await warte(30);start_();try{await Promise.race([document.fonts?.ready,warte(1200)])}catch{}await warte(500);L.classList.add('weg');setTimeout(()=>L.remove(),700)}
+ async function start(){bar(1);txt('Wird geöffnet');try{await skript('spiel1.js');const e=document.createElement('script');e.textContent='const ALT={paint,scene}';document.body.append(e);await skript('spiel2.js')}catch(e){return fehler('Das Spiel konnte nicht geöffnet werden.')}
+  await warte(30);try{await Promise.race([document.fonts?.ready,warte(1200)])}catch{}
+  /* Startbildschirm: Erst mit „Fortsetzen“ läuft das Spiel los, vorher vergeht keine Zeit und zählt keine Spielzeit */
+  const a=await stand(),alt=a&&!a.intro,I=$_('ldi');window.LDW=1;L.classList.add('da');I.innerHTML=`<button class="ldf" id="ldf">${alt?'Fortsetzen':'Spiel beginnen'}</button>${alt?`<p class="ldspz"><small>Deine Spielzeit</small><b>${zeit(a.sec||0)}</b></p>`:''}<p id="ldv">Version ${typeof VERS!=='undefined'?VERS[0][0]:''}, Beta</p>`;
+  await new Promise(o=>{$_('ldf').onclick=o});window.LDW=0;const k=$_('ldf');k.disabled=true;k.classList.add('an');await new Promise(o=>requestAnimationFrame(()=>setTimeout(o,40)));
+  try{start_()}catch(e){console.error('Start',e);L.classList.remove('da');I.innerHTML='<div class="bk"><i id="ldb"></i></div><p id="ldt"></p>';fehler('Das Spiel konnte nicht geöffnet werden.');$_('ldn').onclick=()=>location.reload();return}
+  await warte(420);L.classList.add('weg');setTimeout(()=>L.remove(),700)}
+ const zeit=s=>{const m=Math.floor(s/60),h=Math.floor(m/60);return h?`${h.toLocaleString('de-DE')} Std. ${m%60} Min.`:m?`${m} Min.`:'Gerade erst begonnen'};
+ /* Nur nachsehen, nichts ändern: derselbe Spielstand, den start_ gleich lädt */
+ async function stand(){try{const j=localStorage.getItem(KEY);return j?JSON.parse(j):null}catch{return null}}
  /* Spielstand als Datei sichern und wieder laden */
  document.addEventListener('click',async e=>{const b=e.target.closest?.('[data-app]');if(!b)return;if(b.dataset.app==='sichern'){save(true);const n=`Mythara-Spielstand-${new Date().toISOString().slice(0,10)}.json`,f=new File([sJson()],n,{type:'application/json'});try{if(navigator.canShare?.({files:[f]}))return await navigator.share({files:[f],title:n})}catch(x){if(x?.name==='AbortError')return}const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);say('Spielstand gesichert')}
   else{const i=document.createElement('input');i.type='file';i.accept='.json,application/json,text/plain';i.onchange=async()=>{const n=read(await i.files[0]?.text());if(!n)return say('Das ist kein Mythara-Spielstand');dlg(`${X_}<h2>Spielstand laden?</h2><p>Dein jetziger Laden auf diesem Gerät wird durch den aus der Datei ersetzt.</p><div class="btns"><button class="go" id="ldj">Laden</button><button class="alt" data-x="cl">Lieber nicht</button></div>`);$_('ldj').onclick=()=>{closeDlg();neuS(n);save(true);say('Spielstand geladen')}};i.click()}});

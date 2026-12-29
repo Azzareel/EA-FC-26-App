@@ -12,7 +12,7 @@ self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET')return;c
 const BTC='mythara-bote',BTA=B+'bote.json',BTZ=B+'ziel.json';
 /* Jede Nachricht zeigt etwas an, auch eine kaputte: Stille Nachrichten bestraft das iPhone mit dem Ende der Anmeldung */
 self.addEventListener('push',e=>{let d={};try{d=e.data?.json()||{}}catch{}
- e.waitUntil(self.registration.showNotification(String(d.t||'Kartenladen Mythara').slice(0,60),{body:String(d.x||'In deinem Laden gibt es etwas Neues.').slice(0,160),icon:B+'i/icon192.png',badge:B+'i/icon192.png',tag:String(d.m||'bote').slice(0,64),lang:'de',data:{u:String(d.u||'')}}))});
+ e.waitUntil(self.registration.showNotification(String(d.t||'Mythara').slice(0,60),{body:String(d.x||'In deinem Laden gibt es etwas Neues.').slice(0,160),icon:B+'i/icon192.png',badge:B+'i/icon192.png',tag:String(d.m||'bote').slice(0,64),lang:'de',data:{u:String(d.u||'')}}))});
 /* Angetippt: das Ziel hinlegen, dann die App nach vorn holen oder öffnen. bote.js holt es dort ab */
 self.addEventListener('notificationclick',e=>{e.notification.close();const u=e.notification.data?.u||'';
  e.waitUntil((async()=>{try{await(await caches.open(BTC)).put(BTZ,new Response(JSON.stringify({u,at:Date.now()})))}catch{}

@@ -10696,6 +10696,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.5.5','29. Dezember 2026',['Das Spiel heißt jetzt einfach Mythara.','Neuer Startbildschirm: Er bleibt stehen, bis du auf „Fortsetzen“ tippst, und zeigt deine Spielzeit. Bis dahin vergeht im Spiel keine Zeit.','Neues Symbol fürs Handy: dein Bild mit den drei Göttern und goldenem Schriftzug.']],
 ['0.5.4','29. Dezember 2026',['Neuer Ladebildschirm mit deinem eigenen Bild: die drei Götter, drei Halbgötter und der Wanderer. Die Sonne und der Strudel leuchten ruhig dazu.']],
 ['0.5.3','29. Dezember 2026',['Neuer Ladebildschirm: deine drei Götter als echte Karten, Solvorath vorne, mit ruhigem Folienglanz.','Der Stempel „1. Auflage“ auf den Packs ist wieder ganz lesbar.']],
 ['0.5.2','29. Dezember 2026',['Neues Symbol fürs Handy: der Drache, der die Sonne verschlingt. Vor dem Austauschen unbedingt die Sicherung im Netz einschalten, in den Einstellungen unter Version.']],
@@ -11353,7 +11354,7 @@ const zurueck=()=>{if(S.intro)return intro();einst('ver');$('wlkS')?.scrollIntoV
 async function um(){if(GLV)return say('Im Test gibt es keine Sicherung');const s=WLK.s=WLK.s||{c:'',an:0,at:0,m:'',t:0,n:0};if(s.an){s.an=0;merk();mal();return say('Ausgeschaltet. Was gesichert ist, bleibt liegen')}
  const neu=!s.c;if(neu)s.c=neuC();s.an=1;WLK.ab=WLK.f=0;merk();const p=WLK.sich('h');mal();if(neu)codeD(1);const r=await p;if(r===-2){if(neu&&!s.at){WLK.s=null;try{localStorage.removeItem(N)}catch{}kpTu('readwrite',x=>x.delete('wolke')).catch(()=>{})}fenster('Gerade ist kein Platz frei','<p>Es sichern schon so viele Leute, wie der kostenlose Speicher erlaubt. Bitte sag Bescheid, dann wird Platz gemacht. Bis dahin kannst du deinen Spielstand in den Einstellungen als Datei aufheben.</p>');return}
  if(r===1)say('Dein Laden ist gesichert');else if(r===-1)say('Eingeschaltet. Gesichert wird, sobald das Netz mitspielt')}
-const text=()=>`Mein Sicherungscode für Kartenladen Mythara: ${teile(WLK.s.c).join('-')}`;
+const text=()=>`Mein Sicherungscode für Mythara: ${teile(WLK.s.c).join('-')}`;
 async function kop(){const t=teile(WLK.s.c).join('-');try{await navigator.clipboard.writeText(t);say('Code kopiert')}catch{const e=document.createElement('textarea');e.value=t;e.style.cssText='position:fixed;opacity:0';document.body.append(e);e.select();const ok=document.execCommand('copy');e.remove();say(ok?'Code kopiert':'Das geht hier nicht. Schreib den Code bitte ab')}}
 async function teil(){if(!navigator.share)return kop();try{await navigator.share({title:'Sicherungscode',text:text()})}catch(e){if(e?.name!=='AbortError')kop()}}
 /* ===== Zurückholen ===== */
