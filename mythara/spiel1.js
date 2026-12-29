@@ -1977,7 +1977,7 @@ const TGF={aschedrachen:[['drache','schlange','raubtier'],['ruft','schar','rache
  dornenthron:[['pflanze','kaefer','raubtier'],['segen','schar','heil'],'hain'],kolosse:[['golem','raubtier','drache'],['segen','schar','sucht'],'fels'],
  eisengarde:[['golem','ritter','kaefer','vogel'],['sucht','schar','wacht'],'maschine'],leere:[['auge','magier','krake','geist'],['bann','klon','zieh'],'kosmos']};
 /* Ausgleich nach Testduellen aller Themen gegeneinander: [Punkte für Hauptkarten, Punkte fürs Gefolge] */
-const TB={aschedrachen:[0,-1],sturmklauen:[1,0],abgrund:[2,1],seraphim:[2,1],legion:[-1,0],onibund:[1,0],dornenthron:[1,1],kolosse:[2,1],eisengarde:[-3,-3],leere:[-2,0]};
+const TB={aschedrachen:[0,-1],sturmklauen:[1,0],abgrund:[2,1],seraphim:[2,1],legion:[0,0],onibund:[1,0],dornenthron:[1,1],kolosse:[2,1],eisengarde:[-3,-3],leere:[-3,-2]};
 /* dieselbe Figur kehrt an einem anderen Ort zurück */
 const ALTN=['Entfesselt','Im letzten Licht','Wiedergekehrt','Im Zorn','Gezeichnet','Vor dem Sturm','Nach dem Fall','Erwacht'],altn=(k,i)=>k.n.split(', ')[0]+', '+ALTN[i%8];
 const TH_=THEMEN.map(t=>t.k),UFT={},thOf=k=>THEMEN.find(t=>t.k===k)||UFT[k];THEMEN.forEach((t,i)=>{t.i=i;t.set=3000+Math.floor(i/2)*10;t.el=TGF[t.k]?.[2]||t.karten[7].el});
