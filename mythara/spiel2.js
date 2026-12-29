@@ -10681,6 +10681,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.4.9','29. Dezember 2026',['Neue Läden dürfen viel früher in die Stadt: schon nach zwei Kunden statt nach fünf.','Eine geöffnete Handkarte im Duell legst du jetzt mit einem Tipp irgendwohin wieder zurück.']],
 ['0.4.8','29. Dezember 2026',['Vor deinem Laden steht nur noch „Betreten“. Ausbau und Ausstattung findest du in Ruhe drinnen.','Starke Gegner losen aus, welches ihrer drei Decks sie spielen. Sie schauen dafür nicht mehr auf deins.','Kommst du nach einer kurzen Pause zurück, sagt dir eine Zeile, was dein Laden in der Zeit verkauft hat.']],
 ['0.4.7','29. Dezember 2026',['Auch in fremden Läden gehst du jetzt langsam, statt zu rennen.']],
 ['0.4.6','29. Dezember 2026',['Der Laufknopf ist viel kleiner und unauffälliger.']],
@@ -11414,7 +11415,7 @@ const FREI=[
 {k:'decks',n:[()=>S.st.uni,20],tun:'Sammle zwanzig verschiedene Karten',wo:'packs',wer:'genzo',t:'Hier liegt dein Deck. Sieh es dir in Ruhe an und tausche Karten, wie du magst.'},
 {k:'zettel',alt:1,n:[()=>S.st.deals,3],so:()=>S.st.sold>=120,tun:'Bediene drei Kunden an der Theke',wo:'laden:theke',wer:'bruno',t:'Wer zuhört, erfährt viel. Auf dem Zettel an der Theke steht jeden Tag, was los ist und wer dich braucht.',z:'laden:theke',ring:'#atz',sel:'#atz'},
 {k:'spiel:aben',n:[()=>S.ka||0,4],tun:'Schaffe vier Stufen der Kampagne',wo:'spiel:kamp',wer:'riku',t:'Schick drei deiner Karten in die Wildnis! Sie kämpfen von allein, auch wenn du weg bist.'},
-{k:'stadt',n:[()=>S.st.deals,5],so:()=>S.st.sold>=150,tun:'Bediene fünf Kunden an der Theke',wo:'laden:theke',wer:'hana',t:'Komm, wir gehen vor die Tür! Draußen warten andere Läden und viele Leute.'},
+{k:'stadt',n:[()=>S.st.deals,2],so:()=>S.st.sold>=20,tun:'Bediene zwei Kunden an der Theke',wo:'laden:theke',wer:'hana',t:'Komm, wir gehen vor die Tür! Draußen warten andere Läden und viele Leute.'},
 {k:'markt',n:[()=>frBes('stadt'),1],so:()=>S.st.uni>=90,tun:'Geh einmal hinaus in die Stadt',wo:'stadt',wer:'kalle',t:'Dir fehlt eine Karte? Bei mir auf dem Markt verkaufen die Sammler der Stadt ihre.',an:()=>LZ.lehre?.anzeigen?.()},
 {k:'laden:auto',alt:1,n:[()=>S.st.deals,12],so:()=>S.st.sold>=400,tun:'Bediene zwölf Kunden an der Theke',wo:'laden:theke',wer:'bruno',t:'Du kennst das Geschäft jetzt. Wenn du magst, erledigt die Automatik die kleinen Angebote für dich.',z:'laden:theke',ring:'#m [data-fr="laden:auto"]',h:['Deine Handelsregeln']},
 {k:'markt:events',vor:['stadt'],n:[()=>frBes('markt'),1],so:()=>S.st.uni>=120,tun:'Sieh dich auf dem Markt um',wo:'markt:klein',wer:'brandt',t:'Neue Nachbarn bekommen von mir sieben Geschenke, jeden Tag eines. Das erste liegt schon bereit.'},
@@ -12736,6 +12737,8 @@ const SCW=new WeakMap();
 {let zu=0;document.addEventListener('click',e=>{const b=e.target.closest?.('[data-sc=ende]'),d=$('dst');if(!d)return;clearTimeout(zu);if(!b)return d.classList.remove('frag');kl?.('klick',.5);d.classList.add('frag');const k=d.querySelector('[data-du=skip]');/* kurz taub, damit ein Doppeltipp nicht gleich durchgeht */k.style.pointerEvents='none';setTimeout(()=>{k.style.pointerEvents=''},420);zu=setTimeout(()=>d.classList.remove('frag'),2800)})}
 /* Nach dem Ausspielen sind Karten einen Moment taub: Ein schneller zweiter Tipp soll nicht die nächste Handkarte aufschlagen */
 {let hs=-1e9;window.addEventListener('click',e=>{const D=DV,t=e.target;if(!D||!t.closest)return;if(t.closest('[data-hs]')){hs=e.timeStamp;setTimeout(()=>{tiStumm=Math.max(tiStumm,performance.now()+450)},0)}else if(!D.w&&e.timeStamp-hs<1100&&t.closest('#ha')){e.stopImmediatePropagation();e.preventDefault()}},true)}
+/* Offene Handkarte im Duell: Ein Tipp irgendwohin, auch auf die Karte selbst, legt sie zurück. Nur Knöpfe und andere Handkarten machen etwas anderes */
+document.addEventListener('click',e=>{const h=$('hgr'),t=e.target;if(!h||!DV||t.closest?.('button,[data-hk],#dlg,.ov'))return;e.stopImmediatePropagation();dvGr(null)},true);
 
 ;
 /* gottregel.js */
