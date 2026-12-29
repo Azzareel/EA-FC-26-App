@@ -10696,6 +10696,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.5.6','29. Dezember 2026',['Mythara hat jetzt einen Untertitel: „Threads of the Gods“, die Fäden der Götter. Er steht in Gold zwischen zwei roten Nähten auf dem Startbildschirm.']],
 ['0.5.5','29. Dezember 2026',['Das Spiel heißt jetzt einfach Mythara.','Neuer Startbildschirm: Er bleibt stehen, bis du auf „Fortsetzen“ tippst, und zeigt deine Spielzeit. Bis dahin vergeht im Spiel keine Zeit.','Neues Symbol fürs Handy: dein Bild mit den drei Göttern und goldenem Schriftzug.']],
 ['0.5.4','29. Dezember 2026',['Neuer Ladebildschirm mit deinem eigenen Bild: die drei Götter, drei Halbgötter und der Wanderer. Die Sonne und der Strudel leuchten ruhig dazu.']],
 ['0.5.3','29. Dezember 2026',['Neuer Ladebildschirm: deine drei Götter als echte Karten, Solvorath vorne, mit ruhigem Folienglanz.','Der Stempel „1. Auflage“ auf den Packs ist wieder ganz lesbar.']],
