@@ -1216,14 +1216,14 @@ const RO=new Map();let raumK=o=>o.k==='ich'?'ich'+S.lvl:o.k;
 /* Licht je Raum: Helligkeit, Leuchtkraft der Schilder, Schräglicht, Glanz des Bodens */
 const RLI={ich0:[.60,.34,.34,.30],ich1:[.52,.32,.34,.34],ich2:[.50,.32,.30,.55],ich3:[.58,.58,.20,.95],ich4:[.44,.36,.30,1.05],ich5:[.62,.50,.26,1.0],r0:[.50,.32,.32,.45],r1:[.60,.42,.26,.5],r2:[.74,.72,.16,1.0],r3:[.38,.42,.24,1.05],r4:[.50,.32,.34,.4],auk:[.64,.46,.22,.45],gra:[.44,.34,.26,.95],ver:[.56,.34,.30,.35],kle:[.46,.36,.30,.4],caf:[.70,.42,.30,.4],are:[.62,.66,.16,1.0],gro:[.60,.34,.30,.7],rat:[.52,.38,.26,1.0]};
 /* Wer hinter dem Tresen steht */
-const HAUSL={auk:['Adalbert Hammerschlag',611,63,0,'Auktionator'],gra:['Dr. Mika Lupenrein',622,37,1,'Sieht jeden Kratzer'],gra2:['Pinzetten-Paul',623,25,0,'Assistent im Labor'],gra3:['Schwester Klarsicht',624,31,1,'Verpackt die Karten'],ver:['Theodor Tintenfass',633,55,0,'Drucker in dritter Generation'],kle:['Tausch-Toni',644,42,0,'Kennt jeden Sammler'],caf:['Frau Libelle',655,48,1,'Hört alles, sagt fast alles'],are:['Donner-Dirk',666,40,0,'Stimme der Arena'],gro:['Kisten-Kati',677,34,1,'Großhandel in dritter Schicht'],rat:['Schreiber Pfennig',688,59,0,'Führt die Bücher der Stadt']};
+const HAUSL={auk:['Tsuchiro Kanazuchi',611,63,0,'Auktionator'],gra:['Dr. Mika Tomei',622,37,1,'Sieht jeden Kratzer'],gra2:['Pin Hosoi',623,25,0,'Assistent im Labor'],gra3:['Schwester Sumire',624,31,1,'Verpackt die Karten'],ver:['Tadao Sumitani',633,55,0,'Drucker in dritter Generation'],kle:['Torio Kaeda',644,42,0,'Kennt jeden Sammler'],caf:['Frau Tombo',655,48,1,'Hört alles, sagt fast alles'],are:['Raizo Kaminari',666,40,0,'Stimme der Arena'],gro:['Kuri Hakoda',677,34,1,'Großhandel in dritter Schicht'],rat:['Schreiber Monme',688,59,0,'Führt die Bücher der Stadt']};
 const EL_H={auk:'licht',gra:'maschine',gra2:'maschine',gra3:'flut',ver:'fels',kle:'schatten',caf:'hain',are:'glut',gro:'fels',rat:'licht'};
 const WIRTE={r0:['kalle'],r1:['foliant'],r2:['null_','eins'],r3:['krongold'],r4:['brandt'],auk:['auk'],gra:['gra','gra2','gra3'],ver:['ver'],kle:['kle'],caf:['caf'],are:['are'],gro:['gro'],rat:['rat']};
 const wirt=k=>CHAR[k]||(HAUSL[k]?kFig(HAUSL[k],EL_H[k]):CHAR.hana);
 const freundeDa=()=>{const L=Object.keys(FRE).filter(k=>freu(k)&&k!=='hana');return['hana',...L]};
 /* Was sie sagen */
-const SPR={kalle:['Reinspaziert! Heute ist alles billig, morgen auch, aber heute mehr!','Dein Laden? Süß. Meiner ist lauter!','Der Papagei schätzt Karten besser als die meisten Gutachter.','Wer viel wühlt, der viel findet!'],foliant:['Bitte nichts anfassen. Schauen kostet nichts. Noch.','Von dieser Karte gibt es 55 Stück. Von Ihnen, zum Glück, nur eins.','Ein Unikat erkennt man daran, dass man nachts davon träumt.','Ich warte seit elf Jahren auf eine bestimmte Karte. Ich habe Zeit.'],null_:['Statistisch verlierst du heute.','Wir haben die Packs ausgerechnet. Alle. Schon letzte Woche.','Eins redet. Ich rechne.'],eins:['Null meint das nicht so. Doch, eigentlich schon.','Willst du zuschauen, wie Null verliert? Passiert dienstags.','Wir teilen uns ein Deck. Und eine Pizza.'],krongold:['Gold ist keine Farbe. Gold ist eine Haltung.','Hier gibt es keine gewöhnlichen Karten. Die gewöhnlichen fegen wir hinaus.','Du riechst nach Holzladen. Charmant.','Irgendwann kaufe ich deinen Laden und mache daraus meine Garderobe.'],brandt:['Na, Schätzchen, wieder am Verlieren? Nimm einen Keks.','Ich habe schon gespielt, da waren die Karten noch aus Holz.','Die Eule sagt, du hast heute Glück. Die Eule lügt manchmal.','Verlieren ist gesund. Ich verschreibe es gern.'],
- auk:['Zum Ersten, zum Zweiten … ach, Sie sind es! Setzen Sie sich, gleich geht es los.','Eine gute Auktion ist wie ein Duell. Nur teurer.','Wer zuerst bietet, zeigt Mut. Wer zuletzt bietet, hat die Karte.'],gra:['Eine Zehn ist selten. Eine echte Zehn ist ein Wunder.','Bitte atmen Sie nicht auf die Karten.','Wir messen in Tausendstelmillimetern. Und mit Gefühl.'],gra2:['Die Pinzette ist geerbt. Von meiner Mutter. Sie hieß auch Paul.','Gestern habe ich eine Neuneinhalb gesehen. Ich musste mich setzen.'],gra3:['Hülle zu, Karte glücklich.','Ich habe heute vierzig Karten eingeschweißt und nur einen Finger.'],ver:['Papier lebt! Man muss es nur drucken lassen.','Mein Großvater hat schon Karten gedruckt. Damals noch mit Hut.','Eine gute Karte beginnt mit einem schlechten Entwurf.'],kle:['Hier tauscht jeder mit jedem. Nur ich tausche nie. Ich vermittle.','Such dir einen Tisch. Schau in die Mappen. Handle hart, aber lächle.','Die besten Karten liegen immer in der hässlichsten Mappe.'],caf:['Der Kakao ist heiß, die Gerüchte sind heißer.','Am Fenstertisch saß gestern jemand mit einer ganzen Tasche voller Rubine. Mehr sage ich nicht.','Setz dich. Hör zu. Und trink aus, bevor du gehst.'],are:['WILLKOMMEN IN DER ARENA! Entschuldigung. Ich kann nicht leise.','Ganz oben auf der Rangliste ist die Luft dünn. Und die Tribüne voll.','Wer hier gewinnt, den kennt morgen die ganze Stadt!'],gro:['Achtung, Stapler! Ach so, du bist es. Was darf es sein, eine Palette?','Wer viel kauft, zahlt wenig. Wer wenig kauft, trägt weniger.','Ich habe heute schon elf Tonnen Glück bewegt.'],rat:['Name, Anliegen, Kartennummer. Danke.','Ihr Laden steht in meinen Büchern. Mit Bleistift. Noch.','Die Rangliste hängt links. Die Wahrheit steht rechts.']};
+const SPR={kalle:['Reinspaziert! Heute ist alles billig, morgen auch, aber heute mehr!','Dein Laden? Süß. Meiner ist lauter!','Der Papagei schätzt Karten besser als die meisten Gutachter.','Wer viel wühlt, der viel findet!'],foliant:['Bitte nichts anfassen. Schauen kostet nichts. Noch.','Von dieser Karte gibt es 55 Stück. Von Ihnen, zum Glück, nur eins.','Ein Unikat erkennt man daran, dass man nachts davon träumt.','Ich warte seit elf Jahren auf eine bestimmte Karte. Ich habe Zeit.'],null_:['Statistisch verlierst du heute.','Wir haben die Packs ausgerechnet. Alle. Schon letzte Woche.','Ichi redet. Ich rechne.'],eins:['Rei meint das nicht so. Doch, eigentlich schon.','Willst du zuschauen, wie Rei verliert? Passiert dienstags.','Wir teilen uns ein Deck. Und eine Pizza.'],krongold:['Gold ist keine Farbe. Gold ist eine Haltung.','Hier gibt es keine gewöhnlichen Karten. Die gewöhnlichen fegen wir hinaus.','Du riechst nach Holzladen. Charmant.','Irgendwann kaufe ich deinen Laden und mache daraus meine Garderobe.'],brandt:['Na, Schätzchen, wieder am Verlieren? Nimm einen Keks.','Ich habe schon gespielt, da waren die Karten noch aus Holz.','Die Eule sagt, du hast heute Glück. Die Eule lügt manchmal.','Verlieren ist gesund. Ich verschreibe es gern.'],
+ auk:['Zum Ersten, zum Zweiten … ach, Sie sind es! Setzen Sie sich, gleich geht es los.','Eine gute Auktion ist wie ein Duell. Nur teurer.','Wer zuerst bietet, zeigt Mut. Wer zuletzt bietet, hat die Karte.'],gra:['Eine Zehn ist selten. Eine echte Zehn ist ein Wunder.','Bitte atmen Sie nicht auf die Karten.','Wir messen in Tausendstelmillimetern. Und mit Gefühl.'],gra2:['Die Pinzette ist geerbt. Von meiner Mutter. Sie hieß auch Pin.','Gestern habe ich eine Neuneinhalb gesehen. Ich musste mich setzen.'],gra3:['Hülle zu, Karte glücklich.','Ich habe heute vierzig Karten eingeschweißt und nur einen Finger.'],ver:['Papier lebt! Man muss es nur drucken lassen.','Mein Großvater hat schon Karten gedruckt. Damals noch mit Hut.','Eine gute Karte beginnt mit einem schlechten Entwurf.'],kle:['Hier tauscht jeder mit jedem. Nur ich tausche nie. Ich vermittle.','Such dir einen Tisch. Schau in die Mappen. Handle hart, aber lächle.','Die besten Karten liegen immer in der hässlichsten Mappe.'],caf:['Der Kakao ist heiß, die Gerüchte sind heißer.','Am Fenstertisch saß gestern jemand mit einer ganzen Tasche voller Rubine. Mehr sage ich nicht.','Setz dich. Hör zu. Und trink aus, bevor du gehst.'],are:['WILLKOMMEN IN DER ARENA! Entschuldigung. Ich kann nicht leise.','Ganz oben auf der Rangliste ist die Luft dünn. Und die Tribüne voll.','Wer hier gewinnt, den kennt morgen die ganze Stadt!'],gro:['Achtung, Stapler! Ach so, du bist es. Was darf es sein, eine Palette?','Wer viel kauft, zahlt wenig. Wer wenig kauft, trägt weniger.','Ich habe heute schon elf Tonnen Glück bewegt.'],rat:['Name, Anliegen, Kartennummer. Danke.','Ihr Laden steht in meinen Büchern. Mit Bleistift. Noch.','Die Rangliste hängt links. Die Wahrheit steht rechts.']};
 /* Was Kunden vor sich hin reden */
 const PLAU=[()=>`Ist ${setOf(keyNow()).n} schon da?`,()=>'Nur noch eine Karte fehlt mir. Eine!',()=>'Ich wollte doch nur schauen …',()=>`${rang()[0].n} hat gestern schon wieder gewonnen.`,()=>'Meine Frau darf das nicht wissen.',()=>'Rubin! Ich habe einen Rubin gesehen!',()=>'Früher waren die Packs billiger.',()=>'Tauschst du die?',()=>'Die Fallenkarten sind viel zu stark.',()=>'Mein Deck braucht noch einen Wächter.',()=>'Riecht das hier nach frischem Papier?',()=>'Heute ziehe ich was Großes. Ich spüre es.',()=>`${RNAMES[ri(0,4)][0]} hat die billiger.`,()=>'Hast du die in Prisma?',()=>'Ich sammle nur Drachen.',()=>'Noch ein Pack. Nur eins.',()=>`${S.nm||'Mythara'} hat die schöneren Vitrinen.`,()=>'Wer spielt eine Runde?',()=>'Die lege ich weg. Für später. Für meine Kinder.',()=>'Schau mal, der Glanz!',()=>'Ich habe drei davon. Willst du eine?'];
 /* ---- Raum laden ---- */
@@ -1345,7 +1345,7 @@ const chefK=k=>(S.chef=S.chef||{})[k]||(S.chef[k]={w:0,l:0,d:-9});
 /* Fünf Siege gegen einen Ladenbesitzer: dauerhaft bessere Preise bei ihm */
 const rabR=i=>{const w=WIRTE['r'+i].reduce((a,k)=>a+Math.min(5,S.chef?.[k]?.w||0),0)/WIRTE['r'+i].length;return Math.round(w)*.02};
 const kopf=(c,t,u)=>`<div class="stk chf"><div class="big3">${figH(c.P)}</div><div><h2>${esc(c.n)}</h2><p>${esc(c.ti)}</p></div></div><p class="zit">„${esc(t)}“</p>${u||''}`;
-function chefDlg(k){const c=wirt(k),o=IN3.o,i=o.riv,own=i!=null&&S.riv[i].own;let b='',u='';if(i!=null){const q=chefK(k),st=chefQ(k),pr=chefP(k),wa=Math.max(0,q.d+3-S.d);u=`<div class="ln"><span><strong>Duell gegen ${esc(c.n.split(' ')[0])}</strong><small>${mz(q.w,'Sieg','Siege')}, ${mz(q.l,'Niederlage','Niederlagen')}. Stärke ${'★'.repeat(cl(Math.round(st*5),1,5))}${'☆'.repeat(5-cl(Math.round(st*5),1,5))}</small></span><button class="go" data-ch="${k}" ${S.un.duell&&!wa?'':'disabled'}>${!S.un.duell?'Erst Deck bauen':wa?`In ${dau(wa,1)}`:`Fordern<small>Prämie ${eur(pr)}</small>`}</button></div><p>${q.w>=5?'Du hast dir hier Respekt verdient.':`Mit jedem Sieg, bis fünf, werden Packs und Karten hier dauerhaft 2 % billiger.`} Dein Rabatt: <b>${Math.round(rabR(i)*100)} %</b></p>`;if(!own&&S.lvl>=4)b+=`<button class="alt" data-ub="${i}" ${S.money<ubP(S.riv[i])?'disabled':''}>Liefervertrag schließen: ${eur(ubP(S.riv[i]))}</button>`}
+function chefDlg(k){const c=wirt(k),o=IN3.o,i=o.riv,own=i!=null&&S.riv[i].own;let b='',u='';if(i!=null){const q=chefK(k),st=chefQ(k),pr=chefP(k),wa=Math.max(0,q.d+3-S.d);u=`<div class="ln"><span><strong>Duell gegen ${esc(rufN(c.n))}</strong><small>${mz(q.w,'Sieg','Siege')}, ${mz(q.l,'Niederlage','Niederlagen')}. Stärke ${'★'.repeat(cl(Math.round(st*5),1,5))}${'☆'.repeat(5-cl(Math.round(st*5),1,5))}</small></span><button class="go" data-ch="${k}" ${S.un.duell&&!wa?'':'disabled'}>${!S.un.duell?'Erst Deck bauen':wa?`In ${dau(wa,1)}`:`Fordern<small>Prämie ${eur(pr)}</small>`}</button></div><p>${q.w>=5?'Du hast dir hier Respekt verdient.':`Mit jedem Sieg, bis fünf, werden Packs und Karten hier dauerhaft 2 % billiger.`} Dein Rabatt: <b>${Math.round(rabR(i)*100)} %</b></p>`;if(!own&&S.lvl>=4)b+=`<button class="alt" data-ub="${i}" ${S.money<ubP(S.riv[i])?'disabled':''}>Liefervertrag schließen: ${eur(ubP(S.riv[i]))}</button>`}
  else if(o.k==='gra'&&k==='gra')u=gutH();else if(o.k==='auk')u=losH();else if(o.k==='rat')u=`<h3>Deine Aufgaben</h3>${S.tasks.map(q=>`<div class="ln"><span>${taskT(q)}</span><b class="${q.f?'pos':''}">${q.f?'fertig':`${num(Math.min(q.a,q.n))} von ${num(q.n)}`}</b></div>`).join('')}<h3>Wer die Stadt versorgt</h3>${[[S.nm||'Dein Laden',S.sh,1],...S.riv.map((r,j)=>[RNAMES[j][0],r.s,r.own])].sort((a,b)=>b[1]-a[1]).map(x=>`<div class="ln"><span>${x[2]?`<b>${esc(x[0])}</b>`:esc(x[0])}</span><span class="bar" style="width:38%"><i style="width:${Math.min(100,x[1]*220).toFixed(1)}%"></i></span><b>${Math.round(x[1]*100)} %</b></div>`).join('')}`;else if(o.k==='are')u=`<p>Du stehst auf <b>Platz ${num(ich())}</b> von ${num(S.pop.length+1)}.${S.tur?.now?' <b class="gold">Gerade läuft ein Turnier!</b>':''}</p>`;else if(o.k==='caf')b+=`<button class="go" data-ry="caf">Kakao bestellen</button>`;else if(o.k==='gro')b+=`<button class="go" data-ry="pal">Palette des Tages</button>`;
  dlg(`${X_}${kopf(c,pick(SPR[k]||SPR.auk),u)}${b?`<div class="btns">${b}</div>`:''}`)}
 /* Stärke wächst mit den Jahren und mit jeder Niederlage */
@@ -1378,7 +1378,7 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;if((b
 const rivDlg0=rivDlg;rivDlg=function(i){IN3&&RVD?RVD():rivDlg0(i)};
 const leutK0=leutKarte;leutKarte=function(n){if(!IN3)return leutK0(n);if(!n.a?.n)return;n.red=6;steck(n.a.n);const p=document.querySelector('#dlg .stk p');if(p)p.insertAdjacentHTML('beforeend',`<br><span class="pos">${{schau:'Stöbert gerade',sitz:'Sitzt gemütlich',spiel:'Mitten im Duell',kasse:'Bezahlt gerade'}[n.rm]||'Schaut sich um'}</span>`)};
 /* Ein Freund im eigenen Laden erzählt */
-function freundDlg(k){const c=wirt(k),l=freu(k),w=(FRE[k]?.[1]||0)*l;dlg(`${X_}${kopf(c,freundS(k))}${l?`<div class="ln"><span><strong>Freundschaft ${'♥'.repeat(l)}${'♡'.repeat(5-l)}</strong><small>${FRE[k][2].replace('{}',w<1?Math.round(w*100)+' %':w)}</small></span></div>`:`<p>In der Kampagne lernst du ${esc(c.n.split(' ')[0])} richtig kennen. Danach hilft ${c.f?'sie':'er'} dir dauerhaft.</p>`}`)}
+function freundDlg(k){const c=wirt(k),l=freu(k),w=(FRE[k]?.[1]||0)*l;dlg(`${X_}${kopf(c,freundS(k))}${l?`<div class="ln"><span><strong>Freundschaft ${'♥'.repeat(l)}${'♡'.repeat(5-l)}</strong><small>${FRE[k][2].replace('{}',w<1?Math.round(w*100)+' %':w)}</small></span></div>`:`<p>In der Kampagne lernst du ${esc(rufN(c.n))} richtig kennen. Danach hilft ${c.f?'sie':'er'} dir dauerhaft.</p>`}`)}
 
 ;
 /* leute.js */
@@ -2147,7 +2147,7 @@ function sgStart(){const R=S?.rel;if(!R||R.sg!=null)return;R.og=relSets().filter
 'use strict';
 /* S.ld: L private Läden [{n Besitzer, nm Ladenname, d eröffnet, lv Größe, u Umsatz am Tag, k Schaustücke [[id,v,Note,Nummer]], w Wert je Woche, q Zufallszahl}], r die fünf bekannten Läden [{u,k,w,g Rücklage}] */
 const LDN=['Haus Rabenlicht','Kabinett der Klingen','Samt und Siegel','Zum Schwarzen Siegel','Die Glasgasse','Nachtkarte','Kronengalerie','Papier und Blut','Haus der hundert Hüllen','Das Bernsteinzimmer','Kontor Mondschein','Laden ohne Schild','Zur letzten Holo','Zweite Auflage','Das stille Regal','Drei Laternen','Folienpalast','Zum Drachenzahn','Kuriosum','Silberfach','Haus der Neunten Nacht','Die Schatzkammer','Goldkante','Unter dem Wasserturm'];
-const LDR=[{b:3200,f:1.5,s:3,t:'Masse statt Klasse. Bei Kalle ist immer etwas los.'},{b:14000,f:.85,s:9,t:'Alles unter Glas, alles nummeriert. Foliant verkauft wenig, aber teuer.'},{b:5200,f:1.0,s:5,t:'Hier trifft sich, wer gewinnen will.'},{b:9800,f:.9,s:8,t:'Krongold zeigt nur, was glänzt.'},{b:4600,f:1.1,s:4,t:'Seit drei Generationen am Platz. Im Keller liegt altes Papier.'}],LDU=[60,260,700,1500,3000,6000],LDW=[0,3000,9000,25000,60000,150000];
+const LDR=[{b:3200,f:1.5,s:3,t:'Masse statt Klasse. Bei Banzo ist immer etwas los.'},{b:14000,f:.85,s:9,t:'Alles unter Glas, alles nummeriert. Makimura verkauft wenig, aber teuer.'},{b:5200,f:1.0,s:5,t:'Hier trifft sich, wer gewinnen will.'},{b:9800,f:.9,s:8,t:'Kinjo zeigt nur, was glänzt.'},{b:4600,f:1.1,s:4,t:'Seit drei Generationen am Platz. Im Keller liegt altes Papier.'}],LDU=[60,260,700,1500,3000,6000],LDW=[0,3000,9000,25000,60000,150000];
 const ldS=()=>{let s=S.ld;if(!s?.v){s=S.ld={v:1,L:[],r:LDR.map(()=>({u:0,k:[],w:[],g:0}))};for(let i=0;i<5;i++)for(let n=0;n<LDR[i].s;n++)ldStueck(s.r[i],LDR[i].b*.12,i,1);for(let i=0;i<4;i++)ldAuf(1);ldRech()}return s};
 const kW=k=>card(k[0])?val(k[0],k[1],k[2]||0)*serM(k[1],k[3]):0,kSum=o=>o.k.reduce((a,k)=>a+kW(k),0);
 /* Ein neues Schaustück, das ungefähr so viel wert ist, wie man ausgeben will */
@@ -2390,7 +2390,7 @@ window.zaErkl_=zaErkl;document.addEventListener('click',e=>{if(e.target.closest?
 
 ;
 /* rivalen.js */
-/* ---------- Rivalen und Freunde: Meister einer Art, Seelenkarten, Vorstellung vor dem Kampf, Bilanz, Krongold auf der Jagd, Erlebnisse mit Freunden ---------- */
+/* ---------- Rivalen und Freunde: Meister einer Art, Seelenkarten, Vorstellung vor dem Kampf, Bilanz, Kinjo auf der Jagd, Erlebnisse mit Freunden ---------- */
 'use strict';
 /* ===== 1. MEISTER EINER ART ===== */
 /* Mehrzahl, Titel, Zeichen, Sprüche */
@@ -2453,58 +2453,58 @@ function vsZeig(D){const op=D.B,a=op.A,g=gegB(op.n),ich_=ichP(),P=a?alsP(porA(a)
 const FRTH={hana:'aschedrachen',riku:'sturmklauen',bruno:'dornenthron',pixel:'eisengarde',yuki:'seraphim',raban:'legion'},frKr=k=>krone(FRTH[k]);
 /* Je Freund drei Folgen. g Gegner [Name, Grundzahl, Alter, Frau, Titel], el, x Stärke, team: ihr kämpft zu zweit, v vorher, n nachher */
 const FRX={
-hana:[{t:'Die Rechnung geht nicht auf',el:'schatten',x:.16,g:['Zinser',4401,52,0,'Eintreiber im grauen Mantel'],v:[['hana','Chef? Da steht einer vor der Tür. Er sagt, mein Bruder schuldet ihm Karten.'],['x','Vierzig Stück. Oder eine, die mir gefällt. Die da, mit dem Drachen.'],['hana','Die bekommen Sie nicht. Die hat mir mein Vater gegeben, bevor er zur See ging.'],['hana','Ich habe es durchgerechnet. Allein verliere ich. Mit dir gewinne ich. Meistens.']],team:1,n:[['x','Schulden erlassen. Heute. Rechnen kann ich auch.'],['hana','Weißt du, was komisch ist? Ich habe mich verrechnet. Wir hatten nie eine Chance.'],['hana','Danke, dass du es nicht gewusst hast.']]},
+hana:[{t:'Die Rechnung geht nicht auf',el:'schatten',x:.16,g:['Rishiro Kane',4401,52,0,'Eintreiber im grauen Mantel'],v:[['hana','Chef? Da steht einer vor der Tür. Er sagt, mein Bruder schuldet ihm Karten.'],['x','Vierzig Stück. Oder eine, die mir gefällt. Die da, mit dem Drachen.'],['hana','Die bekommen Sie nicht. Die hat mir mein Vater gegeben, bevor er zur See ging.'],['hana','Ich habe es durchgerechnet. Allein verliere ich. Mit dir gewinne ich. Meistens.']],team:1,n:[['x','Schulden erlassen. Heute. Rechnen kann ich auch.'],['hana','Weißt du, was komisch ist? Ich habe mich verrechnet. Wir hatten nie eine Chance.'],['hana','Danke, dass du es nicht gewusst hast.']]},
  {t:'Hana gegen Hana',el:'glut',x:.42,g:'hana',v:[['hana','Ich habe jeden deiner Züge aufgeschrieben. Seit dem ersten Tag. Es sind drei Hefte.'],['hana','Du spielst zu schnell, wenn du vorn liegst. Und zu langsam, wenn du Angst hast.'],['hana','Zeig mir, dass ich mich irre.']],n:[['hana','Seite 412: Überrascht mich.'],['hana','Ich fange ein neues Heft an.']]},
  {t:'Ein Brief vom Meer',el:'flut',x:.72,g:['Kapitän Morishita',4403,57,0,'Hanas Vater'],v:[['hana','Er ist zurück. Nach elf Jahren. Er steht am Hafen und tut, als wäre er nur kurz Milch holen gewesen.'],['x','Du hast ihn behalten. Den Drachen.'],['hana','Ich habe jeden Abend mit ihm geübt. Falls du fragst, ob er mir gehört.'],['x','Dann spielen wir darum. So, wie ich es dir beigebracht habe.']],team:1,n:[['x','Er gehört dir. Er hat dir immer gehört. Ich habe nur darauf aufgepasst, bis du groß bist.'],['hana','Chef? Ich komme morgen eine Stunde später. Ich habe einen Tee vor mir, der elf Jahre kalt geworden ist.']]}],
-riku:[{t:'Riku hat jemanden herausgefordert',el:'fels',x:.18,g:['Die Brüder Grob',4411,33,0,'Zwei Köpfe, eine Meinung'],v:[['riku','Also. Ich habe vielleicht gesagt, dass wir jeden schlagen. Laut. Auf dem Marktplatz.'],['x','Wir haben es gehört.'],['x','Beide.'],['riku','Siehst du? Es läuft!']],team:1,n:[['x','Das war Glück.'],['x','Finde ich auch.'],['riku','Hast du das gesehen? HAST DU DAS GESEHEN? Ich habe nur dreimal geschrien!']]},
+riku:[{t:'Riku hat jemanden herausgefordert',el:'fels',x:.18,g:['Die Brüder Goda',4411,33,0,'Zwei Köpfe, eine Meinung'],v:[['riku','Also. Ich habe vielleicht gesagt, dass wir jeden schlagen. Laut. Auf dem Marktplatz.'],['x','Wir haben es gehört.'],['x','Beide.'],['riku','Siehst du? Es läuft!']],team:1,n:[['x','Das war Glück.'],['x','Finde ich auch.'],['riku','Hast du das gesehen? HAST DU DAS GESEHEN? Ich habe nur dreimal geschrien!']]},
  {t:'Schneller als Riku',el:'sturm',x:.46,g:'riku',v:[['riku','Ich habe ein neues Deck. Es hat keine Pläne. Nur Flügel.'],['riku','Wenn ich verliere, putze ich eine Woche das Schaufenster. Wenn du verlierst, sagst du laut, dass ich dein bester Freund bin.'],['riku','Vor Hana.']],n:[['riku','Eine Woche. Na gut. Aber ich putze es SEHR schnell.'],['riku','Und ich weiß es ja sowieso.']]},
- {t:'Das Dach',el:'schatten',x:.75,g:['Falkenberg senior',4413,54,0,'Rikus Vater'],v:[['x','Mein Sohn sagt, mit Karten kann man etwas werden.'],['riku','Papa, bitte nicht hier.'],['x','Ich habe früher auch gespielt. Bis ich verloren habe. An einem Tag, an dem man nicht verlieren durfte.'],['riku','Dann spiel jetzt. Gegen uns. Und wenn wir gewinnen, kommst du zum Turnier.']],team:1,n:[['x','Dein Vogel. Der letzte Angriff. Den habe ich nicht kommen sehen.'],['riku','Niemand sieht ihn kommen.'],['x','Wann ist dieses Turnier?']]}],
-bruno:[{t:'Tee für einen Verlierer',el:'fels',x:.24,g:['Eisen-Egon',4421,44,0,'Ringer im Ruhestand'],v:[['bruno','Das ist Egon. Wir haben früher gerungen. Er glaubt, ich bin weich geworden.'],['x','Du backst Kekse, Bruno.'],['bruno','Gute Kekse, Egon.']],team:1,n:[['x','Gib mir so einen Keks.'],['bruno','Nimm zwei. Der zweite ist für die Schulter, die ich dir damals ausgekugelt habe.']]},
+ {t:'Das Dach',el:'schatten',x:.75,g:['Takamori senior',4413,54,0,'Rikus Vater'],v:[['x','Mein Sohn sagt, mit Karten kann man etwas werden.'],['riku','Papa, bitte nicht hier.'],['x','Ich habe früher auch gespielt. Bis ich verloren habe. An einem Tag, an dem man nicht verlieren durfte.'],['riku','Dann spiel jetzt. Gegen uns. Und wenn wir gewinnen, kommst du zum Turnier.']],team:1,n:[['x','Dein Vogel. Der letzte Angriff. Den habe ich nicht kommen sehen.'],['riku','Niemand sieht ihn kommen.'],['x','Wann ist dieses Turnier?']]}],
+bruno:[{t:'Tee für einen Verlierer',el:'fels',x:.24,g:['Eisen-Egon',4421,44,0,'Ringer im Ruhestand'],v:[['bruno','Das ist Eiji. Wir haben früher gerungen. Er glaubt, ich bin weich geworden.'],['x','Du backst Kekse, Goro.'],['bruno','Gute Kekse, Eiji.']],team:1,n:[['x','Gib mir so einen Keks.'],['bruno','Nimm zwei. Der zweite ist für die Schulter, die ich dir damals ausgekugelt habe.']]},
  {t:'Der Garten hinter dem Laden',el:'hain',x:.5,g:'bruno',v:[['bruno','Komm, ich zeige dir etwas. Hinter dem Lager wächst seit dem Frühling etwas, das ich nicht gepflanzt habe.'],['bruno','Es bewegt sich, wenn ich den Thron auf den Tisch lege.'],['bruno','Spiel gegen mich. Ich möchte sehen, was es tut.']],n:[['bruno','Es hat geblüht. Genau in dem Moment, als du gewonnen hast.'],['bruno','Ich gieße es trotzdem weiter. Aber mit Respekt.']]},
- {t:'Zwei Tassen',el:'schatten',x:.78,g:['Marga Stein',4423,46,1,'Trägt seit Jahren schwarz'],v:[['bruno','Sie kommt jeden Donnerstag. Sie bestellt zwei Tassen und trinkt eine.'],['x','Er hat immer gewonnen. Mein Mann. Seitdem hat niemand mehr mit mir gespielt. Aus Mitleid.'],['bruno','Dann hören wir heute damit auf. Mit dem Mitleid.']],team:1,n:[['x','Endlich. Endlich verliere ich wieder gegen jemanden, der sich Mühe gibt.'],['bruno','Nächsten Donnerstag. Eine Tasse für dich. Die andere für mich, wenn ich darf.']]}],
+ {t:'Zwei Tassen',el:'schatten',x:.78,g:['Maki Iwase',4423,46,1,'Trägt seit Jahren schwarz'],v:[['bruno','Sie kommt jeden Donnerstag. Sie bestellt zwei Tassen und trinkt eine.'],['x','Er hat immer gewonnen. Mein Mann. Seitdem hat niemand mehr mit mir gespielt. Aus Mitleid.'],['bruno','Dann hören wir heute damit auf. Mit dem Mitleid.']],team:1,n:[['x','Endlich. Endlich verliere ich wieder gegen jemanden, der sich Mühe gibt.'],['bruno','Nächsten Donnerstag. Eine Tasse für dich. Die andere für mich, wenn ich darf.']]}],
 pixel:[{t:'Jemand ist im Netz',el:'maschine',x:.36,g:['Benutzer 0451',4431,24,0,'Spielt unter tausend Namen'],v:[['pixel','Jemand kopiert dein Deck. Karte für Karte. Live.'],['x','Kopieren? Ich verbessere.'],['pixel','Okay, das ist gruselig. Und ein bisschen beeindruckend. Machen wir ihn fertig.']],team:1,n:[['x','Verbindung getrennt.'],['pixel','Er hat noch etwas geschrieben: „gg“. Ich speichere das. Für schlechte Tage.']]},
  {t:'Version 2.0',el:'maschine',x:.56,g:'pixel',v:[['pixel','Ich habe ein Programm geschrieben, das spielt wie du. Es verliert ständig.'],['pixel','Also habe ich es weggeworfen und spiele selbst. Bereit?']],n:[['pixel','Fehler gefunden: ich. Lösung: weiter üben.'],['pixel','Sag Null nichts davon.']]},
  {t:'Nullstellung',el:'kosmos',x:.84,g:'null_',v:[['pixel','Null hat sich eingeschlossen. Seit neun Tagen. Er antwortet nur auf Herausforderungen.'],['x','Geht weg. Ich habe die Formel fast. Dann verliert niemand mehr. Dann spielt niemand mehr.'],['pixel','Das ist der Punkt, du Genie. Mach auf. Oder verlier.']],team:1,n:[['x','… Es gibt keine Formel.'],['pixel','Nein. Aber es gibt Pizza.'],['x','Mit Ananas?'],['pixel','Übertreib es nicht.']]}],
 yuki:[{t:'Die dritte Laterne',el:'schatten',x:.42,g:['Der Laternenmann',4441,68,0,'Zündet nachts die Straße an'],v:[['yuki','Jede Nacht geht die dritte Laterne aus. Immer die dritte.'],['x','Sie will gefragt werden. Ihr habt sie nie gefragt.'],['yuki','Er meint es ernst. Wir auch.']],team:1,n:[['x','Gut gefragt. Sie bleibt an.'],['yuki','Unsere Mutter hat gesagt: Unter der dritten Laterne wartet man nicht umsonst.']]},
  {t:'Ohne Maske',el:'licht',x:.6,g:'yuki',v:[['yuki','Heute spiele ich ohne Maske. Du bist der Dritte, der mein Gesicht dabei sieht.'],['yuki','Der Erste hat gelacht. Der Zweite hat geweint.'],['yuki','Mach einfach deinen Zug.']],n:[['yuki','Du hast nichts gesagt. Das war das Richtige.']]},
- {t:'Das letzte Gericht',el:'licht',x:.88,g:['Priester Seimei',4443,71,0,'Hüter der alten Regeln'],v:[['x','Diese Karte gehört in den Schrein. Eure Mutter hat sie nicht geliehen. Sie hat sie gestohlen.'],['yuki','Ich weiß.'],['yuki','Sie hat sie mitgenommen, weil sie dort niemand mehr angesehen hat.']],team:1,n:[['x','Dann soll sie bei jemandem bleiben, der hinsieht.'],['yuki','Raban sagt nichts. Aber er hat gelächelt. Ich habe es aufgeschrieben.']]}],
-raban:[{t:'Schulden der Nacht',el:'schatten',x:.5,g:['Die Graue',4451,60,1,'Kauft, was verloren ging'],v:[['raban','Früher habe ich für sie gearbeitet. Man kündigt dort nicht.'],['x','Raban. Du siehst satt aus. Das steht dir nicht.'],['raban','Bleib hinter mir. Nein. Bleib neben mir.']],team:1,n:[['x','Behalt ihn. Er war ohnehin zu laut.'],['raban','Laut. Ich.'],['raban','Danke.']]},
+ {t:'Das letzte Gericht',el:'licht',x:.88,g:['Priester Seimei',4443,71,0,'Hüter der alten Regeln'],v:[['x','Diese Karte gehört in den Schrein. Eure Mutter hat sie nicht geliehen. Sie hat sie gestohlen.'],['yuki','Ich weiß.'],['yuki','Sie hat sie mitgenommen, weil sie dort niemand mehr angesehen hat.']],team:1,n:[['x','Dann soll sie bei jemandem bleiben, der hinsieht.'],['yuki','Karasu sagt nichts. Aber er hat gelächelt. Ich habe es aufgeschrieben.']]}],
+raban:[{t:'Schulden der Nacht',el:'schatten',x:.5,g:['Die Graue',4451,60,1,'Kauft, was verloren ging'],v:[['raban','Früher habe ich für sie gearbeitet. Man kündigt dort nicht.'],['x','Karasu. Du siehst satt aus. Das steht dir nicht.'],['raban','Bleib hinter mir. Nein. Bleib neben mir.']],team:1,n:[['x','Behalt ihn. Er war ohnehin zu laut.'],['raban','Laut. Ich.'],['raban','Danke.']]},
  {t:'Eine Stimme weniger',el:'schatten',x:.66,g:'raban',v:[['raban','Ich höre sie noch. Die Karten. Nachts, wenn der Laden zu ist.'],['raban','Spiel gegen mich. Wenn du gewinnst, glaube ich, dass sie nur Papier sind.']],n:[['raban','Nur Papier.'],['raban','… Die eine hat gerade widersprochen. Aber freundlich.']]},
  {t:'Der Schwarze König',el:'schatten',x:.92,g:['Nachtwirt',4453,49,0,'Ihm gehört die Straße nach zwölf'],v:[['x','Der König auf deiner Karte. Er trägt mein Gesicht. Ist dir das nie aufgefallen?'],['raban','Doch. Deshalb habe ich ihn nie gespielt.'],['raban','Heute schon.']],team:1,n:[['x','Dann regiert er jetzt bei euch.'],['raban','Bei uns regiert Hana. Mit dem Kassenbuch.']]}]};
 const frS=k=>{S.fre=S.fre||{};return S.fre[k]=S.fre[k]||{f:0,d:-99}},FRW=14,frBereit=k=>freu(k)>0&&S.d-frS(k).d>=FRW,frNeu=()=>Object.keys(FRX).filter(k=>frBereit(k)&&frS(k).f<3&&freuL(k)>frS(k).f);
 const frGeg=(g,el)=>typeof g==='string'?CHAR[g]:{...kFig(g,el),k:'n'+g[1]};
 /* Teamduell: Dein Freund legt seine besten Karten dazu, beide Seiten haben anderthalb Mal so viel Leben */
-function frTeam(D,k){const A=D.A,B=D.B,t=thIds(thOf(FRTH[k])).filter(id=>card(id)?.plan!=='relikt').slice(0,8),F=[frKr(k),...t.sort((x,y)=>krZ(card(y),0)-krZ(card(x),0)).slice(0,6)];A.deck=[...A.deck,...F.map(id=>({id,v:0}))].sort(()=>Math.random()-.5);A.sig={id:frKr(k),v:0,st:5};D.mit=CHAR[k].n.split(' ')[0];for(const s of[A,B])s.life=s.mlife=Math.round(s.life*1.5);B.deck=[...B.deck,...kDeck(B.el,.5,S.d,0,1).slice(0,6)].sort(()=>Math.random()-.5);D.L=[A.life,B.life];dvR();$('dr').textContent=`${CHAR[k].n} kämpft mit. Beide Seiten starten mit ${hu(A.life)} Lebenspunkten`}
+function frTeam(D,k){const A=D.A,B=D.B,t=thIds(thOf(FRTH[k])).filter(id=>card(id)?.plan!=='relikt').slice(0,8),F=[frKr(k),...t.sort((x,y)=>krZ(card(y),0)-krZ(card(x),0)).slice(0,6)];A.deck=[...A.deck,...F.map(id=>({id,v:0}))].sort(()=>Math.random()-.5);A.sig={id:frKr(k),v:0,st:5};D.mit=rufN(CHAR[k].n);for(const s of[A,B])s.life=s.mlife=Math.round(s.life*1.5);B.deck=[...B.deck,...kDeck(B.el,.5,S.d,0,1).slice(0,6)].sort(()=>Math.random()-.5);D.L=[A.life,B.life];dvR();$('dr').textContent=`${CHAR[k].n} kämpft mit. Beide Seiten starten mit ${hu(A.life)} Lebenspunkten`}
 function frSpiel(k,i,wied){const E=FRX[k][i],f=frGeg(E.g,E.el),q=wied?cl(.25+freuL(k)*.12+(S.k||25)/260,.2,1.1):cl(E.x*.62+stark({z:0,c:[],k:S.k||25,e:0,s:1})*.0+(S.k||25)/420,.12,1.05),selbst=typeof E.g==='string'&&E.g===k;closeDlg();
- const los=()=>{const sig=selbst?frKr(k):0,op=side(f.n,kDeck(E.el,q,S.d*7+i,sig?[sig]:0,1,selbst?FRTH[k]:''),i%3,f.P,cl(.2+q*.8,.2,1));op.el=E.el;op.f_=f;op.ti=f.ti||'';if(sig)op.sig={id:sig,v:0,st:3};if(E.team||wied==='team')op.vor_=D=>frTeam(D,k);watch(op,w=>{ueb();const z=frS(k);if(w!==0){save();return`${CHAR[k].n}: „Morgen noch einmal. Ich gehe nirgendwohin.“`}z.d=S.d;S.st.duel++;prog('duel');xp(15);S.fr[k]-=wied?18:45;const g=wied?4:12+i*8;S.gems+=g;let x=`+${g} Splitter, ${CHAR[k].n.split(' ')[0]} ist dir näher gekommen`;if(!wied){z.f=i+1;if(i===2){const id=frKr(k);add(id,1);x+=`<br>${CHAR[k].n} schenkt dir ${card(id).n} mit Glanz`}else{const m=nowSets().find(m=>setOf(m).big)??0;mine(m,2+i);x+=`<br>${2+i} Packs ${setOf(m).n}`}news(`${CHAR[k].n}: „${E.t}“ erlebt.`,1)}save();return x},wied?'Zusammen üben':E.t);const D=DV;if(D&&!wied)D.fr_={k,i,f}};
+ const los=()=>{const sig=selbst?frKr(k):0,op=side(f.n,kDeck(E.el,q,S.d*7+i,sig?[sig]:0,1,selbst?FRTH[k]:''),i%3,f.P,cl(.2+q*.8,.2,1));op.el=E.el;op.f_=f;op.ti=f.ti||'';if(sig)op.sig={id:sig,v:0,st:3};if(E.team||wied==='team')op.vor_=D=>frTeam(D,k);watch(op,w=>{ueb();const z=frS(k);if(w!==0){save();return`${CHAR[k].n}: „Morgen noch einmal. Ich gehe nirgendwohin.“`}z.d=S.d;S.st.duel++;prog('duel');xp(15);S.fr[k]-=wied?18:45;const g=wied?4:12+i*8;S.gems+=g;let x=`+${g} Splitter, ${rufN(CHAR[k].n)} ist dir näher gekommen`;if(!wied){z.f=i+1;if(i===2){const id=frKr(k);add(id,1);x+=`<br>${CHAR[k].n} schenkt dir ${card(id).n} mit Glanz`}else{const m=nowSets().find(m=>setOf(m).big)??0;mine(m,2+i);x+=`<br>${2+i} Packs ${setOf(m).n}`}news(`${CHAR[k].n}: „${E.t}“ erlebt.`,1)}save();return x},wied?'Zusammen üben':E.t);const D=DV;if(D&&!wied)D.fr_={k,i,f}};
  wied?los():szene(E.v,f,los,E.el)}
 {const e0=dvE;dvE=function(w){const D=DV,z=D?.fr_;e0(w);if(z&&w===0&&DVe)DVe.fr_=z}}
 document.addEventListener('click',e=>{if(!e.target.closest?.('[data-z=duzu]'))return;const D=DVe,z=D?.fr_||D?.kg_;if(!z)return;D.fr_=D.kg_=null;setTimeout(()=>{if(z.nach)return z.nach();szene(FRX[z.k][z.i].n,z.f,()=>render(1),FRX[z.k][z.i].el)},350)},true);
-function frDlg(k){const z=frS(k),c=CHAR[k],l=freuL(k),n=z.f,E=FRX[k][n],id=frKr(k),b=frBereit(k),t=Math.max(1,FRW-(S.d-z.d));dlg(`${X_}<div class="stk"><div class="big3">${figH(c.P,320)}</div><div><h2>${c.n}</h2><p>${c.ti}</p><p class="gold">${'♥'.repeat(l)}${'♡'.repeat(5-l)}</p></div></div><div class="slk" style="--c:${EL[card(id).el].g}"><button class="k" data-card="${id},0"><canvas data-c="${id},0"></canvas></button><div><small>Spezialkarte</small><strong>${esc(card(id).n)}</strong><p>${n>2?'Ein Exemplar davon gehört jetzt dir.':`Niemand spielt sie wie ${c.n.split(' ')[0]}.`}</p></div></div><h3>Gemeinsam erlebt</h3>${FRX[k].map((E,i)=>`<div class="ln" ${i<n?'':'style="opacity:.7"'}><span><strong>${i<=n?E.t:'Noch nicht erzählt'}</strong><small>${i<n?'Erlebt':i===n?l>n?b?'Jetzt möglich':`in ${mz(t,'Tag','Tagen')}`:`Ab ${n+1} Herzen`:''}</small></span><b>${i<n?'✓':''}</b></div>`).join('')}<div class="btns">${E&&l>n?`<button class="go" data-frx="${k},${n}" ${b?'':'disabled'}>${E.t}<small>${b?E.team?'Ihr kämpft zu zweit':'Du gegen '+c.n.split(' ')[0]:`in ${mz(t,'Tag','Tagen')}`}</small></button>`:''}<button class="alt" data-frx="${k},ueb" ${b?'':'disabled'}>Zusammen üben<small>${b?'Gegen '+c.n.split(' ')[0]:`in ${mz(t,'Tag','Tagen')}`}</small></button></div>`);hyd($('dlg'))}
-const frH=()=>{const L=Object.keys(FRX).filter(k=>freu(k));if(!L.length)return'';const N=frNeu();return`<h3>Mit Freunden unterwegs</h3><div class="frr">${L.map(k=>`<button data-frd="${k}" class="${N.includes(k)?'neu':''}">${figH(CHAR[k].P)}<b>${CHAR[k].n.split(' ')[0]}</b><small>${N.includes(k)?FRX[k][frS(k).f].t:frBereit(k)?'Zeit zum Üben':'Ruht sich aus'}</small></button>`).join('')}</div>`};
+function frDlg(k){const z=frS(k),c=CHAR[k],l=freuL(k),n=z.f,E=FRX[k][n],id=frKr(k),b=frBereit(k),t=Math.max(1,FRW-(S.d-z.d));dlg(`${X_}<div class="stk"><div class="big3">${figH(c.P,320)}</div><div><h2>${c.n}</h2><p>${c.ti}</p><p class="gold">${'♥'.repeat(l)}${'♡'.repeat(5-l)}</p></div></div><div class="slk" style="--c:${EL[card(id).el].g}"><button class="k" data-card="${id},0"><canvas data-c="${id},0"></canvas></button><div><small>Spezialkarte</small><strong>${esc(card(id).n)}</strong><p>${n>2?'Ein Exemplar davon gehört jetzt dir.':`Niemand spielt sie wie ${rufN(c.n)}.`}</p></div></div><h3>Gemeinsam erlebt</h3>${FRX[k].map((E,i)=>`<div class="ln" ${i<n?'':'style="opacity:.7"'}><span><strong>${i<=n?E.t:'Noch nicht erzählt'}</strong><small>${i<n?'Erlebt':i===n?l>n?b?'Jetzt möglich':`in ${mz(t,'Tag','Tagen')}`:`Ab ${n+1} Herzen`:''}</small></span><b>${i<n?'✓':''}</b></div>`).join('')}<div class="btns">${E&&l>n?`<button class="go" data-frx="${k},${n}" ${b?'':'disabled'}>${E.t}<small>${b?E.team?'Ihr kämpft zu zweit':'Du gegen '+rufN(c.n):`in ${mz(t,'Tag','Tagen')}`}</small></button>`:''}<button class="alt" data-frx="${k},ueb" ${b?'':'disabled'}>Zusammen üben<small>${b?'Gegen '+rufN(c.n):`in ${mz(t,'Tag','Tagen')}`}</small></button></div>`);hyd($('dlg'))}
+const frH=()=>{const L=Object.keys(FRX).filter(k=>freu(k));if(!L.length)return'';const N=frNeu();return`<h3>Mit Freunden unterwegs</h3><div class="frr">${L.map(k=>`<button data-frd="${k}" class="${N.includes(k)?'neu':''}">${figH(CHAR[k].P)}<b>${rufN(CHAR[k].n)}</b><small>${N.includes(k)?FRX[k][frS(k).f].t:frBereit(k)?'Zeit zum Üben':'Ruht sich aus'}</small></button>`).join('')}</div>`};
 {const h0=kampH;kampH=function(){const h=h0(),i=h.indexOf('<h3>Im Hintergrund spielen</h3>'),z=frH();return i<0?h+z:h.slice(0,i)+z+h.slice(i)}}
 
 /* ===== 6. KRONGOLD: Er will deine wertvollste Karte ===== */
 const kgS=()=>S.kg=S.kg||{nx:S.d+18,w:0,l:0,n:0,a:null},/* Ein Gott ist nie sein Einsatz */kgBest=()=>{const L=top_(9).filter(x=>x.w>25*inf()&&!isA(x.id)&&card(x.id)&&!card(x.id).own&&!istGott(x.id));return L[0]||null};
 /* Sein Einsatz: eine Karte, die deutlich mehr wert ist */
 function kgPfand(w){let b=null,d=1e9;for(let i=0;i<260;i++){const m=pick(relSets()),B=byR(m,pick([3,4,5,6]));if(!B?.length)continue;const id=pick(B),v=wpick([0,1,2,3],q=>[5,3,2,1][q]),x=val(id,v),z=Math.abs(Math.log(x/(w*1.7)));if(z<d){d=z;b={id,v,w:x}}}return b}
-function kgTag(){const z=kgS();if(z.a&&S.d>z.a.b){z.a=null;z.nx=S.d+ri(20,34)}if(!z.a&&S.d>=z.nx&&S.un.duell&&deckOK()){const x=kgBest();if(!x){z.nx=S.d+8;return}const p=kgPfand(x.w);if(!p)return;z.a={x:{id:x.id,v:x.v,g:x.g||0,w:x.w},p,g:+(x.w*rnd(1.3,1.7)).toFixed(2),b:S.d+5};z.n++;news(`Magnus Krongold steht in deinem Laden. Er hat nur Augen für ${kn(card(x.id))}.`,1);if(!MU.still)say('Magnus Krongold ist in deinem Laden')}}
+function kgTag(){const z=kgS();if(z.a&&S.d>z.a.b){z.a=null;z.nx=S.d+ri(20,34)}if(!z.a&&S.d>=z.nx&&S.un.duell&&deckOK()){const x=kgBest();if(!x){z.nx=S.d+8;return}const p=kgPfand(x.w);if(!p)return;z.a={x:{id:x.id,v:x.v,g:x.g||0,w:x.w},p,g:+(x.w*rnd(1.3,1.7)).toFixed(2),b:S.d+5};z.n++;news(`Masamune Kinjo steht in deinem Laden. Er hat nur Augen für ${kn(card(x.id))}.`,1);if(!MU.still)say('Masamune Kinjo ist in deinem Laden')}}
 const kgHat=x=>x.g?S.gr.some(q=>q.id===x.id&&q.v===x.v&&q.g===x.g):cnt(x.id,x.v)>0;
-const KGT=[['Magnus Krongold vom Kinpaku. Sie haben etwas, das in meine Sammlung gehört.','Ich frage nur einmal höflich.'],['Da liegt sie. Zwischen Kaugummi und Kleingeld. Eine Beleidigung.','Ich hole sie dort heraus. So oder so.'],['Wissen Sie, was der Unterschied zwischen uns ist? Sie hängen an Ihren Karten. Ich besitze meine.','Nennen Sie mir einen Preis. Oder legen Sie sie auf den Tisch.'],['Man erzählt sich, Sie hätten noch nie eine Karte an mich verloren. Das stört mich beim Schlafen.','Beenden wir das.']];
+const KGT=[['Masamune Kinjo vom Kinpaku. Sie haben etwas, das in meine Sammlung gehört.','Ich frage nur einmal höflich.'],['Da liegt sie. Zwischen Kaugummi und Kleingeld. Eine Beleidigung.','Ich hole sie dort heraus. So oder so.'],['Wissen Sie, was der Unterschied zwischen uns ist? Sie hängen an Ihren Karten. Ich besitze meine.','Nennen Sie mir einen Preis. Oder legen Sie sie auf den Tisch.'],['Man erzählt sich, Sie hätten noch nie eine Karte an mich verloren. Das stört mich beim Schlafen.','Beenden wir das.']];
 function kgAuf(){const z=kgS(),a=z.a;if(!a||!kgHat(a.x)){z.a=null;return render()}const T=KGT[Math.min(KGT.length-1,z.n-1)];szene(T.map(t=>['krongold',t]),CHAR.krongold,kgDlg,'licht')}
-function kgDlg(){const z=kgS(),a=z.a;if(!a)return;const c=card(a.x.id),p=card(a.p.id),k=(x,g)=>`<canvas ${g?`data-sl="${x.id},${x.v},${g}"`:`data-c="${x.id},${x.v}"`}></canvas>`;dlg(`${X_}<h2>Krongold will deine Karte</h2><div class="kgk"><div>${k(a.x,a.x.g)}<b>${esc(kn(c))}</b><small>Deine, ${eur(a.x.w)}</small></div><i>対</i><div>${k(a.p)}<b>${esc(kn(p))}</b><small>Sein Einsatz, ${eur(a.p.w)}</small></div></div><p>Er spielt mit den teuersten Karten der Stadt und kann von allem etwas. Verlierst du das Duell, nimmt er deine Karte mit. Gewinnst du, gehört seine dir.</p>${a.x.g?habR(a.x.id):habT(a.x.id,a.x.v)}${z.w+z.l?`<p>Bisher: <b class="pos">${z.w}-mal du</b>, <b class="neg">${z.l}-mal er</b>.</p>`:''}<div class="btns"><button class="go" data-kg="duell">Duell um die Karte</button><button class="alt" data-kg="verk">Verkaufen<small>${eur(a.g)}</small></button><button class="alt" data-kg="nein">Ablehnen</button></div><p>Er bleibt noch ${mz(Math.max(1,a.b-S.d),'Tag','Tage')}.</p>`);hyd($('dlg'))}
+function kgDlg(){const z=kgS(),a=z.a;if(!a)return;const c=card(a.x.id),p=card(a.p.id),k=(x,g)=>`<canvas ${g?`data-sl="${x.id},${x.v},${g}"`:`data-c="${x.id},${x.v}"`}></canvas>`;dlg(`${X_}<h2>Kinjo will deine Karte</h2><div class="kgk"><div>${k(a.x,a.x.g)}<b>${esc(kn(c))}</b><small>Deine, ${eur(a.x.w)}</small></div><i>対</i><div>${k(a.p)}<b>${esc(kn(p))}</b><small>Sein Einsatz, ${eur(a.p.w)}</small></div></div><p>Er spielt mit den teuersten Karten der Stadt und kann von allem etwas. Verlierst du das Duell, nimmt er deine Karte mit. Gewinnst du, gehört seine dir.</p>${a.x.g?habR(a.x.id):habT(a.x.id,a.x.v)}${z.w+z.l?`<p>Bisher: <b class="pos">${z.w}-mal du</b>, <b class="neg">${z.l}-mal er</b>.</p>`:''}<div class="btns"><button class="go" data-kg="duell">Duell um die Karte</button><button class="alt" data-kg="verk">Verkaufen<small>${eur(a.g)}</small></button><button class="alt" data-kg="nein">Ablehnen</button></div><p>Er bleibt noch ${mz(Math.max(1,a.b-S.d),'Tag','Tage')}.</p>`);hyd($('dlg'))}
 const kgWeg=x=>{if(x.g){const i=S.gr.findIndex(q=>q.id===x.id&&q.v===x.v&&q.g===x.g);if(i>=0)S.gr.splice(i,1)}else add(x.id,x.v,-1);wT=-1},kgSide=()=>{const z=kgS(),q=cl(.40+(S.k||25)/170+z.w*.05,.35,1.35),el=ELK[(z.n*5)%9],o=side(CHAR.krongold.n,kDeck(el,q,S.d*11+z.n,[krone(pick(THEMEN.filter(t=>relM(t.set)<=rM()).concat(THEMEN.slice(0,1))).k)],1),1,CHAR.krongold.P,cl(.45+q*.5,.4,1));/* nur das Teuerste */o.deck.forEach(x=>{if(card(x.id).plan!=='relikt'&&Math.random()<.3+q*.3)x.v=q>.9?2:1});o.el=el;o.f_=CHAR.krongold;o.ti=CHAR.krongold.ti;o.edl=fairE(Math.floor(q*2));fair(o);if(q>.9)o.gh=1;const k=o.deck.filter(x=>card(x.id).plan!=='relikt').sort((a,b)=>card(b.id).r-card(a.id).r)[0];if(k)o.sig={id:k.id,v:k.v,st:4};o.spr=['Alles hat einen Preis. Heute zahlen Sie.','Meine schwächste Karte kostet mehr als Ihr Laden.','Geld gewinnt keine Duelle. Aber es hilft enorm.'][z.n%3];return o};
 function kgTu(t){const z=kgS(),a=z.a;if(!a)return closeDlg();if(!kgHat(a.x)){z.a=null;closeDlg();return say('Die Karte hast du nicht mehr')}
- if(t==='verk'){kgWeg(a.x);take(a.g,'einzel');z.a=null;z.nx=S.d+ri(26,40);kl('kasse');news(`Krongold kauft ${kn(card(a.x.id))} für ${eur(a.g)}.`,1);save();closeDlg();return szene([['krongold','Vernünftig. Fast schon enttäuschend vernünftig.']],CHAR.krongold,()=>render(1),'licht')}
+ if(t==='verk'){kgWeg(a.x);take(a.g,'einzel');z.a=null;z.nx=S.d+ri(26,40);kl('kasse');news(`Kinjo kauft ${kn(card(a.x.id))} für ${eur(a.g)}.`,1);save();closeDlg();return szene([['krongold','Vernünftig. Fast schon enttäuschend vernünftig.']],CHAR.krongold,()=>render(1),'licht')}
  if(t==='nein'){try{bgNein({id:a.x.id,v:a.x.v,...(a.x.g?{g:a.x.g}:{}),p:a.g,n:CHAR.krongold.n})}catch{}z.a=null;z.nx=S.d+ri(16,28);save();closeDlg();return szene([['krongold',pick(['Nein? Interessant. Man sagt selten nein zu mir.','Behalten Sie sie. Putzen Sie sie. Ich komme wieder.','Jeder hat seinen Preis. Ihrer ist nur noch nicht hoch genug.'])]],CHAR.krongold,()=>render(1),'licht')}
  if(t==='duell'){const op=kgFest();return deckTor({t:'Duell um deine Karte',op,s:`Auf dem Spiel steht <b class="gold">${esc(kn(card(a.x.id)))}</b> für ${eur(a.x.w)}. Gewinnst du, bekommst du seine Karte im Wert von ${eur(a.p.w)}. Zwei Siege entscheiden.`,bo3:1,k:'Um die Karte spielen',los:()=>kgLos(op,a)})}}
 /* Er kommt mit einem festen Deck und behält es, bis das Duell gespielt ist */
 function kgFest(){const z=kgS(),a=z.a,R0=Math.random,d=S.d,k=S.k,w=z.w;if(!a.sd)Object.assign(a,{sd:ri(1,2e9),sd0:S.d,sk0:S.k||25,sw0:z.w});const R=rng(a.sd);try{Math.random=()=>R();S.d=a.sd0;S.k=a.sk0;z.w=a.sw0;return Object.assign(kgSide(),{kenn:'kg'+a.sd})}finally{Math.random=R0;S.d=d;S.k=k;z.w=w}}
-function kgLos(op,a){const z=kgS();{if(!kgHat(a.x)){z.a=null;return say('Die Karte hast du nicht mehr')}closeDlg();op=dtrOp({op});z.a=null;z.nx=S.d+ri(24,40);save();watch(op,w=>{ueb();let x;if(w===0){z.w++;S.st.duel++;prog('duel');xp(25);S.ruf+=20;add(a.p.id,a.p.v);x=`${card(a.p.id).n}${a.p.v?' '+VAR[a.p.v].n:''} gehört jetzt dir!`;news(`Du schlägst Magnus Krongold und nimmst ihm ${kn(card(a.p.id))} ab!`,1)}else{z.l++;kgWeg(a.x);z.L=(z.L||[]).concat([[a.x.id,a.x.v,a.x.g]]).slice(-12);x=`Krongold nimmt ${kn(card(a.x.id))} mit. Beim nächsten Mal holst du sie dir zurück.`;news(`Krongold gewinnt ${kn(card(a.x.id))} von dir.`,-1)}save();return x},'Duell um eine Karte');if(DV)DV.kg_={nach:()=>render(1)}}}
+function kgLos(op,a){const z=kgS();{if(!kgHat(a.x)){z.a=null;return say('Die Karte hast du nicht mehr')}closeDlg();op=dtrOp({op});z.a=null;z.nx=S.d+ri(24,40);save();watch(op,w=>{ueb();let x;if(w===0){z.w++;S.st.duel++;prog('duel');xp(25);S.ruf+=20;add(a.p.id,a.p.v);x=`${card(a.p.id).n}${a.p.v?' '+VAR[a.p.v].n:''} gehört jetzt dir!`;news(`Du schlägst Masamune Kinjo und nimmst ihm ${kn(card(a.p.id))} ab!`,1)}else{z.l++;kgWeg(a.x);z.L=(z.L||[]).concat([[a.x.id,a.x.v,a.x.g]]).slice(-12);x=`Kinjo nimmt ${kn(card(a.x.id))} mit. Beim nächsten Mal holst du sie dir zurück.`;news(`Kinjo gewinnt ${kn(card(a.x.id))} von dir.`,-1)}save();return x},'Duell um eine Karte');if(DV)DV.kg_={nach:()=>render(1)}}}
 /* Verlorene Karten setzt er später wieder ein: So kannst du sie zurückholen */
 {const p0=kgPfand;kgPfand=function(w){const L=S.kg?.L;if(L?.length&&Math.random()<.7){const i=L.findIndex(q=>val(q[0],q[1])>w*.5);if(i>=0){const q=L.splice(i,1)[0];return{id:q[0],v:q[1],w:val(q[0],q[1]),z:1}}}return p0(w)}}
-{const t0=thekeH;thekeH=function(){const a=S.kg?.a;return(a&&kgHat(a.x)?`<button class="kgb" data-kg="auf">${figH(CHAR.krongold.P)}<span><small>Herr über das Kinpaku</small><strong>Magnus Krongold ist hier</strong><small>Er will ${esc(kn(card(a.x.id)))}. Noch ${mz(Math.max(1,a.b-S.d),'Tag','Tage')}</small></span><b>›</b></button>`:'')+t0()}}
-{const c0=closeBooks;closeBooks=function(){const R=c0();try{if(!S.intro)kgTag()}catch(e){console.error('Krongold',e)}return R}}
+{const t0=thekeH;thekeH=function(){const a=S.kg?.a;return(a&&kgHat(a.x)?`<button class="kgb" data-kg="auf">${figH(CHAR.krongold.P)}<span><small>Herr über das Kinpaku</small><strong>Masamune Kinjo ist hier</strong><small>Er will ${esc(kn(card(a.x.id)))}. Noch ${mz(Math.max(1,a.b-S.d),'Tag','Tage')}</small></span><b>›</b></button>`:'')+t0()}}
+{const c0=closeBooks;closeBooks=function(){const R=c0();try{if(!S.intro)kgTag()}catch(e){console.error('Kinjo',e)}return R}}
 
 /* ===== 7. DER SCHÖPFER DER KARTEN: Er bringt jedes neue Zeitalter ===== */
 const AEZ=[[['genzo','Setz dich. So habe ich es von meinem Großvater gelernt: zweitausend Punkte, ein Tisch, kein Geschrei.'],['genzo','Räum erst das Feld frei, dann triff den, der dahinter sitzt. Mehr musst du am Anfang nicht wissen.']],[['aeon','Ihr spielt schnell. Ihr spielt laut. Aber ihr zeigt alles, was ihr habt.'],['aeon','Ich gebe euch Zeit: viertausend Punkte. Legt etwas verdeckt hin, und lernt, was Warten ist.'],['genzo','Das war er. Der die ersten Karten gezeichnet hat. Ich dachte, er sei nur eine Geschichte.']],[['aeon','Ihr habt die Größten gerufen, und sie sind gekommen. Nun sollen sie Platz haben.'],['genzo','Sechstausend Punkte. Früher hat mich ein einziger Titan vom Stuhl geworfen.']],[['aeon','Was ich zuerst gezeichnet habe, habe ich zuletzt weggeschlossen. Heute öffne ich die Schublade.'],['aeon','Vierzig Karten in einem Deck, und Nächte, die lang genug dafür sind. Ihr werdet verstehen, warum ich gezögert habe.'],['krongold','Eine Schublade. Was kostet die Schublade?']],[['aeon','Ein Zauber, der endet, ist nur ein Trick. Diese hier bleiben.'],['aeon','Danach habe ich nichts mehr zu geben. Der Rest gehört euch.'],['genzo','Hast du gehört? Er hat gelächelt. Glaube ich.']]];
@@ -3568,9 +3568,10 @@ function zeitD(){zeitTick();const p=S.spt||{},L=[];for(let i=13;i>=0;i--)L.push(
 /* S.dks {a aktives Deck, p Plätze, i freigeschaltete Auswertungen, L:[{n Name, d Karten, s Taktik, w Siege, l Niederlagen, r letzte Ergebnisse, g {Art:[Siege,Spiele]}, k {Karte:[gespielt,davon gewonnen]}, t seit Tag, x 1 immer selbst verbessern}]} */
 const DKP=[0,0,0,120,180,260,360,480,620,800],DKI=[['geg','Gegnerbuch','Gegen welche Decks du gewinnst und gegen welche nicht',150],['kar','Kartenwerk','Welche Karten Siege bringen und welche nur im Weg liegen',300],['lab','Labor','Probeduelle gegen die besten Decks der Stadt, Starthand und Tauschversuche',500]];
 const dkGes=d=>{const c={};for(const x of d||[]){const id=x.id??x;c[id]=(c[id]||0)+1}return Object.keys(c).sort().map(k=>k+'x'+c[k]).join()};
-function dkS(){const s=S.dks=S.dks||{a:0,p:3,i:{},L:[]};if(!s.L.length)s.L.push(dkLeer('Mein Deck',S.deck));s.a=cl(s.a|0,0,s.L.length-1);const c=s.L[s.a];if(c.d!==S.deck)c.d=S.deck;c.s=S.strat;return s}
+function dkS(){const s=S.dks=S.dks||{a:0,p:3,i:{},L:[]};if(!s.L.length)s.L.push(dkLeer('Mein Deck',S.deck));s.a=cl(s.a|0,0,s.L.length-1);const c=s.L[s.a];if(dkTemp)return s;if(c.d!==S.deck)c.d=S.deck;c.s=S.strat;return s}
+let dkTemp=0;
 const dkLeer=(n,d)=>({n,d:d||[],s:S.strat??1,w:0,l:0,r:'',g:{},k:{},t:S.d}),dkA=()=>{const s=dkS();return s.L[s.a]},dkNeuer=()=>{const s=dkS();return s.L.length<s.p};
-function dkWechsel(i){const s=dkS();if(!s.L[i])return;s.a=i;S.deck=s.L[i].d;S.strat=s.L[i].s??1;save()}
+function dkWechsel(i){const s=dkS();if(!s.L[i])return;s.L[s.a].u=Date.now();s.a=i;S.deck=s.L[i].d;S.strat=s.L[i].s??1;save()}
 /* Ein neues Deck anlegen oder, wenn kein Platz frei ist, das aktive ersetzen */
 function dkAn(n,d,ers){const s=dkS();if(!ers&&s.L.length<s.p){s.L.push(dkLeer(n,d));dkWechsel(s.L.length-1);return 1}const c=dkA();Object.assign(c,dkLeer(n,d));S.deck=c.d;save();return 0}
 /* Welche Art Deck ist das? */
@@ -3585,7 +3586,16 @@ function dkBau(f,o={}){const th=o.th?1:0,L=dkPool().filter(id=>!isRi(card(id))).
  for(let r=0;r<4&&D.length<NN;r++)for(const[,id,c]of L){if(D.length>=NN)break;const R=c.plan==='relikt',F=R&&isF(c);let h=n[id]||0;while(h<dkMax(id)&&D.length<NN){if(r<3&&(kz[c.cost]||0)>=Math.ceil((MKU[c.cost]||1)*NF)+r*2||r<3&&F&&fa>=Math.ceil((o.fa||3)*NF)||r<3&&R&&!F&&za>=Math.ceil((o.za||3)*NF))break;D.push(id);h++;n[id]=h;kz[c.cost]=(kz[c.cost]||0)+1;if(F)fa++;else if(R)za++}}return D}
 /* Fehlt etwas, weil du eine Karte verkauft hast? Dann wird nur die Lücke gefüllt, dein Deck bleibt deins */
 function dkFuell(D){const n={},G=[];for(const id of D||[]){if(!card(id))continue;n[id]=(n[id]||0)+1;if(n[id]<=dkMax(id))G.push(id)}if(G.length<10)return[];const[f,th]=dkIdee(G);return dkBau(f,{d:G,th})}
-{const o0=deckOK;deckOK=function(){if(o0())return true;if(!S?.dks||!S.deck?.length)return false;const c=dkA(),n=S.deck.length;if(c.x)return false;const D=dkFuell(S.deck);if(D.length<Math.min(20,DG()))return false;const neu=D.filter((id,i)=>D.slice(0,i+1).filter(x=>x===id).length>S.deck.filter(x=>x===id).length);c.d=S.deck=D;if(neu.length>2&&n>=20&&D.length>n)news(`Dein Deck „${c.n}“ ist auf ${D.length} Karten gewachsen. Neu dabei: ${neu.slice(0,3).map(id=>kn(card(id))).join(', ')}${neu.length>3?' und andere':''}.`,1);else if(neu.length&&n>=20)news(`In „${c.n}“ fehlten ${neu.length===1?'eine Karte':neu.length+' Karten'}. Dafür spielt jetzt ${neu.slice(0,2).map(id=>kn(card(id))).join(' und ')}.`,1);return true}}
+{const o0=deckOK;deckOK=function(){if(o0())return true;if(dkTemp)return S.deck.length>19;if(dkImBau()||!S?.dks||!S.deck?.length)return false;const c=dkA(),n=S.deck.length;if(c.x)return false;const D=dkFuell(S.deck);if(D.length<Math.min(20,DG()))return false;const neu=D.filter((id,i)=>D.slice(0,i+1).filter(x=>x===id).length>S.deck.filter(x=>x===id).length);c.d=S.deck=D;if(neu.length>2&&n>=20&&D.length>n)news(`Dein Deck „${c.n}“ ist auf ${D.length} Karten gewachsen. Neu dabei: ${neu.slice(0,3).map(id=>kn(card(id))).join(', ')}${neu.length>3?' und andere':''}.`,1);else if(neu.length&&n>=20)news(`In „${c.n}“ fehlten ${neu.length===1?'eine Karte':neu.length+' Karten'}. Dafür spielt jetzt ${neu.slice(0,2).map(id=>kn(card(id))).join(' und ')}.`,1);return true}}
+/* ===== Ein Deck, an dem du noch baust (c.b), gehört nur dir (Ramon, 29. Dezember 2026) =====
+   Liga, Kampagne und alles andere, was nebenher läuft, füllte früher ein leeres Deck heimlich auf. Jetzt spielt so lange dein zuletzt benutztes fertiges Deck, und gibt es keins, eines, das nur für diesen Moment gebaut wird */
+function dkImBau(){if(!S?.dks||dkTemp)return null;const c=S.dks.L[S.dks.a];if(!c?.b||c.d!==S.deck)return null;if(S.deck.length>=DG()){c.b=0;return null}return c}
+const dkOffen=c=>!!c.b&&c.d.length<DG(),dkBauM=()=>{dkA().b=S.deck.length<DG()?1:0};
+const dkAushilfe=()=>S.dks.L.filter((c,i)=>i!==S.dks.a&&!dkOffen(c)&&c.d.length>19).sort((a,b)=>(b.u||0)-(a.u||0)||b.w+b.l-a.w-a.l)[0]||null;
+const dkSpielbar=()=>deckOK()&&S.deck.length>19||!!dkImBau();
+const dkAuto0=autoDeck;let dkTipp=0;document.addEventListener('click',()=>{dkTipp=1;setTimeout(()=>dkTipp=0)},true);
+function dkLeihe(){const c=dkImBau();if(!c)return null;const h=dkAushilfe(),d0=S.deck,t0=S.strat;dkTemp=1;try{if(h){S.deck=[...h.d];S.strat=h.s??1;const D=dkFuell(S.deck);if(D.length>19)S.deck=D}if(!h||S.deck.length<20)dkAuto0()}catch(e){console.error('Aushilfe',e)}return{c,h,zur(){S.deck=d0;S.strat=t0;dkTemp=0}}}
+autoDeck=function(th){if(th||dkTemp)return dkAuto0(th);const l=dkLeihe();if(!l)return dkAuto0(th);if(dkTipp)say(l.h?`„${l.c.n}“ ist noch nicht fertig. Du spielst mit „${l.h.n}“`:`„${l.c.n}“ ist noch nicht fertig. Du spielst mit einem Deck aus deinen besten Karten`);Promise.resolve().then(()=>{l.zur();save()})};
 /* Karten aus allen Decks bleiben beim Aufräumen der Doppelten geschützt */
 const dkBedarf=()=>{const D={};for(const c of S.dks?.L||[]){const n={};for(const id of c.d)n[id]=(n[id]||0)+1;for(const id in n)D[id]=Math.max(D[id]||0,n[id])}return D};
 {const d0=dupes;dupes=function(){const L=d0();if(!S.dks||S.dks.L.length<2)return L;const D=dkBedarf();return L.map(x=>{if(x.v||!D[x.id])return x;const g=S.gr.filter(q=>q.id===x.id).length,h=S.own[x.k]||0,fr=h-Math.max(1,D[x.id]-g);return fr<x.n?{...x,n:fr}:x}).filter(x=>x.n>0)}}
@@ -3598,7 +3608,7 @@ NAV.splice(NAV.findIndex(n=>n[0]==='spiel'),0,['decks','Decks','<path d="M7.500 
 $('nav').innerHTML=NAV.map(n=>`<button data-n="${n[0]}" id="n-${n[0]}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${n[2]}</svg>${n[1]}</button>`).join('');
 let DKT='deck';/* deck, stat, stadt */
 const dkTop=D=>[...new Set(D)].filter(card).sort((a,b)=>card(b).r-card(a).r||val(b)-val(a)).slice(0,3);
-const dkFach=(c,i,an)=>{const T=dkTop(c.d),q=dkQ(c),a=dkArt(c.d);return`<button class="dkf${an?' an':''}" data-dk="w,${i}" style="--a:${dkFarbe(a)}"><span class="dkk">${T.map(id=>`<canvas data-c="${id},${bestV(id)}"></canvas>`).join('')||'<i></i>'}</span><strong>${esc(c.n)}</strong><small>${c.d.length<20?`${c.d.length} von ${DG()} Karten`:q==null?dkArtN(a):`${q} % Siege`}</small></button>`};
+const dkFach=(c,i,an)=>{const T=dkTop(c.d),q=dkQ(c),a=dkArt(c.d);return`<button class="dkf${an?' an':''}" data-dk="w,${i}" style="--a:${dkFarbe(a)}"><span class="dkk">${T.map(id=>`<canvas data-c="${id},${bestV(id)}"></canvas>`).join('')||'<i></i>'}</span><strong>${esc(c.n)}</strong><small>${c.d.length<20||dkOffen(c)?`${c.d.length} von ${DG()} Karten`:q==null?dkArtN(a):`${q} % Siege`}</small></button>`};
 const dkKurve=D=>{const K=[0,0,0,0,0,0,0,0,0];for(const id of D)K[Math.min(8,card(id)?.cost||0)]++;const m=Math.max(1,...K);return`<div class="edk dkv" aria-label="Wie viele Karten wie viel Energie kosten">${K.map((n,i)=>`<span><b>${n||''}</b><i style="height:${n/m*44+2}px"></i><small>${i===8?'8+':i}</small></span>`).join('')}</div>`};
 function dkSeite(){if(!S.un.duell)return '<div class="dkhe">'+heroH('duell','Deine Decks','')+`</div><div class="wrap"><p style="padding:14px 0">Für dein erstes Deck brauchst du 20 verschiedene Karten. Du hast ${S.st.uni}.</p><div class="btns"><button class="go" data-go="packs">Packs öffnen</button></div></div>`;
  deckOK();const s=dkS(),c=dkA(),D=S.deck,a=dkArt(D),q=dkQ(c),W=D.filter(id=>card(id)?.plan!=='relikt').length,F=D.filter(id=>isF(card(id))).length,Z=D.length-W-F,k=D.length?D.reduce((a,id)=>a+card(id).cost,0)/D.length:0;
@@ -3620,7 +3630,7 @@ const dkMeta=()=>{mStart();if(!mt().h.length)try{const g=mWoche();while(!g.next(
 function dkVorl(ers){dkMeta();DKV=[];const z=(g,n,t,f,ids,x)=>{DKV.push([n,f]);return`<button class="gz dkvz" data-dk="v,${DKV.length-1},${ers?1:0}"><span class="dkk">${(ids||[]).slice(0,3).map(id=>`<canvas data-c="${id},0"></canvas>`).join('')||'<i>★</i>'}</span><span><strong>${esc(n)}</strong><small>${t}</small></span>${x?`<b>${x}</b>`:''}</button>`},P=dkPool(),hat=new Set(P),me=new Map();for(const p of mTop())if(!me.has(p.a))me.set(p.a,p);
  const ths=THEMEN.map(t=>[t,P.filter(id=>card(id).th===t.k)]).filter(x=>x[1].length>5).sort((a,b)=>b[1].length-a[1].length).slice(0,8),pl=Object.entries(P.reduce((a,id)=>{const p=card(id).plan;if(p!=='relikt')(a[p]=a[p]||[]).push(id);return a},{})).filter(x=>x[1].length>8).sort((a,b)=>b[1].length-a[1].length).slice(0,8),be=(L,n=3)=>[...L].sort((a,b)=>card(b).r-card(a).r).slice(0,n),tr=trHab().sort((a,b)=>b[1]-a[1]);
  dlg(`${X_}<h2>${ers?'Neu bauen':'Neues Deck'}</h2><p>${ers?'Ersetzt die Karten im gewählten Deck. ':''}Gebaut wird mit den Karten, die du hast, bewertete eingeschlossen. Danach kannst du jede Karte tauschen.</p>
- <h3>Schnell</h3>${z('s','Dein stärkstes Deck','Das Spiel probiert Themen, Trios und Mischungen durch',()=>{const d=S.deck;autoDeck();const r=S.deck;S.deck=d;return r},be(P))}${z('s','Leer anfangen','Jede Karte selbst aussuchen',()=>[])}${dkA().d.length?z('s','Kopie vom gewählten Deck','Zum Ausprobieren, das alte bleibt',()=>[...dkA().d],dkTop(dkA().d)):''}
+ <h3>Schnell</h3>${z('s','Dein stärkstes Deck','Das Spiel probiert Themen, Trios und Mischungen durch',()=>{const d=S.deck;dkAuto0();const r=S.deck;S.deck=d;return r},be(P))}${z('s','Leer anfangen','Jede Karte selbst aussuchen',()=>[])}${dkA().d.length?z('s','Kopie vom gewählten Deck','Zum Ausprobieren, das alte bleibt',()=>[...dkA().d],dkTop(dkA().d)):''}
  <h3>Stärkste Decks</h3><p>Diese Decks gewinnen gerade in der Stadt.</p>${[...me.values()].slice(0,8).map(p=>{const n={};let h=0;for(const id of p.D){n[id]=(n[id]||0)+1;if(hat.has(id)&&n[id]<=dkMax(id))h++}return z('m',mArtN(p.a),`Gewinnt ${Math.round((p.w||.5)*100)} %, ${Math.round(p.z*100)} % spielen es`,()=>mNachbau(p),mKern(p),`<span class="${h>13?'pos':h>7?'gold':''}">${h} von 20</span>`)}).join('')}
  ${ths.length?`<h3>Nach Themen</h3><p>Karten aus demselben Thema machen sich gegenseitig stärker.</p>${ths.map(([t,L])=>z('t',t.n,mArtT(t.k),()=>dkBau(c=>c.th===t.k?8:0,{th:1}),be(L),`${L.length} Karten`)).join('')}`:''}
  ${pl.length?`<h3>Nach Wesen</h3>${pl.map(([p,L])=>z('p',SPK[p]?.[0]||PNAME[p],`Ab zehn davon bekommen alle einen Bonus`,()=>dkBau(c=>c.plan===p?8:0),be(L),`${L.length} Karten`)).join('')}`:''}
@@ -3704,12 +3714,12 @@ document.addEventListener('click',e=>{const b0=e.target.closest?.('[data-mt2]');
  switch(x){case't':DKT=a;return render();case'w':dkWechsel(+a);if(page!=='decks')return render();if(DKT!=='stat')DKT='deck';return render();
  case'platz':if(s.L.length<s.p)return dkVorl(0);{const p=DKP[s.p];if(!p)return say('Mehr als zehn Decks passen nicht in den Kasten');return dlg(`${X_}<h2>Platz für ein weiteres Deck</h2><p>Du hast ${s.p} Plätze. Ein neuer kostet einmalig ${p} Splitter, du hast ${num(S.gems)}.</p><div class="btns"><button class="gem" data-dk="platzk" ${S.gems<p?'disabled':''}>Freischalten für ${p} ${ic('gem')}</button></div>`)}
  case'platzk':if(!zahlS(DKP[s.p]))return;s.p++;save();kl('gut');render();return dkVorl(0);
- case'neu':return dkVorl(1);case'v':{const v=DKV[+a];if(!v)return;const D=v[1]()||[],n=v[0].startsWith('Kopie')?dkA().n+' 2':v[0]==='Leer anfangen'?'Neues Deck':v[0]==='Dein stärkstes Deck'?'Stärkstes Deck':v[0];if(D.length&&D.length<20)say(`Mit deinen Karten kommen nur ${D.length} zusammen`);if(+c_){const o=dkA(),w=dkGes(o.d)!==dkGes(D);Object.assign(o,w?{...dkLeer(n,[...D]),x:0}:{});S.deck=o.d;save()}else dkAn(n,[...D]);closeDlg();DKT='deck';page='decks';render(1);return D.length?0:dkEd()}
- case'ed':DE.n=24;return dkEd();case'k':{const id=+a,n=S.deck.filter(q=>q===id).length;if(+c_){S.deck.splice(S.deck.lastIndexOf(id),1)}else if(n>=dkMax(id)){if(!n)return say('Diese Karte ist gerade nicht frei. Sie steckt in der Vitrine, beim Prüfer oder ist nicht erlaubt');S.deck.splice(S.deck.lastIndexOf(id),1);if(n>1)S.deck.splice(S.deck.lastIndexOf(id),1)}else if(S.deck.length<DG())S.deck.push(id);else return say('Das Deck ist voll. Nimm oben erst eine Karte heraus');dkA().x=0;return dkEd(1)}
+ case'neu':return dkVorl(1);case'v':{const v=DKV[+a];if(!v)return;const D=v[1]()||[],n=v[0].startsWith('Kopie')?dkA().n+' 2':v[0]==='Leer anfangen'?'Neues Deck':v[0]==='Dein stärkstes Deck'?'Stärkstes Deck':v[0];if(D.length&&D.length<20)say(`Mit deinen Karten kommen nur ${D.length} zusammen`);if(+c_){const o=dkA(),w=dkGes(o.d)!==dkGes(D);Object.assign(o,w?{...dkLeer(n,[...D]),x:0}:{});S.deck=o.d;save()}else dkAn(n,[...D]);dkA().b=D.length?0:1;closeDlg();DKT='deck';page='decks';render(1);return D.length?0:dkEd()}
+ case'ed':DE.n=24;return dkEd();case'k':{const id=+a,n=S.deck.filter(q=>q===id).length;if(+c_){S.deck.splice(S.deck.lastIndexOf(id),1)}else if(n>=dkMax(id)){if(!n)return say('Diese Karte ist gerade nicht frei. Sie steckt in der Vitrine, beim Prüfer oder ist nicht erlaubt');S.deck.splice(S.deck.lastIndexOf(id),1);if(n>1)S.deck.splice(S.deck.lastIndexOf(id),1)}else if(S.deck.length<DG())S.deck.push(id);else return say('Das Deck ist voll. Nimm oben erst eine Karte heraus');dkA().x=0;dkBauM();return dkEd(1)}
  case'f':DE.f=a;DE.n=24;return dkEd(1);case'e':DE.e=+a;DE.n=24;return dkEd(1);case's':DE.so=a;return dkEd(1);case'mehr':DE.n+=60;return dkEd(1);
- case'fertig':save();closeDlg();return render();
- case'voll':{const[f,th]=dkIdee(S.deck),D=dkBau(f,{d:S.deck,th});dkA().d=S.deck=D;save();if(document.querySelector('#dlg .dkfu'))dkEd(1);return render()}
- case'auto':{const c=dkA();c.x=c.x?0:1;if(c.x){autoDeck();c.d=S.deck;say('Dieses Deck hält sich jetzt selbst aktuell')}save();return render()}
+ case'fertig':{const f=DG()-S.deck.length;dkBauM();save();closeDlg();if(f>0)say(`Es ${f===1?'fehlt noch eine Karte':`fehlen noch ${f} Karten`}. Du kannst jederzeit weiterbauen`);return render()}
+ case'voll':{const[f,th]=dkIdee(S.deck),D=dkBau(f,{d:S.deck,th});dkA().d=S.deck=D;dkA().b=0;save();if(document.querySelector('#dlg .dkfu'))dkEd(1);return render()}
+ case'auto':{const c=dkA();c.x=c.x?0:1;if(c.x){c.b=0;autoDeck();c.d=S.deck;say('Dieses Deck hält sich jetzt selbst aktuell')}save();return render()}
  case'name':return dlg(`${X_}<h2>Wie heißt dieses Deck?</h2><div style="margin-top:14px"><input type="text" id="dkn" maxlength="22" value="${esc(dkA().n)}"></div><div class="btns"><button class="go" data-dk="nameok">Übernehmen</button></div>`);
  case'nameok':dkA().n=($('dkn').value||'').trim().slice(0,22)||dkA().n;save();closeDlg();return render();
  case'kop':if(!dkNeuer())return say('Dafür brauchst du einen freien Platz');dkAn(dkA().n.replace(/ \d+$/,'')+' '+(s.L.length+1),[...S.deck]);render(1);return say('Kopie angelegt, sie ist jetzt gewählt');
@@ -3720,7 +3730,7 @@ document.addEventListener('click',e=>{const b0=e.target.closest?.('[data-mt2]');
  case'bf':DB.f=a;DB.n=40;return render();case'be':DB.e=+a;DB.n=40;return render();case'bm':DB.n+=40;return render();case'bz':return dkRein(+a);case'bt':{const i=S.deck.indexOf(+c_);if(i>=0)S.deck[i]=+a;dkA().x=0;save();closeDlg();render();return say(`${kn(card(+a))} ist jetzt im Deck`)}case'fr':DKF=DKF===a?'':a;return render();case'meta':page='spiel';tab.spiel='meta';return render(1);case'seite':closeDlg();page='decks';DKT=a||'deck';return render(1)}});
 let dkqT=0;document.addEventListener('input',e=>{if(e.target.id!=='dkq')return;DE.q=e.target.value;clearTimeout(dkqT);dkqT=setTimeout(()=>{DE.n=24;dkEd(1);const i=$('dkq');if(i){i.focus();i.setSelectionRange(99,99)}},420)});
 /* Verbessert sich ein Deck selbst, dann einmal am Tag */
-{const c0=closeBooks;closeBooks=function(){const R=c0();try{if(S.dks&&S.un.duell&&dkA().x&&!$('du')){const c=dkA();autoDeck();c.d=S.deck}}catch(e){console.error('Decks',e)}return R}}
+{const c0=closeBooks;closeBooks=function(){const R=c0();try{if(S.dks&&S.un.duell&&dkA().x&&!$('du')){const c=dkA();c.b=0;autoDeck();c.d=S.deck}}catch(e){console.error('Decks',e)}return R}}
 /* Auf der Duellseite nur noch wählen, bauen auf der eigenen Seite */
 const dkWahl=()=>{const s=dkS();return`<h3>Dein Deck</h3><div class="dkr">${s.L.map((c,i)=>dkFach(c,i,i===s.a)).join('')}</div><div class="btns"><button class="alt" data-dk="seite">Decks bauen und ansehen</button></div>`};
 {const h0=duellH;duellH=function(){const h=h0();if(!S.un.duell)return h;const i=h.indexOf('<h3>Taktik</h3>');if(i<0)return h;let j=h.indexOf('<h3>Letzte Duelle',i);if(j<0)j=h.indexOf('<h3>Verbotsliste',i);return h.slice(0,i)+dkWahl()+(j<0?'':h.slice(j))}}
@@ -3814,7 +3824,7 @@ const KLTU=[['Anfängerrunde','Leichtere Gegner, gut zum Einspielen',-.32],['Fal
 KLTU.forEach((x,i)=>TUR[3+i]={n:x[0],p:8,fee:1.5,z:0});
 const twS=()=>{const w=kWo();if(S.tw?.w!==w)S.tw={w,p:0,r:{}};return S.tw};
 let turSetz=()=>{};
-turDay=function(){/* Läuft, bevor der Schritt wechselt. Ein neues Turnier gibt es nur mit dem neuen Tag um 8 Uhr */const t=S.tur,n=KT(S.d+1);if(!t||t.d===n)return;if(t.now&&t.k<3&&S.un.duell&&t.d===n-1){if(S.autoT&&deckOK()){const r=turRun();news(`${TUR[t.k].n}: ${r}`,1)}else S.tuF=Math.min(2,(S.tuF||0)+1)}turSetz(S.d+1);const k=S.tur.k;if(k<3&&S.un.duell)news(`Heute ist ${WTG[wt_(S.d+1)]}: ${TUR[k].n}!`,k?1:0)};
+turDay=function(){/* Läuft, bevor der Schritt wechselt. Ein neues Turnier gibt es nur mit dem neuen Tag um 8 Uhr */const t=S.tur,n=KT(S.d+1);if(!t||t.d===n)return;if(t.now&&t.k<3&&S.un.duell&&t.d===n-1){if(S.autoT&&dkSpielbar()){const r=turRun();news(`${TUR[t.k].n}: ${r}`,1)}else S.tuF=Math.min(2,(S.tuF||0)+1)}turSetz(S.d+1);const k=S.tur.k;if(k<3&&S.un.duell)news(`Heute ist ${WTG[wt_(S.d+1)]}: ${TUR[k].n}!`,k?1:0)};
 {const i0=init_;init_=function(){i0();if(S.d!=null)turSetz(S.d)};const s0=start_;start_=function(){s0();try{if(S&&(S.tur?.d!==KT()||S.tur.k==null))turSetz(S.d)}catch(e){console.error('Turnier',e)}}}
 /* Wer tritt an? Unter der Woche Leute in deiner Nähe, am Samstag die Besten */
 turStart=function(){const k=S.tur.k,T=TUR[k],P=rang();let L;if(k<3)L=[...P].slice(0,[420,110,45][k]).sort(()=>Math.random()-.5).slice(0,T.p-1);else{const r=ich()-1,N=P.length,f=KLTU[k-3][2],m=cl(Math.round(r*(1-f)-f*60),0,N-1);let W=P.slice(cl(m-90,0,N-12),cl(m+90,12,N));if(k===5){const Q=P.filter(a=>spA(a)).map(a=>[Math.abs(platz(a)-m),a]).sort((a,b)=>a[0]-b[0]).slice(0,22).map(x=>x[1]);if(Q.length>8)W=Q}L=W.sort(()=>Math.random()-.5).slice(0,7)}return{k,L:[null,...L].sort(()=>Math.random()-.5),r:0,z:k<3?950+S.lvl*40+T.z+mon_()*1.2:0,dd:S.tur.d}};
@@ -3920,7 +3930,7 @@ function brK(){const v=brHi(brV()),h=brHe(v);if(!h)return`<button class="brh lee
 setInterval(()=>{if(!S||page!=='laden'||!$('brz0'))return;brZahl().forEach((n,i)=>{const e=$('brz'+i),t=n?String(n):'';if(e&&e.textContent!==t){e.textContent=t;e.className=n?'da':''}})},400);
 let brX=null;document.addEventListener('touchstart',e=>{brX=e.target.closest?.('#sz')&&brAn()?[e.touches[0].clientX,e.touches[0].clientY]:null},{passive:true});document.addEventListener('touchend',e=>{if(!brX)return;const t=e.changedTouches[0],dx=t.clientX-brX[0],dy=t.clientY-brX[1];brX=null;if(Math.abs(dx)>60&&Math.abs(dy)<50)brGeh((brV()+(dx<0?1:brN()-1))%brN())},{passive:true});
 function brGeh(i){brS().v=i;FX=[];kl('klick',.6);save();render()}
-const HNA=['Mia','Ren','Kaito','Lena','Yui','Jonas','Sora','Emi','Noah','Hiro','Nele','Akira','Lina','Taro','Finn','Mei'];
+const HNA=['Noa','Ren','Kaito','Rika','Yui','Shota','Sora','Emi','Leo','Hiro','Kohana','Akira','Miyu','Taro','Yuma','Mei'];
 /* Lieblingsdeck: bestimmt, womit der Freund duelliert */
 const heDL=()=>{const r=new Set(relSets());return[...Object.keys(MART).filter(k=>k!=='trio'),...THEMEN.filter(t=>r.has(t.set)).map(t=>t.k)]};
 function heD(v){const h=brHe(v);if(!h)return heHol(v);const l=heL(h),n=(h.w||0)+(h.l||0),a=heN(l-1),b=heN(l),ue=heUeb(h);dlg(`${X_}<div class="heg"><span class="brp gr">${figH(heP(h),420)}</span><div><small>${brNa(v)}</small><h2>${esc(h.n)}</h2><p><b class="gold">Stufe ${l}</b>${l<10?`, noch ${Math.ceil(b-h.e)} Erfahrung bis Stufe ${l+1}`:''}</p><span class="bar"><i style="width:${l<10?cl((h.e-a)/(b-a)*100,3,100):100}%"></i></span></div></div><p>${BRN[v][2].replace('{}',`<b class="pos">${num(l*BRN[v][3],1)} %</b>`)}. ${esc(h.n)} lernt bei jedem Kunden dazu, am meisten aber bei Übungsduellen mit dir.</p>
@@ -4111,14 +4121,14 @@ document.addEventListener('click',e=>{if(!e.target.closest?.('#rueckb')||!RUECK)
 /* o: {t Titel, op Gegnerseite oder Funktion dafür, los Funktion, k Knopftext, s Hinweis, weg Funktion beim Abbrechen} */
 /* Ergebnisse bleiben erhalten: gleicher Gegner und gleiches Deck, gleiche Zahl. Sie wird höchstens genauer */
 const DTM=new Map(),dtrK=(o,c)=>(o.kenn||o.op?.kenn||o.op?.n||'')+'|'+(o.op?.deck||[]).map(x=>x.id+'.'+(x.v||0)).sort().join()+'|'+c.s+'|'+[...c.d].sort().join();
-function deckTor(o){const s=dkS();DTR={...o,i:s.a,m:s.L.map(c=>{const k=dtrK(o,c);let e=DTM.get(k);if(!e){DTM.set(k,e=[0,0]);if(DTM.size>60)DTM.delete(DTM.keys().next().value)}return e}),z:0};Object.defineProperty(DTR,'n',{get(){return this.m.map(e=>e[0])}});Object.defineProperty(DTR,'w',{get(){return this.m.map(e=>e[1])}});dtrZeig();if(!geheim(DTR.op))dtrGo(DTR)}
+function deckTor(o){const s=dkS(),h=dkOffen(s.L[s.a])?dkAushilfe():null;DTR={...o,i:h?s.L.indexOf(h):s.a,m:s.L.map(c=>{const k=dtrK(o,c);let e=DTM.get(k);if(!e){DTM.set(k,e=[0,0]);if(DTM.size>60)DTM.delete(DTM.keys().next().value)}return e}),z:0};Object.defineProperty(DTR,'n',{get(){return this.m.map(e=>e[0])}});Object.defineProperty(DTR,'w',{get(){return this.m.map(e=>e[1])}});dtrZeig();if(!geheim(DTR.op))dtrGo(DTR)}
 const dtrOp=o=>{const q=typeof o.op==='function'?o.op():o.op;return{...q,deck:[...q.deck].sort(()=>Math.random()-.5),dz:[],hand:[],f:[],tot:[],tr:[],en:0,mx:0,leer:0,fa:0}};
 function dtrProbe(o,i){const s=dkS(),c=s.L[i],d0=S.deck,t0=S.strat;let w=1;try{S.deck=c.d;S.strat=c.s??1;w=runD(ichS(),dtrOp(o))}finally{S.deck=d0;S.strat=t0}o.m[i][0]++;if(w===0)o.m[i][1]++}
 /* Nach und nach rechnen: erst alle Decks grob, dann genauer */
-function dtrGo(o){const L=dkS().L.map((c,i)=>i).filter(i=>dkS().L[i].d.length>19);if(!L.length)return;const M=240;const st=()=>{if(DTR!==o||!$('dtr'))return;const t=performance.now();try{while(performance.now()-t<9){const i=L.reduce((a,b)=>o.n[b]<o.n[a]?b:a,L[0]);if(o.n[i]>=M)return dtrBar(o,1);dtrProbe(o,i)}}catch(e){console.error('Chance',e);return}if(++o.z%3===0)dtrBar(o);setTimeout(st,16)};setTimeout(st,250)}
+function dtrGo(o){const L=dkS().L.map((c,i)=>i).filter(i=>dkS().L[i].d.length>19&&!dkOffen(dkS().L[i]));if(!L.length){const t=$('dtt');if(t)t.textContent='Noch ist kein Deck fertig. Du spielst mit einem Deck aus deinen besten Karten.';return}const M=240;const st=()=>{if(DTR!==o||!$('dtr'))return;const t=performance.now();try{while(performance.now()-t<9){const i=L.reduce((a,b)=>o.n[b]<o.n[a]?b:a,L[0]);if(o.n[i]>=M)return dtrBar(o,1);dtrProbe(o,i)}}catch(e){console.error('Chance',e);return}if(++o.z%3===0)dtrBar(o);setTimeout(st,16)};setTimeout(st,250)}
 const dtrP=(o,i)=>{if(o.n[i]<(o.n[i]>=240?0:30))return null;const p=(o.w[i]+1)/(o.n[i]+2);return Math.max(3,Math.min(97,Math.round((o.bo3?p*p*(3-2*p):p)*100)))},dtrF=p=>p==null?'':p>=60?'pos':p<40?'neg':'gold';
-function dtrBar(o,fertig){if(geheim(o.op))return;dkS().L.forEach((c,i)=>{const e=$('dtp'+i);if(!e)return;const p=dtrP(o,i);e.className=dtrF(p);e.textContent=p==null?'…':p+' %';const b=$('dtb'+i);if(b)b.style.width=(p||0)+'%'});if(fertig){const L=dkS().L.map((c,i)=>[dtrP(o,i)||0,i]).sort((a,b)=>b[0]-a[0]),b=L[0],a=dtrP(o,o.i)||0,t=$('dtt');if(t)t.innerHTML=b[1]!==o.i&&b[0]>a+7?`Mit <b class="gold">${esc(dkS().L[b[1]].n)}</b> stehen deine Chancen besser.`:a<35?'Das wird schwer. Du kannst auch erst dein Deck verbessern.':a>64?'Du bist klar im Vorteil.':'Das wird ein enges Duell.'}}
-function dtrZeig(){const o=DTR,s=dkS(),q=typeof o.op==='function'?null:o.op,A=q?.p;dlg(`${X_}<h2>${o.t}</h2>${q?`<div class="dtg">${A?figH(A):''}<span><small>Dein Gegner</small><strong>${esc(q.n)}</strong>${q.ti?`<small>${esc(q.ti)}</small>`:''}</span></div>`:''}${o.s?`<p>${o.s}</p>`:''}<h3>Mit welchem Deck?</h3>${o.bo3&&!geheim(q)?'<p>Chance, die ganze Runde zu gewinnen:</p>':''}<div id="dtr">${s.L.map((c,i)=>{const T=dkTop(c.d).slice(0,3),zu=c.d.length<20;return`<button class="dtz${i===o.i?' an':''}" data-dt="${i}" ${zu?'disabled':''}><span class="dtk">${T.map(id=>`<canvas data-c="${id},${bestV(id)}"></canvas>`).join('')}</span><span class="dtn"><strong>${esc(c.n)}</strong><small>${zu?`${c.d.length} von ${DG()} Karten`:`${c.d.length} Karten, ${esc(dkArtN(dkArt(c.d)))}`}</small>${geheim(q)?'':`<i class="dtl"><u id="dtb${i}"></u></i>`}</span><b id="dtp${i}">${zu||geheim(q)?'':'…'}</b></button>`}).join('')}</div>${geheim(q)?`<p id="dtt"><b class="gold">${geT}.</b>${q.d3?` ${esc(kurzer(q.n))} hat drei Decks dabei und das passende gewählt.`:''}</p>`:`<p id="dtt">Probeduelle laufen …</p><p><small>Geschätzt aus 240 Probeduellen je Deck gegen genau dieses gegnerische Deck. Wenn du selbst gut spielst, kannst du es besser machen.</small></p>`}<div class="btns"><button class="go" data-dt="los">${o.k||'Duell beginnen'}</button><button class="alt" data-dt="bau">Deck bearbeiten</button></div>`);hyd($('dlg'));dtrBar(o)}
+function dtrBar(o,fertig){if(geheim(o.op))return;dkS().L.forEach((c,i)=>{const e=$('dtp'+i);if(!e||c.d.length<20||dkOffen(c)){if(e)e.textContent='';return}const p=dtrP(o,i);e.className=dtrF(p);e.textContent=p==null?'…':p+' %';const b=$('dtb'+i);if(b)b.style.width=(p||0)+'%'});if(fertig){const L=dkS().L.map((c,i)=>[dtrP(o,i)||0,i]).sort((a,b)=>b[0]-a[0]),b=L[0],a=dtrP(o,o.i)||0,t=$('dtt');if(t)t.innerHTML=b[1]!==o.i&&b[0]>a+7?`Mit <b class="gold">${esc(dkS().L[b[1]].n)}</b> stehen deine Chancen besser.`:a<35?'Das wird schwer. Du kannst auch erst dein Deck verbessern.':a>64?'Du bist klar im Vorteil.':'Das wird ein enges Duell.'}}
+function dtrZeig(){const o=DTR,s=dkS(),q=typeof o.op==='function'?null:o.op,A=q?.p;dlg(`${X_}<h2>${o.t}</h2>${q?`<div class="dtg">${A?figH(A):''}<span><small>Dein Gegner</small><strong>${esc(q.n)}</strong>${q.ti?`<small>${esc(q.ti)}</small>`:''}</span></div>`:''}${o.s?`<p>${o.s}</p>`:''}<h3>Mit welchem Deck?</h3>${o.bo3&&!geheim(q)?'<p>Chance, die ganze Runde zu gewinnen:</p>':''}<div id="dtr">${s.L.map((c,i)=>{const T=dkTop(c.d).slice(0,3),zu=c.d.length<20||dkOffen(c);return`<button class="dtz${i===o.i?' an':''}" data-dt="${i}" ${zu?'disabled':''}><span class="dtk">${T.map(id=>`<canvas data-c="${id},${bestV(id)}"></canvas>`).join('')}</span><span class="dtn"><strong>${esc(c.n)}</strong><small>${zu?`${c.d.length} von ${DG()} Karten`:`${c.d.length} Karten, ${esc(dkArtN(dkArt(c.d)))}`}</small>${geheim(q)?'':`<i class="dtl"><u id="dtb${i}"></u></i>`}</span><b id="dtp${i}">${zu||geheim(q)?'':'…'}</b></button>`}).join('')}</div>${geheim(q)?`<p id="dtt"><b class="gold">${geT}.</b>${q.d3?` ${esc(kurzer(q.n))} hat drei Decks dabei und das passende gewählt.`:''}</p>`:`<p id="dtt">Probeduelle laufen …</p><p><small>Geschätzt aus 240 Probeduellen je Deck gegen genau dieses gegnerische Deck. Wenn du selbst gut spielst, kannst du es besser machen.</small></p>`}<div class="btns"><button class="go" data-dt="los">${o.k||'Duell beginnen'}</button><button class="alt" data-dt="bau">Deck bearbeiten</button></div>`);hyd($('dlg'));dtrBar(o)}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-dt]');if(!b||b.disabled||!DTR)return;const x=b.dataset.dt,o=DTR;kl('klick',.6);if(x==='los'){DTR=null;if(dkS().a!==o.i)dkWechsel(o.i);closeDlg();return o.los()}if(x==='bau'){DTR=null;if(dkS().a!==o.i)dkWechsel(o.i);closeDlg();o.weg?.();RUECK=o.rueck?{t:o.rt||'Zurück zum Duell',f:o.rueck}:null;page='decks';return render(1)}o.i=+x;document.querySelectorAll('#dtr .dtz').forEach((q,i)=>q.classList.toggle('an',i===o.i))});
 {const st=document.createElement('style');st.textContent=`#dtr{display:grid;gap:9px}.dtz{display:grid;grid-template-columns:96px 1fr auto;gap:12px;align-items:center;text-align:left;padding:10px 14px 10px 10px;border-radius:17px;background:linear-gradient(120deg,#3f1326,#1c0710);box-shadow:inset 0 0 0 1.5px #c98f3c44}.dtz.an{background:linear-gradient(120deg,#7a4a14,#3a1a0c);box-shadow:inset 0 0 0 2px #ffd98a,0 0 18px #ffb84a44}.dtz:disabled{opacity:.5}.dtk{position:relative;height:66px}.dtk canvas{position:absolute;width:46px;top:1px;border-radius:4px;box-shadow:0 2px 6px #000c}.dtk canvas:nth-child(1){left:25px;z-index:3}.dtk canvas:nth-child(2){left:2px;transform:rotate(-9deg);top:5px}.dtk canvas:nth-child(3){left:48px;transform:rotate(9deg);top:5px}.dtn strong,.dtn small{display:block}.dtl{display:block;height:7px;margin-top:6px;border-radius:5px;background:#0a0205;overflow:hidden}.dtl u{display:block;height:7px;width:0;border-radius:5px;background:linear-gradient(90deg,#3fd6b0,#a8ffe6);transition:width .4s}.dtz>b{font-size:23px;min-width:62px;text-align:right}.dtg{display:grid;grid-template-columns:64px 1fr;gap:13px;align-items:center;margin:4px 0 8px}.dtg .fk{width:64px;height:73px;border-radius:12px;overflow:hidden}.dtg .fk canvas{width:64px;height:73px}.dtg strong{display:block;font-size:20px}.dtg small{display:block}#dtt{min-height:1.3em}#rueckb{position:sticky;top:8px;z-index:9;margin:10px 16px 12px;width:calc(100% - 32px)}`;document.head.append(st)}
 
@@ -4606,7 +4616,7 @@ function pkDlg(n){const f=pkFrei(),m=pkMax(),L=Object.keys(UP).filter(k=>(UP[k].
 {const p0=packsH;packsH=function(){const h=p0();if(OHNE)return h;const f=pkFrei(),m=pkMax();const k=['<h3>Packs kaufen</h3>','<h3>Karton mit 24 Packs</h3>','<h3>Einzelne Packs</h3>'].find(x=>h.includes(x));return!k?h:h.replace(k,`${k}<button class="pktg" data-ez="pk"><span>Heute noch <b>${f}</b> von ${m} am Tag</span><i><u style="width:${cl(f/Math.max(m,1)*100,0,100)}%"></u></i></button>`)}}
 /* ===== Versand: Bestellungen aus aller Welt ===== */
 /* Stadt, Land, Länge, Breite, Namen */
-const ORTE=[['Osaka','Japan',135,35,'Haruka Mori,Daiki Endo'],['Sapporo','Japan',141,43,'Yuna Sato,Kenji Abe'],['Fukuoka','Japan',130,33.6,'Rin Okada,Shota Ueda'],['Seoul','Südkorea',127,37.5,'Ji-woo Han,Min-jun Seo'],['Busan','Südkorea',129,35,'Ha-eun Lim,Do-yun Kang'],['Taipeh','Taiwan',121.5,25,'Mei Lin,Wei Chen'],['Hongkong','China',114,22.3,'Kelly Wong,Jason Lau'],['Singapur','Singapur',104,1.4,'Priya Nair,Marcus Tan'],['Bangkok','Thailand',100.5,13.7,'Nok Suda,Somchai Dee'],['Hanoi','Vietnam',105.8,21,'Linh Tran,Minh Vu'],['Manila','Philippinen',121,14.6,'Bea Santos,Paolo Cruz'],['Jakarta','Indonesien',106.8,-6.2,'Dewi Putri,Budi Hartono'],['Sydney','Australien',151,-33.9,'Ruby Clarke,Jack Nolan'],['Melbourne','Australien',145,-37.8,'Isla Reid,Tom Hughes'],['Auckland','Neuseeland',174.8,-36.8,'Aroha Kingi,Ben Foster'],['Mumbai','Indien',72.8,19,'Ananya Rao,Arjun Mehta'],['Colombo','Sri Lanka',79.9,6.9,'Nimali Silva,Kasun Perera'],['Dubai','Emirate',55.3,25.2,'Layla Haddad,Omar Aziz'],['Istanbul','Türkei',29,41,'Elif Kaya,Emre Demir'],['Tiflis','Georgien',44.8,41.7,'Nino Beridze,Luka Lomidze'],['Athen','Griechenland',23.7,38,'Eleni Pappa,Nikos Vlachos'],['Rom','Italien',12.5,41.9,'Giulia Conti,Marco Ferri'],['Neapel','Italien',14.3,40.9,'Chiara Russo,Enzo Greco'],['Lyon','Frankreich',4.8,45.8,'Camille Roux,Hugo Blanc'],['Paris','Frankreich',2.4,48.9,'Louise Petit,Théo Laurent'],['Madrid','Spanien',-3.7,40.4,'Lucía Vega,Pablo Ruiz'],['Lissabon','Portugal',-9.1,38.7,'Inês Costa,Tiago Lopes'],['London','England',-.1,51.5,'Grace Hall,Oliver Webb'],['Dublin','Irland',-6.3,53.3,'Aoife Byrne,Sean Doyle'],['Amsterdam','Niederlande',4.9,52.4,'Sanne Visser,Daan Bakker'],['Kopenhagen','Dänemark',12.6,55.7,'Freja Holm,Emil Lund'],['Bergen','Norwegen',5.3,60.4,'Ingrid Dahl,Lars Moen'],['Helsinki','Finnland',24.9,60.2,'Aino Laine,Eero Salo'],['Reykjavík','Island',-21.9,64.1,'Sigrún Jónsdóttir,Arnar Helgason'],['Krakau','Polen',19.9,50,'Zofia Nowak,Jakub Wójcik'],['Prag','Tschechien',14.4,50.1,'Eliška Dvořák,Tomáš Novák'],['Wien','Österreich',16.4,48.2,'Sophie Huber,Lukas Bauer'],['Kairo','Ägypten',31.2,30,'Nour Hassan,Karim Fathy'],['Marrakesch','Marokko',-8,31.6,'Salma Idrissi,Youssef Alami'],['Nairobi','Kenia',36.8,-1.3,'Wanjiru Kamau,Brian Otieno'],['Kapstadt','Südafrika',18.4,-33.9,'Zanele Dube,Pieter Botha'],['Dakar','Senegal',-17.4,14.7,'Awa Diop,Moussa Fall'],['Toronto','Kanada',-79.4,43.7,'Emma Leblanc,Noah Singh'],['Vancouver','Kanada',-123,49.3,'Ava Chan,Liam Fraser'],['New York','USA',-74,40.7,'Maya Brooks,Eli Stern'],['Chicago','USA',-87.6,41.9,'Zoe Carter,Dan Novak'],['Austin','USA',-97.7,30.3,'Abby Flores,Cole Parker'],['Seattle','USA',-122.3,47.6,'Nora Kim,Jake Olsen'],['Honolulu','Hawaii',-157.9,21.3,'Leilani Kai,Keoni Akana'],['Mexiko-Stadt','Mexiko',-99.1,19.4,'Valeria Ortiz,Diego Luna'],['Havanna','Kuba',-82.4,23.1,'Yaneli Pérez,Raúl Soto'],['Bogotá','Kolumbien',-74.1,4.7,'Sara Mejía,Andrés Rojas'],['Lima','Peru',-77,-12,'Rosa Quispe,Mateo Salas'],['São Paulo','Brasilien',-46.6,-23.5,'Júlia Alves,Rafael Souza'],['Buenos Aires','Argentinien',-58.4,-34.6,'Sofía Herrera,Martín Sosa'],['Santiago','Chile',-70.6,-33.4,'Antonia Díaz,Benja Muñoz']];
+const ORTE=[['Osaka','Japan',135,35,'Haruka Mori,Daiki Endo'],['Sapporo','Japan',141,43,'Yuna Sato,Kenji Abe'],['Fukuoka','Japan',130,33.6,'Rin Okada,Shota Ueda'],['Seoul','Südkorea',127,37.5,'Ji-woo Han,Min-jun Seo'],['Busan','Südkorea',129,35,'Ha-eun Lim,Do-yun Kang'],['Taipeh','Taiwan',121.5,25,'Mei Lin,Wei Chen'],['Hongkong','China',114,22.3,'Kelly Wong,Jason Lau'],['Singapur','Singapur',104,1.4,'Priya Nair,Marcus Tan'],['Bangkok','Thailand',100.5,13.7,'Nok Suda,Somchai Dee'],['Hanoi','Vietnam',105.8,21,'Linh Tran,Minh Vu'],['Manila','Philippinen',121,14.6,'Bea Santos,Paolo Cruz'],['Jakarta','Indonesien',106.8,-6.2,'Dewi Putri,Budi Hartono'],['Sydney','Australien',151,-33.9,'Ruby Clarke,Jack Nolan'],['Melbourne','Australien',145,-37.8,'Isla Reid,Tom Hughes'],['Auckland','Neuseeland',174.8,-36.8,'Aroha Kingi,Ben Foster'],['Mumbai','Indien',72.8,19,'Ananya Rao,Arjun Mehta'],['Colombo','Sri Lanka',79.9,6.9,'Nimali Silva,Kasun Perera'],['Dubai','Emirate',55.3,25.2,'Layla Haddad,Omar Aziz'],['Istanbul','Türkei',29,41,'Elif Kaya,Emre Demir'],['Tiflis','Georgien',44.8,41.7,'Nino Beridze,Luka Lomidze'],['Athen','Griechenland',23.7,38,'Eleni Pappa,Nikos Vlachos'],['Rom','Italien',12.5,41.9,'Giulia Conti,Marco Ferri'],['Neapel','Italien',14.3,40.9,'Chiara Russo,Enzo Greco'],['Lyon','Frankreich',4.8,45.8,'Camille Roux,Hugo Blanc'],['Paris','Frankreich',2.4,48.9,'Louise Petit,Théo Laurent'],['Madrid','Spanien',-3.7,40.4,'Lucía Vega,Pablo Ruiz'],['Lissabon','Portugal',-9.1,38.7,'Inês Costa,Tiago Lopes'],['London','England',-.1,51.5,'Grace Hall,Oliver Webb'],['Dublin','Irland',-6.3,53.3,'Aoife Byrne,Sean Doyle'],['Amsterdam','Niederlande',4.9,52.4,'Sanne Visser,Daan Bakker'],['Kopenhagen','Dänemark',12.6,55.7,'Freja Holm,Emil Lund'],['Bergen','Norwegen',5.3,60.4,'Ingrid Dahl,Lars Moen'],['Helsinki','Finnland',24.9,60.2,'Aino Laine,Eero Salo'],['Reykjavík','Island',-21.9,64.1,'Sigrún Jónsdóttir,Arnar Helgason'],['Krakau','Polen',19.9,50,'Zofia Nowak,Jakub Wójcik'],['Prag','Tschechien',14.4,50.1,'Eliška Dvořák,Tomáš Novák'],['Wien','Österreich',16.4,48.2,'Amélie Novotny,Dario Lakic'],['Kairo','Ägypten',31.2,30,'Nour Hassan,Karim Fathy'],['Marrakesch','Marokko',-8,31.6,'Salma Idrissi,Youssef Alami'],['Nairobi','Kenia',36.8,-1.3,'Wanjiru Kamau,Brian Otieno'],['Kapstadt','Südafrika',18.4,-33.9,'Zanele Dube,Pieter Botha'],['Dakar','Senegal',-17.4,14.7,'Awa Diop,Moussa Fall'],['Toronto','Kanada',-79.4,43.7,'Emma Leblanc,Noah Singh'],['Vancouver','Kanada',-123,49.3,'Ava Chan,Liam Fraser'],['New York','USA',-74,40.7,'Maya Brooks,Eli Stern'],['Chicago','USA',-87.6,41.9,'Zoe Carter,Dan Novak'],['Austin','USA',-97.7,30.3,'Abby Flores,Cole Parker'],['Seattle','USA',-122.3,47.6,'Nora Kim,Jake Olsen'],['Honolulu','Hawaii',-157.9,21.3,'Leilani Kai,Keoni Akana'],['Mexiko-Stadt','Mexiko',-99.1,19.4,'Valeria Ortiz,Diego Luna'],['Havanna','Kuba',-82.4,23.1,'Yaneli Pérez,Raúl Soto'],['Bogotá','Kolumbien',-74.1,4.7,'Sara Mejía,Andrés Rojas'],['Lima','Peru',-77,-12,'Rosa Quispe,Mateo Salas'],['São Paulo','Brasilien',-46.6,-23.5,'Júlia Alves,Rafael Souza'],['Buenos Aires','Argentinien',-58.4,-34.6,'Sofía Herrera,Martín Sosa'],['Santiago','Chile',-70.6,-33.4,'Antonia Díaz,Benja Muñoz']];
 const VNO=['Bitte gut verpacken, es ist ein Geschenk.','Ich suche sie seit drei Jahren!','Für meinen Bruder zum Geburtstag.','Meine Großmutter sammelt auch. Wirklich.','Wenn Platz ist, legt bitte einen Gruß dazu.','Endlich ein Laden, der hierher liefert.','Mein erstes Pack aus der Ferne!','Danke, dass ihr euch die Mühe macht.','Wir öffnen es am Wochenende alle zusammen.','Für den Unterricht. Die Kinder lieben das.','Bitte kein Klebeband auf die Karte.','Ich kenne euren Laden aus einem Video.','Hier regnet es seit Wochen. Das wird ein Fest.','Für die Vitrine über meinem Schreibtisch.','Mein Deck braucht genau diese Hilfe.','Grüße an den ganzen Laden!'];
 let ORTn=null;const ORTN=()=>ORTn=ORTn||ORTE.map((o,i)=>[i,Math.hypot((o[2]-9.6)*.7,o[3]-49)]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
 function bestellung(c){const V=S.ver=S.ver||[];if(V.length>=8||Math.random()<.35)return 0;/* Erst bestellen die Nachbarstädte. Mit je sechzehn selbst gepackten Paketen kennt man deinen Laden eine Stadt weiter */const nah=ORTN().slice(0,Math.max(vsN()+1,8+Math.floor((S.st.pak||0)/16))),oi=Math.random()<.3?(()=>{const N=nah.filter(i=>!S.vst?.[i]&&!V.some(v=>v.o===i));return N.length?pick(N):pick(nah)})():pick(nah);if(V.some(v=>v.o===oi))return 0;let w=null,p=0;
@@ -5657,30 +5667,30 @@ window.weErsch=m=>WELT[m]?`<p>${esc(WELT[m].welt[0])}</p><p>Sammelziel: <b>${esc
    Bitten: karte {Filter} Preis, zeig {Filter}, dop Anzahl, duell {Gegner}, paket Stadt {Filter}, leih {Filter} Tage, warte Tage, pack Anzahl
    Wirkung: g Geld in Tageseinnahmen, s Splitter, r Ruf, p Packs, k Karten nach Seltenheit, kd [Prozent Kundschaft, Tage] */
 const STG={
-fiete:{n:'Fiete Carstens',ti:'Hat einen Knopf und einen Plan',al:8,f:0,q:8101,el:'sturm',be:0,X:{h:'blond',t:0,fr:'seite',k:'hoodie',a:FRB[4],b:FRB[1],ac:[],es:'rund',mo:'grins',ma:'pflaster',s:HAUT[0],br_:0,ba:0,gr:.60,ac_:'#3a6ec0'},
- da:'Fiete steht an der Theke. Man sieht nur die Haare.',nein:'„Dann frage ich eben woanders“, sagt Fiete. „Es gibt noch andere Läden. Zwei kenne ich.“',an:['Ein Stück graues Nähgarn','Damit hat Fiete den Knopf selbst angenäht, doppelt und dreifach. Der Mantel geht seitdem nicht mehr auf.'],
- nl:['Fiete handelt jetzt mit Aufklebern. Er sagt, der Markt sei nervös.','Fiete hat einen neuen Plan. Er fängt mit einer Büroklammer an und möchte nicht darüber reden.','Opa trägt den Mantel auch im Haus, sagt Fiete. Wegen des Knopfs.'],K:[
+fiete:{n:'Futa Hamada',ti:'Hat einen Knopf und einen Plan',al:8,f:0,q:8101,el:'sturm',be:0,X:{h:'blond',t:0,fr:'seite',k:'hoodie',a:FRB[4],b:FRB[1],ac:[],es:'rund',mo:'grins',ma:'pflaster',s:HAUT[0],br_:0,ba:0,gr:.60,ac_:'#3a6ec0'},
+ da:'Futa steht an der Theke. Man sieht nur die Haare.',nein:'„Dann frage ich eben woanders“, sagt Futa. „Es gibt noch andere Läden. Zwei kenne ich.“',an:['Ein Stück graues Nähgarn','Damit hat Futa den Knopf selbst angenäht, doppelt und dreifach. Der Mantel geht seitdem nicht mehr auf.'],
+ nl:['Futa handelt jetzt mit Aufklebern. Er sagt, der Markt sei nervös.','Futa hat einen neuen Plan. Er fängt mit einer Büroklammer an und möchte nicht darüber reden.','Opa trägt den Mantel auch im Haus, sagt Futa. Wegen des Knopfs.'],K:[
  {t:'Er legt einen Knopf auf die Theke. Perlmutt, zwei Löcher. „Den tausche ich hoch“, sagt er. „Bis zu einer Geheimkarte. Ich habe es ausgerechnet, es sind ungefähr zehnmal.“',o:[['Eine Murmel aus der Schublade dafür geben','Er hält sie gegen das Licht. „Da ist ein Wirbelsturm drin. Das hast du bestimmt nicht gewusst. Selber schuld.“ Den Knopf legst du in die Schale mit dem Kleingeld.'],['Den Kugelschreiber dafür geben','Er drückt elfmal hinten drauf. „Also habe ich immer noch einen Knopf“, sagt er. „Und einen Stift.“ Seinen alten legst du in die Schale mit dem Kleingeld.']],n:2},
  {t:d=>`Er klingelt, bevor er hereinkommt. Ein Fahrrad gibt es nicht, nur die Klingel. Die hat er ${d[0]==='0'?'gegen die Murmel':'gegen den Stift'} bekommen. Jetzt braucht er Rat: Klingel gegen einen Regenschirm oder gegen einen lebenden Krebs?`,o:[['Nimm den Schirm','„Vernünftig“, sagt er und klingt dabei enttäuscht.'],['Nimm den Krebs','„Das hätte Opa auch gesagt!“ Er ist schon aus der Tür. Die Klingel hörst du noch bis zur Ecke.']],n:2},
- {t:d=>d[1]==='0'?'Der Schirm hatte nur noch fünf Speichen, aber es hat geregnet, und zwar genau auf den Mann vom Schlüsseldienst. Fiete besitzt jetzt eine Stehlampe. Sie geht an, wenn man hustet.':'Der Krebs hieß Norbert und wohnte zwei Tage in der Badewanne. Dann hat seine Mutter getauscht: Norbert zurück in den Hafen, dafür die Stehlampe aus dem Flur. Sie geht an, wenn man hustet.',w:'Husten',r:'Es wird hell. „Siehst du“, sagt Fiete.',n:3},
- {t:'Die Lampe steht jetzt bei einem Mann, der nachts viel hustet. Dafür gab es ein Akkordeon. Es ist größer als Fiete. Er sucht jemanden, der Platz hat, bis er weiß, wer so etwas braucht.',o:[['Unter die Theke damit','Ihr schiebt zu zweit. Beim Loslassen seufzt es. „Das macht es immer, wenn man geht“, sagt Fiete.'],['Nur, wenn du nicht darauf spielst','Er verspricht es. Kurz darauf kommt aus dem Lager ein Ton, der nicht mehr aufhört.']],n:3},
- {t:'Jemand hat das Akkordeon gehört, durch die Wand. Der Mann hat früher auf der Straße gespielt und musste sich erst einmal hinsetzen. Jetzt hat er es wieder, und Fiete hat ein halbes Kanu.',o:[['Wo ist die andere Hälfte?','„Bei seinem Bruder. Die reden gerade nicht miteinander. Seit neun Jahren.“'],['Was macht man mit einem halben Kanu?','„Man tauscht es bei jemandem, der auch ein halbes hat.“ Er sagt es langsam, damit du mitkommst.']],n:4},
- {t:'Die Brüder haben sich vor deinem Laden getroffen, jeder mit einer Hälfte. Sie haben eine Stunde gestritten und zwei Stunden geschraubt. Das Kanu schwimmt. Fiete darf sich dafür im Keller etwas aussuchen und weiß nicht, was.',o:[['Das Schaukelpferd','„Das hat nur ein Ohr.“ Er überlegt. „Aber das richtige.“'],['Die Kiste, die sich nicht öffnen lässt','„Da klappert etwas.“ Er macht vor, wie es klappert. Es klappert ziemlich lange.']],n:3},
- {t:d=>`${d[5]==='0'?'Eine Frau wollte das Pferd so dringend, dass sie ihre Dauerkarte fürs Kino dafür hergab.':'In der Kiste war noch eine Kiste, und darin lag eine Dauerkarte fürs Kino.'} Sie gilt auf Lebenszeit und lautet auf den Namen Erwin. Fiete war jetzt fünfmal dort und wurde jedes Mal mit Herr Erwin begrüßt.`,w:'Und jetzt gibst du sie her?',r:'„Es fällt mir schwer“, sagt er. „Aber ein Plan ist ein Plan.“',n:3},
- {t:'Magnus Krongold wollte die Dauerkarte. Er geht gern ins Kino, sagt Fiete, aber nicht, wenn ihn dabei jemand sieht. Dort heißt er jetzt Erwin. Fiete durfte dafür an seine Schublade und hat zwei Karten vor dir ausgebreitet.',o:[['Die Karte mit dem goldenen Rand','„Die hätte ich auch genommen“, sagt er und gibt die andere zurück. Er bringt sie wirklich zurück, zu Fuß, quer durch die Stadt.'],['Die alte mit der weichen Ecke','„Die riecht nach Opa“, sagt er. Damit ist es entschieden.']],n:3},
+ {t:d=>d[1]==='0'?'Der Schirm hatte nur noch fünf Speichen, aber es hat geregnet, und zwar genau auf den Mann vom Schlüsseldienst. Futa besitzt jetzt eine Stehlampe. Sie geht an, wenn man hustet.':'Der Krebs hieß Noboru und wohnte zwei Tage in der Badewanne. Dann hat seine Mutter getauscht: Noboru zurück in den Hafen, dafür die Stehlampe aus dem Flur. Sie geht an, wenn man hustet.',w:'Husten',r:'Es wird hell. „Siehst du“, sagt Futa.',n:3},
+ {t:'Die Lampe steht jetzt bei einem Mann, der nachts viel hustet. Dafür gab es ein Akkordeon. Es ist größer als Futa. Er sucht jemanden, der Platz hat, bis er weiß, wer so etwas braucht.',o:[['Unter die Theke damit','Ihr schiebt zu zweit. Beim Loslassen seufzt es. „Das macht es immer, wenn man geht“, sagt Futa.'],['Nur, wenn du nicht darauf spielst','Er verspricht es. Kurz darauf kommt aus dem Lager ein Ton, der nicht mehr aufhört.']],n:3},
+ {t:'Jemand hat das Akkordeon gehört, durch die Wand. Der Mann hat früher auf der Straße gespielt und musste sich erst einmal hinsetzen. Jetzt hat er es wieder, und Futa hat ein halbes Kanu.',o:[['Wo ist die andere Hälfte?','„Bei seinem Bruder. Die reden gerade nicht miteinander. Seit neun Jahren.“'],['Was macht man mit einem halben Kanu?','„Man tauscht es bei jemandem, der auch ein halbes hat.“ Er sagt es langsam, damit du mitkommst.']],n:4},
+ {t:'Die Brüder haben sich vor deinem Laden getroffen, jeder mit einer Hälfte. Sie haben eine Stunde gestritten und zwei Stunden geschraubt. Das Kanu schwimmt. Futa darf sich dafür im Keller etwas aussuchen und weiß nicht, was.',o:[['Das Schaukelpferd','„Das hat nur ein Ohr.“ Er überlegt. „Aber das richtige.“'],['Die Kiste, die sich nicht öffnen lässt','„Da klappert etwas.“ Er macht vor, wie es klappert. Es klappert ziemlich lange.']],n:3},
+ {t:d=>`${d[5]==='0'?'Eine Frau wollte das Pferd so dringend, dass sie ihre Dauerkarte fürs Kino dafür hergab.':'In der Kiste war noch eine Kiste, und darin lag eine Dauerkarte fürs Kino.'} Sie gilt auf Lebenszeit und lautet auf den Namen Eiichi. Futa war jetzt fünfmal dort und wurde jedes Mal mit Herr Eiichi begrüßt.`,w:'Und jetzt gibst du sie her?',r:'„Es fällt mir schwer“, sagt er. „Aber ein Plan ist ein Plan.“',n:3},
+ {t:'Masamune Kinjo wollte die Dauerkarte. Er geht gern ins Kino, sagt Futa, aber nicht, wenn ihn dabei jemand sieht. Dort heißt er jetzt Eiichi. Futa durfte dafür an seine Schublade und hat zwei Karten vor dir ausgebreitet.',o:[['Die Karte mit dem goldenen Rand','„Die hätte ich auch genommen“, sagt er und gibt die andere zurück. Er bringt sie wirklich zurück, zu Fuß, quer durch die Stadt.'],['Die alte mit der weichen Ecke','„Die riecht nach Opa“, sagt er. Damit ist es entschieden.']],n:3},
  {t:'Zehnmal getauscht, genau wie ausgerechnet: Er hat seine Geheimkarte. Er trägt sie in der Brotdose und schläft schlecht, weil er nachts immer nachsehen muss. „Du hast ein Schloss“, sagt er. „Kannst du ein paar Tage auf sie aufpassen?“',a:['leih',{r:[5,5]},5],r:'Er war jeden Tag da und hat sie durch das Glas gegrüßt. Heute nimmt er sie nicht mit. „Gleich“, sagt er. Er schaut in die Schale mit dem Kleingeld.',n:2},
- {t:'„Der ist von Opas Mantel“, sagt Fiete. Er meint den Knopf in der Schale. „Opa hat nur den einen Mantel. Jetzt hält er ihn immer mit der Hand zu. Das habe ich nicht gewusst, als ich angefangen habe.“',o:[['Ihm den Knopf schenken','Er schiebt ihn zurück. „Geschenkt gilt nicht. Ich bin Händler.“ Dann geht er nach Hause, um nachzudenken.'],['Was bietest du?','Er sieht die Brotdose an, dann den Knopf, dann wieder die Brotdose. „Ich muss eine Nacht darüber schlafen“, sagt er.']],n:2},
+ {t:'„Der ist von Opas Mantel“, sagt Futa. Er meint den Knopf in der Schale. „Opa hat nur den einen Mantel. Jetzt hält er ihn immer mit der Hand zu. Das habe ich nicht gewusst, als ich angefangen habe.“',o:[['Ihm den Knopf schenken','Er schiebt ihn zurück. „Geschenkt gilt nicht. Ich bin Händler.“ Dann geht er nach Hause, um nachzudenken.'],['Was bietest du?','Er sieht die Brotdose an, dann den Knopf, dann wieder die Brotdose. „Ich muss eine Nacht darüber schlafen“, sagt er.']],n:2},
  {t:'Er stellt die Brotdose auf die Theke und zieht den Knopf zu sich herüber. Eine Geheimkarte gegen einen Knopf. Er gibt dir die Hand, wie Händler es tun, und rennt los.',w:'Ihm nachsehen',r:'An der Ampel bleibt er stehen und schaut nach, ob er ihn noch hat. In der Brotdose liegt neben der Karte ein halbes Brot. Das hat er vergessen.',e:{kx:1,s:10}}]},
 
-kessel:{n:'Hiltrud Kessel',ti:'Fuhr 31 Jahre lang die Linie 9',al:66,f:1,q:8102,el:'maschine',be:0,X:{h:'silber',t:0,fr:'bob',k:'mantel',a:FRB[1],b:FRB[4],ac:['schal'],es:'rund',mo:'schmunzel',ma:0,s:HAUT[0],br_:'gold',ba:0,gr:.92},
- da:'Frau Kessel ist da. Sie sieht auf die Uhr, dann auf dich.',nein:'„Dann eben ohne“, sagt Frau Kessel. „Ein Bus wartet auch nicht.“',an:['Haltestellenschild der Linie 9','Lehnt neben der Tür. Wer es anfasst, hört aus dem Hintergrund: Bitte zurücktreten.'],
- nl:['Frau Kessel sagt die Haltestellen des Laufbusses jetzt auch auf Türkisch an. Emre hat ihr geholfen.','Frau Kessel hat einem Kind einen Fahrschein entwertet, mit einer Zange, die älter ist als der letzte Bus.','Frau Kessel war im Urlaub. Sie ist mit neun verschiedenen Buslinien hingefahren.'],K:[
+kessel:{n:'Hisako Kamata',ti:'Fuhr 31 Jahre lang die Linie 9',al:66,f:1,q:8102,el:'maschine',be:0,X:{h:'silber',t:0,fr:'bob',k:'mantel',a:FRB[1],b:FRB[4],ac:['schal'],es:'rund',mo:'schmunzel',ma:0,s:HAUT[0],br_:'gold',ba:0,gr:.92},
+ da:'Frau Kamata ist da. Sie sieht auf die Uhr, dann auf dich.',nein:'„Dann eben ohne“, sagt Frau Kamata. „Ein Bus wartet auch nicht.“',an:['Haltestellenschild der Linie 9','Lehnt neben der Tür. Wer es anfasst, hört aus dem Hintergrund: Bitte zurücktreten.'],
+ nl:['Frau Kamata sagt die Haltestellen des Laufbusses jetzt auch auf Türkisch an. Emre hat ihr geholfen.','Frau Kamata hat einem Kind einen Fahrschein entwertet, mit einer Zange, die älter ist als der letzte Bus.','Frau Kamata war im Urlaub. Sie ist mit neun verschiedenen Buslinien hingefahren.'],K:[
  {t:'„Endstation, bitte alle aussteigen“, sagt sie und setzt sich. Dann merkt sie, dass sie es laut gesagt hat. Einunddreißig Jahre Linie 9, erklärt sie, und seit April Rente. Sie sammelt nur Karten mit der Nummer 9.',o:[['Warum gerade die 9?','„Weil ich da jede Haltestelle auswendig kann. Bei der 8 müsste ich raten.“'],['Ihr den Stuhl an der Heizung anbieten','„Hinten links“, sagt sie und nickt. „Da sitzen immer die, die bis zum Schluss mitfahren.“']],n:3},
  {t:'Sie bleibt immer genau acht Minuten. So lang war früher ihre Pause am Wendeplatz. Heute sind es neun, und sie entschuldigt sich dafür. Ob du ihr eine Karte mit einer 9 in der Nummer besorgen kannst?',a:['karte',{nr:9},1.15],r:'Sie prüft die Nummer wie einen Fahrschein. „Gültig“, sagt sie und zahlt passend, auf den Cent.',n:3},
  {t:'Die Linie 9 wird eingestellt. Es stand auf einem Zettel an der Haltestelle Kirchplatz, halb so groß wie ein Fahrschein. Sie hat ihn abgenommen und mitgebracht. Dazu eine Liste mit leeren Zeilen.',o:[['Die Liste auf die Theke legen','Sie unterschreibt als Erste. Ihr Name ist genauso gerade wie das Lineal, das sie dafür benutzt.',{r:3}],['Der Laden soll sich heraushalten','„Verstehe ich“, sagt sie. „Als Fahrerin durfte ich auch keine Meinung haben. Nur einen Fahrplan.“']],n:4},
- {t:d=>d[2]==='0'?'412 Unterschriften in vier Tagen. Eine davon ist von Magnus Krongold. Sie hat nachgefragt: Er ist als Kind jeden Morgen mit ihr zur Schule gefahren. Ohne Fahrschein.':'Sie hat 96 Unterschriften gesammelt, im Stehen, an der Haltestelle. Eine davon ist von Magnus Krongold. Er ist als Kind jeden Morgen mit ihr zur Schule gefahren. Ohne Fahrschein.',w:'Hat es etwas genützt?',r:'„Nein“, sagt sie. „Aber sie mussten es alle lesen. Das dauert.“ Sie faltet die Liste so, dass Krongolds Name oben liegt.',n:3},
+ {t:d=>d[2]==='0'?'412 Unterschriften in vier Tagen. Eine davon ist von Masamune Kinjo. Sie hat nachgefragt: Er ist als Kind jeden Morgen mit ihr zur Schule gefahren. Ohne Fahrschein.':'Sie hat 96 Unterschriften gesammelt, im Stehen, an der Haltestelle. Eine davon ist von Masamune Kinjo. Er ist als Kind jeden Morgen mit ihr zur Schule gefahren. Ohne Fahrschein.',w:'Hat es etwas genützt?',r:'„Nein“, sagt sie. „Aber sie mussten es alle lesen. Das dauert.“ Sie faltet die Liste so, dass Kinjos Name oben liegt.',n:3},
  {t:'Am Sonntag fährt die 9 zum letzten Mal, und die Stadt hat gefragt, ob sie ans Steuer will. Sie braucht Fahrgäste. Solche, sagt sie, die nicht an der nächsten Station wieder aussteigen.',o:[['Den Laden zusperren und mitfahren','„Dann bis Sonntag. Vorne einsteigen.“',{g:-.3,r:4}],['Ihr Karten für die Fahrgäste mitgeben','„Als Andenken“, sagt sie. „Einen Fahrschein wirft man weg.“',{r:3}]],n:3},
- {t:d=>`An jeder Haltestelle standen Leute. ${d[4]==='0'?'Du hast in der vierten Reihe gesessen, neben einem Mann mit einem Kuchen auf dem Schoß.':'Bis zum Kirchplatz waren die Karten verteilt, am Hafen haben zwei Fremde schon getauscht.'} An der Endstation hat niemand den Knopf gedrückt. Sie ist noch eine Runde gefahren.`,w:'Und dann?',r:'„Dann war der Tank leer“, sagt Frau Kessel. Sie legt den Zündschlüssel auf die Theke, sieht ihn an und steckt ihn wieder ein.',n:3},
+ {t:d=>`An jeder Haltestelle standen Leute. ${d[4]==='0'?'Du hast in der vierten Reihe gesessen, neben einem Mann mit einem Kuchen auf dem Schoß.':'Bis zum Kirchplatz waren die Karten verteilt, am Hafen haben zwei Fremde schon getauscht.'} An der Endstation hat niemand den Knopf gedrückt. Sie ist noch eine Runde gefahren.`,w:'Und dann?',r:'„Dann war der Tank leer“, sagt Frau Kamata. Sie legt den Zündschlüssel auf die Theke, sieht ihn an und steckt ihn wieder ein.',n:3},
  {t:'Sie bleibt heute sitzen, vierzig Minuten. Dabei fällt ihr auf, dass die Kinder abends allein im Dunkeln nach Hause gehen. „Elf Stück“, sagt sie. „Alle dieselbe Strecke. Jedes für sich.“',o:[['Eine Haltestelle vor den Laden malen','Sie zieht die Linie selbst, mit Kreide und Schnur. Darunter schreibt sie: Laufbus 9. Abfahrt, wenn alle da sind.',{kd:[4,4]}],['Hana die Eltern anrufen lassen','Zehn Eltern sagen ja. Der elfte fragt, ob er auch mitlaufen darf.',{r:4}]],n:3},
  {t:'Der Laufbus hat elf Fahrgäste, einen Schirm und drei Haltestellen. Bei Emre an der Backstube gibt es Brötchen vom Vortag. Seit gestern verlangt ein Junge einen Fahrschein, also braucht sie welche. „Neun einfache Karten. Es darf Gebrauchtware sein.“',a:['dop',9],r:'Sie locht jede Karte an der Ecke. Einem Sammler würde dabei schlecht. Den Kindern nicht.',n:3,e:{r:5}},
  {t:'Das Schild der alten Linie 9 hat drei Tage auf dem Bauhof gelegen. Jetzt lehnt es an deiner Theke. Wie es hierhergekommen ist, sagt sie nicht. Sie hat Rost am Ärmel und sehr gute Laune.',w:'Es an die Tür stellen',r:'Sie tritt drei Schritte zurück und prüft den Winkel. „Zwei Zentimeter nach links“, sagt sie. „So. Jetzt hält hier wieder etwas.“',e:{kd:[5,7],s:12}}]},
@@ -5698,33 +5708,33 @@ emre:{n:'Emre Aydın',ti:'Nachtbäcker, schläft tagsüber',al:39,f:0,q:8103,el:
  {t:'Diesmal kommt Defne ohne ihn. „Ich muss einen Zug ausprobieren“, sagt sie. „Bei Papa geht das nicht. Der fragt dich ja doch.“ Sie mischt schon.',a:['duell',{n:'Defne Aydın',ti:'Zieht nur morgens',al:16,f:1,q:8203,el:'sturm',st:.18,X:{h:'schwarz',t:0,fr:'pferd',k:'hoodie',a:FRB[8],b:FRB[7],ac:[],es:'mandel',mo:'grins',ma:0,s:HAUT[2],br_:0}}],r:d=>d[7]==='0'?'„Gut, dann nehme ich den anderen Zug“, sagt sie. „Und du sagst ihm nichts.“':'„Funktioniert“, sagt sie und packt ein. „Armer Papa.“',n:4},
  {t:'Nach 71 Tagen ist die Partie zu Ende. Defne hat gewonnen. Danach hat sie ihm die Karte gezeigt, mit der sie schon am neunzehnten Tag hätte gewinnen können. Sie hat sie zweiundfünfzig Tage lang auf der Hand behalten.',w:'Hat sie gesagt, warum?',r:'„Musste sie nicht“, sagt Emre. Er putzt sich die Nase, davon hat er jetzt auch dort Mehl. Heute früh lag wieder ein Tuch über dem Tisch.',e:{r:6,s:12}}]},
 
-kranich:{n:'Udo Kranich',ti:'Ermittelt für Versicherungen',al:55,f:0,q:8104,el:'schatten',be:1,X:{h:'braun',t:0,fr:'glatt',k:'mantel',a:FRB[10],b:FRB[2],ac:['schal'],es:'mandel',mo:'ernst',ma:0,ba:1,s:HAUT[1],br_:0},
- da:'Hinter der Zeitung an der Tauschecke sitzt Udo Kranich. Die Zeitung ist von gestern.',nein:'„Habe ich mir gedacht“, sagt Kranich und schreibt es auf. „Verdächtig. Aber verständlich.“',an:['Akte Zucker','Dreiundvierzig Seiten, eine Skizze der Krähe, ein Zuckerwürfel in einer Tüte. Auf dem Deckel steht: gelöst.'],
- nl:['Kranich ermittelt wieder. Diesmal geht es um einen Löffel. Mehr darf er nicht sagen, sagt er und erzählt dann alles.','Die Krähe hat Kranich einen Schlüssel gebracht. Er probiert ihn jetzt an jeder Tür der Straße.','Kranichs Topfpflanze hat Geburtstag. Er hat das Datum aus der Akte.'],K:[
- {t:'„Stell keine Fragen“, sagt er, obwohl du keine gestellt hast. Er behält den Mantel auch drinnen an. Jemand stiehlt in deinem Laden, und er wird herausfinden, wer. Es geht um den Zucker an der Tauschecke. Zwei Stück jede Nacht.',o:[['Ihm den Fall geben','Er klappt ein Notizbuch auf. Auf der ersten Seite steht schon: Fall Zucker. Darunter das Datum von letzter Woche.'],['Der Zucker ist doch umsonst','„Genau das macht mich stutzig“, sagt Kranich. „Wer stiehlt etwas, das umsonst ist?“ Er ermittelt trotzdem.']],n:3},
- {t:'Er beobachtet die Zuckerdose aus der Deckung einer Topfpflanze. Du hattest keine Topfpflanze. Er hat sie mitgebracht. Hauptverdächtig ist Frau Kessel. „Zu pünktlich“, sagt er. „So pünktlich ist nur, wer etwas zu verbergen hat.“',o:[['Frau Kessel verteidigen','Er schreibt mit und unterstreicht etwas. „Jetzt weiß ich, dass ihr euch kennt“, sagt er.'],['Der Pflanze Wasser geben','Er bekommt nasse Knie und sagt kein Wort. Ein Profi.']],n:3},
+kranich:{n:'Keiji Tsurumi',ti:'Ermittelt für Versicherungen',al:55,f:0,q:8104,el:'schatten',be:1,X:{h:'braun',t:0,fr:'glatt',k:'mantel',a:FRB[10],b:FRB[2],ac:['schal'],es:'mandel',mo:'ernst',ma:0,ba:1,s:HAUT[1],br_:0},
+ da:'Hinter der Zeitung an der Tauschecke sitzt Keiji Tsurumi. Die Zeitung ist von gestern.',nein:'„Habe ich mir gedacht“, sagt Tsurumi und schreibt es auf. „Verdächtig. Aber verständlich.“',an:['Akte Zucker','Dreiundvierzig Seiten, eine Skizze der Krähe, ein Zuckerwürfel in einer Tüte. Auf dem Deckel steht: gelöst.'],
+ nl:['Tsurumi ermittelt wieder. Diesmal geht es um einen Löffel. Mehr darf er nicht sagen, sagt er und erzählt dann alles.','Die Krähe hat Tsurumi einen Schlüssel gebracht. Er probiert ihn jetzt an jeder Tür der Straße.','Tsurumis Topfpflanze hat Geburtstag. Er hat das Datum aus der Akte.'],K:[
+ {t:'„Stell keine Fragen“, sagt er, obwohl du keine gestellt hast. Er behält den Mantel auch drinnen an. Jemand stiehlt in deinem Laden, und er wird herausfinden, wer. Es geht um den Zucker an der Tauschecke. Zwei Stück jede Nacht.',o:[['Ihm den Fall geben','Er klappt ein Notizbuch auf. Auf der ersten Seite steht schon: Fall Zucker. Darunter das Datum von letzter Woche.'],['Der Zucker ist doch umsonst','„Genau das macht mich stutzig“, sagt Tsurumi. „Wer stiehlt etwas, das umsonst ist?“ Er ermittelt trotzdem.']],n:3},
+ {t:'Er beobachtet die Zuckerdose aus der Deckung einer Topfpflanze. Du hattest keine Topfpflanze. Er hat sie mitgebracht. Hauptverdächtig ist Frau Kamata. „Zu pünktlich“, sagt er. „So pünktlich ist nur, wer etwas zu verbergen hat.“',o:[['Frau Kamata verteidigen','Er schreibt mit und unterstreicht etwas. „Jetzt weiß ich, dass ihr euch kennt“, sagt er.'],['Der Pflanze Wasser geben','Er bekommt nasse Knie und sagt kein Wort. Ein Profi.']],n:3},
  {t:'Er hat die Zuckerdose auf Fingerabdrücke untersucht, mit Puderzucker, weil nichts anderes da war. Er fand zweiundzwanzig, alle deutlich. Es sind seine eigenen.',w:'Was schließt du daraus?',r:'„Dass ich sauber arbeite.“ Er klopft sich den Puder vom Mantel und lässt die Pflanze da. Sie braucht Licht, sagt er.',n:3},
- {t:'Diesmal ist es ernst, er hat sogar gekämmtes Haar. Ein Sammler namens Dorn meldet eine gestohlene Kronenkarte und will viel Geld von der Versicherung. Kranich legt dir ein Foto hin. Die Karte hast du vor zwei Wochen gesehen: Dorn hat sie selbst verkauft, bei dir vor der Tür.',o:[['Es ihm sagen','Zum ersten Mal schreibt er langsam. Dann fragt er, ob du das auch unterschreiben würdest. Du unterschreibst.'],['Dich heraushalten','Er nickt und steckt das Foto ein. An der Tür sagt er: „Du bist ein schlechter Lügner. Das ist ein Kompliment.“']],n:4},
- {t:d=>d[3]==='0'?'Der Fall Dorn ist abgeschlossen. Dorn hat die Karte freiwillig wiedergefunden, in der eigenen Jackentasche. Die Versicherung schickt dir eine Belohnung. Kranich sitzt vor dem Formular und weiß nicht, wie man das Wort gelöst einträgt. Er hatte es noch nie nötig.':'Er hat Dorn auch ohne dich überführt. Er hat ihn gebeten, die Karte zu beschreiben, und Dorn beschrieb sie, mit dem Preis, den er dafür bekommen hatte. Jetzt sitzt Kranich vor dem Formular und weiß nicht, wie man das Wort gelöst einträgt.',w:'Ihm den Stift halten',r:'Er schreibt es in Großbuchstaben. Danach betrachtet er das Blatt sehr lange aus verschiedenen Winkeln.',e:d=>d[3]==='0'?{g:.8,r:6}:{r:2},n:3},
+ {t:'Diesmal ist es ernst, er hat sogar gekämmtes Haar. Ein Sammler namens Dorn meldet eine gestohlene Kronenkarte und will viel Geld von der Versicherung. Tsurumi legt dir ein Foto hin. Die Karte hast du vor zwei Wochen gesehen: Dorn hat sie selbst verkauft, bei dir vor der Tür.',o:[['Es ihm sagen','Zum ersten Mal schreibt er langsam. Dann fragt er, ob du das auch unterschreiben würdest. Du unterschreibst.'],['Dich heraushalten','Er nickt und steckt das Foto ein. An der Tür sagt er: „Du bist ein schlechter Lügner. Das ist ein Kompliment.“']],n:4},
+ {t:d=>d[3]==='0'?'Der Fall Dorn ist abgeschlossen. Dorn hat die Karte freiwillig wiedergefunden, in der eigenen Jackentasche. Die Versicherung schickt dir eine Belohnung. Tsurumi sitzt vor dem Formular und weiß nicht, wie man das Wort gelöst einträgt. Er hatte es noch nie nötig.':'Er hat Dorn auch ohne dich überführt. Er hat ihn gebeten, die Karte zu beschreiben, und Dorn beschrieb sie, mit dem Preis, den er dafür bekommen hatte. Jetzt sitzt Tsurumi vor dem Formular und weiß nicht, wie man das Wort gelöst einträgt.',w:'Ihm den Stift halten',r:'Er schreibt es in Großbuchstaben. Danach betrachtet er das Blatt sehr lange aus verschiedenen Winkeln.',e:d=>d[3]==='0'?{g:.8,r:6}:{r:2},n:3},
  {t:'Zurück zum Zucker. Er will heute Nacht hier wachen und bittet um ein Duell, damit er nicht einschläft. „Du gegen mich“, sagt er. „Und keine Tricks. Ich sehe alles.“',a:['duell',{st:.06,el:'schatten'}],r:d=>d[5]==='0'?'„Ich habe dich gewinnen lassen“, sagt er, „um deine Hände zu beobachten.“ Dann schaut er in die Dose. Es fehlen zwei Stück.':'Er freut sich so sehr, dass er die Dose vergisst. Als er hineinsieht, fehlen zwei Stück.',n:2},
- {t:'Um kurz nach drei hat er sie gesehen. Eine Krähe kam durch das Oberlicht, nahm zwei Stück und legte etwas dafür hin: eine Schraube. Er hat hinter dem Ladenschild nachgesehen. Dort liegen vierzig Dinge, nach Größe sortiert.',o:[['Das Oberlicht schließen','Er sieht dich an, dann das Fenster. „Dann hätte ich keinen Fall mehr“, sagt er leise. Du lässt es offen.'],['Ihr mehr Zucker hinlegen','„Bestechung einer Zeugin“, sagt Kranich und legt selbst ein Stück dazu.']],n:3},
- {t:'Unter den vierzig Dingen lag ein Ehering. Innen steht: C. und S. Er hat die beiden ermittelt und angerufen, den Zahnarzt und die Richterin. Beide haben gesagt, sie vermissen nichts. Beide haben gefragt, wo er jetzt liegt.',o:[['Den Ring in die Kasse legen','Er schreibt eine Quittung auf zwei Namen.'],['Der Krähe zurückgeben','„Sie hat ihn schließlich bezahlt“, sagt Kranich. „Mit einer Büroklammer. Ich habe es in der Akte.“']],n:3},
+ {t:'Um kurz nach drei hat er sie gesehen. Eine Krähe kam durch das Oberlicht, nahm zwei Stück und legte etwas dafür hin: eine Schraube. Er hat hinter dem Ladenschild nachgesehen. Dort liegen vierzig Dinge, nach Größe sortiert.',o:[['Das Oberlicht schließen','Er sieht dich an, dann das Fenster. „Dann hätte ich keinen Fall mehr“, sagt er leise. Du lässt es offen.'],['Ihr mehr Zucker hinlegen','„Bestechung einer Zeugin“, sagt Tsurumi und legt selbst ein Stück dazu.']],n:3},
+ {t:'Unter den vierzig Dingen lag ein Ehering. Innen steht: C. und S. Er hat die beiden ermittelt und angerufen, den Zahnarzt und die Richterin. Beide haben gesagt, sie vermissen nichts. Beide haben gefragt, wo er jetzt liegt.',o:[['Den Ring in die Kasse legen','Er schreibt eine Quittung auf zwei Namen.'],['Der Krähe zurückgeben','„Sie hat ihn schließlich bezahlt“, sagt Tsurumi. „Mit einer Büroklammer. Ich habe es in der Akte.“']],n:3},
  {t:'Er legt dir eine Rechnung hin. Beobachtung, einundvierzig Nächte. Eine Pflanze, geliehen. Honorar: ein Stück Zucker. Darunter steht in Großbuchstaben das Wort, das er jetzt schreiben kann.',w:'Bezahlen',r:'Er lässt den Zucker in seinen Kaffee fallen und rührt nicht um. Die Pflanze bleibt hier. „Sie hat zu viel gesehen“, sagt er.',e:{s:12,r:5}}]},
-pfau:{n:'Cornelius Pfau',ti:'Zahnarzt, hat die bessere Hälfte',al:46,f:0,q:8105,el:'licht',be:0,X:{h:'braun',t:0,fr:'seite',k:'anzug',a:FRB[8],b:FRB[9],ac:[],es:'mandel',mo:'ernst',ma:0,ba:4,s:HAUT[0],br_:0},
- da:'Cornelius Pfau ist da. Er fragt, wer heute schon hier war.',nein:'„Dann hat sie wohl schon gefragt“, sagt Pfau. „War sie vor mir da? Sag es nicht. Doch, sag es.“',an:['Ein Pfefferminzbonbon','In Goldpapier. Er gibt es Leuten, denen er vertraut. Du bist die dritte Person, die eines bekommen hat.'],
- nl:['Pfau hat gefragt, was Silvia zuletzt gekauft hat. Aus Höflichkeit, sagt er.','Pfau war mit dem Hund da. Der Hund hat den Schirm von Frau Amrein im Maul gehabt. Pfau hat nichts dazu gesagt.','Pfau hat ein Preisschild gelesen und genickt. Früher hätte er erst gefragt, was Silvia dafür bezahlt hätte.'],K:[
+pfau:{n:'Kenzo Kujaku',ti:'Zahnarzt, hat die bessere Hälfte',al:46,f:0,q:8105,el:'licht',be:0,X:{h:'braun',t:0,fr:'seite',k:'anzug',a:FRB[8],b:FRB[9],ac:[],es:'mandel',mo:'ernst',ma:0,ba:4,s:HAUT[0],br_:0},
+ da:'Kenzo Kujaku ist da. Er fragt, wer heute schon hier war.',nein:'„Dann hat sie wohl schon gefragt“, sagt Kujaku. „War sie vor mir da? Sag es nicht. Doch, sag es.“',an:['Ein Pfefferminzbonbon','In Goldpapier. Er gibt es Leuten, denen er vertraut. Du bist die dritte Person, die eines bekommen hat.'],
+ nl:['Kujaku hat gefragt, was Shizuka zuletzt gekauft hat. Aus Höflichkeit, sagt er.','Kujaku war mit dem Hund da. Der Hund hat den Schirm von Frau Amamiya im Maul gehabt. Kujaku hat nichts dazu gesagt.','Kujaku hat ein Preisschild gelesen und genickt. Früher hätte er erst gefragt, was Shizuka dafür bezahlt hätte.'],K:[
  {t:'„Was hat sie gekauft?“, fragt er, noch in der Tür. Er meint seine geschiedene Frau, die Richterin. Bei der Scheidung haben sie die Sammlung geteilt, Karte für Karte, immer abwechselnd. Es hat zwei Tage gedauert.',o:[['Darüber redest du nicht','„Also etwas Teures“, sagt er und kauft zur Sicherheit auch etwas Teures.',{g:.3}],['Eine Karte erfinden','Du denkst dir einen silbernen Wal mit sieben Augen aus. Er wird blass und schreibt mit.',{r:-1}]],n:3},
- {t:d=>d[0]==='1'?'Er hat die ganze Stadt nach dem silbernen Wal mit sieben Augen abgesucht. Er hat ihn gefunden. Er zeigt ihn dir. Es sind sogar acht Augen. „Sag ihr das“, sagt er.':'Er hat eine Liste gemacht: Was Silvia gekauft haben könnte. Sie hat vierzig Zeilen. Zwölf davon hat er vorsorglich selbst besorgt.',w:'Tief durchatmen',r:'Er legt dir ein Pfefferminzbonbon hin. „Ich bin nicht eifersüchtig“, sagt er. „Ich bin nur gern informiert.“',n:3},
+ {t:d=>d[0]==='1'?'Er hat die ganze Stadt nach dem silbernen Wal mit sieben Augen abgesucht. Er hat ihn gefunden. Er zeigt ihn dir. Es sind sogar acht Augen. „Sag ihr das“, sagt er.':'Er hat eine Liste gemacht: Was Shizuka gekauft haben könnte. Sie hat vierzig Zeilen. Zwölf davon hat er vorsorglich selbst besorgt.',w:'Tief durchatmen',r:'Er legt dir ein Pfefferminzbonbon hin. „Ich bin nicht eifersüchtig“, sagt er. „Ich bin nur gern informiert.“',n:3},
  {t:'„Ich nehme die beste, die du hergibst“, sagt er. „Und falls jemand fragt: Ich war hier, ich war gut gelaunt, und ich habe nicht nach dem Preis gefragt.“ Er fragt nach dem Preis.',a:['karte',{r:[3,6]},1.3],r:'Er bittet um eine große Tüte für die kleine Karte. Man soll sie von der anderen Straßenseite aus sehen können.',n:4},
  {t:'Er hat sein Album dabei. Jedes zweite Fach ist leer. Januar, dann nichts, März, dann nichts. Den Februar hat sie. „Ich lasse die Fächer frei“, sagt er. „Aus Prinzip.“ Er blättert sehr vorsichtig um, auch die leeren.',o:[['Du könntest die Lücken neu kaufen','„Könnte ich“, sagt er. Er sagt es so, dass du nicht weiter fragst.'],['Welches Prinzip?','Er macht den Mund auf und wieder zu. Das sieht man bei einem Zahnarzt selten.']],n:4,nach:['amrein',1]},
  {t:'Gestern Abend, Auktion, die Karte mit dem Dezember. Zwei Leute haben am Telefon geboten, eine Stunde lang. Am Ende hat er sie für das Vierfache bekommen. Er sieht nicht aus wie jemand, der gewonnen hat.',o:[['Wer war der andere?','„Eine Frau“, sagt er. „Sie hat gehustet, wenn sie nervös war. Ich habe fünfzehn Jahre mit diesem Husten gefrühstückt.“'],['Ihm Tee einschenken','Er trinkt ihn mit dem Bonbon im Mund. „Sie hat aufgelegt“, sagt er. „Einfach so. Sie hätte gewonnen.“']],n:4},
- {t:'Der Hund heißt Krone und wohnt eine Woche bei ihm, eine Woche bei ihr. Heute früh hat Krone eine Karte gefressen. Es war der September. Der September gehört Silvia, sie hatte ihn nur zum Vergleichen dagelassen.',o:[['Sag ihr die Wahrheit','Er übt es vor deiner Theke. Beim vierten Mal klingt es fast wie ein Satz.'],['Besorg heimlich einen neuen','„Sie merkt es“, sagt er. „Sie merkt alles.“ Er macht sich trotzdem auf den Weg.']],n:4,nach:['amrein',4]},
- {t:d=>d[5]==='0'?'Er hat es ihr gesagt. Sie hat gelacht, so laut, dass der Hund gebellt hat. „Das habe ich seit vier Jahren nicht gehört“, sagt er. Er meint nicht das Bellen.':'Er hat einen neuen September gefunden und ihn ihr hingelegt. Sie hat ihn umgedreht und gesagt: Der alte hatte einen Kaffeefleck. Von dir, vom Umzug. Dann hat sie gelacht. „Das habe ich seit vier Jahren nicht gehört“, sagt er.',w:'Und der Hund?',r:'„Dem Hund geht es gut“, sagt Pfau. „Der hatte schon immer Geschmack.“',n:3},
- {t:'Es ist Silvias Woche mit dem Album. Er kommt trotzdem. „Aus Versehen“, sagt er. Er hat zwei Becher Kaffee dabei, einer davon ist ohne Zucker. Er trinkt seinen mit.',w:'Sie sitzt hinten links',r:'Er richtet seinen Kragen und geht nach hinten. Auf der Theke bleibt ein Pfefferminzbonbon liegen, in Goldpapier. Es ist für dich.',nach:['amrein',8],e:{s:12,r:5}}]},
+ {t:'Der Hund heißt Krone und wohnt eine Woche bei ihm, eine Woche bei ihr. Heute früh hat Krone eine Karte gefressen. Es war der September. Der September gehört Shizuka, sie hatte ihn nur zum Vergleichen dagelassen.',o:[['Sag ihr die Wahrheit','Er übt es vor deiner Theke. Beim vierten Mal klingt es fast wie ein Satz.'],['Besorg heimlich einen neuen','„Sie merkt es“, sagt er. „Sie merkt alles.“ Er macht sich trotzdem auf den Weg.']],n:4,nach:['amrein',4]},
+ {t:d=>d[5]==='0'?'Er hat es ihr gesagt. Sie hat gelacht, so laut, dass der Hund gebellt hat. „Das habe ich seit vier Jahren nicht gehört“, sagt er. Er meint nicht das Bellen.':'Er hat einen neuen September gefunden und ihn ihr hingelegt. Sie hat ihn umgedreht und gesagt: Der alte hatte einen Kaffeefleck. Von dir, vom Umzug. Dann hat sie gelacht. „Das habe ich seit vier Jahren nicht gehört“, sagt er.',w:'Und der Hund?',r:'„Dem Hund geht es gut“, sagt Kujaku. „Der hatte schon immer Geschmack.“',n:3},
+ {t:'Es ist Shizukas Woche mit dem Album. Er kommt trotzdem. „Aus Versehen“, sagt er. Er hat zwei Becher Kaffee dabei, einer davon ist ohne Zucker. Er trinkt seinen mit.',w:'Sie sitzt hinten links',r:'Er richtet seinen Kragen und geht nach hinten. Auf der Theke bleibt ein Pfefferminzbonbon liegen, in Goldpapier. Es ist für dich.',nach:['amrein',8],e:{s:12,r:5}}]},
 
-amrein:{n:'Silvia Amrein',ti:'Richterin, hat die bessere Hälfte',al:44,f:1,q:8106,el:'kosmos',be:1,X:{h:'schwarz',t:0,fr:'dutt',k:'mantel',a:FRB[2],b:FRB[0],ac:['ohrring'],es:'mandel',mo:'streng',ma:0,s:HAUT[1],br_:'gold'},
- da:'Silvia Amrein sitzt sehr gerade an der Tauschecke. Neben ihr steht ein Schirm.',nein:'„Zur Kenntnis genommen“, sagt Silvia Amrein. Es klingt nach einem Aktenzeichen.',an:['Das Album der zwölf Monate','Liegt in deinem Laden, eine Woche in seinem Namen, eine in ihrem. Kein Fach ist mehr leer. Nur der September sieht neuer aus als die anderen.'],
- nl:['Silvia Amrein hat im Streit zweier Kinder ein Urteil gesprochen. Beide mussten ein Eis zahlen, sich gegenseitig.','Silvia Amrein hat gelacht. Es war kurz, aber es gibt Zeugen.','Silvia Amrein fragt, ob es normal ist, dass ein Hund Pfefferminz mag.'],K:[
+amrein:{n:'Shizuka Amamiya',ti:'Richterin, hat die bessere Hälfte',al:44,f:1,q:8106,el:'kosmos',be:1,X:{h:'schwarz',t:0,fr:'dutt',k:'mantel',a:FRB[2],b:FRB[0],ac:['ohrring'],es:'mandel',mo:'streng',ma:0,s:HAUT[1],br_:'gold'},
+ da:'Shizuka Amamiya sitzt sehr gerade an der Tauschecke. Neben ihr steht ein Schirm.',nein:'„Zur Kenntnis genommen“, sagt Shizuka Amamiya. Es klingt nach einem Aktenzeichen.',an:['Das Album der zwölf Monate','Liegt in deinem Laden, eine Woche in seinem Namen, eine in ihrem. Kein Fach ist mehr leer. Nur der September sieht neuer aus als die anderen.'],
+ nl:['Shizuka Amamiya hat im Streit zweier Kinder ein Urteil gesprochen. Beide mussten ein Eis zahlen, sich gegenseitig.','Shizuka Amamiya hat gelacht. Es war kurz, aber es gibt Zeugen.','Shizuka Amamiya fragt, ob es normal ist, dass ein Hund Pfefferminz mag.'],K:[
  {t:'Sie legt ihren Schirm quer über die Theke, wie eine Schranke. „Mein geschiedener Mann war hier“, sagt sie. „Ich rieche Pfefferminz.“ Sie möchte nicht wissen, was er gekauft hat. Wirklich nicht.',o:[['Es ihr nicht sagen','„Gut“, sagt sie. Sie wartet noch eine Minute. „Sehr gut.“'],['Es ihr trotzdem sagen','Sie hört mit unbewegtem Gesicht zu. Dann kauft sie dasselbe, nur besser erhalten.',{g:.3}]],n:3,nach:['pfau',1]},
  {t:'Sie sieht sich die Auslage an wie eine Beweisaufnahme. Links, rechts, Rückseite. „Ich brauche ein Stück, das man nicht erklären muss“, sagt sie. „Den ganzen Tag erklären mir Leute etwas.“',a:['karte',{r:[2,5]},1.2],r:'„Im Namen des Volkes“, sagt sie zu der Karte. „Du kommst mit.“ Sie merkt, dass du es gehört hast, und zahlt sehr schnell.',n:4},
  {t:'Auch sie hat ein Album. Auch bei ihr ist jedes zweite Fach leer: Februar, April, Juni. „Platzmangel“, sagt sie, bevor du fragen kannst. Die leeren Fächer sind sauber ausgewischt.',o:[['Du hast so ein Album schon einmal gesehen','Sie klappt es zu. „Mit den ungeraden Monaten“, sagt sie. Es ist keine Frage.'],['Nichts sagen','Sie wartet, ob du etwas sagst. Dann lobt sie deine Regale.']],n:4,nach:['pfau',4]},
@@ -5734,152 +5744,152 @@ amrein:{n:'Silvia Amrein',ti:'Richterin, hat die bessere Hälfte',al:44,f:1,q:81
  {t:'Sie hat ihm einen Brief geschrieben, vier Seiten, mit Absätzen und Nummern. Er hat mit einem Satz geantwortet: Donnerstag habe ich frei. Sie hat ihn ausgedruckt und gelocht.',o:[['Donnerstag ist die Tauschecke leer','„Das ist neutraler Boden“, sagt sie. „Ich nehme den Stuhl mit dem Rücken zur Wand.“'],['Lass den Schirm zu Hause, bring Kuchen mit','Sie notiert: Kuchen. Dahinter setzt sie ein Fragezeichen und streicht es wieder durch.']],n:3},
  {t:'Sie sitzen seit drei Stunden an der Tauschecke und legen Monate nebeneinander. Es wird nicht viel gesprochen. Einmal greifen beide nach dem August, und keiner zieht. Heiraten wollen sie nicht noch einmal, darin sind sie sich sehr schnell einig. Aber wohin mit dem Album?',o:[['Es bleibt hier, abwechselnd auf beide Namen','„Geteiltes Sorgerecht“, sagt sie. „Wie beim Hund.“ Er reicht ihr einen Stift, bevor sie danach sucht.'],['Es kommt ins Schaufenster','Er will es links, sie will es rechts. Es liegt jetzt in der Mitte.']],e:{kd:[6,7],s:15}}]},
 
-pauline:{n:'Pauline Achterberg',ti:'Geschäftsführerin, vierte Klasse',al:10,f:1,q:8107,el:'maschine',be:0,X:{h:'rotbraun',t:0,fr:'zopf',k:'anzug',a:FRB[1],b:FRB[0],ac:[],es:'rund',mo:'ernst',ma:'sommer',s:HAUT[0],br_:'rand',gr:.66},
- da:'Pauline Achterberg wartet an der Theke. Sie hat einen Termin, sagt sie.',nein:'„Ich verstehe“, sagt Pauline. „Dann muss ich meinen Leuten etwas erklären.“ Sie hat keine Leute.',an:['Anteilsschein Nummer 1','Mit Buntstift gemalt, zwei Siegel aus Kartoffeldruck. Du besitzt damit ein Zehntel von Achterberg Kartenverleih.'],
- nl:['Pauline hat Urlaub eingereicht, bei sich selbst. Sie hat ihn abgelehnt.','Pauline sagt, das Geschäft mit den Gummibärchen sei gesättigt. Sie meint sich.','Pauline hat jetzt eine Sekretärin. Sie ist sieben und kann noch nicht alle Buchstaben.'],K:[
- {t:'Sie legt eine Visitenkarte auf die Theke, mit Buntstift geschrieben: Pauline Achterberg, Kartenverleih, Pausenhof Nord. „Ich suche einen Großhändler“, sagt sie. „Mit Skonto.“',o:[['Skonto geht in Ordnung','Ihr gebt euch die Hand. Danach fragt sie leise, was Skonto ist.'],['Weißt du, was das ist?','„Nicht genau“, sagt sie. „Aber mein Onkel fragt immer danach, und dann wird es billiger.“']],n:3},
+pauline:{n:'Riko Kagurazaka',ti:'Geschäftsführerin, vierte Klasse',al:10,f:1,q:8107,el:'maschine',be:0,X:{h:'rotbraun',t:0,fr:'zopf',k:'anzug',a:FRB[1],b:FRB[0],ac:[],es:'rund',mo:'ernst',ma:'sommer',s:HAUT[0],br_:'rand',gr:.66},
+ da:'Riko Kagurazaka wartet an der Theke. Sie hat einen Termin, sagt sie.',nein:'„Ich verstehe“, sagt Riko. „Dann muss ich meinen Leuten etwas erklären.“ Sie hat keine Leute.',an:['Anteilsschein Nummer 1','Mit Buntstift gemalt, zwei Siegel aus Kartoffeldruck. Du besitzt damit ein Zehntel von Kagurazaka Kartenverleih.'],
+ nl:['Riko hat Urlaub eingereicht, bei sich selbst. Sie hat ihn abgelehnt.','Riko sagt, das Geschäft mit den Gummibärchen sei gesättigt. Sie meint sich.','Riko hat jetzt eine Sekretärin. Sie ist sieben und kann noch nicht alle Buchstaben.'],K:[
+ {t:'Sie legt eine Visitenkarte auf die Theke, mit Buntstift geschrieben: Riko Kagurazaka, Kartenverleih, Pausenhof Nord. „Ich suche einen Großhändler“, sagt sie. „Mit Skonto.“',o:[['Skonto geht in Ordnung','Ihr gebt euch die Hand. Danach fragt sie leise, was Skonto ist.'],['Weißt du, was das ist?','„Nicht genau“, sagt sie. „Aber mein Onkel fragt immer danach, und dann wird es billiger.“']],n:3},
  {t:'Das Geschäft läuft. Eine Karte kostet ein Gummibärchen pro Pause. Jetzt braucht sie Ware. „Sechs Stück, gern gebraucht. Meine Kunden sind zwischen sechs und neun, die achten auf Drachen.“',a:['dop',6],r:'Sie zahlt mit Gummibärchen, nach Farben sortiert. Die weißen hat sie herausgenommen. „Die sind für Notzeiten“, sagt sie.',n:3},
- {t:'Der erste Verlust. Anton aus der 2b gibt seinen Drachen nicht zurück, seit elf Pausen. Sie braucht eine Mahnung und fragt, ob du streng klingen kannst.',o:[['Eine strenge Mahnung diktieren','Sie schreibt alles mit. Beim Wort unverzüglich fragt sie zweimal nach und malt dann einen Rahmen darum.'],['Frag ihn erst, warum','Sie lässt den Stift sinken. „Daran habe ich nicht gedacht“, sagt sie.']],n:3},
- {t:d=>`${d[2]==='0'?'Die Mahnung hing am Klettergerüst. Anton hat geweint und dann den Grund gesagt.':'Sie hat gefragt.'} Sein Opa liegt im Krankenhaus, und der Drache passt unter dem Kopfkissen auf ihn auf. Pauline hat den Vertrag verlängert. „Unbefristet“, sagt sie. „Das ruiniert mir die Zahlen.“`,w:'Welche Zahlen?',r:'Sie zeigt dir ihr Heft. Neben Anton steht ein Strich, sehr sorgfältig, mit dem Lineal gezogen.',n:3},
- {t:'Post von der Schulleitung: Handel auf dem Pausenhof ist verboten. Pauline hat den Brief zweimal gelesen und die Kommafehler angestrichen. „Drei Stück“, sagt sie. „Aber sie sitzen am längeren Hebel.“',o:[['Der Verleih zieht in die Tauschecke','Sie misst den Tisch aus und stellt einen Schuhkarton darauf. „Filiale Eins“, sagt sie.',{kd:[4,4]}],['Mit ihr zur Schulleiterin gehen','Sie trägt den Koffer selbst. Vor der Tür nimmt sie deine Hand. Das bleibt unter euch, sagt sie danach.',{r:4}]],n:4},
- {t:d=>d[4]==='0'?'Auf dem Schuhkarton steht: Geöffnet nach den Hausaufgaben. Montags zu, wegen Klavier. Nach zwei Tagen gibt es eine Warteschlange. Pauline hat Nummern verteilt, obwohl nur vier Kinder da waren.':'Die Schulleiterin hat zugestimmt, aber nur ohne Bezahlung. Ausleihe immer mittwochs. Pauline versteht das Geschäftsmodell nicht. „Und wo bleibt da der Gewinn?“, fragt sie.',w:'Abwarten',r:'Ein Junge bringt zwei Karten zurück, obwohl er nur eine geliehen hatte. Pauline prüft die Bücher. Dann stellt sie eine neue Spalte auf: geschenkt.',n:3},
- {t:'Die Sander-Zwillinge verleihen jetzt auch Karten. „Zu zweit“, sagt Pauline. „Das ist unlauter.“ Sie hat eine Zeichnung dabei, auf der ihr eigener Verleih größer ist. Auch das Dach.',o:[['Schlag ihnen einen Zusammenschluss vor','Sie kommt nach zehn Minuten wieder. „Sie streiten sich noch, wer von beiden unterschreiben darf.“'],['Sei einfach besser','Ab sofort klebt auf jeder ausgeliehenen Karte ein Zettel, was sie kann und dass man sie nicht essen soll.']],n:4},
- {t:'„Eine Direktorin muss spielen können“, sagt sie. „Sonst nimmt mich keiner ernst. Wenn ich gewinne, sagst du eine Woche lang Frau Direktorin zu mir.“ Sie legt ihr Deck hin, Kante auf Kante.',a:['duell',{st:-.12,el:'maschine'}],r:d=>d[7]==='0'?'„Eine Woche lang Pauline reicht auch“, sagt sie. Sie schreibt sich drei Fehler auf. Du hättest nur zwei gefunden.':'„Danke, das war ein gutes Gespräch“, sagt sie. An der Tür dreht sie sich um und wartet. „Auf Wiedersehen, Frau Direktorin“, sagst du.',n:3},
- {t:'Anton war hier, mit dem Drachen. Opa ist wieder zu Hause, die Karte hat zwei Knicke und einen Klebestreifen. „Mängel“, sagt Pauline. Sie dreht die Karte um und dreht sie wieder zurück.',o:[['Wert: keiner mehr','„Dann kann er sie ja behalten“, sagt sie und läuft ihm hinterher. Sie klingt erleichtert.'],['Wert: sehr hoch','„Finde ich auch“, sagt sie. Sie stempelt die Rückseite: Bewährt.']],n:3},
+ {t:'Der erste Verlust. Akio aus der 2b gibt seinen Drachen nicht zurück, seit elf Pausen. Sie braucht eine Mahnung und fragt, ob du streng klingen kannst.',o:[['Eine strenge Mahnung diktieren','Sie schreibt alles mit. Beim Wort unverzüglich fragt sie zweimal nach und malt dann einen Rahmen darum.'],['Frag ihn erst, warum','Sie lässt den Stift sinken. „Daran habe ich nicht gedacht“, sagt sie.']],n:3},
+ {t:d=>`${d[2]==='0'?'Die Mahnung hing am Klettergerüst. Akio hat geweint und dann den Grund gesagt.':'Sie hat gefragt.'} Sein Opa liegt im Krankenhaus, und der Drache passt unter dem Kopfkissen auf ihn auf. Riko hat den Vertrag verlängert. „Unbefristet“, sagt sie. „Das ruiniert mir die Zahlen.“`,w:'Welche Zahlen?',r:'Sie zeigt dir ihr Heft. Neben Akio steht ein Strich, sehr sorgfältig, mit dem Lineal gezogen.',n:3},
+ {t:'Post von der Schulleitung: Handel auf dem Pausenhof ist verboten. Riko hat den Brief zweimal gelesen und die Kommafehler angestrichen. „Drei Stück“, sagt sie. „Aber sie sitzen am längeren Hebel.“',o:[['Der Verleih zieht in die Tauschecke','Sie misst den Tisch aus und stellt einen Schuhkarton darauf. „Filiale Eins“, sagt sie.',{kd:[4,4]}],['Mit ihr zur Schulleiterin gehen','Sie trägt den Koffer selbst. Vor der Tür nimmt sie deine Hand. Das bleibt unter euch, sagt sie danach.',{r:4}]],n:4},
+ {t:d=>d[4]==='0'?'Auf dem Schuhkarton steht: Geöffnet nach den Hausaufgaben. Montags zu, wegen Klavier. Nach zwei Tagen gibt es eine Warteschlange. Riko hat Nummern verteilt, obwohl nur vier Kinder da waren.':'Die Schulleiterin hat zugestimmt, aber nur ohne Bezahlung. Ausleihe immer mittwochs. Riko versteht das Geschäftsmodell nicht. „Und wo bleibt da der Gewinn?“, fragt sie.',w:'Abwarten',r:'Ein Junge bringt zwei Karten zurück, obwohl er nur eine geliehen hatte. Riko prüft die Bücher. Dann stellt sie eine neue Spalte auf: geschenkt.',n:3},
+ {t:'Die Sander-Zwillinge verleihen jetzt auch Karten. „Zu zweit“, sagt Riko. „Das ist unlauter.“ Sie hat eine Zeichnung dabei, auf der ihr eigener Verleih größer ist. Auch das Dach.',o:[['Schlag ihnen einen Zusammenschluss vor','Sie kommt nach zehn Minuten wieder. „Sie streiten sich noch, wer von beiden unterschreiben darf.“'],['Sei einfach besser','Ab sofort klebt auf jeder ausgeliehenen Karte ein Zettel, was sie kann und dass man sie nicht essen soll.']],n:4},
+ {t:'„Eine Direktorin muss spielen können“, sagt sie. „Sonst nimmt mich keiner ernst. Wenn ich gewinne, sagst du eine Woche lang Frau Direktorin zu mir.“ Sie legt ihr Deck hin, Kante auf Kante.',a:['duell',{st:-.12,el:'maschine'}],r:d=>d[7]==='0'?'„Eine Woche lang Riko reicht auch“, sagt sie. Sie schreibt sich drei Fehler auf. Du hättest nur zwei gefunden.':'„Danke, das war ein gutes Gespräch“, sagt sie. An der Tür dreht sie sich um und wartet. „Auf Wiedersehen, Frau Direktorin“, sagst du.',n:3},
+ {t:'Akio war hier, mit dem Drachen. Opa ist wieder zu Hause, die Karte hat zwei Knicke und einen Klebestreifen. „Mängel“, sagt Riko. Sie dreht die Karte um und dreht sie wieder zurück.',o:[['Wert: keiner mehr','„Dann kann er sie ja behalten“, sagt sie und läuft ihm hinterher. Sie klingt erleichtert.'],['Wert: sehr hoch','„Finde ich auch“, sagt sie. Sie stempelt die Rückseite: Bewährt.']],n:3},
  {t:'„Geschäftsbericht“, sagt sie und wartet, bis es still ist. „Gewinn: 211 Gummibärchen. Davon gegessen: 211. Verloren: ein Drache, unbefristet. Mitarbeiter: keine Beschwerden.“ Dann überreicht sie dir ein Blatt mit zwei Siegeln.',w:'Den Anteilsschein annehmen',r:'„Zehn Prozent“, sagt sie. „Die Hälfte davon in Gummibärchen. Bitte hier unterschreiben, und hier, und hier war nur zum Üben.“',e:{s:12,r:5}}]},
 
-tilda:{n:'Tilda Rehm',ti:'Postbotin, liest nur Postkarten',al:38,f:1,q:8108,el:'flut',be:0,X:{h:'orange',t:0,fr:'zopf',k:'jersey',a:FRB[1],b:FRB[4],ac:['kappe'],es:'rund',mo:'schmunzel',ma:'sommer',s:HAUT[0],br_:0,ac_:'#2f8a4a'},
- da:'Tilda lehnt an der Theke. Ihre Tasche ist leer, sie hat es also nicht eilig.',nein:'„Ist gut“, sagt Tilda. „Zurück an Absender. Kommt vor.“',an:['Briefmarke mit einer Straßenbahn','Abgestempelt in Lissabon. Der Stempel sitzt so genau in der Ecke, dass Tilda ihn selbst gesetzt haben muss.'],
- nl:['Tilda sagt, Tiago habe sich im Schnee fotografieren lassen, von allen Seiten.','Tilda hat ein Paket gebracht und gesagt, es klinge nach Karten. Sie hatte recht.','Rosa, das Boot, hat einen neuen Anstrich, erzählt Tilda. Sie kennt jetzt neun Wörter für Blau.'],K:[
- {t:'Sie hat einen Brief, den niemand zustellen konnte. Auf dem Umschlag steht: An den Kartenladen mit dem warmen Licht. „Ich habe drei Tage überlegt“, sagt Tilda. „Das kannst nur du sein.“ Er kommt aus Lissabon.',o:[['Ihn laut vorlesen','Ein Tiago sucht eine Karte, die sein Vater in der Hutkrempe trug. Er schreibt, bei euch brenne auf einem Foto so schönes Licht. Tilda hat sich inzwischen gesetzt.'],['Ihn still lesen','Tilda putzt so lange das Türschild. Als du sagst, es gehe um eine Karte und einen Hut, sagt sie: „Ach. Nur aus Interesse.“']],n:3},
- {t:'„Schick ihm eine“, sagt Tilda. „Irgendeine mit Meer. Ich nehme sie gleich mit, dann ist sie morgen am Flughafen.“ Sie hat schon einen Umschlag dabei. Er ist an den Ecken verstärkt.',a:['paket','Lissabon',{el:'flut'},'Tiago Lopes'],r:'Tilda schreibt die Adresse selbst. Sie braucht dafür länger als für eine ganze Straße.',n:5},
- {t:'Eine Postkarte aus Lissabon: Danke, sie passt in den Hut. Und darunter: Grüße an die Person, die Ihnen meinen Brief gebracht hat, das war sicher nicht leicht. Tilda wird rot. „Ich lese nur Postkarten“, sagt sie. „Die sind ja offen.“',o:[['Willst du etwas dazuschreiben?','Sie schreibt: Es war nicht schwer, man sieht das Licht von der Kreuzung aus. Dann will sie es durchstreichen. Du hast die Karte schon.'],['Du richtest es aus','„Ja, richte es aus“, sagt sie und bleibt stehen. Irgendwann schreibt sie es doch selbst.']],n:4},
- {t:'Es kommt jetzt jede Woche eine Karte. Tilda bringt sie zuerst zu dir, obwohl dein Laden am Ende ihrer Runde liegt. „Seine kleinen t sehen aus wie Masten“, sagt sie. „Ich sage das nur, weil es mir beim Zustellen auffällt.“',w:'Die Karten an die Wand hängen',r:'Sie hängt sie selbst auf, nach Datum. Zwischen der dritten und der vierten lässt sie Platz, dort war Feiertag.',n:4},
- {t:'Heute legt sie die Karte hin und sagt nichts. Darauf steht: Rosa mag den Regen nicht, wir bleiben zu Hause. Tilda schaut aus dem Fenster. „Nett von ihr“, sagt sie. „Dass sie da ist, bei dem Wetter.“',o:[['Frag ihn, wer Rosa ist','Sie schüttelt den Kopf. Dann schreibt sie einen einzigen Satz und steckt die Karte ein, bevor du sie lesen kannst.'],['Du fragst ihn','Du schreibst: Unsere Postbotin möchte wissen, wer Rosa ist. Tilda ist entsetzt. Sie wirft die Karte trotzdem ein, sofort, im Laufschritt.']],n:5},
- {t:'„Rosa ist ein Boot“, sagt Tilda. Sie sagt es zu dir, zu Emre, zu zwei Kindern und zu einem Mann, der nur ein Pack kaufen wollte. „Sie ist undicht. Deshalb der Regen.“',w:'Das freut mich',r:'„Wieso denn, mir ist das doch egal“, sagt sie. Sie pfeift. Man hört es bis zum Kirchplatz.',n:3},
- {t:'Tilda lernt Portugiesisch, beim Austragen. Der Hund in Nummer 14 versteht schon Sitz. Sie hat neunzehn Tage Überstunden und einen Fahrplan, den sie auswendig kann. „Ich wollte nur fragen, was du davon hältst“, sagt sie.',o:[['Fahr','„Gut“, sagt sie. „Ich habe das Ticket seit Dienstag.“'],['Schreib ihm vorher','„Habe ich“, sagt sie. „Er hat geantwortet, er streicht gerade das Boot.“']],n:3},
+tilda:{n:'Tsugumi Reizei',ti:'Postbotin, liest nur Postkarten',al:38,f:1,q:8108,el:'flut',be:0,X:{h:'orange',t:0,fr:'zopf',k:'jersey',a:FRB[1],b:FRB[4],ac:['kappe'],es:'rund',mo:'schmunzel',ma:'sommer',s:HAUT[0],br_:0,ac_:'#2f8a4a'},
+ da:'Tsugumi lehnt an der Theke. Ihre Tasche ist leer, sie hat es also nicht eilig.',nein:'„Ist gut“, sagt Tsugumi. „Zurück an Absender. Kommt vor.“',an:['Briefmarke mit einer Straßenbahn','Abgestempelt in Lissabon. Der Stempel sitzt so genau in der Ecke, dass Tsugumi ihn selbst gesetzt haben muss.'],
+ nl:['Tsugumi sagt, Tiago habe sich im Schnee fotografieren lassen, von allen Seiten.','Tsugumi hat ein Paket gebracht und gesagt, es klinge nach Karten. Sie hatte recht.','Rosa, das Boot, hat einen neuen Anstrich, erzählt Tsugumi. Sie kennt jetzt neun Wörter für Blau.'],K:[
+ {t:'Sie hat einen Brief, den niemand zustellen konnte. Auf dem Umschlag steht: An den Kartenladen mit dem warmen Licht. „Ich habe drei Tage überlegt“, sagt Tsugumi. „Das kannst nur du sein.“ Er kommt aus Lissabon.',o:[['Ihn laut vorlesen','Ein Tiago sucht eine Karte, die sein Vater in der Hutkrempe trug. Er schreibt, bei euch brenne auf einem Foto so schönes Licht. Tsugumi hat sich inzwischen gesetzt.'],['Ihn still lesen','Tsugumi putzt so lange das Türschild. Als du sagst, es gehe um eine Karte und einen Hut, sagt sie: „Ach. Nur aus Interesse.“']],n:3},
+ {t:'„Schick ihm eine“, sagt Tsugumi. „Irgendeine mit Meer. Ich nehme sie gleich mit, dann ist sie morgen am Flughafen.“ Sie hat schon einen Umschlag dabei. Er ist an den Ecken verstärkt.',a:['paket','Lissabon',{el:'flut'},'Tiago Lopes'],r:'Tsugumi schreibt die Adresse selbst. Sie braucht dafür länger als für eine ganze Straße.',n:5},
+ {t:'Eine Postkarte aus Lissabon: Danke, sie passt in den Hut. Und darunter: Grüße an die Person, die Ihnen meinen Brief gebracht hat, das war sicher nicht leicht. Tsugumi wird rot. „Ich lese nur Postkarten“, sagt sie. „Die sind ja offen.“',o:[['Willst du etwas dazuschreiben?','Sie schreibt: Es war nicht schwer, man sieht das Licht von der Kreuzung aus. Dann will sie es durchstreichen. Du hast die Karte schon.'],['Du richtest es aus','„Ja, richte es aus“, sagt sie und bleibt stehen. Irgendwann schreibt sie es doch selbst.']],n:4},
+ {t:'Es kommt jetzt jede Woche eine Karte. Tsugumi bringt sie zuerst zu dir, obwohl dein Laden am Ende ihrer Runde liegt. „Seine kleinen t sehen aus wie Masten“, sagt sie. „Ich sage das nur, weil es mir beim Zustellen auffällt.“',w:'Die Karten an die Wand hängen',r:'Sie hängt sie selbst auf, nach Datum. Zwischen der dritten und der vierten lässt sie Platz, dort war Feiertag.',n:4},
+ {t:'Heute legt sie die Karte hin und sagt nichts. Darauf steht: Rosa mag den Regen nicht, wir bleiben zu Hause. Tsugumi schaut aus dem Fenster. „Nett von ihr“, sagt sie. „Dass sie da ist, bei dem Wetter.“',o:[['Frag ihn, wer Rosa ist','Sie schüttelt den Kopf. Dann schreibt sie einen einzigen Satz und steckt die Karte ein, bevor du sie lesen kannst.'],['Du fragst ihn','Du schreibst: Unsere Postbotin möchte wissen, wer Rosa ist. Tsugumi ist entsetzt. Sie wirft die Karte trotzdem ein, sofort, im Laufschritt.']],n:5},
+ {t:'„Rosa ist ein Boot“, sagt Tsugumi. Sie sagt es zu dir, zu Emre, zu zwei Kindern und zu einem Mann, der nur ein Pack kaufen wollte. „Sie ist undicht. Deshalb der Regen.“',w:'Das freut mich',r:'„Wieso denn, mir ist das doch egal“, sagt sie. Sie pfeift. Man hört es bis zum Kirchplatz.',n:3},
+ {t:'Tsugumi lernt Portugiesisch, beim Austragen. Der Hund in Nummer 14 versteht schon Sitz. Sie hat neunzehn Tage Überstunden und einen Fahrplan, den sie auswendig kann. „Ich wollte nur fragen, was du davon hältst“, sagt sie.',o:[['Fahr','„Gut“, sagt sie. „Ich habe das Ticket seit Dienstag.“'],['Schreib ihm vorher','„Habe ich“, sagt sie. „Er hat geantwortet, er streicht gerade das Boot.“']],n:3},
  {t:'Sie will nicht mit leeren Händen kommen. „Er hat nie etwas verlangt, nur diese eine Karte. Gib mir noch eine, die in einen Hut passt. Eine helle.“',a:['karte',{el:'licht'},1.1],r:'Sie steckt sie in die Brusttasche, unter die Regenjacke. „Pakete gehen verloren“, sagt sie. „Das habe ich oft genug gesehen.“',n:6},
  {t:'Eine Postkarte, diesmal in ihrer Schrift. Vorn eine Straßenbahn, hinten ein einziger Satz: Das Licht hier ist auch warm. Der Vertreter, der sie gebracht hat, sagt, er habe sie nicht gelesen. Er grinst.',w:'Sie zu den anderen hängen',r:'Sie bekommt den Platz zwischen der dritten und der vierten Karte. Er hat genau gereicht.',n:6},
- {t:'Tilda ist wieder da, mit Sonnenbrand auf der Nase. Hinter ihr steht ein Mann in einer viel zu dünnen Jacke und dreht einen Hut in den Händen. Er hat einen deutschen Satz geübt. „Ich möchte bitte zustellen“, sagt er und legt dir ein Päckchen hin.',w:'Es öffnen',r:'Darin liegt die Karte aus dem Hut seines Vaters. Er hatte sie die ganze Zeit. Er habe nur einen Grund gebraucht, euch zu schreiben, übersetzt Tilda. Sie sieht dabei ihre Schuhe an.',e:{k:[4],s:12,kd:[4,7]}}]},
+ {t:'Tsugumi ist wieder da, mit Sonnenbrand auf der Nase. Hinter ihr steht ein Mann in einer viel zu dünnen Jacke und dreht einen Hut in den Händen. Er hat einen deutschen Satz geübt. „Ich möchte bitte zustellen“, sagt er und legt dir ein Päckchen hin.',w:'Es öffnen',r:'Darin liegt die Karte aus dem Hut seines Vaters. Er hatte sie die ganze Zeit. Er habe nur einen Grund gebraucht, euch zu schreiben, übersetzt Tsugumi. Sie sieht dabei ihre Schuhe an.',e:{k:[4],s:12,kd:[4,7]}}]},
 
-sauer:{n:'Gottlieb Sauerbier',ti:'Schlosser a. D., beschwert sich',al:77,f:0,q:8109,el:'fels',be:0,X:{h:'weiss',t:0,fr:'glatze',k:'schuerze',a:FRB[1],b:FRB[10],ac:[],es:'wild',mo:'streng',ma:0,ba:4,s:HAUT[1],br_:'rund',gr:.94},
- da:'Herr Sauerbier steht an der Theke und zählt etwas an den Fingern ab.',nein:'„Das kommt auf die Liste“, sagt Sauerbier. Er wirkt sehr zufrieden.',an:['Die Mängelliste','Zwölf Punkte, elf sind abgehakt. Punkt zwölf: Schließt zu früh. Der Rahmen hängt schief, sagt er. Er hängt ihn jede Woche neu.'],
- nl:['Sauerbier hat sich über das Wetter beschwert, schriftlich. Er wartet noch auf Antwort.','Sauerbier sagt, deine neue Lampe summe in der falschen Tonart.','Sauerbier hat gelobt. Einen Schraubenzieher. Seinen eigenen.'],K:[
- {t:'„Punkt eins: Die Türklinke klemmt“, liest er vor. „Punkt zwei: Das Licht flackert. Punkt drei: Die Kekse sind rund.“ Du fragst, was an runden Keksen falsch ist. „Rollen weg“, sagt Sauerbier.',o:[['Die Liste an die Wand hängen','Er hatte mit Widerspruch gerechnet. Nun steht er da und weiß nicht, wohin mit den Händen.'],['Die Klinke ölen','Er sieht dir zu und schnalzt mit der Zunge. „Falsches Öl“, sagt er. „Das wird Punkt vier.“']],n:3},
+sauer:{n:'Gonpei Suda',ti:'Schlosser a. D., beschwert sich',al:77,f:0,q:8109,el:'fels',be:0,X:{h:'weiss',t:0,fr:'glatze',k:'schuerze',a:FRB[1],b:FRB[10],ac:[],es:'wild',mo:'streng',ma:0,ba:4,s:HAUT[1],br_:'rund',gr:.94},
+ da:'Herr Suda steht an der Theke und zählt etwas an den Fingern ab.',nein:'„Das kommt auf die Liste“, sagt Suda. Er wirkt sehr zufrieden.',an:['Die Mängelliste','Zwölf Punkte, elf sind abgehakt. Punkt zwölf: Schließt zu früh. Der Rahmen hängt schief, sagt er. Er hängt ihn jede Woche neu.'],
+ nl:['Suda hat sich über das Wetter beschwert, schriftlich. Er wartet noch auf Antwort.','Suda sagt, deine neue Lampe summe in der falschen Tonart.','Suda hat gelobt. Einen Schraubenzieher. Seinen eigenen.'],K:[
+ {t:'„Punkt eins: Die Türklinke klemmt“, liest er vor. „Punkt zwei: Das Licht flackert. Punkt drei: Die Kekse sind rund.“ Du fragst, was an runden Keksen falsch ist. „Rollen weg“, sagt Suda.',o:[['Die Liste an die Wand hängen','Er hatte mit Widerspruch gerechnet. Nun steht er da und weiß nicht, wohin mit den Händen.'],['Die Klinke ölen','Er sieht dir zu und schnalzt mit der Zunge. „Falsches Öl“, sagt er. „Das wird Punkt vier.“']],n:3},
  {t:'Er schreibt seit dreißig Jahren Briefe an den Kartenverlag. 114 Stück, keine einzige Antwort. Aktuell geht es um einen Golem mit sechs Fingern. „Ich brauche einen zum Vergleichen“, sagt er. „Einen ordentlichen.“',a:['karte',{pl:'golem'},1],r:'Er zählt. Fünf. Er zählt noch einmal. „Na bitte“, sagt er zu niemandem. „Geht doch.“',n:3},
  {t:'Heute sind ihm die Kinder zu leise. „Früher hat man beim Tauschen geschrien“, sagt er. „Da wusste man, wer betrogen wird.“ Er sieht zur Tauschecke hinüber. Dort flüstern sie gerade über ihn.',o:[['Zeig ihnen, wie es ging','Er stellt sich auf einen Stuhl und brüllt: „Drei Ritter gegen einen Drachen!“ Es wird ein sehr lauter Nachmittag.',{kd:[4,2]}],['Sie haben Angst vor dir','„Vor mir?“ Er setzt die Brille ab und wieder auf. „Das ist nicht der Sinn“, sagt er dann.']],n:3},
  {t:'Die Klinke klemmt nicht mehr. Er hat sie repariert, gestern Abend, von außen, ohne etwas zu sagen. Heute steht er davor, drückt sie dreimal herunter und sieht unglücklich aus. „Punkt eins ist jetzt erledigt“, sagt er.',w:'Ihm die Schublade zeigen, die immer hakt',r:'Er zieht daran. Sie hakt. „Eine Schande“, sagt er und strahlt.',n:4},
  {t:'Der Verlag hat geantwortet. Ein richtiger Brief, mit der Hand geschrieben, aus dem Archiv. Es gibt dort einen ganzen Ordner mit seinen Schreiben. Den sechsten Finger haben sie in der zweiten Auflage entfernt, seinetwegen. „Die geben mir recht“, sagt er. Er muss sich setzen.',o:[['Beschwer dich über die Antwort','„Dreißig Jahre!“, ruft er. „Und dann so eine kleine Schrift!“ Er hat schon den Stift in der Hand.'],['Schreib zurück und bedank dich','„Wie fängt man da an?“, fragt er. Ihr braucht zwei Stunden für vier Zeilen.']],n:4},
- {t:d=>`Die Frau aus dem Archiv heißt Lindner und hat ${d[4]==='0'?'sich über seine Beschwerde beschwert, in sechs Punkten':'ihm gleich zurückgeschrieben. In ihrem Büro zieht es, schreibt sie, und der Kaffee ist eine Frechheit'}. Er hat den Brief dreimal gelesen. „Die kann das“, sagt er. „Die kann das richtig gut.“`,w:'Klingt nach einer netten Frau',r:'„Nett!“, sagt Sauerbier. „Sie hat eine Meinung zu Dichtungen.“ Er kämmt sich vor deiner Vitrine.',n:4},
+ {t:d=>`Die Frau aus dem Archiv heißt Lindner und hat ${d[4]==='0'?'sich über seine Beschwerde beschwert, in sechs Punkten':'ihm gleich zurückgeschrieben. In ihrem Büro zieht es, schreibt sie, und der Kaffee ist eine Frechheit'}. Er hat den Brief dreimal gelesen. „Die kann das“, sagt er. „Die kann das richtig gut.“`,w:'Klingt nach einer netten Frau',r:'„Nett!“, sagt Suda. „Sie hat eine Meinung zu Dichtungen.“ Er kämmt sich vor deiner Vitrine.',n:4},
  {t:'„Heute ist nichts“, sagt er. Keine Liste, kein Zettel. Er setzt sich und schaut die Klinke an. In seiner Wohnung sei auch nichts mehr kaputt, sagt er. Er habe alles zweimal nachgesehen.',o:[['Ihm das klemmende Vitrinenschloss hinlegen','Du hast es vorher selbst verbogen. Er merkt es sofort. Er sagt nur: „Schlecht verbogen“, und holt sein Werkzeug.'],['Dich einfach dazusetzen','Ihr sitzt eine Weile. „Die Heizung klopft“, sagst du irgendwann. Er hebt den Kopf. „In welchem Rohr?“, fragt er.']],n:3},
  {t:'Es hat sich herumgesprochen, dass er Dinge repariert. Die Kinder bringen ihm einen Kassettenrekorder, eine Brille und eine Puppe ohne Stimme. Er schimpft über jedes einzelne Teil. Am Abend sagt die Puppe Mama.',o:[['Jeden Dienstag ist Reparaturtag','„Dienstag passt mir nicht“, sagt er. Er kommt jeden Dienstag, eine Stunde zu früh.',{kd:[5,7]}],['Ihm eine eigene Schublade geben','Er richtet sie ein, mit Fächern für Schrauben. Auf das Schild schreibt er: Finger weg. Auch du.',{r:5}]],n:4},
  {t:'Er bringt die Mängelliste zurück. Zwölf Punkte, sauber abgeschrieben, elf mit Haken. Punkt zwölf lautet: Schließt zu früh. „Den kriegst du nicht weg“, sagt er. „Den lassen wir so.“',w:'Die Liste einrahmen',r:'Er tritt zurück und legt den Kopf schief. „Hängt schief“, sagt er. Er lässt sich damit sehr viel Zeit.',e:{s:12,r:8}}]},
 
-jascha:{n:'Jascha Winkelmann',ti:'Fährt Pizza aus, hat vier Minuten',al:19,f:0,q:8110,el:'sturm',be:0,X:{h:'braun',t:0,fr:'seite',k:'jersey',a:FRB[0],b:FRB[7],ac:['kappe'],es:'mandel',mo:'grins',ma:0,s:HAUT[1],br_:0,ba:0},PX:{8:{ac:[]}},
- da:'Draußen läuft ein Motor. Jascha hat vier Minuten.',nein:'„Kein Ding“, sagt Jascha. „Drei Minuten gespart.“',an:['Ein Pizzakarton mit Unterschrift','Margherita, leer. Auf dem Deckel steht: A. Ohlsen, Stadtmeisterin. Sie hat auch den Rand gegessen.'],
- nl:['Jascha war da. Er hatte sechs Minuten und wusste nicht, was er mit den zwei übrigen machen soll.','Frau Ohlsen hat Jascha elfmal geschlagen, sagt er. Heute. Vor dem Abendessen.','Jascha hat seine erste Pizza selbst belegt. Frau Ohlsen sagt, man könne sie spielen.'],K:[
+jascha:{n:'Jun Hayama',ti:'Fährt Pizza aus, hat vier Minuten',al:19,f:0,q:8110,el:'sturm',be:0,X:{h:'braun',t:0,fr:'seite',k:'jersey',a:FRB[0],b:FRB[7],ac:['kappe'],es:'mandel',mo:'grins',ma:0,s:HAUT[1],br_:0,ba:0},PX:{8:{ac:[]}},
+ da:'Draußen läuft ein Motor. Jun hat vier Minuten.',nein:'„Kein Ding“, sagt Jun. „Drei Minuten gespart.“',an:['Ein Pizzakarton mit Unterschrift','Margherita, leer. Auf dem Deckel steht: A. Oshima, Stadtmeisterin. Sie hat auch den Rand gegessen.'],
+ nl:['Jun war da. Er hatte sechs Minuten und wusste nicht, was er mit den zwei übrigen machen soll.','Frau Oshima hat Jun elfmal geschlagen, sagt er. Heute. Vor dem Abendessen.','Jun hat seine erste Pizza selbst belegt. Frau Oshima sagt, man könne sie spielen.'],K:[
  {t:'„Vier Minuten“, sagt er, die Kappe bleibt auf. „Dann wird die vierte Etage kalt.“ Er kauft ein Pack, reißt es im Gehen auf und ruft vom Roller aus: „Ist der mit den Flügeln gut?“',o:[['Ja!','„Weiß ich!“, ruft er zurück. Er wusste es nicht.'],['Nein!','„Dann kriegt ihn die vierte Etage!“, ruft er und ist weg.']],n:3},
- {t:'Die vierte Etage heißt Frau Ohlsen und ist 84. Jeden Abend eine Margherita. Jeden Abend bezahlt sie, bedankt sich und fragt, ob es draußen kalt ist. Neben der Tür stapeln sich die Kartons. Keiner ist offen.',w:'Vielleicht mag sie keine Pizza',r:'„Hab ich auch gedacht“, sagt er. „Aber warum bestellt sie dann?“ Er sieht auf die Uhr. Dann sieht er dich an. Der Motor läuft.',n:2},
+ {t:'Die vierte Etage heißt Frau Oshima und ist 84. Jeden Abend eine Margherita. Jeden Abend bezahlt sie, bedankt sich und fragt, ob es draußen kalt ist. Neben der Tür stapeln sich die Kartons. Keiner ist offen.',w:'Vielleicht mag sie keine Pizza',r:'„Hab ich auch gedacht“, sagt er. „Aber warum bestellt sie dann?“ Er sieht auf die Uhr. Dann sieht er dich an. Der Motor läuft.',n:2},
  {t:'„Ich will ihr etwas in den Karton legen“, sagt er. „Eine Karte. Irgendwas Grünes, Fröhliches. Dann muss sie ihn aufmachen.“ Er hat drei Euro und einen Gutschein für Knoblauchbrot.',a:['karte',{el:'hain'},.5],r:'Den Gutschein nimmst du auch. Er schiebt die Karte unter den Deckel und fährt los, zum ersten Mal vorsichtig.',n:2},
  {t:'„Der Karton war offen“, sagt er. „Die Pizza war noch drin. Die Karte nicht.“ Und beim Bezahlen lag eine andere Karte unter dem Trinkgeld. Sie ist älter als er, mit Kanten wie frisch geschnitten.',o:[['Ihm sagen, was sie wert ist','Er wird still. „Das ist mehr als der Roller“, sagt er. Am Abend bringt er sie zurück. Sie nimmt sie nicht an.'],['Frag sie, woher sie die hat','„Fragen dauert länger als vier Minuten“, sagt er. Er denkt nach. „Egal“, sagt er.']],n:3},
- {t:'Er war drinnen. Elf Minuten, er ist zum ersten Mal zu spät gekommen. An der Wand hängt ein Foto: Frau Ohlsen mit einem Pokal, der fast so groß ist wie sie. Stadtmeisterin, dreimal. „Sie hat gefragt, ob ich mischen kann“, sagt er. „Kann ich nicht, sagt sie.“',w:'Und kannst du es jetzt?',r:'Er macht es dir vor, einhändig, den Rollerschlüssel in der anderen. Zwei Karten fallen herunter. „Fast“, sagt er.',n:3},
- {t:'„Sie macht mich jeden Abend fertig“, sagt er. „In vier Minuten. Aber ich habe etwas gelernt.“ Er dreht den Schlüssel um. Der Motor geht aus. Das hast du noch nie gehört. „Duell?“',a:['duell',{st:.12,el:'sturm'}],r:d=>d[5]==='0'?'„Genau da hat sie mich auch erwischt“, sagt er und schreibt es sich auf den Arm. Er lacht dabei.':'„Das war Frau Ohlsens Zug“, sagt er. „Der mit der Pause vorher.“ Er steht auf und lässt sein Wechselgeld liegen. Es waren neunzehn Minuten.',n:3},
- {t:'Zu viele Verspätungen. Sein Chef hat ihm den Roller abgenommen, bis Montag. Die vierte Etage bekommt heute keine Pizza. „Vier Treppen zu Fuß sind nicht das Problem“, sagt Jascha. „Aber sie wartet doch.“',o:[['Beim Chef die Schuld auf dich nehmen','Du sagst, du hättest ihn aufgehalten, jedes Mal. Der Chef fragt, wie viele Karten du verkaufst. Am Ende kommt er selbst vorbei.',{r:3}],['Ihn mit einem Topf Suppe hinschicken','Er kommt spät zurück. „Sie hat zwei Teller gegessen“, sagt er. „Und mich dreimal geschlagen.“']],n:3},
- {t:'Frau Ohlsen war seit drei Jahren nicht mehr unten. Vier Etagen, kein Aufzug. Jascha hat einen Plan: Herr Hallstein vom Boxverein, zwei von seinen Leuten, ein Stuhl. „Freitag tragen wir sie her. Ist dann noch offen?“',o:[['Solange sie will','Er hebt den Daumen und fährt los. An der Kreuzung hält er bei Rot. Auch das ist neu.'],['Den guten Sessel aus dem Lager holen','Ihr tragt ihn zusammen nach vorn. Er setzt sich probeweise hinein. Er bleibt sechs Minuten.']],n:3},
- {t:'„Kleiner, als du erzählt hast“, sagt Frau Ohlsen und sieht sich um. Dann spielt sie gegen alle, die sich trauen, elf Leute hintereinander. Um acht bestellt sie eine Margherita und isst sie ganz auf. Jascha hat die Kappe abgenommen.',w:'Ihr die Hand geben',r:'Sie hält deine fest und dreht sie um. „Verkäuferhände“, sagt sie. „Zu wenig gemischt.“ Sie kommt jetzt jeden Freitag. Jascha hat die Treppe gezählt: 72 Stufen, abwärts gehen alle.',e:{kd:[6,7],s:12,r:6}}]},
-konrad:{n:'Konrad Hallstein',ti:'Boxtrainer, zählt alles in Runden',al:63,f:0,q:8111,el:'fels',be:1,X:{h:'silber',t:0,fr:'igel',k:'jersey',a:FRB[2],b:FRB[0],ac:[],es:'mandel',mo:'lieb',ma:0,ba:1,s:HAUT[4],br_:0,br:1.3,gr:1.12},
- da:'Konrad Hallstein sitzt an der Tauschecke. Der Stuhl hält noch.',nein:'„Ist gut, Champ“, sagt Konrad. „Man muss nicht jede Runde gehen.“',an:['Eine Karte mit deinem Namen','Aus Konrads Stapel. Darunter steht: sitzt, hört zu, Kekse. Er hat sich selbst eine zweite geschrieben.'],
- nl:['Konrad hat ein Kind trösten müssen. Es hatte gewonnen und wusste nicht, wohin damit.','Samira hat donnerstags jetzt neun Schüler. Konrad zählt nur noch die Runden.','Konrad fragt, ob die Kekse neu sind. Er fragt es jedes Mal, und jedes Mal freut er sich.'],K:[
+ {t:'Er war drinnen. Elf Minuten, er ist zum ersten Mal zu spät gekommen. An der Wand hängt ein Foto: Frau Oshima mit einem Pokal, der fast so groß ist wie sie. Stadtmeisterin, dreimal. „Sie hat gefragt, ob ich mischen kann“, sagt er. „Kann ich nicht, sagt sie.“',w:'Und kannst du es jetzt?',r:'Er macht es dir vor, einhändig, den Rollerschlüssel in der anderen. Zwei Karten fallen herunter. „Fast“, sagt er.',n:3},
+ {t:'„Sie macht mich jeden Abend fertig“, sagt er. „In vier Minuten. Aber ich habe etwas gelernt.“ Er dreht den Schlüssel um. Der Motor geht aus. Das hast du noch nie gehört. „Duell?“',a:['duell',{st:.12,el:'sturm'}],r:d=>d[5]==='0'?'„Genau da hat sie mich auch erwischt“, sagt er und schreibt es sich auf den Arm. Er lacht dabei.':'„Das war Frau Oshimas Zug“, sagt er. „Der mit der Pause vorher.“ Er steht auf und lässt sein Wechselgeld liegen. Es waren neunzehn Minuten.',n:3},
+ {t:'Zu viele Verspätungen. Sein Chef hat ihm den Roller abgenommen, bis Montag. Die vierte Etage bekommt heute keine Pizza. „Vier Treppen zu Fuß sind nicht das Problem“, sagt Jun. „Aber sie wartet doch.“',o:[['Beim Chef die Schuld auf dich nehmen','Du sagst, du hättest ihn aufgehalten, jedes Mal. Der Chef fragt, wie viele Karten du verkaufst. Am Ende kommt er selbst vorbei.',{r:3}],['Ihn mit einem Topf Suppe hinschicken','Er kommt spät zurück. „Sie hat zwei Teller gegessen“, sagt er. „Und mich dreimal geschlagen.“']],n:3},
+ {t:'Frau Oshima war seit drei Jahren nicht mehr unten. Vier Etagen, kein Aufzug. Jun hat einen Plan: Herr Raiden vom Boxverein, zwei von seinen Leuten, ein Stuhl. „Freitag tragen wir sie her. Ist dann noch offen?“',o:[['Solange sie will','Er hebt den Daumen und fährt los. An der Kreuzung hält er bei Rot. Auch das ist neu.'],['Den guten Sessel aus dem Lager holen','Ihr tragt ihn zusammen nach vorn. Er setzt sich probeweise hinein. Er bleibt sechs Minuten.']],n:3},
+ {t:'„Kleiner, als du erzählt hast“, sagt Frau Oshima und sieht sich um. Dann spielt sie gegen alle, die sich trauen, elf Leute hintereinander. Um acht bestellt sie eine Margherita und isst sie ganz auf. Jun hat die Kappe abgenommen.',w:'Ihr die Hand geben',r:'Sie hält deine fest und dreht sie um. „Verkäuferhände“, sagt sie. „Zu wenig gemischt.“ Sie kommt jetzt jeden Freitag. Jun hat die Treppe gezählt: 72 Stufen, abwärts gehen alle.',e:{kd:[6,7],s:12,r:6}}]},
+konrad:{n:'Kentaro Raiden',ti:'Boxtrainer, zählt alles in Runden',al:63,f:0,q:8111,el:'fels',be:1,X:{h:'silber',t:0,fr:'igel',k:'jersey',a:FRB[2],b:FRB[0],ac:[],es:'mandel',mo:'lieb',ma:0,ba:1,s:HAUT[4],br_:0,br:1.3,gr:1.12},
+ da:'Kentaro Raiden sitzt an der Tauschecke. Der Stuhl hält noch.',nein:'„Ist gut, Champ“, sagt Kentaro. „Man muss nicht jede Runde gehen.“',an:['Eine Karte mit deinem Namen','Aus Kentaros Stapel. Darunter steht: sitzt, hört zu, Kekse. Er hat sich selbst eine zweite geschrieben.'],
+ nl:['Kentaro hat ein Kind trösten müssen. Es hatte gewonnen und wusste nicht, wohin damit.','Samira hat donnerstags jetzt neun Schüler. Kentaro zählt nur noch die Runden.','Kentaro fragt, ob die Kekse neu sind. Er fragt es jedes Mal, und jedes Mal freut er sich.'],K:[
  {t:'Er muss sich in der Tür ducken. „Runde eins“, sagt er und legt einen Schein auf die Theke. „Ich brauche etwas, bei dem man sitzen bleiben muss.“ Er trainiert Jugendliche, und manche davon schlagen schneller, als sie denken.',o:[['Ihm Karten für den Anfang einpacken','Er zählt sie mit dem Daumen durch. „Zwanzig Karten, sechs Kinder, ein Tisch“, sagt er. „Mal sehen, was zuerst kaputtgeht.“'],['Ihm erst die Regeln beibringen','Er verliert viermal und bedankt sich jedes Mal. „Jetzt weiß ich, wie es sich anfühlt“, sagt er. „Das müssen die auch wissen.“']],n:3},
  {t:'„Bilanz Runde zwei: Ein Tisch, zwei Stühle“, sagt er. Den Tisch hat Samira umgeworfen, fünfzehn, links sehr stark. Aber nur den Tisch. Danach hat sie die Karten aufgehoben, alle, und nach der nächsten Partie gefragt.',w:'Und du?',r:'„Ich habe den Tisch wieder hingestellt“, sagt er. „Mehr muss man manchmal nicht machen.“ Er kauft einen kleineren Tisch.',n:3},
- {t:'Er hat sie mitgebracht. Samira steht in der Tür und sagt nichts. „Sie will gegen jemanden spielen, der kein Mitleid hat“, sagt Konrad. „Und verlier nicht mit Absicht. Das merkt sie.“',a:['duell',{n:'Samira',ti:'Links sehr stark',al:15,f:1,q:8211,el:'glut',st:0,X:{h:'rotbraun',t:'rot',fr:'dread',k:'jersey',a:FRB[0],b:FRB[2],ac:['band'],es:'wild',mo:'ernst',ma:0,s:HAUT[4],br_:0}}],r:d=>d[2]==='0'?'Samira steht auf. Man sieht, wie sie zählt, bis zehn, mit den Lippen. Dann setzt sie sich wieder hin. „Noch mal“, sagt sie.':'Samira sagt nichts. Aber auf dem Weg nach draußen hält sie einer alten Dame die Tür auf, sehr lange, bis die Dame durch ist.',n:3},
- {t:'„Na, Champ“, sagt Konrad. Er sagt zu allen Champ. Heute sieht er dich dabei an, als würde er etwas suchen, das eben noch da war. Seine Kinder hat er heute auch alle Champ genannt. Eines hat gefragt, warum.',o:[['Deinen Namen nebenbei fallen lassen','Du erzählst etwas, in dem du selbst vorkommst, mit Namen. Er nickt. „Natürlich“, sagt er. Er wiederholt ihn noch zweimal, bis er sitzt.'],['Ihm einen Keks hinschieben','„Die sind gut. Sind die neu?“ Sie sind es nicht. Er nimmt noch einen. „Es ist nicht so schlimm“, sagt er dann. „Nur die Namen.“']],n:4},
+ {t:'Er hat sie mitgebracht. Samira steht in der Tür und sagt nichts. „Sie will gegen jemanden spielen, der kein Mitleid hat“, sagt Kentaro. „Und verlier nicht mit Absicht. Das merkt sie.“',a:['duell',{n:'Samira',ti:'Links sehr stark',al:15,f:1,q:8211,el:'glut',st:0,X:{h:'rotbraun',t:'rot',fr:'dread',k:'jersey',a:FRB[0],b:FRB[2],ac:['band'],es:'wild',mo:'ernst',ma:0,s:HAUT[4],br_:0}}],r:d=>d[2]==='0'?'Samira steht auf. Man sieht, wie sie zählt, bis zehn, mit den Lippen. Dann setzt sie sich wieder hin. „Noch mal“, sagt sie.':'Samira sagt nichts. Aber auf dem Weg nach draußen hält sie einer alten Dame die Tür auf, sehr lange, bis die Dame durch ist.',n:3},
+ {t:'„Na, Champ“, sagt Kentaro. Er sagt zu allen Champ. Heute sieht er dich dabei an, als würde er etwas suchen, das eben noch da war. Seine Kinder hat er heute auch alle Champ genannt. Eines hat gefragt, warum.',o:[['Deinen Namen nebenbei fallen lassen','Du erzählst etwas, in dem du selbst vorkommst, mit Namen. Er nickt. „Natürlich“, sagt er. Er wiederholt ihn noch zweimal, bis er sitzt.'],['Ihm einen Keks hinschieben','„Die sind gut. Sind die neu?“ Sie sind es nicht. Er nimmt noch einen. „Es ist nicht so schlimm“, sagt er dann. „Nur die Namen.“']],n:4},
  {t:'Samira kommt allein. Sie hat eine Idee und schaut dabei auf den Boden. „Er vergisst keine Karten. Kein einziges Bild. Also braucht jeder von uns eine.“ Für acht Leute, sagt sie, gern einfache. Man klebt sowieso Papier darüber.',a:['dop',8],r:'Sie arbeitet eine Stunde an der Tauschecke, mit Schere und Klebestift. Bei ihrer eigenen Karte braucht sie am längsten.',n:3},
- {t:'Konrad legt dir seinen neuen Stapel hin. Malik: Bär, linkshändig, lacht zu früh. Leyla: Blitz, hört schlecht rechts. Samira: Phönix, fällt um, steht auf. „Ich gehe sie morgens durch, beim Kaffee“, sagt er. „Ich gewinne fast immer.“',w:'Den Stapel mischen und ihm hinhalten',r:'Er zieht, sagt den Namen, zieht, sagt den Namen. Bei der sechsten Karte stockt er. Du wartest. „Leyla“, sagt er. „Die mit dem Blitz.“',n:4},
- {t:'Samira stand im Finale vom Jugendturnier, gegen einen Jungen, der die ganze Zeit gegrinst hat. Sie hat mit der letzten Karte verloren. „Und dann?“, fragst du. Konrad hebt alle zehn Finger, einen nach dem anderen.',w:'Sie ist sitzen geblieben',r:'„Bis zehn“, sagt er. „Dann hat sie ihm die Hand gegeben. Dem ist das Grinsen vergangen.“ Er reibt sich die Augen. „Staubig hier.“',n:3},
+ {t:'Kentaro legt dir seinen neuen Stapel hin. Malik: Bär, linkshändig, lacht zu früh. Leyla: Blitz, hört schlecht rechts. Samira: Phönix, fällt um, steht auf. „Ich gehe sie morgens durch, beim Kaffee“, sagt er. „Ich gewinne fast immer.“',w:'Den Stapel mischen und ihm hinhalten',r:'Er zieht, sagt den Namen, zieht, sagt den Namen. Bei der sechsten Karte stockt er. Du wartest. „Leyla“, sagt er. „Die mit dem Blitz.“',n:4},
+ {t:'Samira stand im Finale vom Jugendturnier, gegen einen Jungen, der die ganze Zeit gegrinst hat. Sie hat mit der letzten Karte verloren. „Und dann?“, fragst du. Kentaro hebt alle zehn Finger, einen nach dem anderen.',w:'Sie ist sitzen geblieben',r:'„Bis zehn“, sagt er. „Dann hat sie ihm die Hand gegeben. Dem ist das Grinsen vergangen.“ Er reibt sich die Augen. „Staubig hier.“',n:3},
  {t:'„Donnerstags macht Samira jetzt das Training“, sagt er. „Ich sitze daneben und passe auf.“ Er lässt sich Zeit mit dem nächsten Satz. „Eigentlich passt sie auf.“',o:[['Bring sie donnerstags alle hierher','Die Tauschecke riecht seitdem nach Turnhalle. Es ist die ruhigste Gruppe der Woche.',{kd:[5,7]}],['Komm donnerstags zu uns nach vorn','Er bekommt den breiten Stuhl hinter der Theke. Wer hereinkommt, wird mit Champ begrüßt. Es beschwert sich niemand.',{r:6}]],n:4},
- {t:'Er mischt seinen Stapel und lässt dich ziehen. Es ist eine neue Karte dabei, das Papier ist noch glatt. Darauf steht dein Name. Darunter, in Samiras Schrift: sitzt, hört zu, Kekse.',w:'Sie ihm zurückgeben',r:'„Behalt sie“, sagt Konrad. „Die brauche ich nicht. Dich kenne ich.“ Er sagt deinen Namen, ohne nachzusehen.',e:{s:12,r:8}}]},
+ {t:'Er mischt seinen Stapel und lässt dich ziehen. Es ist eine neue Karte dabei, das Papier ist noch glatt. Darauf steht dein Name. Darunter, in Samiras Schrift: sitzt, hört zu, Kekse.',w:'Sie ihm zurückgeben',r:'„Behalt sie“, sagt Kentaro. „Die brauche ich nicht. Dich kenne ich.“ Er sagt deinen Namen, ohne nachzusehen.',e:{s:12,r:8}}]},
 
-mareike:{n:'Mareike Lund',ti:'Lotsin im Hafen',al:31,f:1,q:8112,el:'flut',be:0,X:{h:'blond',t:0,fr:'pferd',k:'leder',a:FRB[6],b:FRB[1],ac:['muetze'],es:'mandel',mo:'grins',ma:'sommer',s:HAUT[1],br_:0,ac_:'#6a6f80'},
- da:'Unter Mareike Lund wird der Boden nass. Sie hat es noch nicht bemerkt.',nein:'„Verstanden, over“, sagt Mareike. „Entschuldigung. Verstanden.“',an:['Foto von Kapitän Reyes','Er hält eine Karte in die Kamera und zeigt mit dem Daumen auf den Koch. Der Koch schaut weg.'],
- nl:['Mareike hat einem Kapitän das Mischen beigebracht. Bei Windstärke neun.','Mareike sagt, die neue Wanderkarte sei in Dakar. Oder in Bergen. Das Funkgerät hat gerauscht.','Mareike war trocken. Sie hat es selbst zuerst bemerkt und sich entschuldigt.'],K:[
+mareike:{n:'Nami Urashima',ti:'Lotsin im Hafen',al:31,f:1,q:8112,el:'flut',be:0,X:{h:'blond',t:0,fr:'pferd',k:'leder',a:FRB[6],b:FRB[1],ac:['muetze'],es:'mandel',mo:'grins',ma:'sommer',s:HAUT[1],br_:0,ac_:'#6a6f80'},
+ da:'Unter Nami Urashima wird der Boden nass. Sie hat es noch nicht bemerkt.',nein:'„Verstanden, over“, sagt Nami. „Entschuldigung. Verstanden.“',an:['Foto von Kapitän Reyes','Er hält eine Karte in die Kamera und zeigt mit dem Daumen auf den Koch. Der Koch schaut weg.'],
+ nl:['Nami hat einem Kapitän das Mischen beigebracht. Bei Windstärke neun.','Nami sagt, die neue Wanderkarte sei in Dakar. Oder in Bergen. Das Funkgerät hat gerauscht.','Nami war trocken. Sie hat es selbst zuerst bemerkt und sich entschuldigt.'],K:[
  {t:'Unter ihr bildet sich eine Pfütze. Sie bringt große Schiffe in den Hafen, sagt sie: eine Strickleiter hinauf, Kaffee mit dem Kapitän, eine Strickleiter hinunter. „Kapitäne langweilen sich. Hast du etwas gegen Langeweile?“',o:[['Ihr zwei einfache Decks mitgeben','Sie steckt sie in eine Tüte für nasses Zeug. „Eins für ihn, eins für mich“, sagt sie. „Das Schiff kann solange allein geradeaus.“'],['Ihr erst zeigen, wie man spielt','Sie lernt schnell und kommentiert jeden Zug wie am Funk. „Drache an Backbord. Ich weiche aus.“']],n:3},
  {t:'Kapitän Reyes aus Manila hat sie zwei Stunden nicht von Bord gelassen, er lag eine Karte zurück. Jetzt haben sie eine Idee. Eine einzelne Karte soll um die Welt fahren, von Schiff zu Schiff, und in jedem Hafen unterschreibt jemand. „Such du sie aus. Sie muss etwas aushalten können.“',a:['karte',{r:[0,4]},0],r:(d,x)=>`Sie schreibt mit wasserfestem Stift auf die Rückseite: Bitte weitergeben. Damit gehört ${x.k} jetzt dem Meer, sagt sie. Und ein bisschen dir.`,n:4},
- {t:(d,x)=>`Funkspruch vom Kapitän: ${x.k} ist an Bord. Er hat sie in die Brusttasche gesteckt, nicht zu den Papieren. „Papiere werden nass“, sagt Mareike. „Der Mann nicht.“ Nächster Hafen: Singapur, in neun Tagen.`,w:'Eine Weltkarte an die Wand hängen',r:'Sie steckt eine Nadel in euren Hafen. Dann fragt sie nach einem Faden. Ihr nehmt den von einem alten Pullover, er ist orange.',n:5},
- {t:(d,x)=>`Ein Foto aus Singapur: ${x.k} liegt auf einem Teller, neben einer Krabbe. Zwei Unterschriften, ein Kaffeefleck. Der Fleck ist aus Colombo, die Unterschrift daneben sagt: Verzeihung.`,o:[['Das Foto ins Netz stellen','Am Abend fragen Leute aus drei Ländern, ob die Karte auch bei ihnen vorbeikommt.',{kd:[4,3]}],['Es neben die Weltkarte kleben','Mareike klebt es schief an. „So liegt das Schiff bei Seegang“, sagt sie und lässt es so.']],n:5},
- {t:'Seit Singapur kein Wort mehr. Drei Schiffe hätten sie haben können, keines hat sie. Mareike hat nachts elf Häfen angefunkt. In zweien wurde sie für betrunken gehalten.',o:[['Wir haben Zeit','„Das Meer auch“, sagt sie. Es soll zuversichtlich klingen. Sie wringt dabei ihre Mütze aus.'],['Eine Suchmeldung an alle Häfen schicken','Ihr formuliert sie zusammen: Vermisst wird eine Karte, sieben mal zehn Zentimeter, freundlich. Belohnung: Kekse.']],n:4},
- {t:(d,x)=>`Kapstadt! ${d[4]==='1'?'Jemand hat auf die Kekse geantwortet.':'Der Koch eines Frachters hat sich gemeldet, einfach so.'} Er heißt Themba. ${x.k} war Einsatz in einem Kartenspiel, wurde zweimal verloren, und Themba hat sie zurückgewonnen. Er möchte nicht genannt werden.`,w:'Den Faden weiterziehen',r:'Der orange Faden reicht jetzt einmal um Afrika herum. Mareike muss noch einen Ärmel aufribbeln.',e:{r:4},n:4},
+ {t:(d,x)=>`Funkspruch vom Kapitän: ${x.k} ist an Bord. Er hat sie in die Brusttasche gesteckt, nicht zu den Papieren. „Papiere werden nass“, sagt Nami. „Der Mann nicht.“ Nächster Hafen: Singapur, in neun Tagen.`,w:'Eine Weltkarte an die Wand hängen',r:'Sie steckt eine Nadel in euren Hafen. Dann fragt sie nach einem Faden. Ihr nehmt den von einem alten Pullover, er ist orange.',n:5},
+ {t:(d,x)=>`Ein Foto aus Singapur: ${x.k} liegt auf einem Teller, neben einer Krabbe. Zwei Unterschriften, ein Kaffeefleck. Der Fleck ist aus Colombo, die Unterschrift daneben sagt: Verzeihung.`,o:[['Das Foto ins Netz stellen','Am Abend fragen Leute aus drei Ländern, ob die Karte auch bei ihnen vorbeikommt.',{kd:[4,3]}],['Es neben die Weltkarte kleben','Nami klebt es schief an. „So liegt das Schiff bei Seegang“, sagt sie und lässt es so.']],n:5},
+ {t:'Seit Singapur kein Wort mehr. Drei Schiffe hätten sie haben können, keines hat sie. Nami hat nachts elf Häfen angefunkt. In zweien wurde sie für betrunken gehalten.',o:[['Wir haben Zeit','„Das Meer auch“, sagt sie. Es soll zuversichtlich klingen. Sie wringt dabei ihre Mütze aus.'],['Eine Suchmeldung an alle Häfen schicken','Ihr formuliert sie zusammen: Vermisst wird eine Karte, sieben mal zehn Zentimeter, freundlich. Belohnung: Kekse.']],n:4},
+ {t:(d,x)=>`Kapstadt! ${d[4]==='1'?'Jemand hat auf die Kekse geantwortet.':'Der Koch eines Frachters hat sich gemeldet, einfach so.'} Er heißt Themba. ${x.k} war Einsatz in einem Kartenspiel, wurde zweimal verloren, und Themba hat sie zurückgewonnen. Er möchte nicht genannt werden.`,w:'Den Faden weiterziehen',r:'Der orange Faden reicht jetzt einmal um Afrika herum. Nami muss noch einen Ärmel aufribbeln.',e:{r:4},n:4},
  {t:'Ihr linker Arm steckt in einem Gips. Die Strickleiter war vereist, und sie hing eine Minute lang zwischen Schiff und Boot. Sechs Wochen darf sie nicht aufs Wasser. Sie schaut dein Schaufenster an wie jemand, der einen Horizont sucht.',o:[['Ihr das Bestelltelefon geben','Sie meldet sich mit: „Kartenladen, Lund, kommen.“ Die Leute rufen seitdem auch an, wenn sie nichts brauchen.',{kd:[5,5]}],['Sie die Weltkarte neu zeichnen lassen','Mit rechts, sie ist Linkshänderin. Australien sieht aus wie ein Brot. Sie sagt, das stimme auch ungefähr.']],n:4},
- {t:(d,x)=>`${x.k} ist auf dem letzten Stück, an Bord der Vesta. Morgen früh um fünf läuft sie ein, und zum ersten Mal klettert jemand anderes die Leiter hinauf. „Stefan“, sagt Mareike. „Er kann das. Er ist sogar gut.“ Sie sagt es zum Gips.`,o:[['Mit ihr am Kai stehen','Es ist dunkel und riecht nach Diesel. Als das Horn dreimal tutet, hebt sie den falschen Arm, den schweren.'],['Ihr eine Thermoskanne mitgeben','Sie bringt sie leer zurück. „Stefan hat die Hälfte getrunken“, sagt sie. „Er hatte sie sich verdient.“']],n:2},
- {t:(d,x)=>`Da liegt sie. ${x.k}, elf Unterschriften, ein Kaffeefleck, eine Ecke fehlt. Auf der Rückseite ist kein Platz mehr. Mareike hat den Gips ab und legt beide Hände daneben auf die Theke, ohne sie zu berühren.`,o:[['Einrahmen, sie hat genug gesehen','Ihr hängt sie neben die Weltkarte, an das Ende des Fadens. Es bleibt oft jemand davor stehen und liest die Häfen laut vor.',{kd:[6,7]}],['Neue Rückseite aufkleben, noch eine Runde','„Aye“, sagt sie und ist schon halb an der Tür. Die nächste Vesta legt um elf Uhr ab.',{r:8}]],n:4},
- {t:d=>`Mareike klettert wieder. Kapitän Reyes hat ein Foto geschickt und fragt, ${d[8]==='0'?'ob die Karte im Rahmen auch nicht friert':'ob er sie auf dem zweiten Weg noch einmal bekommt'}. Und ob du seekrank wirst. Er hätte eine Koje frei.`,w:'Eines Tages vielleicht',r:'„Eines Tages“, sagt Mareike ins Funkgerät. Es knistert. „Er sagt, das sagen alle“, übersetzt sie. „Und dass er bis dahin mischen übt.“',e:{s:12,r:5}}]},
+ {t:(d,x)=>`${x.k} ist auf dem letzten Stück, an Bord der Vesta. Morgen früh um fünf läuft sie ein, und zum ersten Mal klettert jemand anderes die Leiter hinauf. „Satoru“, sagt Nami. „Er kann das. Er ist sogar gut.“ Sie sagt es zum Gips.`,o:[['Mit ihr am Kai stehen','Es ist dunkel und riecht nach Diesel. Als das Horn dreimal tutet, hebt sie den falschen Arm, den schweren.'],['Ihr eine Thermoskanne mitgeben','Sie bringt sie leer zurück. „Satoru hat die Hälfte getrunken“, sagt sie. „Er hatte sie sich verdient.“']],n:2},
+ {t:(d,x)=>`Da liegt sie. ${x.k}, elf Unterschriften, ein Kaffeefleck, eine Ecke fehlt. Auf der Rückseite ist kein Platz mehr. Nami hat den Gips ab und legt beide Hände daneben auf die Theke, ohne sie zu berühren.`,o:[['Einrahmen, sie hat genug gesehen','Ihr hängt sie neben die Weltkarte, an das Ende des Fadens. Es bleibt oft jemand davor stehen und liest die Häfen laut vor.',{kd:[6,7]}],['Neue Rückseite aufkleben, noch eine Runde','„Aye“, sagt sie und ist schon halb an der Tür. Die nächste Vesta legt um elf Uhr ab.',{r:8}]],n:4},
+ {t:d=>`Nami klettert wieder. Kapitän Reyes hat ein Foto geschickt und fragt, ${d[8]==='0'?'ob die Karte im Rahmen auch nicht friert':'ob er sie auf dem zweiten Weg noch einmal bekommt'}. Und ob du seekrank wirst. Er hätte eine Koje frei.`,w:'Eines Tages vielleicht',r:'„Eines Tages“, sagt Nami ins Funkgerät. Es knistert. „Er sagt, das sagen alle“, übersetzt sie. „Und dass er bis dahin mischen übt.“',e:{s:12,r:5}}]},
 
-ljuba:{n:'Ljuba Marenko',ti:'Putzt die Fenster der ganzen Stadt',al:52,f:1,q:8113,el:'licht',be:0,X:{h:'rot',t:0,fr:'dutt',k:'schuerze',a:FRB[8],b:FRB[4],ac:['band'],es:'mandel',mo:'grins',ma:0,s:HAUT[0],br_:0,ac_:'#2f8a4a'},
- da:'Ljuba ist da. Sie sieht zuerst die Scheibe an, dann dich.',nein:'„Muss nicht“, sagt Ljuba. „Es gibt Fenster, die bleiben zu.“',an:['Die Karte aus dem sechsten Stock','Sie hängt mit dem Bild nach außen im Schaufenster. Wer drinnen steht, sieht nur ihre Rückseite und einen Fingerabdruck.'],
- nl:['Ljuba sagt, Krongold habe neue Vorhänge. Dicke.','Ljuba hat beim Putzen gesungen. In drei Häusern gingen Fenster auf.','Das Kind im sechsten Stock drückt jetzt die Nase an die Scheibe, sagt Ljuba. Sie putzt um den Abdruck herum.'],K:[
- {t:'Sie sieht zuerst die Scheibe an, dann dich. „Innen geht es“, sagt sie. „Außen hast du einen Fingerabdruck auf Bauchhöhe. Kind, acht Jahre, gelber Pullover.“ Sie putzt alle Läden der Stadt und kennt sie nach Staub.',o:[['Wie ist es bei Krongold?','„Außen Gold“, sagt sie. „Und hinter dem dritten Vorhang wohnt eine Spinne. Die hat es warm.“'],['Meine Scheibe bitte auch','Sie braucht vier Minuten. Danach laufen zwei Leute beinahe dagegen, weil sie denken, da sei offen.',{g:-.05,kd:[3,3]}]],n:3},
+ljuba:{n:'Ruri Madoka',ti:'Putzt die Fenster der ganzen Stadt',al:52,f:1,q:8113,el:'licht',be:0,X:{h:'rot',t:0,fr:'dutt',k:'schuerze',a:FRB[8],b:FRB[4],ac:['band'],es:'mandel',mo:'grins',ma:0,s:HAUT[0],br_:0,ac_:'#2f8a4a'},
+ da:'Ruri ist da. Sie sieht zuerst die Scheibe an, dann dich.',nein:'„Muss nicht“, sagt Ruri. „Es gibt Fenster, die bleiben zu.“',an:['Die Karte aus dem sechsten Stock','Sie hängt mit dem Bild nach außen im Schaufenster. Wer drinnen steht, sieht nur ihre Rückseite und einen Fingerabdruck.'],
+ nl:['Ruri sagt, Kinjo habe neue Vorhänge. Dicke.','Ruri hat beim Putzen gesungen. In drei Häusern gingen Fenster auf.','Das Kind im sechsten Stock drückt jetzt die Nase an die Scheibe, sagt Ruri. Sie putzt um den Abdruck herum.'],K:[
+ {t:'Sie sieht zuerst die Scheibe an, dann dich. „Innen geht es“, sagt sie. „Außen hast du einen Fingerabdruck auf Bauchhöhe. Kind, acht Jahre, gelber Pullover.“ Sie putzt alle Läden der Stadt und kennt sie nach Staub.',o:[['Wie ist es bei Kinjo?','„Außen Gold“, sagt sie. „Und hinter dem dritten Vorhang wohnt eine Spinne. Die hat es warm.“'],['Meine Scheibe bitte auch','Sie braucht vier Minuten. Danach laufen zwei Leute beinahe dagegen, weil sie denken, da sei offen.',{g:-.05,kd:[3,3]}]],n:3},
  {t:'Lindenstraße vier, sechster Stock, erzählt sie. Eine ganze Wand voller Karten, davor ein alter Mann im Sessel. Sie winkt ihm jeden Monat durch die Scheibe zu. Er hebt einen Finger von der Lehne. „Nur einen. Aber jedes Mal.“',w:'Seit wann?',r:'„Fünf Jahre“, sagt sie und rechnet nach. „Sechzig Mal winken. Das ist mehr als bei meinem Bruder.“',n:4},
  {t:'„Ich will ihm etwas zeigen“, sagt sie. „Eine schöne mit Sternen. Ich halte sie von außen an die Scheibe, dann sieht er einmal etwas Neues. Er muss sie ja nicht kaufen.“',a:['karte',{el:'kosmos'},1],r:'Sie wickelt sie in ein trockenes Fensterleder und steckt sie zwischen Schwamm und Abzieher. Höher ist in dieser Stadt noch keine Karte gestiegen.',n:4},
- {t:'„Er ist aufgestanden“, sagt Ljuba. Sie muss es noch einmal sagen. Er ging zur Wand, nahm eine Karte ab und hielt sie von innen gegen ihre. „Seine war schöner. Aber meine hat er länger angesehen.“ Sie putzt sein Fenster jetzt jede Woche. Bezahlt wird sie einmal im Monat.',w:'Und was zeigst du ihm nächste Woche?',r:'Sie sucht eine halbe Stunde. Sie nimmt keine von den teuren. Sie nimmt eine mit einem dicken Vogel.',n:4},
- {t:'Etwas anderes: Sonntag früh, bei Krongold, hinter dem Vorhang mit der Spinne. Er hat getanzt. Allein, im Morgenmantel, zwischen den Vitrinen. „Er kann es gut“, sagt sie. „Das ist ja das Schlimme.“',o:[['Das bleibt unter uns','„Dachte ich mir“, sagt sie. „Du hast auch keine Spinnweben.“'],['Es ein bisschen weitererzählen','Am Abend weiß es die halbe Straße. Ljuba sagt nichts dazu. Sie zieht nur deine Scheibe zweimal ab.',{r:-3,kd:[4,2]}]],n:4},
- {t:d=>`Im sechsten Stock waren heute die Vorhänge zu. Sie hat trotzdem geputzt, zweimal, und dabei gegen das Glas geklopft. ${d[4]==='0'?'':'Krongold hat übrigens auch neue Vorhänge. Dicke. '}Jetzt steht sie da und dreht ihren Abzieher in den Händen.`,o:[['Klingel bei ihm','„Durch die Tür?“, sagt sie. Daran hatte sie nicht gedacht. Sie kennt nur sein Fenster.'],['Vielleicht schläft er','„Um elf?“, sagt sie. Sie geht noch einmal hin, ohne Eimer.']],n:4},
+ {t:'„Er ist aufgestanden“, sagt Ruri. Sie muss es noch einmal sagen. Er ging zur Wand, nahm eine Karte ab und hielt sie von innen gegen ihre. „Seine war schöner. Aber meine hat er länger angesehen.“ Sie putzt sein Fenster jetzt jede Woche. Bezahlt wird sie einmal im Monat.',w:'Und was zeigst du ihm nächste Woche?',r:'Sie sucht eine halbe Stunde. Sie nimmt keine von den teuren. Sie nimmt eine mit einem dicken Vogel.',n:4},
+ {t:'Etwas anderes: Sonntag früh, bei Kinjo, hinter dem Vorhang mit der Spinne. Er hat getanzt. Allein, im Morgenmantel, zwischen den Vitrinen. „Er kann es gut“, sagt sie. „Das ist ja das Schlimme.“',o:[['Das bleibt unter uns','„Dachte ich mir“, sagt sie. „Du hast auch keine Spinnweben.“'],['Es ein bisschen weitererzählen','Am Abend weiß es die halbe Straße. Ruri sagt nichts dazu. Sie zieht nur deine Scheibe zweimal ab.',{r:-3,kd:[4,2]}]],n:4},
+ {t:d=>`Im sechsten Stock waren heute die Vorhänge zu. Sie hat trotzdem geputzt, zweimal, und dabei gegen das Glas geklopft. ${d[4]==='0'?'':'Kinjo hat übrigens auch neue Vorhänge. Dicke. '}Jetzt steht sie da und dreht ihren Abzieher in den Händen.`,o:[['Klingel bei ihm','„Durch die Tür?“, sagt sie. Daran hatte sie nicht gedacht. Sie kennt nur sein Fenster.'],['Vielleicht schläft er','„Um elf?“, sagt sie. Sie geht noch einmal hin, ohne Eimer.']],n:4},
  {t:'Er ist gestorben, am Montag, im Sessel. Die Wohnung ist schon leer, an der Wand sieht man helle Vierecke, wo die Karten hingen. Der Hausmeister hatte einen Umschlag für sie. Darauf steht: Für die Frau am Fenster. Sie möchte ihn hier aufmachen.',o:[['Dich zu ihr setzen','Ihr sitzt nebeneinander, und keiner greift danach. Irgendwann sagt sie: „Schöne Schrift.“'],['Den Laden kurz zusperren','Du drehst das Schild um. Draußen bleibt ein Kunde stehen, sieht herein und geht leise weiter.']],n:2},
- {t:'Im Umschlag war die Karte, die er beim ersten Mal gegen die Scheibe gehalten hat. Und eine Liste. 73 Zeilen, jede mit Datum und Wetter, jedes Mal, wenn sie da war. In Zeile vierzig steht: Sie hat gesungen.',w:'Was hast du gesungen?',r:'„Ich wusste nicht, dass man das drinnen hört“, sagt Ljuba. Sie liest die Liste von vorn. Das dauert, es regnet darin ziemlich oft.',n:4},
- {t:'Sie hält die Karte in der Hand und weiß nicht, wohin damit. An ihrer eigenen Wand ist es dunkel, sagt sie. „Er hatte sie immer im Licht.“',o:[['Ins Schaufenster, mit dem Bild nach außen','Sie klebt sie auf Augenhöhe an. „So sieht sie jemand, der draußen steht“, sagt sie. „Dafür war sie ja da.“'],['Nimm sie erst einmal mit nach Hause','Am nächsten Morgen ist sie wieder da. „Bei mir sieht sie keiner“, sagt Ljuba. Sie klebt die Karte in dein Schaufenster, das Bild zur Straße.']],e:{kd:[5,7],s:12,r:5}}]},
+ {t:'Im Umschlag war die Karte, die er beim ersten Mal gegen die Scheibe gehalten hat. Und eine Liste. 73 Zeilen, jede mit Datum und Wetter, jedes Mal, wenn sie da war. In Zeile vierzig steht: Sie hat gesungen.',w:'Was hast du gesungen?',r:'„Ich wusste nicht, dass man das drinnen hört“, sagt Ruri. Sie liest die Liste von vorn. Das dauert, es regnet darin ziemlich oft.',n:4},
+ {t:'Sie hält die Karte in der Hand und weiß nicht, wohin damit. An ihrer eigenen Wand ist es dunkel, sagt sie. „Er hatte sie immer im Licht.“',o:[['Ins Schaufenster, mit dem Bild nach außen','Sie klebt sie auf Augenhöhe an. „So sieht sie jemand, der draußen steht“, sagt sie. „Dafür war sie ja da.“'],['Nimm sie erst einmal mit nach Hause','Am nächsten Morgen ist sie wieder da. „Bei mir sieht sie keiner“, sagt Ruri. Sie klebt die Karte in dein Schaufenster, das Bild zur Straße.']],e:{kd:[5,7],s:12,r:5}}]},
 
-valentin:{n:'Valentin Morgenroth',ti:'Schauspieler, gerade ohne Rolle',al:27,f:0,q:8114,el:'kosmos',be:0,X:{h:'braun',t:0,fr:'seite',k:'hoodie',a:FRB[10],b:FRB[7],ac:[],es:'rund',mo:'schmunzel',ma:'punkt',ba:0,s:HAUT[0],br_:0,ac_:'#2a9aa8'},
+valentin:{n:'Haruma Akebono',ti:'Schauspieler, gerade ohne Rolle',al:27,f:0,q:8114,el:'kosmos',be:0,X:{h:'braun',t:0,fr:'seite',k:'hoodie',a:FRB[10],b:FRB[7],ac:[],es:'rund',mo:'schmunzel',ma:'punkt',ba:0,s:HAUT[0],br_:0,ac_:'#2a9aa8'},
  PX:{0:{k:'umhang',a:FRB[11],b:FRB[4],ba:4,h:'schwarz',ac:['zylinder'],mo:'ernst'},1:{k:'anzug',a:FRB[2],b:FRB[1],br_:'rand',fr:'glatt',mo:'streng',ba:0},2:{k:'mantel',a:FRB[5],b:FRB[9],h:'weiss',fr:'wellen',ac:['schal'],br_:'gold',mo:'lieb'},3:{k:'ruestung',a:FRB[3],b:FRB[4],ac:['hoerner'],mo:'grins'},6:{k:'schuerze',a:FRB[0],b:FRB[7]}},
- da:'Jemand steht an der Theke und ist sehr auffällig unauffällig.',nein:'„Ich verstehe“, sagt Valentin mit der Stimme eines sterbenden Königs. Dann mit seiner eigenen: „Wirklich, kein Problem.“',an:['Der falsche Bart','Hängt am Haken neben der Kasse. Wer schlechte Laune hat, setzt ihn auf. Er hilft bei ungefähr der Hälfte.'],
- nl:['Eine Gräfin wollte dein Inventar sehen. Sie hatte Valentins Nase.','Valentin spielt jetzt einen Baum. Er sagt, es sei die Rolle seines Lebens, wegen der Stille.','Ein Mann hat sich beschwert, dass du nicht so freundlich bist wie im Theater.'],K:[
+ da:'Jemand steht an der Theke und ist sehr auffällig unauffällig.',nein:'„Ich verstehe“, sagt Haruma mit der Stimme eines sterbenden Königs. Dann mit seiner eigenen: „Wirklich, kein Problem.“',an:['Der falsche Bart','Hängt am Haken neben der Kasse. Wer schlechte Laune hat, setzt ihn auf. Er hilft bei ungefähr der Hälfte.'],
+ nl:['Eine Gräfin wollte dein Inventar sehen. Sie hatte Harumas Nase.','Haruma spielt jetzt einen Baum. Er sagt, es sei die Rolle seines Lebens, wegen der Stille.','Ein Mann hat sich beschwert, dass du nicht so freundlich bist wie im Theater.'],K:[
  {t:'Ein Graf mit Umhang und Schnurrbart verlangt deine wertvollste Karte zu sehen. Beim Verbeugen fällt der Bart auf die Theke. Er sieht den Bart an. Du siehst den Bart an.',o:[['Euer Gnaden haben etwas verloren','Er klebt ihn wieder an, falsch herum. „Ein altes Familienstück“, sagt er und geht rückwärts hinaus.'],['Ist das deiner?','„Das ist mein Neffe“, sagt der Graf. Es entsteht eine Pause. „Ich gehe jetzt“, sagt er.']],n:3},
  {t:'Ein Herr vom Kartenamt misst mit einem Lineal die Abstände zwischen deinen Packs. Es gibt kein Kartenamt. Er zeigt einen Ausweis. Auf dem Foto trägt er den Schnurrbart von neulich.',o:[['Alles zugeben','Du gestehst einen Abstand von drei Millimetern zu wenig. Er ist überwältigt. „Meistens lachen die Leute an dieser Stelle“, sagt er.'],['Nach der Dienstnummer fragen','„Acht“, sagt er. Du wartest. „Acht“, sagt er noch einmal, mit mehr Gefühl.']],n:3},
- {t:'Eine alte Dame mit Handtasche und Schuhgröße 45 möchte sich nur kurz aufwärmen. Nach zehn Minuten setzt sie die Brille ab. „Valentin“, sagt sie mit tiefer Stimme. „Ich bin Schauspieler. Ich kann nur nicht mehr auf Bühnen. Hier geht es komischerweise.“',o:[['Du darfst hier weiter üben','„Morgen bin ich vielleicht ein Klempner“, sagt er. Am nächsten Tag tropft bei dir nirgends etwas. Er kommt trotzdem, mit Zange.'],['Was passiert auf der Bühne?','„Die Stühle“, sagt er. „Wenn sie leer sind, kann ich alles. Sobald jemand darauf sitzt, weiß ich meinen Namen nicht mehr.“']],n:3},
+ {t:'Eine alte Dame mit Handtasche und Schuhgröße 45 möchte sich nur kurz aufwärmen. Nach zehn Minuten setzt sie die Brille ab. „Haruma“, sagt sie mit tiefer Stimme. „Ich bin Schauspieler. Ich kann nur nicht mehr auf Bühnen. Hier geht es komischerweise.“',o:[['Du darfst hier weiter üben','„Morgen bin ich vielleicht ein Klempner“, sagt er. Am nächsten Tag tropft bei dir nirgends etwas. Er kommt trotzdem, mit Zange.'],['Was passiert auf der Bühne?','„Die Stühle“, sagt er. „Wenn sie leer sind, kann ich alles. Sobald jemand darauf sitzt, weiß ich meinen Namen nicht mehr.“']],n:3},
  {t:'Diesmal ist er ein halber Drache. Oben passt es, unten trägt er Hausschuhe. Morgen ist ein Vorsprechen, und er glaubt an Glücksbringer. „Einen echten Drachen. Einen, der weiß, wie man hineingeht.“',a:['karte',{pl:'drache'},1.1],r:'Er steckt die Karte unter den Brustpanzer. „Der Drache geht zuerst rein“, sagt er. „Ich gehe nur hinterher.“',n:3},
  {t:'Ein junger Mann in Grau steht an der Theke. Du fragst, ob du helfen kannst, und merkst erst an der Stimme, wer es ist. Er trägt kein Kostüm. Er stand vor sieben Leuten, machte den Mund auf, und es kam nichts heraus.',o:[['Dann spiel hier. Zwischen den Regalen','„Hier gibt es keine Bühne“, sagt er. Dann merkt er, dass das gut ist.'],['Bleib erst einmal sitzen','Er sitzt eine Stunde neben der Heizung. Dann bedient er einen Kunden, als Kellner mit Rückenleiden. Der Kunde gibt Trinkgeld.']],n:4},
- {t:'Er spielt einen ganzen Abend deine Kundschaft: Frau Kessel, die auf die Uhr sieht. Pauline, die Skonto verlangt. Alle, die gemeint sind, sitzen auf umgedrehten Kisten und lachen über die anderen. Herr Sauerbier beschwert sich. „So freundlich bin ich nicht“, sagt er.',w:'Applaudieren',r:'Er steht da, sieht die besetzten Kisten und weiß immer noch, wie er heißt. Er sagt es sogar laut.',e:{kd:[6,3]},n:3},
+ {t:'Er spielt einen ganzen Abend deine Kundschaft: Frau Kamata, die auf die Uhr sieht. Riko, die Skonto verlangt. Alle, die gemeint sind, sitzen auf umgedrehten Kisten und lachen über die anderen. Herr Suda beschwert sich. „So freundlich bin ich nicht“, sagt er.',w:'Applaudieren',r:'Er steht da, sieht die besetzten Kisten und weiß immer noch, wie er heißt. Er sagt es sogar laut.',e:{kd:[6,3]},n:3},
  {t:'Zwischen den Kisten saß eine Frau, die eigentlich nur ein Pack kaufen wollte. Sie leitet das Theater am Kanal. Jetzt hat er eine Rolle. Er soll einen Menschen spielen, der einen Kartenladen führt. Er trägt schon die Schürze. „Darf ich dir eine Woche lang zusehen?“, fragt er.',o:[['Er darf alles','Er schreibt mit, wie du Packs gerade rückst. Du hast nicht gewusst, dass du dabei summst.'],['Aber nicht beim Kassensturz','Er dreht sich jeden Abend um, wenn du zählst. Er übt so lange den Satz: „Wir haben noch fünf Minuten offen.“']],n:6},
  {t:'Zwei Karten für die Premiere, Reihe eins. Er ist grün im Gesicht. „In Reihe eins sitzt man auf Stühlen“, sagt er. „Es sind dieselben wie immer. Ich habe nachgesehen.“',o:[['Hingehen und in die erste Reihe','Kurz bevor es dunkel wird, sieht er dich. Er rückt auf der Bühne ein Pack gerade. Dann fängt er an.',{g:-.1,r:5}],['Eine umgedrehte Kiste mitbringen','Du sitzt den ganzen Abend auf einer Kiste, mitten in der ersten Reihe. Er spielt zwei Stunden lang nur für diese Kiste.',{g:-.1,r:5}]],n:3},
- {t:'Es läuft seit einer Woche, jeden Abend ausverkauft. In der Pause flüstern die Leute, dass es den Laden wirklich gibt. Er kommt ohne Kostüm, du erkennst ihn trotzdem sofort. Er legt den falschen Bart auf die Theke.',w:'Brauchst du den nicht mehr?',r:'„Doch“, sagt Valentin. „Aber wenn er hier hängt, weiß ich, wo ich anfangen kann.“ Er rückt im Hinausgehen ein Pack gerade und summt dabei. Du summst es noch den ganzen Tag.',e:{kd:[7,10],s:12}}]},
+ {t:'Es läuft seit einer Woche, jeden Abend ausverkauft. In der Pause flüstern die Leute, dass es den Laden wirklich gibt. Er kommt ohne Kostüm, du erkennst ihn trotzdem sofort. Er legt den falschen Bart auf die Theke.',w:'Brauchst du den nicht mehr?',r:'„Doch“, sagt Haruma. „Aber wenn er hier hängt, weiß ich, wo ich anfangen kann.“ Er rückt im Hinausgehen ein Pack gerade und summt dabei. Du summst es noch den ganzen Tag.',e:{kd:[7,10],s:12}}]},
 
-bartek:{n:'Bartek Zielinski',ti:'Fernfahrer mit 212 geschlossenen Packs',al:41,f:0,q:8115,el:'maschine',be:1,X:{h:'braun',t:0,fr:'igel',k:'hoodie',a:FRB[3],b:FRB[2],ac:['kappe'],es:'mandel',mo:'schmunzel',ma:0,ba:1,s:HAUT[1],br_:0,br:1.22},
- da:'Bartek hat seinen Klappstuhl an der Tauschecke aufgestellt. 45 Minuten, vorgeschrieben.',nein:'„Kein Problem“, sagt Bartek. „Ich komme sowieso wieder vorbei. Ich komme überall wieder vorbei.“',an:['Eine leere Packhülle','Aus der Nummer 212, sauber aufgerissen, mit den Zähnen. So hat Marek es immer gemacht.'],
- nl:['Bartek hat sein Pack an der Theke geöffnet und den Inhalt einem Kind gegeben. „Zu viel Gewicht“, hat er gesagt.','Bartek sagt, sein Beifahrersitz sei frei. Zum ersten Mal hat er dabei gelacht.','Bartek hat von einem Rastplatz geschrieben: Hier spielen sie auch. Ich habe verloren. Es war gut.'],K:[
- {t:'Er kauft ein Pack und steckt es ungeöffnet in die Jacke. Er macht nie eines auf. In seiner Fahrerkabine liegen 211 Stück, sortiert nach Autobahnen. Dieses hier ist Nummer 212.',o:[['Warum machst du sie nicht auf?','„Solange es zu ist, ist alles drin“, sagt Bartek.'],['Nichts fragen','Er wartet darauf. Als nichts kommt, nickt er. „Du bist der Erste“, sagt er.']],n:3},
- {t:'Er stellt seinen eigenen Klappstuhl an die Tauschecke, für genau 45 Minuten. Lenkpause, das ist Vorschrift. Die Kinder dürfen seine Packs in die Hand nehmen und schütteln. „Schütteln ja“, sagt er. „Aufmachen nein.“',w:'Auch einmal schütteln',r:'Es klingt nach Karten. „A7, Rasthof Nord“, sagt Bartek. „Im Regen gekauft. Hört man.“',n:3},
+bartek:{n:'Daigo Kitami',ti:'Fernfahrer mit 212 geschlossenen Packs',al:41,f:0,q:8115,el:'maschine',be:1,X:{h:'braun',t:0,fr:'igel',k:'hoodie',a:FRB[3],b:FRB[2],ac:['kappe'],es:'mandel',mo:'schmunzel',ma:0,ba:1,s:HAUT[1],br_:0,br:1.22},
+ da:'Daigo hat seinen Klappstuhl an der Tauschecke aufgestellt. 45 Minuten, vorgeschrieben.',nein:'„Kein Problem“, sagt Daigo. „Ich komme sowieso wieder vorbei. Ich komme überall wieder vorbei.“',an:['Eine leere Packhülle','Aus der Nummer 212, sauber aufgerissen, mit den Zähnen. So hat Masato es immer gemacht.'],
+ nl:['Daigo hat sein Pack an der Theke geöffnet und den Inhalt einem Kind gegeben. „Zu viel Gewicht“, hat er gesagt.','Daigo sagt, sein Beifahrersitz sei frei. Zum ersten Mal hat er dabei gelacht.','Daigo hat von einem Rastplatz geschrieben: Hier spielen sie auch. Ich habe verloren. Es war gut.'],K:[
+ {t:'Er kauft ein Pack und steckt es ungeöffnet in die Jacke. Er macht nie eines auf. In seiner Fahrerkabine liegen 211 Stück, sortiert nach Autobahnen. Dieses hier ist Nummer 212.',o:[['Warum machst du sie nicht auf?','„Solange es zu ist, ist alles drin“, sagt Daigo.'],['Nichts fragen','Er wartet darauf. Als nichts kommt, nickt er. „Du bist der Erste“, sagt er.']],n:3},
+ {t:'Er stellt seinen eigenen Klappstuhl an die Tauschecke, für genau 45 Minuten. Lenkpause, das ist Vorschrift. Die Kinder dürfen seine Packs in die Hand nehmen und schütteln. „Schütteln ja“, sagt er. „Aufmachen nein.“',w:'Auch einmal schütteln',r:'Es klingt nach Karten. „A7, Rasthof Nord“, sagt Daigo. „Im Regen gekauft. Hört man.“',n:3},
  {t:'„Meine Mutter in Krakau sammelt nichts“, sagt er. „Aber sie stellt alles auf die Fensterbank, was von unterwegs kommt. Seit wir Kinder waren. Schick ihr etwas aus deinem Laden. Von mir. Ich bin diese Woche auf der falschen Seite von Europa.“',a:['paket','Krakau',{r:[0,3]},'Halina Zielinska'],r:'Er liest die Adresse zweimal nach. „Dritter Stock“, sagt er. „Sie geht selbst runter. Lass sie.“',n:4},
- {t:'Seine Mutter hat angerufen. Die Karte steht zwischen einem Leuchtturm und einem Aschenbecher aus Lyon. Und sie hat gefragt, ob er immer noch den Beifahrersitz freihält. Er erzählt das, während er seinen Stuhl zusammenklappt, und klappt ihn dann wieder auf.',o:[['Wer saß dort?','„Mein Bruder“, sagt er. „Marek. Ich bin gefahren, er hat aufgemacht. Jeden Freitag ein Pack.“'],['Ihm Kaffee nachschenken','Er trinkt ihn langsam. „Freitags“, sagt er irgendwann. „Ich bin gefahren, Marek hat aufgemacht.“']],n:4},
- {t:'Im Lkw hat es hereingeregnet. Nummer 88 ist durchnässt, die Hülle wellt sich schon. Wenn er wartet, klebt alles zusammen. Er legt das Pack vor dich hin und nimmt die Hand nicht weg.',o:[['Mach es auf, bevor es verdirbt','Er dreht sich dabei zur Wand. Sieben gewöhnliche Karten. „Marek hätte geflucht“, sagt er, und dann flucht er selbst, auf Polnisch, ziemlich lange.'],['Wir trocknen es, geschlossen','Es liegt zwei Tage auf der Heizung, zwischen zwei Brettern. Danach ist es rund wie ein Dachziegel. Aber zu.']],n:4},
- {t:d=>`${d[4]==='0'?'Die sieben Karten aus Nummer 88 klemmen jetzt an der Sonnenblende.':'Nummer 88 fährt jetzt auf dem Armaturenbrett mit. Es schaukelt in jeder Kurve.'} „Zweihundertzwölf Freitage“, sagt Bartek. „So lange ist das her, mit Marek. Es war nicht einmal ein Unfall. Er war einfach krank.“ Er schaut auf die Uhr. Es sind noch 31 Minuten.`,w:'Die 31 Minuten bei ihm sitzen',r:'Ihr redet über Bremsbeläge. Es ist ein gutes Gespräch.',n:4},
+ {t:'Seine Mutter hat angerufen. Die Karte steht zwischen einem Leuchtturm und einem Aschenbecher aus Lyon. Und sie hat gefragt, ob er immer noch den Beifahrersitz freihält. Er erzählt das, während er seinen Stuhl zusammenklappt, und klappt ihn dann wieder auf.',o:[['Wer saß dort?','„Mein Bruder“, sagt er. „Masato. Ich bin gefahren, er hat aufgemacht. Jeden Freitag ein Pack.“'],['Ihm Kaffee nachschenken','Er trinkt ihn langsam. „Freitags“, sagt er irgendwann. „Ich bin gefahren, Masato hat aufgemacht.“']],n:4},
+ {t:'Im Lkw hat es hereingeregnet. Nummer 88 ist durchnässt, die Hülle wellt sich schon. Wenn er wartet, klebt alles zusammen. Er legt das Pack vor dich hin und nimmt die Hand nicht weg.',o:[['Mach es auf, bevor es verdirbt','Er dreht sich dabei zur Wand. Sieben gewöhnliche Karten. „Masato hätte geflucht“, sagt er, und dann flucht er selbst, auf Polnisch, ziemlich lange.'],['Wir trocknen es, geschlossen','Es liegt zwei Tage auf der Heizung, zwischen zwei Brettern. Danach ist es rund wie ein Dachziegel. Aber zu.']],n:4},
+ {t:d=>`${d[4]==='0'?'Die sieben Karten aus Nummer 88 klemmen jetzt an der Sonnenblende.':'Nummer 88 fährt jetzt auf dem Armaturenbrett mit. Es schaukelt in jeder Kurve.'} „Zweihundertzwölf Freitage“, sagt Daigo. „So lange ist das her, mit Masato. Es war nicht einmal ein Unfall. Er war einfach krank.“ Er schaut auf die Uhr. Es sind noch 31 Minuten.`,w:'Die 31 Minuten bei ihm sitzen',r:'Ihr redet über Bremsbeläge. Es ist ein gutes Gespräch.',n:4},
  {t:'„Ich mache sie nicht auf, weil er dran ist“, sagt er. „Verstehst du? Aufmachen war sein Teil.“ Er schiebt dir das neueste Pack hin. „Mach du. Nur das eine. Ich will sehen, ob es geht.“',a:['pack',1],r:'Er sieht nicht auf die Karten. Er sieht auf deine Hände. „Geht“, sagt er nach einer Weile. „Ist komisch. Aber geht.“',n:3},
- {t:'Er hat vier Kisten hereingetragen und mitten in den Laden gestellt. Zweihundert Packs und ein paar. „Sonntag“, sagt er. „Allein kann ich das nicht. Und Marek hat Partys gemocht.“',o:[['Alle einladen','Du hängst einen Zettel in die Tür: Sonntag, bitte Hände mitbringen.'],['Nur die Stammgäste fragen','Du sagst es Frau Kessel. Damit wissen es alle, die es wissen müssen, und noch eine Haltestelle mehr.']],n:3},
- {t:'Vierzig Leute sitzen auf dem Boden und reißen Packs auf. Jeder liest laut vor, was er gezogen hat. Pauline führt eine Liste, Dr. Quint darf nicht mitrechnen. Am Ende liegt noch die 212 da, und es wird still.',w:'Sie ihm geben',r:'Er nimmt sie zwischen die Zähne und reißt sie auf, mit einem Ruck. „So hat er das gemacht“, sagt er. „Unsere Mutter hat ihn gehasst dafür.“ Dann fängt er an zu lachen, und alle anderen trauen sich auch.',e:{p:3,kd:[8,3],r:8},n:5},
- {t:'„Die Kabine ist so leer, dass es klappert“, sagt Bartek. Er kauft ein Pack und reißt es noch an der Theke auf. Nichts Besonderes drin. Er steckt die Karten ein, stellt den Klappstuhl hin und sieht auf die Uhr. „45 Minuten. Spielst du?“',a:['duell',{st:.1,el:'maschine'}],r:d=>d[9]==='0'?'„Marek hätte dich geschlagen“, sagt er. „Ich nicht. Ich bin gefahren.“ Den Klappstuhl lässt er da. Er kommt ja wieder vorbei.':'Er hat noch nie gegen dich gewonnen und sieht sich um, als könnte es jemand gesehen haben. Den Klappstuhl lässt er da. Er kommt ja wieder vorbei.',e:{s:12}}]},
+ {t:'Er hat vier Kisten hereingetragen und mitten in den Laden gestellt. Zweihundert Packs und ein paar. „Sonntag“, sagt er. „Allein kann ich das nicht. Und Masato hat Partys gemocht.“',o:[['Alle einladen','Du hängst einen Zettel in die Tür: Sonntag, bitte Hände mitbringen.'],['Nur die Stammgäste fragen','Du sagst es Frau Kamata. Damit wissen es alle, die es wissen müssen, und noch eine Haltestelle mehr.']],n:3},
+ {t:'Vierzig Leute sitzen auf dem Boden und reißen Packs auf. Jeder liest laut vor, was er gezogen hat. Riko führt eine Liste, Dr. Kazuno darf nicht mitrechnen. Am Ende liegt noch die 212 da, und es wird still.',w:'Sie ihm geben',r:'Er nimmt sie zwischen die Zähne und reißt sie auf, mit einem Ruck. „So hat er das gemacht“, sagt er. „Unsere Mutter hat ihn gehasst dafür.“ Dann fängt er an zu lachen, und alle anderen trauen sich auch.',e:{p:3,kd:[8,3],r:8},n:5},
+ {t:'„Die Kabine ist so leer, dass es klappert“, sagt Daigo. Er kauft ein Pack und reißt es noch an der Theke auf. Nichts Besonderes drin. Er steckt die Karten ein, stellt den Klappstuhl hin und sieht auf die Uhr. „45 Minuten. Spielst du?“',a:['duell',{st:.1,el:'maschine'}],r:d=>d[9]==='0'?'„Masato hätte dich geschlagen“, sagt er. „Ich nicht. Ich bin gefahren.“ Den Klappstuhl lässt er da. Er kommt ja wieder vorbei.':'Er hat noch nie gegen dich gewonnen und sieht sich um, als könnte es jemand gesehen haben. Den Klappstuhl lässt er da. Er kommt ja wieder vorbei.',e:{s:12}}]},
 
-quint:{n:'Dr. Balthasar Quint',ti:'Mathelehrer, führt Buch über das Glück',al:59,f:0,q:8116,el:'kosmos',be:0,X:{h:'silber',t:0,fr:'locken',k:'kittel',a:FRB[10],b:FRB[1],ac:[],es:'rund',mo:'ernst',ma:0,ba:2,s:HAUT[1],br_:'rund'},
- da:'Dr. Quint steht an der Theke und spitzt einen Bleistift, der schon spitz ist.',nein:'„Auch das ist ein Ergebnis“, sagt Dr. Quint und trägt es ein.',an:['Glück, Band 1','Ein kariertes Heft, 211 Seiten. Auf der letzten steht nur: Fehler gefunden. Dahinter ist ein kleiner Bus gezeichnet.'],
- nl:['Dr. Quint fährt jetzt jeden Dienstag mit einem falschen Bus. Er nennt es Forschung.','Lotte hat Dr. Quint eine Aufgabe gestellt. Er sitzt seit zwei Tagen daran und ist glücklich.','Dr. Quint hat etwas gezogen und es niemandem erzählt. Er hat dabei gepfiffen.'],K:[
+quint:{n:'Dr. Goichi Kazuno',ti:'Mathelehrer, führt Buch über das Glück',al:59,f:0,q:8116,el:'kosmos',be:0,X:{h:'silber',t:0,fr:'locken',k:'kittel',a:FRB[10],b:FRB[1],ac:[],es:'rund',mo:'ernst',ma:0,ba:2,s:HAUT[1],br_:'rund'},
+ da:'Dr. Kazuno steht an der Theke und spitzt einen Bleistift, der schon spitz ist.',nein:'„Auch das ist ein Ergebnis“, sagt Dr. Kazuno und trägt es ein.',an:['Glück, Band 1','Ein kariertes Heft, 211 Seiten. Auf der letzten steht nur: Fehler gefunden. Dahinter ist ein kleiner Bus gezeichnet.'],
+ nl:['Dr. Kazuno fährt jetzt jeden Dienstag mit einem falschen Bus. Er nennt es Forschung.','Yotsuba hat Dr. Kazuno eine Aufgabe gestellt. Er sitzt seit zwei Tagen daran und ist glücklich.','Dr. Kazuno hat etwas gezogen und es niemandem erzählt. Er hat dabei gepfiffen.'],K:[
  {t:'Er hat ein kariertes Heft dabei und ist auf Seite 198. 11.482 geöffnete Packs, seine und fremde, alle mit Datum. „Glück ist ein Messfehler“, sagt er. Er bittet dich, in genau neunzig Sekunden ein Pack aufzureißen.',o:[['Mit ihm die Sekunden zählen','Bei sechzig zählt der halbe Laden mit. Drei gewöhnliche, eine seltene. Er nickt. „Erwartungsgemäß.“'],['Es sofort aufreißen','Er schaut auf die Uhr und streicht die Zeile durch. „Unsauber“, sagt er. Es tut ihm sichtlich weh.']],n:3},
- {t:'In seiner achten Klasse sitzt ein Problem und heißt Lotte. Sie zieht immer etwas Gutes. Er hat es geprüft, vierzehnmal. „Ich habe sie gefragt, was sie anders macht“, sagt er. „Sie denkt vorher an Pudding.“ In seinem Heft steht: Pudding, mit Fragezeichen.',w:'Welche Sorte?',r:'Er starrt dich an. Dann schreibt er auf den Rand: Sorte erfragen!',n:3},
- {t:'„Ich brauche eine zweite Versuchsperson“, sagt Dr. Quint. „Öffne drei Packs und denk dabei an Vanille. Danach reden wir.“ Er meint es vollkommen ernst.',a:['pack',3],r:'Er wertet lange aus. „Statistisch wertlos“, sagt er. „Aber ich habe jetzt Hunger.“ Er geht in den Supermarkt. Er kommt mit vier Bechern zurück.',n:3},
- {t:'Du fragst ihn, wann er angefangen hat zu zählen. „An dem Tag, an dem ich in den falschen Bus gestiegen bin“, sagt er. „Darin saß Ute. Ich wollte ausrechnen, wie wahrscheinlich das war.“ Sie waren neunzehn Jahre verheiratet. Er rechnet noch.',o:[['Und was kommt bisher heraus?','„Null Komma“, sagt er und dann sehr viele Nullen. Er kann sie auswendig. Es dauert, und er lächelt dabei.'],['Ihm einen Pudding hinstellen','Er isst ihn mit dem Rücken zu dir. „Schokolade“, sagt er. „Das war ihre.“']],n:4},
- {t:'Lotte hat Pech. Seit zwei Wochen zieht sie nur noch gewöhnliche Karten, gestern hat sie geweint. Damit hat er recht behalten. „Ich hatte mir das anders vorgestellt“, sagt er.',o:[['Ihr heimlich eine gute Karte ins Pack legen','Ihr öffnet eine Hülle mit Wasserdampf, wie im Krimi. Er hält die Lampe. Seine Hand zittert vor Aufregung.'],['Ihr das Heft zeigen','Er zögert. Er hat es noch nie aus der Hand gegeben. Dann wickelt er es in Packpapier.']],n:4},
- {t:d=>d[4]==='0'?'Lotte hat die Karte gefunden und die Hülle danach sehr genau angesehen. Dann hat sie gesagt: „Herr Quint, das war schon mal offen. Danke.“ Er hat ihr dafür eine Eins gegeben. In Physik.':'Lotte hat das Heft drei Tage behalten und es mit einem Lesezeichen zurückgegeben. „Sie hat einen Fehler gefunden“, sagt Dr. Quint. „Zeile 4.018. Seit neun Jahren rechne ich damit.“ Er strahlt.',w:'Und zieht sie wieder etwas Gutes?',r:'„Das weiß ich nicht“, sagt er. „Sie sagt, sie schreibt jetzt selbst mit, und ich solle mich heraushalten.“',n:4},
+ {t:'In seiner achten Klasse sitzt ein Problem und heißt Yotsuba. Sie zieht immer etwas Gutes. Er hat es geprüft, vierzehnmal. „Ich habe sie gefragt, was sie anders macht“, sagt er. „Sie denkt vorher an Pudding.“ In seinem Heft steht: Pudding, mit Fragezeichen.',w:'Welche Sorte?',r:'Er starrt dich an. Dann schreibt er auf den Rand: Sorte erfragen!',n:3},
+ {t:'„Ich brauche eine zweite Versuchsperson“, sagt Dr. Kazuno. „Öffne drei Packs und denk dabei an Vanille. Danach reden wir.“ Er meint es vollkommen ernst.',a:['pack',3],r:'Er wertet lange aus. „Statistisch wertlos“, sagt er. „Aber ich habe jetzt Hunger.“ Er geht in den Supermarkt. Er kommt mit vier Bechern zurück.',n:3},
+ {t:'Du fragst ihn, wann er angefangen hat zu zählen. „An dem Tag, an dem ich in den falschen Bus gestiegen bin“, sagt er. „Darin saß Umi. Ich wollte ausrechnen, wie wahrscheinlich das war.“ Sie waren neunzehn Jahre verheiratet. Er rechnet noch.',o:[['Und was kommt bisher heraus?','„Null Komma“, sagt er und dann sehr viele Nullen. Er kann sie auswendig. Es dauert, und er lächelt dabei.'],['Ihm einen Pudding hinstellen','Er isst ihn mit dem Rücken zu dir. „Schokolade“, sagt er. „Das war ihre.“']],n:4},
+ {t:'Yotsuba hat Pech. Seit zwei Wochen zieht sie nur noch gewöhnliche Karten, gestern hat sie geweint. Damit hat er recht behalten. „Ich hatte mir das anders vorgestellt“, sagt er.',o:[['Ihr heimlich eine gute Karte ins Pack legen','Ihr öffnet eine Hülle mit Wasserdampf, wie im Krimi. Er hält die Lampe. Seine Hand zittert vor Aufregung.'],['Ihr das Heft zeigen','Er zögert. Er hat es noch nie aus der Hand gegeben. Dann wickelt er es in Packpapier.']],n:4},
+ {t:d=>d[4]==='0'?'Yotsuba hat die Karte gefunden und die Hülle danach sehr genau angesehen. Dann hat sie gesagt: „Herr Kazuno, das war schon mal offen. Danke.“ Er hat ihr dafür eine Eins gegeben. In Physik.':'Yotsuba hat das Heft drei Tage behalten und es mit einem Lesezeichen zurückgegeben. „Sie hat einen Fehler gefunden“, sagt Dr. Kazuno. „Zeile 4.018. Seit neun Jahren rechne ich damit.“ Er strahlt.',w:'Und zieht sie wieder etwas Gutes?',r:'„Das weiß ich nicht“, sagt er. „Sie sagt, sie schreibt jetzt selbst mit, und ich solle mich heraushalten.“',n:4},
  {t:'Er legt das Heft auf die Theke und schiebt es zu dir. Er will wissen, was passiert, wenn er ein paar Tage nicht zählt. „Verschließ es“, sagt er. „Und gib es mir nicht, auch wenn ich bitte.“',a:['warte',4],r:'Er war zweimal da und hat gebeten. Einmal hatte er eine Mütze auf und nannte sich Schmidt. Jetzt bekommt er es zurück, und er steckt es ein, ohne hineinzusehen.',n:3},
- {t:'Er kauft ein Pack und öffnet es im Stehen, ohne Uhr und ohne Bleistift. Er sieht auf die letzte Karte, sehr lange. Er dreht sie nicht zu dir um. „Für die Statistik gibt es sie nicht“, sagt er.',w:'Ist sie gut?',r:'„Das ist keine wissenschaftliche Frage“, sagt Dr. Quint. Er trägt sie in der Hemdtasche nach Hause. Links.',n:4},
- {t:'„Ich bin heute mit dem falschen Bus gefahren“, sagt er. „Mit Absicht. Bis zur Endstation.“ Es sei nichts passiert, sagt er. Er wischt seine Brille ab. „Außer dass eine Dame mit Zange meinen Fahrschein ungültig fand. Wir haben eine Stunde darüber gestritten.“',w:'Hat sie gesagt, wann sie wieder fährt?',r:'„Donnerstag“, sagt Dr. Quint. Er legt dir das volle Heft hin, Band 1, und kauft ein neues. Es ist nicht kariert.',e:{s:12,r:6}}]},
-zwill:{n:'Nela und Nika Sander',ti:'Eine Sammlung, zwei Meinungen',al:14,f:1,q:8117,el:'licht',be:1,X:{h:'schwarz',t:'pink',fr:'twin',k:'matrose',a:FRB[9],b:FRB[7],ac:[],es:'rund',mo:'schmunzel',ma:0,s:HAUT[0],br_:0,ac_:'#3a6ec0',gr:.84},
+ {t:'Er kauft ein Pack und öffnet es im Stehen, ohne Uhr und ohne Bleistift. Er sieht auf die letzte Karte, sehr lange. Er dreht sie nicht zu dir um. „Für die Statistik gibt es sie nicht“, sagt er.',w:'Ist sie gut?',r:'„Das ist keine wissenschaftliche Frage“, sagt Dr. Kazuno. Er trägt sie in der Hemdtasche nach Hause. Links.',n:4},
+ {t:'„Ich bin heute mit dem falschen Bus gefahren“, sagt er. „Mit Absicht. Bis zur Endstation.“ Es sei nichts passiert, sagt er. Er wischt seine Brille ab. „Außer dass eine Dame mit Zange meinen Fahrschein ungültig fand. Wir haben eine Stunde darüber gestritten.“',w:'Hat sie gesagt, wann sie wieder fährt?',r:'„Donnerstag“, sagt Dr. Kazuno. Er legt dir das volle Heft hin, Band 1, und kauft ein neues. Es ist nicht kariert.',e:{s:12,r:6}}]},
+zwill:{n:'Nene und Nana Sunaoka',ti:'Eine Sammlung, zwei Meinungen',al:14,f:1,q:8117,el:'licht',be:1,X:{h:'schwarz',t:'pink',fr:'twin',k:'matrose',a:FRB[9],b:FRB[7],ac:[],es:'rund',mo:'schmunzel',ma:0,s:HAUT[0],br_:0,ac_:'#3a6ec0',gr:.84},
  PX:{1:{t:'blau',a:FRB[1]},5:{t:'blau',a:FRB[1]},7:{t:'blau',a:FRB[1]}},
  da:'Eine der Sander-Zwillinge wartet an der Tauschecke. Die andere darf es nicht wissen.',nein:'„Dann frage ich meine Schwester“, sagt sie. Sie sieht erschrocken aus. „Nein. Nicht meine Schwester.“',an:['Eine Rolle rotes Klebeband','Fast leer. Damit war einmal ein Kinderzimmer geteilt. Jetzt hält es die Tauschkiste zusammen.'],
- nl:['Nela hat gewonnen und behauptet, es sei Nika gewesen. Nika sagt dasselbe über Nela.','Die Zwillinge haben denselben Pullover gekauft, jede heimlich.','Die Zwillinge streiten wieder. Diesmal darüber, wer von ihnen nachgegeben hat.'],K:[
- {t:'„Meine Schwester darf nicht wissen, dass ich hier bin“, flüstert Nela. Sie will eine Karte aus der gemeinsamen Sammlung verkaufen. Vom Geld kauft sie sich ein eigenes Album. Eines, auf dem nur ein Name steht.',o:[['Ihr die Karte abkaufen','Sie nimmt das Geld und sieht noch einmal hin. „Kannst du sie ein bisschen nach hinten legen?“, fragt sie.',{g:-.1}],['Frag zuerst deine Schwester','„Du verstehst das nicht“, sagt sie. „Du hast bestimmt ein eigenes Zimmer.“']],n:2},
- {t:'„War meine Schwester hier?“, flüstert Nika. Dann will sie eine Karte aus der gemeinsamen Sammlung verkaufen, für ein eigenes Album, eines mit nur einem Namen. Sie benutzt dieselben Worte. Sie macht sogar an derselben Stelle eine Pause.',o:[['Deine Schwester war auch da','Sie wird rot, dann blass, dann kichert sie. „Dieselbe Karte?“, fragt sie. Es war dieselbe Karte.'],['Zwei gleiche Alben zurücklegen','Du legst zwei Alben unter die Theke, eines rot, eines blau. Du sagst nichts dazu. Das wird schwer genug.']],n:3},
- {t:'Beide sind da und stehen Rücken an Rücken. Sie teilen das Deck: zwanzig Karten, zehn für jede. Neunzehn sind verteilt. Übrig ist der Drache. Sie haben sich auf dich geeinigt, das Einzige, worauf sie sich geeinigt haben.',o:[['Würfelt darum','Nela wirft eine Vier. Nika wirft eine Vier. Nach dem fünften gleichen Wurf gehen sie, jede mit einem Würfel.'],['Der Drache wohnt abwechselnd bei euch','„Wie bei den Leuten mit dem Hund“, sagt Nela. „Wer hat zuerst?“, sagt Nika. Es beginnt von vorn.']],n:3},
- {t:'Nela war für das Schulturnier gesperrt, weil sie mit dem Schiedsrichter diskutiert hat, vierzig Minuten lang. Also ist Nika gegangen, unter Nelas Namen. Nika hat gewonnen. Auf dem Pokal steht: Nela Sander.',w:'Und wem gehört er jetzt?',r:'Nela dreht ihn hin und her. „Mir“, sagt sie. Nach einer Weile sagt sie: „Er ist blöd.“',n:4},
- {t:'„Spiel gegen mich“, sagt Nela. „Nicht gegen uns. Gegen mich. Ich will wissen, wie gut ich bin, wenn mir keiner reinredet.“ Sie setzt sich so, dass sie die Tür sieht.',a:['duell',{n:'Nela Sander',ti:'Nur Nela',al:14,f:1,q:8117,el:'licht',st:.1,X:{h:'schwarz',t:'pink',fr:'twin',k:'matrose',a:FRB[9],b:FRB[7],ac:[],es:'rund',mo:'schmunzel',ma:0,s:HAUT[0],br_:0,ac_:'#3a6ec0',gr:.84}}],r:d=>d[4]==='0'?'„Nika hätte mich gewarnt“, sagt sie. Sie sagt es zu der Karte, nicht zu dir.':'Sie hebt die Hand, um abzuklatschen. Rechts neben ihr ist aber niemand. Du springst ein.',n:3},
- {t:'„Sie war hier“, sagt Nika. „Sie hat gespielt. Ich habe es ihr angesehen.“ Sie setzt sich auf denselben Stuhl. „Wie lange hat sie durchgehalten?“',o:[['Ungefähr so lange wie du durchhalten wirst','Sie überlegt, ob das eine Beleidigung war. Dann nickt sie. „Gut“, sagt sie. „Dann muss ich nicht.“'],['Frag sie selbst','„Wir reden gerade nicht“, sagt sie. „Seit heute früh. Es ist furchtbar langweilig.“']],n:3},
- {t:'Durch ihr Zimmer läuft jetzt ein rotes Klebeband. Ein Bett links, ein Bett rechts. Die Kiste mit den Karten steht genau darauf. Nela darf nur die linke Hälfte öffnen. „Und wie geht das?“, fragst du.',w:'Zusammen mit dem Deckel, vermutlich',r:'„Genau“, sagt sie finster. „Wir müssen jedes Mal gleichzeitig da sein.“',n:4},
+ nl:['Nene hat gewonnen und behauptet, es sei Nana gewesen. Nana sagt dasselbe über Nene.','Die Zwillinge haben denselben Pullover gekauft, jede heimlich.','Die Zwillinge streiten wieder. Diesmal darüber, wer von ihnen nachgegeben hat.'],K:[
+ {t:'„Meine Schwester darf nicht wissen, dass ich hier bin“, flüstert Nene. Sie will eine Karte aus der gemeinsamen Sammlung verkaufen. Vom Geld kauft sie sich ein eigenes Album. Eines, auf dem nur ein Name steht.',o:[['Ihr die Karte abkaufen','Sie nimmt das Geld und sieht noch einmal hin. „Kannst du sie ein bisschen nach hinten legen?“, fragt sie.',{g:-.1}],['Frag zuerst deine Schwester','„Du verstehst das nicht“, sagt sie. „Du hast bestimmt ein eigenes Zimmer.“']],n:2},
+ {t:'„War meine Schwester hier?“, flüstert Nana. Dann will sie eine Karte aus der gemeinsamen Sammlung verkaufen, für ein eigenes Album, eines mit nur einem Namen. Sie benutzt dieselben Worte. Sie macht sogar an derselben Stelle eine Pause.',o:[['Deine Schwester war auch da','Sie wird rot, dann blass, dann kichert sie. „Dieselbe Karte?“, fragt sie. Es war dieselbe Karte.'],['Zwei gleiche Alben zurücklegen','Du legst zwei Alben unter die Theke, eines rot, eines blau. Du sagst nichts dazu. Das wird schwer genug.']],n:3},
+ {t:'Beide sind da und stehen Rücken an Rücken. Sie teilen das Deck: zwanzig Karten, zehn für jede. Neunzehn sind verteilt. Übrig ist der Drache. Sie haben sich auf dich geeinigt, das Einzige, worauf sie sich geeinigt haben.',o:[['Würfelt darum','Nene wirft eine Vier. Nana wirft eine Vier. Nach dem fünften gleichen Wurf gehen sie, jede mit einem Würfel.'],['Der Drache wohnt abwechselnd bei euch','„Wie bei den Leuten mit dem Hund“, sagt Nene. „Wer hat zuerst?“, sagt Nana. Es beginnt von vorn.']],n:3},
+ {t:'Nene war für das Schulturnier gesperrt, weil sie mit dem Schiedsrichter diskutiert hat, vierzig Minuten lang. Also ist Nana gegangen, unter Nenes Namen. Nana hat gewonnen. Auf dem Pokal steht: Nene Sunaoka.',w:'Und wem gehört er jetzt?',r:'Nene dreht ihn hin und her. „Mir“, sagt sie. Nach einer Weile sagt sie: „Er ist blöd.“',n:4},
+ {t:'„Spiel gegen mich“, sagt Nene. „Nicht gegen uns. Gegen mich. Ich will wissen, wie gut ich bin, wenn mir keiner reinredet.“ Sie setzt sich so, dass sie die Tür sieht.',a:['duell',{n:'Nene Sunaoka',ti:'Nur Nene',al:14,f:1,q:8117,el:'licht',st:.1,X:{h:'schwarz',t:'pink',fr:'twin',k:'matrose',a:FRB[9],b:FRB[7],ac:[],es:'rund',mo:'schmunzel',ma:0,s:HAUT[0],br_:0,ac_:'#3a6ec0',gr:.84}}],r:d=>d[4]==='0'?'„Nana hätte mich gewarnt“, sagt sie. Sie sagt es zu der Karte, nicht zu dir.':'Sie hebt die Hand, um abzuklatschen. Rechts neben ihr ist aber niemand. Du springst ein.',n:3},
+ {t:'„Sie war hier“, sagt Nana. „Sie hat gespielt. Ich habe es ihr angesehen.“ Sie setzt sich auf denselben Stuhl. „Wie lange hat sie durchgehalten?“',o:[['Ungefähr so lange wie du durchhalten wirst','Sie überlegt, ob das eine Beleidigung war. Dann nickt sie. „Gut“, sagt sie. „Dann muss ich nicht.“'],['Frag sie selbst','„Wir reden gerade nicht“, sagt sie. „Seit heute früh. Es ist furchtbar langweilig.“']],n:3},
+ {t:'Durch ihr Zimmer läuft jetzt ein rotes Klebeband. Ein Bett links, ein Bett rechts. Die Kiste mit den Karten steht genau darauf. Nene darf nur die linke Hälfte öffnen. „Und wie geht das?“, fragst du.',w:'Zusammen mit dem Deckel, vermutlich',r:'„Genau“, sagt sie finster. „Wir müssen jedes Mal gleichzeitig da sein.“',n:4},
  {t:'Zum ersten Mal in ihrem Leben spielen sie gegeneinander, bei dir, vor Publikum. Dreiundzwanzig Leute halten den Atem an. In der letzten Runde drehen beide gleichzeitig eine verdeckte Karte um. Es ist dieselbe.',o:[['Das zählt als Unentschieden','„Das gibt es gar nicht“, sagen beide, mit einer Stimme. Dann müssen sie lachen, und es hört ziemlich lange nicht auf.'],['Noch eine Runde','Sie sehen sich an. „Nein“, sagen beide. Sie räumen zusammen auf. Keine sagt, wer welche Karte nimmt.']],n:4},
- {t:'Zwei Alben liegen auf der Theke, ein rotes und ein blaues. Auf dem roten steht: Nela, und klein darunter: und Nika. Auf dem blauen steht es umgekehrt. Der Drache steckt in keinem von beiden. Der gehört jetzt dir, sagen sie, damit Ruhe ist.',w:'Den Drachen annehmen',r:'Nela gibt ihn dir. Nika gibt ihn dir auch, mit der anderen Hand. „Wir dürfen ihn aber besuchen“, sagen sie.',e:{k:[3],s:12,r:5}}]},
+ {t:'Zwei Alben liegen auf der Theke, ein rotes und ein blaues. Auf dem roten steht: Nene, und klein darunter: und Nana. Auf dem blauen steht es umgekehrt. Der Drache steckt in keinem von beiden. Der gehört jetzt dir, sagen sie, damit Ruhe ist.',w:'Den Drachen annehmen',r:'Nene gibt ihn dir. Nana gibt ihn dir auch, mit der anderen Hand. „Wir dürfen ihn aber besuchen“, sagen sie.',e:{k:[3],s:12,r:5}}]},
 
 ayumi:{n:'Ayumi Kanda',ti:'Tätowiert alle, nur sich selbst nicht',al:26,f:1,q:8118,el:'schatten',be:0,X:{h:'schwarz',t:'lila',fr:'bob',k:'top',a:FRB[2],b:FRB[5],ac:['ohrring'],es:'mandel',mo:'klein',ma:0,s:HAUT[0],br_:0,ac_:'#5a3418'},
  da:'Ayumi zeichnet etwas auf die Rückseite eines Kassenzettels. Sie wartet auf dich.',nein:'„Passt“, sagt Ayumi. „Leere Stellen sind auch gut.“',an:['Eine Zeichnung auf einem Kassenzettel','Klein wie eine Münze, ein einziger Strich, nicht abgesetzt. Auf der Rückseite steht, was du an dem Tag verkauft hast.'],
@@ -5890,36 +5900,36 @@ ayumi:{n:'Ayumi Kanda',ti:'Tätowiert alle, nur sich selbst nicht',al:26,f:1,q:8
  {t:d=>d[2]==='0'?'Jemand hat sie gefunden, in einem Keks-Eimer. Die echte Karte ist blass, und die Tür ist eigentlich eine Kiemenklappe. Der Seemann hat sie lange angesehen. Dann wollte er die aus seiner Erinnerung. „Die Tür muss auf sein“, hat er gesagt.':'Sie hat gezeichnet, er hat erzählt, und bei der Klinke hat er aufgehört zu reden. „Genau so“, hat er gesagt. Dann hat er gefragt, wo sie die Karte gefunden hat.',w:'Und was hast du gesagt?',r:'„Unterm Bett“, sagt Ayumi. „Da findet man alles aus der Zeit.“ Sie zeigt dir ein Foto. Die Tür steht einen Spalt offen.',n:3},
  {t:'Ein Studio am Bahnhof hat ihren Drachen abgezeichnet und ihn schon vierzigmal verkauft. Sie hat die Fotos ausgedruckt und nebeneinandergelegt. „Sie haben den Schatten falsch“, sagt sie. „Vierzig Leute laufen mit falschem Schatten herum.“',o:[['Zeig sie an','„Dann bekomme ich Geld“, sagt sie. „Und die Leute haben immer noch den falschen Schatten.“'],['Biete an, den Schatten zu berichtigen','Sie hängt ein Schild ins Fenster: Drachen vom Bahnhof werden kostenlos repariert. Am Montag stehen elf Leute an.']],n:4},
  {t:'Sie will wieder lernen, wie man anfängt. Deshalb sollen Kinder zeichnen, bei dir, an der Tauschecke, ihre eigene Karte. „Die beste mache ich jemandem auf den Arm“, sagt sie. Es ist sehr still im Laden. Man hört nur Buntstifte.',o:[['Alle Bilder ins Schaufenster hängen','Es werden 64. Zwei Tage lang sieht man von außen nicht mehr, ob offen ist.',{kd:[6,3]}],['Sie allein aussuchen lassen','Sie sitzt bis Ladenschluss auf dem Boden. Einmal sagt sie laut: „Das ist eine Linie!“ Es ist niemand mehr da.',{r:4}]],n:3},
- {t:'Gewonnen hat Fiete Carstens mit einer Kartoffel, die Flügel hat. „Eine Linie, nicht abgesetzt, kein Zweifel“, sagt Ayumi. Der Trainer vom Boxverein hat sich gemeldet. Er trägt sie jetzt auf dem Oberarm und findet, sie sehe aus wie er.',w:'Sag es Fiete',r:'„Weiß er schon“, sagt sie. „Er verlangt zwei Prozent.“',n:4},
+ {t:'Gewonnen hat Futa Hamada mit einer Kartoffel, die Flügel hat. „Eine Linie, nicht abgesetzt, kein Zweifel“, sagt Ayumi. Der Trainer vom Boxverein hat sich gemeldet. Er trägt sie jetzt auf dem Oberarm und findet, sie sehe aus wie er.',w:'Sag es Futa',r:'„Weiß er schon“, sagt sie. „Er verlangt zwei Prozent.“',n:4},
  {t:'„Gestern hätte ich es fast gemacht“, sagt Ayumi. Die Nadel lief schon. Dann hat der Teekessel gepfiffen. Sie legt den leeren Arm auf die Theke. „Gib mir die schwächste Karte, die du hast. Eine, die immer übrig bleibt.“',a:['karte',{r:[0,0]},1],r:(d,x)=>`${x.k}. Sie lacht, zum ersten Mal, seit du sie kennst. „Die hatte ich im allerersten Pack“, sagt sie. „Ich habe sie sofort weggetauscht.“`,n:4},
  {t:(d,x)=>`Auf der Innenseite ihres Handgelenks sitzt ${x.k}, klein wie eine Münze. „Acht Jahre gesucht“, sagt sie. „Sie lag in jedem Pack.“ Man muss nah herangehen, um sie zu erkennen. Der Kunde mit dem Kraken geht nah heran.`,w:'Hat es wehgetan?',r:'„Ja“, sagt Ayumi überrascht. „Sagt einem ja keiner.“ Sie schenkt dir den Kassenzettel mit dem ersten Entwurf.',e:{s:12,r:6}}]},
 
 obi:{n:'Prof. Adaeze Obi',ti:'Restauratorin, sieht durch Tapeten',al:48,f:1,q:8119,el:'fels',be:0,X:{h:'schwarz',t:0,fr:'dutt',k:'kittel',a:FRB[6],b:FRB[7],ac:['ohrring'],es:'mandel',mo:'lach',ma:0,s:HAUT[5],br_:'gold',ac_:'#5a3418'},
  da:'Professorin Obi klopft an deine Wand und hört zu, was sie antwortet.',nein:'„Dann bleibt es noch ein wenig verborgen“, sagt die Professorin. „Das kann es gut.“',an:['Das Leihbuch von 1952','Grünes Leinen, 212 Einträge. Auf der letzten Seite steht in frischer Tinte: alles zurück.'],
- nl:['Professorin Obi hat in einem Keller drei Häuser weiter geklopft. Der Keller hat zurückgeklopft. Sie untersucht das.','Herr Petersen war da und hat eine Karte ausgeliehen. Er hat sie einen Tag zu früh zurückgebracht. Aus Übermut, sagt er.','Professorin Obi hat gefragt, ob sie an deinem Kopf vorbei an die Decke sehen darf.'],K:[
+ nl:['Professorin Obi hat in einem Keller drei Häuser weiter geklopft. Der Keller hat zurückgeklopft. Sie untersucht das.','Herr Hirata war da und hat eine Karte ausgeliehen. Er hat sie einen Tag zu früh zurückgebracht. Aus Übermut, sagt er.','Professorin Obi hat gefragt, ob sie an deinem Kopf vorbei an die Decke sehen darf.'],K:[
  {t:'Sie klopft an deine Wand und legt das Ohr daran. „Mindestens vier Tapeten“, sagt sie. „Und hinter der dritten ist etwas passiert.“ Sie restauriert alte Häuser. Sie würde gern hineinsehen, an einer Stelle, nicht größer als eine Karte.',o:[['Nur zu','Sie schneidet mit einem Skalpell. Es kommt ein Blumenmuster zum Vorschein, orange, und ihr seht beide kurz weg.'],['Erst nach Ladenschluss','Sie kommt um eine Minute nach acht. Sie hatte im Café gegenüber gewartet, mit der Lampe schon auf der Stirn.']],n:3},
- {t:'Unter der vierten Tapete steht etwas auf dem Putz, mit Bleistift: Karten leihen. Ein Groschen die Woche. Wer keinen hat: auch. Die Professorin liest es laut vor, dann noch einmal leise. „Das ist von 1952“, sagt sie. „Ihr Laden war schon einmal einer.“',w:'Wem hat er gehört?',r:'„Einer Walburga Adam“, sagt sie. „Sie hat die Wand unterschrieben. Leute mit so einer Handschrift verschenken Geld.“',n:3},
- {t:'Hinter einem losen Ziegel lag ein Buch, eingeschlagen in Wachstuch. 212 Leihen, sauber eingetragen, alle zurückgegeben. Bis auf eine: Nummer 57, Der Reiher, geliehen von H. Petersen, neun Jahre alt.',o:[['Den Petersen suchen','„Er wäre jetzt 83“, sagt sie. „Das ist ein gutes Alter, um etwas zurückzubringen.“'],['Das Buch erst einmal ausstellen','Es liegt aufgeschlagen auf Samt. Alle lesen die Namen laut. Zwei Leute finden ihre Großmutter.',{kd:[5,4]}]],n:4},
- {t:'Im Telefonbuch stehen 31 Petersens. Sie hat neunzehn angerufen und zweimal zum Geburtstag gratuliert, weil es gerade passte. Den richtigen kannte dann die Postbotin. „Hafenweg elf“, hat Tilda gesagt. „Kriegt nur Rätselhefte und seufzt.“',w:'Ihn anrufen',r:'„So etwas macht man nicht am Telefon“, sagt die Professorin. Sie bügelt eine Bluse. In deinem Lager. Du wusstest nicht, dass dort ein Bügeleisen ist.',n:3},
- {t:'Hafenweg elf, zweiter Stock. Ein alter Mann öffnet die Tür, sieht das grüne Buch und hält sich am Rahmen fest. Bevor jemand Guten Tag sagen kann, sagt er: „Ist es wegen der Karte?“',o:[['Es eilt nicht','„Seit 74 Jahren eilt es“, sagt Herr Petersen. Er bittet euch herein. Der Kaffee ist schon fertig, für drei.'],['Wir wollten nur fragen, ob es ihr gut geht','Er lacht und muss sich setzen. „Besser als mir“, sagt er. „Sie liegt immer im Dunkeln.“']],n:3},
- {t:'Herr Petersen kommt in den Laden, im guten Anzug. Er hat die Leihgebühr ausgerechnet: 74 Jahre, ein Groschen die Woche, das sind 3.848 Groschen. Sie sind in einer Einkaufstasche. Dann legt er den Reiher auf die Theke.',o:[['Die Gebühr erlassen','„Das geht nicht“, sagt er. „Ich habe zwei Jahre gebraucht, um so viele Groschen zu finden.“ Ihr zählt sie zusammen.',{r:5}],['Einen Groschen nehmen','Du nimmst den dunkelsten. „Wer keinen hat, auch“, liest er von der Wand ab. Er trägt die Tasche leichter hinaus, obwohl nur einer fehlt.',{r:5}]],n:3},
- {t:'„Ich wollte sie zurückbringen“, sagt Herr Petersen. „Aber da stand Umzug im Fenster. Und Frau Adam hat mir von drinnen zugewinkt. So.“ Er macht es vor. Es kann heißen: Komm rein. Es kann heißen: Behalt sie.',w:'Was hast du damals gedacht?',r:'„Ich bin gerannt“, sagt er. Er dreht den Reiher um. „Könnte ich ihn noch einmal leihen? Nur für eine Woche?“',n:2},
- {t:'Die Professorin trägt es ein, mit Füller: Nummer 213, Der Reiher, H. Petersen, 83 Jahre. Eine Woche. Er unterschreibt und hält die Karte beim Hinausgehen in beiden Händen.',a:['warte',7],r:'Er ist auf die Minute pünktlich. Er war mit dem Reiher am Hafen, sagt er, und bei seiner Schwester. Dann streicht er die 213 selbst durch. Er drückt so fest auf, dass man es auf der nächsten Seite noch sieht.',n:3},
+ {t:'Unter der vierten Tapete steht etwas auf dem Putz, mit Bleistift: Karten leihen. Ein Groschen die Woche. Wer keinen hat: auch. Die Professorin liest es laut vor, dann noch einmal leise. „Das ist von 1952“, sagt sie. „Ihr Laden war schon einmal einer.“',w:'Wem hat er gehört?',r:'„Einer Wakako Adachi“, sagt sie. „Sie hat die Wand unterschrieben. Leute mit so einer Handschrift verschenken Geld.“',n:3},
+ {t:'Hinter einem losen Ziegel lag ein Buch, eingeschlagen in Wachstuch. 212 Leihen, sauber eingetragen, alle zurückgegeben. Bis auf eine: Nummer 57, Der Reiher, geliehen von H. Hirata, neun Jahre alt.',o:[['Den Hirata suchen','„Er wäre jetzt 83“, sagt sie. „Das ist ein gutes Alter, um etwas zurückzubringen.“'],['Das Buch erst einmal ausstellen','Es liegt aufgeschlagen auf Samt. Alle lesen die Namen laut. Zwei Leute finden ihre Großmutter.',{kd:[5,4]}]],n:4},
+ {t:'Im Telefonbuch stehen 31 Hiratas. Sie hat neunzehn angerufen und zweimal zum Geburtstag gratuliert, weil es gerade passte. Den richtigen kannte dann die Postbotin. „Hafenweg elf“, hat Tsugumi gesagt. „Kriegt nur Rätselhefte und seufzt.“',w:'Ihn anrufen',r:'„So etwas macht man nicht am Telefon“, sagt die Professorin. Sie bügelt eine Bluse. In deinem Lager. Du wusstest nicht, dass dort ein Bügeleisen ist.',n:3},
+ {t:'Hafenweg elf, zweiter Stock. Ein alter Mann öffnet die Tür, sieht das grüne Buch und hält sich am Rahmen fest. Bevor jemand Guten Tag sagen kann, sagt er: „Ist es wegen der Karte?“',o:[['Es eilt nicht','„Seit 74 Jahren eilt es“, sagt Herr Hirata. Er bittet euch herein. Der Kaffee ist schon fertig, für drei.'],['Wir wollten nur fragen, ob es ihr gut geht','Er lacht und muss sich setzen. „Besser als mir“, sagt er. „Sie liegt immer im Dunkeln.“']],n:3},
+ {t:'Herr Hirata kommt in den Laden, im guten Anzug. Er hat die Leihgebühr ausgerechnet: 74 Jahre, ein Groschen die Woche, das sind 3.848 Groschen. Sie sind in einer Einkaufstasche. Dann legt er den Reiher auf die Theke.',o:[['Die Gebühr erlassen','„Das geht nicht“, sagt er. „Ich habe zwei Jahre gebraucht, um so viele Groschen zu finden.“ Ihr zählt sie zusammen.',{r:5}],['Einen Groschen nehmen','Du nimmst den dunkelsten. „Wer keinen hat, auch“, liest er von der Wand ab. Er trägt die Tasche leichter hinaus, obwohl nur einer fehlt.',{r:5}]],n:3},
+ {t:'„Ich wollte sie zurückbringen“, sagt Herr Hirata. „Aber da stand Umzug im Fenster. Und Frau Adachi hat mir von drinnen zugewinkt. So.“ Er macht es vor. Es kann heißen: Komm rein. Es kann heißen: Behalt sie.',w:'Was hast du damals gedacht?',r:'„Ich bin gerannt“, sagt er. Er dreht den Reiher um. „Könnte ich ihn noch einmal leihen? Nur für eine Woche?“',n:2},
+ {t:'Die Professorin trägt es ein, mit Füller: Nummer 213, Der Reiher, H. Hirata, 83 Jahre. Eine Woche. Er unterschreibt und hält die Karte beim Hinausgehen in beiden Händen.',a:['warte',7],r:'Er ist auf die Minute pünktlich. Er war mit dem Reiher am Hafen, sagt er, und bei seiner Schwester. Dann streicht er die 213 selbst durch. Er drückt so fest auf, dass man es auf der nächsten Seite noch sieht.',n:3},
  {t:'Morgen macht sie die Wand wieder zu. Vorher soll etwas hinein, für den Nächsten, der klopft. „Eine Karte“, sagt die Professorin. „Und kein Zettel. Die sollen auch etwas zu tun haben.“',a:['karte',{r:[1,6]},0],r:(d,x)=>`Ihr wickelt ${x.k} in das alte Wachstuch und schiebt sie hinter den Ziegel. Die Professorin klopft dagegen. Es klingt anders als vorher.`,n:3},
- {t:'Die Wand ist zu, frisch tapeziert, ohne Blumen. Nur an einer Stelle hat sie ein Fenster gelassen, so groß wie eine Karte. Man liest dahinter den Bleistift: Karten leihen. Darunter hat jemand etwas ergänzt. Es ist deine eigene Schrift, sagen alle.',w:'Karten leihen wir auch wieder',r:'Kostenlos, für eine Woche, eingetragen in ein neues Buch. Es ist grün. Der erste Eintrag lautet: Der Reiher, H. Petersen.',e:{kd:[7,10],s:15,r:8}}]},
+ {t:'Die Wand ist zu, frisch tapeziert, ohne Blumen. Nur an einer Stelle hat sie ein Fenster gelassen, so groß wie eine Karte. Man liest dahinter den Bleistift: Karten leihen. Darunter hat jemand etwas ergänzt. Es ist deine eigene Schrift, sagen alle.',w:'Karten leihen wir auch wieder',r:'Kostenlos, für eine Woche, eingetragen in ein neues Buch. Es ist grün. Der erste Eintrag lautet: Der Reiher, H. Hirata.',e:{kd:[7,10],s:15,r:8}}]},
 
-effi:{n:'Effi Rosenthal',ti:'War vierzig Jahre lang Madame Fortuna',al:79,f:1,q:8120,el:'schatten',be:1,X:{h:'weiss',t:'lila',fr:'wellen',k:'umhang',a:FRB[5],b:FRB[4],ac:['zylinder'],es:'mandel',mo:'grins',ma:'rouge',s:HAUT[1],br_:0,gr:.9},
- da:'Effi Rosenthal mischt an der Tauschecke. Man sieht die Karten nicht, man hört sie nur.',nein:'„Schade“, sagt Effi. „Dann muss ich eben zaubern.“ Sie sagt es zu ihren Händen.',an:['Ein weißer Handschuh, links','In der Fingerspitze steckt noch ein Stück Konfetti. Er ist kleiner, als man denkt.'],
- nl:['Effi hat Hana eine Münze aus dem Ohr gezogen. Die Kasse stimmte danach nicht. Effi war es nicht.','Effi sagt, die Tauben vom Kirchplatz erinnern sich an sie.','Effi hat jemandem beim Mischen zugesehen und gesagt: „Mit den Ellbogen, Kind.“ Seitdem mischt er besser.'],K:[
- {t:'„Zieh eine Karte“, sagt sie. Du ziehst, sie mischt, und dann ist deine Karte weg. Sie steckt in deinem eigenen Regal, hinter dem dritten Pack. Effi ist 79 und war vierzig Jahre lang Madame Fortuna im Mondpalast.',o:[['Wie geht das?','„Danke, gut“, sagt Effi.'],['Noch einmal','„Nie zweimal“, sagt sie. „Beim zweiten Mal schauen die Leute auf die richtige Hand.“']],n:3},
- {t:'Heute fällt ihr eine Karte herunter, mitten im Trick. Sie bückt sich danach, als gehöre das dazu. „Die rechte Hand will nicht mehr, was ich will“, sagt sie leise. „Sie hat vierzig Jahre getan, als wäre sie leer. Jetzt ist sie es manchmal.“',o:[['So tun, als wäre es der Trick','Du klatschst. Sie sieht dich an, dann verbeugt sie sich. Tief, mit Hut.'],['Die Karte aufheben','Unter dem Tisch liegen drei weitere. „Oh“, sagt Effi. „Die suche ich seit einer Woche.“']],n:3},
- {t:'Sie sucht jemanden, der die Tricks übernimmt. Zwei haben sich gemeldet: Fiete, der alles sofort erzählt, und Bo, zwölf, der nie etwas sagt. „Der eine verrät jeden Trick“, sagt Effi. „Beim anderen merkt keiner, dass er einen gemacht hat.“',o:[['Nimm Fiete','„Eine große Klappe ist die halbe Bühne“, sagt sie. Fiete hört es und erzählt es sofort weiter.'],['Nimm Bo','Bo nickt. Er steht schon neben ihr. Keiner von euch hat gesehen, wie er dorthin gekommen ist.']],n:4},
- {t:d=>d[2]==='0'?'Fiete übt. Er sagt vor jedem Trick, was er tun wird, dann tut er es, und trotzdem klappt den Leuten der Mund auf. Effi hat so etwas noch nie gesehen. „Er lügt nicht“, sagt sie. „Das ist ja unheimlich.“':'Bo übt. Gestern hat Effi zwei Stunden auf seinen ersten Trick gewartet. Am Abend fand sie in ihrer Manteltasche alle vier Asse, ihre Brille und ein Bonbon. „Der ist besser als ich“, sagt sie. Sie sagt es mit Bonbon.',w:'Und was macht deine Hand?',r:'„Die sieht zu“, sagt Effi. „Das hat sie noch nie gemacht. Es gefällt ihr.“',n:4},
- {t:'„Einmal ist eine weggeblieben“, sagt Effi. 1974, Mondpalast, ausverkauft. Ein Herr aus Reihe drei lieh ihr seine Karte, eine Königin, und sie ließ sie verschwinden. Nur kam sie nicht zurück. „Ich habe gesagt, das sei Magie. Seitdem schlafe ich donnerstags schlecht.“',o:[['Wer war der Herr?','„Er hat sich beschwert“, sagt sie. „Schriftlich. Sehr ordentliche Schrift.“'],['Wo könnte sie sein?','„Zweiundfünfzig Jahre lang habe ich überall gesucht“, sagt sie. „Außer da, wo ich sie hingetan habe. Das weiß ich nämlich nicht mehr.“']],n:4},
- {t:'Sie hat den alten Bühnenkoffer mitgebracht. Er riecht nach Mottenkugeln und Rosenpuder, und er geht nur auf, wenn man dabei lügt. „Ich kann nicht zaubern“, sagt Effi. Das Schloss springt auf.',w:'Mitsuchen',r:'Ihr findet Tücher, eine Taube aus Porzellan und einen Zahn. Das Kostüm mit den Pailletten nimmt sie mit nach Hause. „Das trenne ich heute auf“, sagt sie. „Naht für Naht.“',n:3},
- {t:'„Im Ärmel“, sagt Effi. „Sie war die ganze Zeit im Ärmel. Im Futter, links.“ Die Königin ist glatt und hat kein bisschen Farbe verloren. Zwischen den Papieren lag auch der Brief von damals: Karte weg, Applaus unangemessen. Gezeichnet: G. Sauerbier.',o:[['Der kommt jede Woche hierher','Effi setzt sich. „Dann“, sagt sie, „machen wir den Trick zu Ende.“'],['Das passt zu ihm','„Applaus unangemessen“, liest sie noch einmal. „Er hatte recht. Er war zu kurz.“']],n:4},
- {t:d=>`Der Laden ist voll, Herr Sauerbier steht vorn und schaut auf die Uhr. Effi hebt die leeren Hände. ${d[2]==='0'?'Fiete ruft: „Sie ist in seiner Jackentasche!“':'Bo steht neben ihm und sieht an die Decke.'} Sauerbier greift hinein und zieht die Königin heraus. Er dreht sie um. Er prüft die Ecken.`,w:'Den Atem anhalten',r:'„Wurde auch Zeit“, sagt Sauerbier. Dann klatscht er. Er klatscht zweiundfünfzig Jahre nach, und seine Brille beschlägt.',e:{kd:[7,4],r:6},n:4},
- {t:'„Zieh eine Karte“, sagt Effi. Du ziehst. Sie mischt nicht, sie macht nichts damit, sie legt nur ihre Hand auf deine. „Kein Trick“, sagt sie. „Die ist für dich.“',w:'Die Karte ansehen',r:'Es ist eine sehr schöne. Als du aufsiehst, ist Effi weg, der Stuhl ist noch warm, und an deinem Kragen steckt ein weißer Handschuh.',e:{k:[4],s:12}}]},
+effi:{n:'Etsuko Hanamori',ti:'War vierzig Jahre lang Madame Fortuna',al:79,f:1,q:8120,el:'schatten',be:1,X:{h:'weiss',t:'lila',fr:'wellen',k:'umhang',a:FRB[5],b:FRB[4],ac:['zylinder'],es:'mandel',mo:'grins',ma:'rouge',s:HAUT[1],br_:0,gr:.9},
+ da:'Etsuko Hanamori mischt an der Tauschecke. Man sieht die Karten nicht, man hört sie nur.',nein:'„Schade“, sagt Etsuko. „Dann muss ich eben zaubern.“ Sie sagt es zu ihren Händen.',an:['Ein weißer Handschuh, links','In der Fingerspitze steckt noch ein Stück Konfetti. Er ist kleiner, als man denkt.'],
+ nl:['Etsuko hat Hana eine Münze aus dem Ohr gezogen. Die Kasse stimmte danach nicht. Etsuko war es nicht.','Etsuko sagt, die Tauben vom Kirchplatz erinnern sich an sie.','Etsuko hat jemandem beim Mischen zugesehen und gesagt: „Mit den Ellbogen, Kind.“ Seitdem mischt er besser.'],K:[
+ {t:'„Zieh eine Karte“, sagt sie. Du ziehst, sie mischt, und dann ist deine Karte weg. Sie steckt in deinem eigenen Regal, hinter dem dritten Pack. Etsuko ist 79 und war vierzig Jahre lang Madame Fortuna im Mondpalast.',o:[['Wie geht das?','„Danke, gut“, sagt Etsuko.'],['Noch einmal','„Nie zweimal“, sagt sie. „Beim zweiten Mal schauen die Leute auf die richtige Hand.“']],n:3},
+ {t:'Heute fällt ihr eine Karte herunter, mitten im Trick. Sie bückt sich danach, als gehöre das dazu. „Die rechte Hand will nicht mehr, was ich will“, sagt sie leise. „Sie hat vierzig Jahre getan, als wäre sie leer. Jetzt ist sie es manchmal.“',o:[['So tun, als wäre es der Trick','Du klatschst. Sie sieht dich an, dann verbeugt sie sich. Tief, mit Hut.'],['Die Karte aufheben','Unter dem Tisch liegen drei weitere. „Oh“, sagt Etsuko. „Die suche ich seit einer Woche.“']],n:3},
+ {t:'Sie sucht jemanden, der die Tricks übernimmt. Zwei haben sich gemeldet: Futa, der alles sofort erzählt, und Bo, zwölf, der nie etwas sagt. „Der eine verrät jeden Trick“, sagt Etsuko. „Beim anderen merkt keiner, dass er einen gemacht hat.“',o:[['Nimm Futa','„Eine große Klappe ist die halbe Bühne“, sagt sie. Futa hört es und erzählt es sofort weiter.'],['Nimm Bo','Bo nickt. Er steht schon neben ihr. Keiner von euch hat gesehen, wie er dorthin gekommen ist.']],n:4},
+ {t:d=>d[2]==='0'?'Futa übt. Er sagt vor jedem Trick, was er tun wird, dann tut er es, und trotzdem klappt den Leuten der Mund auf. Etsuko hat so etwas noch nie gesehen. „Er lügt nicht“, sagt sie. „Das ist ja unheimlich.“':'Bo übt. Gestern hat Etsuko zwei Stunden auf seinen ersten Trick gewartet. Am Abend fand sie in ihrer Manteltasche alle vier Asse, ihre Brille und ein Bonbon. „Der ist besser als ich“, sagt sie. Sie sagt es mit Bonbon.',w:'Und was macht deine Hand?',r:'„Die sieht zu“, sagt Etsuko. „Das hat sie noch nie gemacht. Es gefällt ihr.“',n:4},
+ {t:'„Einmal ist eine weggeblieben“, sagt Etsuko. 1974, Mondpalast, ausverkauft. Ein Herr aus Reihe drei lieh ihr seine Karte, eine Königin, und sie ließ sie verschwinden. Nur kam sie nicht zurück. „Ich habe gesagt, das sei Magie. Seitdem schlafe ich donnerstags schlecht.“',o:[['Wer war der Herr?','„Er hat sich beschwert“, sagt sie. „Schriftlich. Sehr ordentliche Schrift.“'],['Wo könnte sie sein?','„Zweiundfünfzig Jahre lang habe ich überall gesucht“, sagt sie. „Außer da, wo ich sie hingetan habe. Das weiß ich nämlich nicht mehr.“']],n:4},
+ {t:'Sie hat den alten Bühnenkoffer mitgebracht. Er riecht nach Mottenkugeln und Rosenpuder, und er geht nur auf, wenn man dabei lügt. „Ich kann nicht zaubern“, sagt Etsuko. Das Schloss springt auf.',w:'Mitsuchen',r:'Ihr findet Tücher, eine Taube aus Porzellan und einen Zahn. Das Kostüm mit den Pailletten nimmt sie mit nach Hause. „Das trenne ich heute auf“, sagt sie. „Naht für Naht.“',n:3},
+ {t:'„Im Ärmel“, sagt Etsuko. „Sie war die ganze Zeit im Ärmel. Im Futter, links.“ Die Königin ist glatt und hat kein bisschen Farbe verloren. Zwischen den Papieren lag auch der Brief von damals: Karte weg, Applaus unangemessen. Gezeichnet: G. Suda.',o:[['Der kommt jede Woche hierher','Etsuko setzt sich. „Dann“, sagt sie, „machen wir den Trick zu Ende.“'],['Das passt zu ihm','„Applaus unangemessen“, liest sie noch einmal. „Er hatte recht. Er war zu kurz.“']],n:4},
+ {t:d=>`Der Laden ist voll, Herr Suda steht vorn und schaut auf die Uhr. Etsuko hebt die leeren Hände. ${d[2]==='0'?'Futa ruft: „Sie ist in seiner Jackentasche!“':'Bo steht neben ihm und sieht an die Decke.'} Suda greift hinein und zieht die Königin heraus. Er dreht sie um. Er prüft die Ecken.`,w:'Den Atem anhalten',r:'„Wurde auch Zeit“, sagt Suda. Dann klatscht er. Er klatscht zweiundfünfzig Jahre nach, und seine Brille beschlägt.',e:{kd:[7,4],r:6},n:4},
+ {t:'„Zieh eine Karte“, sagt Etsuko. Du ziehst. Sie mischt nicht, sie macht nichts damit, sie legt nur ihre Hand auf deine. „Kein Trick“, sagt sie. „Die ist für dich.“',w:'Die Karte ansehen',r:'Es ist eine sehr schöne. Als du aufsiehst, ist Etsuko weg, der Stuhl ist noch warm, und an deinem Kragen steckt ein weißer Handschuh.',e:{k:[4],s:12}}]},
 
 tanabe:{n:'Shigeo Tanabe',ti:'Uhrmacher im Ruhestand',al:68,f:0,q:8121,el:'maschine',be:0,X:{h:'weiss',t:0,fr:'glatt',k:'kimono',a:FRB[2],b:FRB[8],ac:[],es:'mandel',mo:'ernst',ma:0,ba:2,s:HAUT[1],br_:'rund'},
  da:'Herr Tanabe steht vor deiner Wanduhr und atmet kaum.',nein:'„Ich danke für die Offenheit“, sagt Herr Tanabe und verbeugt sich ein kleines Stück.',an:['Die Wanduhr','Sie geht jetzt auf die Sekunde. In der Rückwand steckt eine Schraube, so klein wie ein Mohnkorn, die nichts hält.'],
@@ -5934,18 +5944,18 @@ tanabe:{n:'Shigeo Tanabe',ti:'Uhrmacher im Ruhestand',al:68,f:0,q:8121,el:'masch
  {t:'Sie haben telefoniert. Vier Minuten, davon drei Minuten Stille. „Sie war nicht unangenehm“, sagt Herr Tanabe. Am Ende hat Isao gefragt, wie spät es bei ihm sei. Er wusste es bestimmt.',w:'Und was hast du gesagt?',r:'„Die Zeit“, sagt er. „Auf die Sekunde. Er hat nichts verbessert.“ Er sieht zu deiner Wanduhr hinauf. Es zuckt an seinem Mund.',n:5},
  {t:'Zwei alte Männer stehen vor deiner Wanduhr. „Vierzig Sekunden“, sagt der eine. „Einundvierzig“, sagt der andere. Dann legt jeder seinen Kranich auf das Samttuch, und sie sehen, dass die Vögel voneinander wegfliegen. So lagen sie auch 1979.',w:'Die Karten vertauschen',r:'Du schiebst den linken nach rechts. Jetzt fliegen sie aufeinander zu. Beide beugen sich vor. „Dann ist es deiner“, sagt Isao. „Und deiner“, sagt Shigeo. Sie bleiben bis Ladenschluss und haben an deiner Uhr sehr viel auszusetzen.',e:{s:15,r:8,kd:[4,7]}}]},
 
-smilla:{n:'Smilla Frost',ti:'Öffnet Packs vor vierzehn Zuschauern',al:22,f:1,q:8122,el:'sturm',be:1,X:{h:'eis',t:'pink',fr:'hime',k:'hoodie',a:FRB[7],b:FRB[9],ac:['kopfhoerer'],es:'rund',mo:'lach',ma:0,s:HAUT[0],br_:0,ac_:'#3a6ec0'},
- da:'Smilla redet an der Tauschecke mit ihrem Telefon. Es hat vierzehn Zuschauer.',nein:'„Alles gut!“, sagt Smilla. „Leute, das wird heute nichts.“ Vierzehnmal kommt ein Herz.',an:['Klappstuhl mit der Nummer 15','Vierzehn hat sie verteilt. Der fünfzehnte ist für dich. Er wackelt, aber nur nach links.'],
- nl:['Smilla hat jetzt sechzehn Zuschauer. Zwei sind ihre Nachbarn, sie haben sich verklickt und sind geblieben.','Oma_Frost_1944 hat live erklärt, wie man Dativ und Akkusativ auseinanderhält. Es war die beste Sendung des Monats.','Smilla hat eine ganze Sendung lang geschwiegen. Alle vierzehn waren am Ende noch da.'],K:[
- {t:'„Hallo Leute, wir sind hier im …“ Sie dreht das Telefon zu dir. „Wie heißt der Laden?“, flüstert sie. In der Ecke steht: 14 Zuschauer. Einer davon schreibt: Ist das der mit den Keksen?',o:[['In die Kamera winken','Es kommen elf Herzen und ein Satz: Der braucht mal eine neue Schürze. Smilla liest ihn sehr schnell weg.',{kd:[2,2]}],['Hinter der Theke verschwinden','Man sieht zwanzig Minuten lang nur deine Hand, die Packs herausreicht. Vierzehn Leute finden das spannend.']],n:3},
- {t:'Sie kennt alle vierzehn mit Namen. Da ist Pommesprinz, der nie etwas sagt. Da ist Kette_Rot, der alles besser weiß. Und Oma_Frost_1944, die Kommafehler verbessert. „Das ist meine Oma“, sagt Smilla. „Sie weiß nicht, dass ich es weiß.“',w:'Woher weißt du es?',r:'„Sie heißt Frost und ist von 1944“, sagt Smilla. „Und sie schreibt jedes Mal: Iss etwas.“',n:3},
- {t:'„Zwei Packs, live“, sagt Smilla. „Aber du machst sie auf. Ich habe seit neun Tagen nur Mist gezogen, die Leute glauben, ich bin verflucht. Pommesprinz hat gestern ein trauriges Gesicht geschickt. Das war sein erster Beitrag.“',a:['pack',2],r:'Sie kommentiert deine Daumen. Oma_Frost_1944 schreibt: Schöne Hände, sicher ein ordentlicher Mensch.',n:3},
+smilla:{n:'Yukina Himuro',ti:'Öffnet Packs vor vierzehn Zuschauern',al:22,f:1,q:8122,el:'sturm',be:1,X:{h:'eis',t:'pink',fr:'hime',k:'hoodie',a:FRB[7],b:FRB[9],ac:['kopfhoerer'],es:'rund',mo:'lach',ma:0,s:HAUT[0],br_:0,ac_:'#3a6ec0'},
+ da:'Yukina redet an der Tauschecke mit ihrem Telefon. Es hat vierzehn Zuschauer.',nein:'„Alles gut!“, sagt Yukina. „Leute, das wird heute nichts.“ Vierzehnmal kommt ein Herz.',an:['Klappstuhl mit der Nummer 15','Vierzehn hat sie verteilt. Der fünfzehnte ist für dich. Er wackelt, aber nur nach links.'],
+ nl:['Yukina hat jetzt sechzehn Zuschauer. Zwei sind ihre Nachbarn, sie haben sich verklickt und sind geblieben.','Oma_Frost_1944 hat live erklärt, wie man Dativ und Akkusativ auseinanderhält. Es war die beste Sendung des Monats.','Yukina hat eine ganze Sendung lang geschwiegen. Alle vierzehn waren am Ende noch da.'],K:[
+ {t:'„Hallo Leute, wir sind hier im …“ Sie dreht das Telefon zu dir. „Wie heißt der Laden?“, flüstert sie. In der Ecke steht: 14 Zuschauer. Einer davon schreibt: Ist das der mit den Keksen?',o:[['In die Kamera winken','Es kommen elf Herzen und ein Satz: Der braucht mal eine neue Schürze. Yukina liest ihn sehr schnell weg.',{kd:[2,2]}],['Hinter der Theke verschwinden','Man sieht zwanzig Minuten lang nur deine Hand, die Packs herausreicht. Vierzehn Leute finden das spannend.']],n:3},
+ {t:'Sie kennt alle vierzehn mit Namen. Da ist Pommesprinz, der nie etwas sagt. Da ist Kette_Rot, der alles besser weiß. Und Oma_Frost_1944, die Kommafehler verbessert. „Das ist meine Oma“, sagt Yukina. „Sie weiß nicht, dass ich es weiß.“',w:'Woher weißt du es?',r:'„Sie heißt Frost und ist von 1944“, sagt Yukina. „Und sie schreibt jedes Mal: Iss etwas.“',n:3},
+ {t:'„Zwei Packs, live“, sagt Yukina. „Aber du machst sie auf. Ich habe seit neun Tagen nur Mist gezogen, die Leute glauben, ich bin verflucht. Pommesprinz hat gestern ein trauriges Gesicht geschickt. Das war sein erster Beitrag.“',a:['pack',2],r:'Sie kommentiert deine Daumen. Oma_Frost_1944 schreibt: Schöne Hände, sicher ein ordentlicher Mensch.',n:3},
  {t:'Gestern musste sie niesen, während sie eine Karte in die Kamera hielt. Die Karte flog in den Kakao. Es war eine sehr gute Karte. Seit heute früh hat sie 4.200 Zuschauer. „Sie wollen, dass ich noch einmal niese“, sagt sie.',o:[['Nies noch einmal','Sie versucht es mit Pfeffer. Es wird ein Schluckauf. 300 Leute gehen, 600 kommen dazu.',{kd:[5,3]}],['Mach weiter wie immer','Sie nickt. Sie begrüßt die Vierzehn wie jeden Abend mit Namen. Das dauert, und 4.186 Leute warten.',{kd:[3,3]}]],n:4},
- {t:'Eine Agentur hat geschrieben. Sie schicken ihr verschlossene Packs, in denen die gute Karte schon steckt. Sie muss nur überrascht aussehen. „Ich habe es im Spiegel geübt“, sagt Smilla. „Ich sehe dabei aus wie ein Fisch.“',o:[['Lass es','Sie löscht die Nachricht. Dann holt sie sie zurück und schreibt noch: Nein danke. Oma hätte das so gewollt.'],['Probier es einmal','Sie nimmt das Päckchen mit. An der Tür bleibt sie stehen. Dann geht sie doch.']],n:4},
- {t:d=>d[4]==='1'?'Sie hat es gemacht, einmal. 9.000 Leute haben gejubelt. Danach stand in der Liste: Oma_Frost_1944 hat den Raum verlassen. Smilla hat am nächsten Abend alles erzählt, auch das mit dem Spiegel. Jetzt sind es noch 900.':'Die Agentur hat jemand anderen gefunden, und die Leute sind mitgegangen. 900 sind es noch. „Das sind immer noch sehr viele“, sagt Smilla. Dann schaut sie noch einmal nach, und es sind 880.',w:'Und die Vierzehn?',r:d=>d[4]==='1'?'„Dreizehn“, sagt sie. Dann brummt ihr Telefon. Oma_Frost_1944 ist wieder da. Sie schreibt: Iss etwas.':'„Alle da“, sagt sie und klingt überrascht. „Kette_Rot sagt, er hat es gleich gewusst.“',n:4},
- {t:'Einer schreibt ihr jeden Tag, sie solle aufhören. Er heißt Neutral7 und verpasst keine Sendung. „Ich lese das nachts“, sagt Smilla. „Immer als Letztes. Das ist dumm, oder?“',o:[['Schalte die Kommentare aus','Sie tut es. „Ist das still“, sagt sie nach einer Weile. Sie horcht noch ein bisschen, ob doch etwas kommt.'],['Antworte ihm','Sie schreibt: Du bist jeden Tag da. Danke. Dann legt sie das Telefon mit dem Bildschirm nach unten.']],n:4},
- {t:d=>d[6]==='1'?'Neutral7 hat geantwortet. Er ist fünfzehn, es ist gerade nicht leicht bei ihm, und er wollte, dass irgendjemand zurückschreibt. Er kennt jede ihrer Sendungen auswendig. Smilla hat ihn zum Aufpasser ernannt. Er wirft jetzt die Gemeinen hinaus.':'Zwei Wochen ohne Kommentare. Smilla redet anders, langsamer, sie lässt auch einmal eine Pause. Gestern kam ein richtiger Brief, von einem Jungen, der früher Neutral7 hieß. Darin stand: Entschuldigung. Und: Bitte mach weiter.',w:'Das ist gut',r:'„Ja“, sagt sie. Sie hat das Telefon in der Tasche. Es ist das erste Mal, dass du ihre beiden Hände gleichzeitig siehst.',e:{r:4},n:4},
- {t:'Es sind wieder vierzehn. Heute stehen sie alle in deinem Laden. Sie haben sich noch nie gesehen und erkennen sich am Tippen. Pommesprinz ist ein Zahnarzt. Oma_Frost_1944 trägt einen Hut und verteilt Kuchen. „Ihr müsst etwas essen“, sagt sie.',w:'Stühle holen',r:'Smilla hat Klappstühle mitgebracht, mit Nummern. Sie filmt nichts davon. „Das war die beste Sendung“, sagt sie später und merkt erst dann, dass es keine war.',e:{kd:[5,7],s:12,r:5}}]}};
+ {t:'Eine Agentur hat geschrieben. Sie schicken ihr verschlossene Packs, in denen die gute Karte schon steckt. Sie muss nur überrascht aussehen. „Ich habe es im Spiegel geübt“, sagt Yukina. „Ich sehe dabei aus wie ein Fisch.“',o:[['Lass es','Sie löscht die Nachricht. Dann holt sie sie zurück und schreibt noch: Nein danke. Oma hätte das so gewollt.'],['Probier es einmal','Sie nimmt das Päckchen mit. An der Tür bleibt sie stehen. Dann geht sie doch.']],n:4},
+ {t:d=>d[4]==='1'?'Sie hat es gemacht, einmal. 9.000 Leute haben gejubelt. Danach stand in der Liste: Oma_Frost_1944 hat den Raum verlassen. Yukina hat am nächsten Abend alles erzählt, auch das mit dem Spiegel. Jetzt sind es noch 900.':'Die Agentur hat jemand anderen gefunden, und die Leute sind mitgegangen. 900 sind es noch. „Das sind immer noch sehr viele“, sagt Yukina. Dann schaut sie noch einmal nach, und es sind 880.',w:'Und die Vierzehn?',r:d=>d[4]==='1'?'„Dreizehn“, sagt sie. Dann brummt ihr Telefon. Oma_Frost_1944 ist wieder da. Sie schreibt: Iss etwas.':'„Alle da“, sagt sie und klingt überrascht. „Kette_Rot sagt, er hat es gleich gewusst.“',n:4},
+ {t:'Einer schreibt ihr jeden Tag, sie solle aufhören. Er heißt Neutral7 und verpasst keine Sendung. „Ich lese das nachts“, sagt Yukina. „Immer als Letztes. Das ist dumm, oder?“',o:[['Schalte die Kommentare aus','Sie tut es. „Ist das still“, sagt sie nach einer Weile. Sie horcht noch ein bisschen, ob doch etwas kommt.'],['Antworte ihm','Sie schreibt: Du bist jeden Tag da. Danke. Dann legt sie das Telefon mit dem Bildschirm nach unten.']],n:4},
+ {t:d=>d[6]==='1'?'Neutral7 hat geantwortet. Er ist fünfzehn, es ist gerade nicht leicht bei ihm, und er wollte, dass irgendjemand zurückschreibt. Er kennt jede ihrer Sendungen auswendig. Yukina hat ihn zum Aufpasser ernannt. Er wirft jetzt die Gemeinen hinaus.':'Zwei Wochen ohne Kommentare. Yukina redet anders, langsamer, sie lässt auch einmal eine Pause. Gestern kam ein richtiger Brief, von einem Jungen, der früher Neutral7 hieß. Darin stand: Entschuldigung. Und: Bitte mach weiter.',w:'Das ist gut',r:'„Ja“, sagt sie. Sie hat das Telefon in der Tasche. Es ist das erste Mal, dass du ihre beiden Hände gleichzeitig siehst.',e:{r:4},n:4},
+ {t:'Es sind wieder vierzehn. Heute stehen sie alle in deinem Laden. Sie haben sich noch nie gesehen und erkennen sich am Tippen. Pommesprinz ist ein Zahnarzt. Oma_Frost_1944 trägt einen Hut und verteilt Kuchen. „Ihr müsst etwas essen“, sagt sie.',w:'Stühle holen',r:'Yukina hat Klappstühle mitgebracht, mit Nummern. Sie filmt nichts davon. „Das war die beste Sendung“, sagt sie später und merkt erst dann, dass es keine war.',e:{kd:[5,7],s:12,r:5}}]}};
 /* Wer sonst noch mit im Bild steht */
 const STM={defne:{al:16,f:1,q:8203,el:'sturm',X:{h:'schwarz',t:0,fr:'pferd',k:'hoodie',a:FRB[8],b:FRB[7],ac:[],es:'mandel',mo:'grins',ma:0,s:HAUT[2],br_:0}},samira:{al:15,f:1,q:8211,el:'glut',X:{h:'rotbraun',t:'rot',fr:'dread',k:'jersey',a:FRB[0],b:FRB[2],ac:['band'],es:'wild',mo:'ernst',ma:0,s:HAUT[4],br_:0}},ohlsen:{al:84,f:1,q:8210,el:'hain',X:{h:'weiss',t:0,fr:'dutt',k:'bluse',a:FRB[3],b:FRB[4],ac:[],es:'mandel',mo:'schmunzel',ma:0,s:HAUT[0],br_:'gold',gr:.84}},tiago:{al:41,f:0,q:8208,el:'flut',X:{h:'schwarz',t:0,fr:'locken',k:'hawaii',a:FRB[1],b:FRB[6],ac:[],es:'rund',mo:'lieb',ma:0,ba:1,s:HAUT[2],br_:0}},isao:{al:71,f:0,q:8221,el:'maschine',X:{h:'silber',t:0,fr:'glatt',k:'anzug',a:FRB[1],b:FRB[2],ac:[],es:'mandel',mo:'ernst',ma:0,ba:2,s:HAUT[1],br_:'rund'}},petersen:{al:83,f:0,q:8219,el:'flut',X:{h:'weiss',t:0,fr:'glatze',k:'anzug',a:FRB[10],b:FRB[11],ac:[],es:'rund',mo:'lieb',ma:0,ba:0,s:HAUT[0],br_:'rund',gr:.92}},
  nika:{al:14,f:1,q:8117,el:'licht',X:{h:'schwarz',t:'blau',fr:'twin',k:'matrose',a:FRB[1],b:FRB[7],ac:[],es:'rund',mo:'schmunzel',ma:0,s:HAUT[0],br_:0,ac_:'#3a6ec0',gr:.84}},bo:{al:12,f:0,q:8220,el:'schatten',X:{h:'schwarz',t:0,fr:'mittel',k:'hoodie',a:FRB[2],b:FRB[5],ac:[],es:'mandel',mo:'klein',ma:0,s:HAUT[3],br_:0,gr:.74}}};
@@ -5958,7 +5968,7 @@ const STFR={
 hana:{da:'Hana winkt dich hinter die Kasse. Es ist nichts Schlimmes, sagt sie. Fast nichts.',nl:'Hana lernt abends Analysis. In der Kasse liegen seitdem Zettel mit griechischen Buchstaben.',K:[
  {t:'Eine zu viel',h:1,v:[['hana','Ich habe dreimal gezählt. Wir haben eine Karte zu viel.'],['hana','Zu wenig kenne ich. Zu wenig ist normal. Aber zu viel?'],['hana','Sie steckte in der Schublade mit den Bonrollen. Kein Preis, kein Fach. Letztes Jahr am selben Tag war auch eine da.']],o:[['Genzo fragen',[['genzo','Eine Karte zu viel? Nein, davon weiß ich nichts.'],['genzo','Alt ist sie, sagt ihr? Mit einem kleinen Kleeblatt auf der Rückseite?'],['hana','Von einem Kleeblatt haben wir nichts gesagt.'],['genzo','Ich muss nach dem Tee sehen.']]],['Sie im Fach liegen lassen',[['hana','Ich trage sie ein. Unter: Herkunft unbekannt, freundlich.'],['hana','Nächstes Jahr passe ich auf. Ich stelle mir einen Stuhl neben die Schublade.']]]],e:{k:[3],s:5}},
  {t:'Mutter kommt vorbei',h:1,v:[['hana','Meine Mutter ist in zehn Minuten hier. Sie glaubt, ich arbeite in einem Unternehmen.'],['hana','Kannst du bitte aussehen wie ein Unternehmen?'],['hana','Und Riku darf nichts sagen. Gar nichts. Auch nicht guten Tag.']],o:[['Ihr alles zeigen, wie es ist',[['hana','Sie hat sich das Kassenbuch angesehen. Seite für Seite. Vierzig Minuten lang.'],['hana','Dann hat sie gesagt: Du hast bei der Umsatzsteuer eine Drei wie dein Vater.'],['hana','Das war ein Lob. Ich glaube, das war ein Lob.']],{r:4}],['Unternehmen spielen',[['hana','Du hast „Synergie“ gesagt. Sie hat genickt. Ich bin fast gestorben.'],['hana','Beim Gehen hat sie mir einen Umschlag gegeben. Für bessere Stühle, falls wir die Synergie nicht mehr brauchen.'],['hana','Sie hat es von Anfang an gewusst.']],{g:.3}]]},
- {t:'Der Prüfer spielt mit',h:2,v:[['x','Zöller, Finanzamt. Ich prüfe heute Ihre Bücher.'],['hana','Seite eins bis vierhundert, nach Datum, mit Register.'],['x','Das ist ja furchtbar ordentlich. So finde ich nie etwas. Spielen Sie vielleicht Karten?'],['hana','Zu zweit gegen Sie. Und wenn wir gewinnen, setzen Sie den Stempel ohne zu seufzen.']],gx:{h:'silber',fr:'glatt',k:'anzug',a:FRB[2],b:FRB[10],es:'zu',mo:'ernst',ba:4,s:HAUT[0],br_:'rand',ac:[],ma:0,oh:0,za:0,t:0},g:['Herr Zöller',8301,57,0,'Seufzt beruflich'],el:'fels',x:.34,n:[['x','Stempel. Bitte sehr. Ich habe seit elf Jahren nicht mehr so gern verloren.'],['hana','Du hast den letzten Zug gemacht, ohne mich zu fragen.'],['hana','Er war richtig. Ich habe es nachgerechnet. Zweimal.']],e:{s:12}},
+ {t:'Der Prüfer spielt mit',h:2,v:[['x','Zöller, Finanzamt. Ich prüfe heute Ihre Bücher.'],['hana','Seite eins bis vierhundert, nach Datum, mit Register.'],['x','Das ist ja furchtbar ordentlich. So finde ich nie etwas. Spielen Sie vielleicht Karten?'],['hana','Zu zweit gegen Sie. Und wenn wir gewinnen, setzen Sie den Stempel ohne zu seufzen.']],gx:{h:'silber',fr:'glatt',k:'anzug',a:FRB[2],b:FRB[10],es:'zu',mo:'ernst',ba:4,s:HAUT[0],br_:'rand',ac:[],ma:0,oh:0,za:0,t:0},g:['Herr Zeniya',8301,57,0,'Seufzt beruflich'],el:'fels',x:.34,n:[['x','Stempel. Bitte sehr. Ich habe seit elf Jahren nicht mehr so gern verloren.'],['hana','Du hast den letzten Zug gemacht, ohne mich zu fragen.'],['hana','Er war richtig. Ich habe es nachgerechnet. Zweimal.']],e:{s:12}},
  {t:'Der Platz an der Universität',h:3,v:[['hana','Ich habe einen Brief bekommen. Mathematik, ab Oktober. Ich hatte mich vor drei Jahren beworben und es vergessen.'],['hana','Ich habe nicht vergessen, dass ich mich beworben habe. Ich habe vergessen, dass man mich nehmen könnte.'],['hana','Was mache ich denn jetzt?']],o:[['Geh hin',[['hana','Und wer zählt hier?'],['riku','ICH!'],['hana','Ich nehme das Fernstudium. Abends. Danke. Euch beiden. Vor allem dir, Riku, das hat mir sehr geholfen.']]],['Was sagt deine Rechnung?',[['hana','Ich habe sie gemacht. Mit Vor- und Nachteilen. Es sind 31 zu 31.'],['hana','Dann habe ich bemerkt, dass ich auf beiden Seiten euch stehen habe.'],['hana','Ich nehme das Fernstudium. Abends, hier, an der Kasse. Da ist das Licht am besten.']]]],e:{r:5,s:6}},
  {t:'Messe in Wien',h:4,m:['Wien','Kartenbörse im alten Postsparhaus'],v:[['hana','Zwei Tage Wien. Dreihundert Händler, und die Hälfte rechnet mit dem Kopf. Mit dem Kopf!'],['hana','Ich habe ein Budget, eine Liste und belegte Brote. Was soll ich suchen?']],n:[['hana','Alles unter Budget. Ich habe sieben Cent übrig und mich bei jedem einzelnen Händler bedankt.'],['hana','Einer wollte mich abwerben. Mit doppeltem Gehalt. Ich habe gesagt, das Doppelte von was.'],['hana','Hier. Das ist für uns.']]},
  {t:'Siebzig Euro',h:5,ge:1,v:[['hana','Setz dich mal. Nein, nicht auf die Kiste. Richtig.'],['hana','Weißt du noch, was am ersten Tag in der Kasse war? Siebzig Euro und ein kaputter Heizlüfter.'],['hana','Es waren keine siebzig Euro. Es war nichts. Genzo hatte die letzte Stromrechnung bezahlt.'],['hana','Ich habe sie hineingelegt, bevor du kamst. Es war das, was ich dabeihatte. Du hast so ausgesehen, als bräuchtest du einen Anfang.']],o:[['Ihr siebzig Euro geben',[['hana','Nein. Die sind investiert.'],['hana','Weißt du, was die Rendite war? Ich habe es ausgerechnet. Ich sage dir die Zahl nicht. Sie ist unverschämt.']]],['Warum hast du nichts gesagt?',[['hana','Weil du dann vorsichtig gewesen wärst. Und wer vorsichtig ist, macht so einen Laden gar nicht auf.'],['hana','Den Heizlüfter habe ich übrigens auch mitgebracht.']]]],e:{k:[4],s:20}}]},
@@ -5966,48 +5976,48 @@ hana:{da:'Hana winkt dich hinter die Kasse. Es ist nichts Schlimmes, sagt sie. F
 riku:{da:'Riku steht schon seit einer Weile neben dir und will gefragt werden.',nl:'Riku hat Hana etwas vorgelesen. Eine ganze Karte, laut, ohne Bild. Danach musste er sich hinlegen.',K:[
  {t:'Sicherheitschef',h:1,v:[['riku','Ich habe nachgedacht! Wir brauchen Sicherheit! Ich bin die Sicherheit!'],['hana','Wovor?'],['riku','Das finde ich heraus, sobald es passiert!']],o:[['Er bekommt einen Ausweis',[['riku','Mit FOTO!'],['hana','Er hat heute vier Kinder, einen Postboten und sich selbst kontrolliert.'],['riku','Alle sauber!']],{kd:[2,3]}],['Er bekommt einen Besen',[['riku','Das ist ein Kampfstab.'],['hana','Der Boden war noch nie so sauber. Er hat ihn heute dreimal besiegt.']],{r:3}]]},
  {t:'Ein Ball und drei Regale',h:1,v:[['riku','Also. Es gab einen Ball. Und es gab drei Regale.'],['riku','Jetzt gibt es noch den Ball.'],['riku','Ich habe alles aufgehoben! Aber beim Einsortieren bin ich mir nicht mehr sicher. Wo war noch mal was?']],o:[['Zusammen einsortieren',[['riku','Du nimmst immer zuerst die Kanten. Das habe ich noch nie gesehen. Also ich habe es gesehen, aber nie gemerkt.'],['riku','Hinten lag übrigens ein Pack. Von vor uns. Ich glaube, das wohnt schon immer dort.']],{p:1}],['Jetzt ist es eben Rikus Ordnung',[['hana','Er hat nach Gefährlichkeit sortiert.'],['riku','Oben die, die fliegen! Logisch!'],['hana','Drei Kinder haben sofort gefunden, was sie wollten. Ich sage nichts mehr.']],{kd:[4,3]}]]},
- {t:'Der alte Chef',h:2,v:[['x','Falkenberg! Du bist mir auf dem Gerüst eingeschlafen, und jetzt stehst du in einem Spielzeugladen?'],['riku','Ich bin nicht eingeschlafen. Ich habe ein Deck gebaut. Im Kopf.'],['x','Dann zeig her, was die drei Monate wert waren. Du und dein Chef. Gegen mich.']],gx:{h:'braun',fr:'igel',k:'jersey',a:FRB[6],b:FRB[2],es:'wild',mo:'grins',ba:1,s:HAUT[1],br_:0,br:1.25,ac:[],ma:0,oh:0,za:0,t:0},g:['Gerüst-Schorsch',8311,51,0,'Hat Riku zweimal gefeuert'],el:'fels',x:.36,n:[['x','Na gut. Das waren gute drei Monate.'],['riku','Hast du das gehört? HANA! Er hat gut gesagt!'],['x','Schrei nicht so. Du hast früher schon so geschrien. Man hat es bis zum Bahnhof gehört.']],e:{s:12}},
+ {t:'Der alte Chef',h:2,v:[['x','Takamori! Du bist mir auf dem Gerüst eingeschlafen, und jetzt stehst du in einem Spielzeugladen?'],['riku','Ich bin nicht eingeschlafen. Ich habe ein Deck gebaut. Im Kopf.'],['x','Dann zeig her, was die drei Monate wert waren. Du und dein Chef. Gegen mich.']],gx:{h:'braun',fr:'igel',k:'jersey',a:FRB[6],b:FRB[2],es:'wild',mo:'grins',ba:1,s:HAUT[1],br_:0,br:1.25,ac:[],ma:0,oh:0,za:0,t:0},g:['Polier Shogo',8311,51,0,'Hat Riku zweimal gefeuert'],el:'fels',x:.36,n:[['x','Na gut. Das waren gute drei Monate.'],['riku','Hast du das gehört? HANA! Er hat gut gesagt!'],['x','Schrei nicht so. Du hast früher schon so geschrien. Man hat es bis zum Bahnhof gehört.']],e:{s:12}},
  {t:'Ein Angebot aus der Hauptstadt',h:3,v:[['riku','Da ist eine Mannschaft. Eine richtige, mit Jacken. Die wollen mich. In der Hauptstadt.'],['riku','Sag, dass ich hierbleiben soll.'],['riku','Oder sag, dass ich gehen soll. Sag irgendwas!']],o:[['Das musst du selbst entscheiden',[['riku','Das ist das Gemeinste, was du je zu mir gesagt hast.'],['riku','Ich habe angerufen und nein gesagt. Dann haben sie gefragt, ob ich wenigstens am Wochenende spiele. Da habe ich ja gesagt.'],['riku','Ich habe eine JACKE!']]],['Probier es eine Woche aus',[['riku','Bin zurück. Es waren vier Tage.'],['riku','Die reden dort beim Essen nicht. Kein Einziger. Ich habe versucht, einen Kuchen zu teilen, und sie haben nach den Kalorien gefragt.'],['riku','Am Wochenende spiele ich für sie. Aber wohnen tue ich hier.']]]],e:{r:5,s:6}},
  {t:'Messe in Seoul',h:4,m:['Seoul','Große Spielemesse am Han-Fluss'],v:[['riku','SEOUL! Ich habe meinen Pass, meine Jacke und einen Apfel!'],['riku','Was soll ich suchen? Sag es kurz, ich bin eigentlich schon weg!']],n:[['riku','Ich habe das Rückflugticket verloren. Dann habe ich gegen den Mann am Schalter gespielt.'],['riku','Ich habe verloren. Er hat mir trotzdem eins gegeben. Er sagt, noch nie hat jemand so laut verloren.'],['riku','Aber schau, was ich habe! SCHAU!']]},
  {t:'Auswendig',h:5,ge:1,v:[['riku','Darf ich dir was sagen? Leise. Ich kann auch leise.'],['riku','Ich lese die Karten nicht. Ich habe sie noch nie gelesen. Bei mir springen die Buchstaben, schon immer.'],['riku','Hana hat sie mir vorgelesen, am Anfang. Alle. Nachts, im Lager. Ich kenne sie nach den Bildern.'],['riku','Deshalb spiele ich so schnell. Wenn ich langsam spiele, merkt man, dass ich nicht lese.']],o:[['Das sind über tausend Karten',[['riku','Ja.'],['riku','Moment. Ist das viel?'],['riku','Das ist VIEL, oder?']]],['Spiel ab jetzt so langsam, wie du willst',[['riku','Und wenn einer guckt?'],['riku','Dann guckt er. Gut.'],['riku','Ich habe heute eine ganze Karte gelesen. Sie ist viel besser, als ich dachte. Da steht ja noch was drunter!']]]],e:{k:[4],s:20}}]},
 
-bruno:{da:'Bruno stellt zwei Tassen hin. Eine davon ist für dich, die andere für das, was er sagen will.',nl:'Bruno schwimmt eine Bahn. Danach hält er sich am Rand fest und lobt das Wasser.',K:[
- {t:'Tee ohne Geschmack',h:1,v:[['bruno','Trink bitte. Und sag mir, was es ist.'],['bruno','Ich hatte Schnupfen, und seitdem rieche ich nichts. Seit acht Tagen. Ich koche nach Farbe.'],['bruno','Die Leute sind höflich. Das macht mir Sorgen.']],o:[['Die Wahrheit sagen',[['bruno','Suppe.'],['bruno','Ich habe euch acht Tage lang Suppe gegeben. Und Marga Stein hat zwei Tassen davon getrunken.'],['bruno','Bleib bitte bei mir stehen. Du bist jetzt meine Nase.']],{r:3}],['Er schmeckt mutig',[['bruno','Mutig.'],['bruno','Danke. Du bist ein schlechter Lügner und ein guter Freund. Reich mir bitte den Zucker. Falls das der Zucker ist.']],{r:3}]]},
- {t:'Zweihundert Kekse',h:1,v:[['bruno','Die Schule will zweihundert Kekse. Bis morgen. In Form von Karten.'],['bruno','Ich habe Teig für alle und Hände für fünfzig.'],['bruno','Raban hat schon einen ausgestochen. Er sagt, es sei ein Rabe. Es ist ein Klecks. Wir sagen Rabe.']],o:[['Mitbacken',[['bruno','Vier Uhr früh. Du hast Mehl auf der Stirn. Lass es, es steht dir.'],['bruno','Zweihundertelf. Elf sind Raben.'],['bruno','Die Raben waren zuerst weg.']],{r:5}],['Den ganzen Laden zum Backen holen',[['pixel','Ich habe eine Fertigungsstraße entworfen. Riku ist das Problem in der Fertigungsstraße.'],['riku','Ich TESTE!'],['bruno','Hundertneunzig haben es bis in die Schule geschafft. Es war der schönste Abend seit langem.']],{kd:[4,3]}]]},
- {t:'Der Koch vom Grand Hotel',h:2,v:[['x','Bärwald. Ihr Gebäck hat drei Sterne verdient. Dieser Laden hat keinen Parkplatz.'],['x','Kommen Sie zu mir ins Grand Hotel. Oder wir spielen darum, wie unter Männern mit Schürze.'],['bruno','Ich spiele nicht um mich selbst. Aber ich spiele gern um das Rezept für Ihre Zitronencreme.'],['bruno','Zu zweit. Ich spiele nie ohne Tischnachbarn.']],gx:{h:'schwarz',fr:'glatt',k:'kittel',a:FRB[7],b:FRB[0],es:'mandel',mo:'streng',ba:4,s:HAUT[1],br_:0,ac:[],ma:0,oh:0,za:0,t:0},g:['Küchenchef Moreau',8321,49,0,'Trägt die Mütze auch im Auto'],el:'flut',x:.38,n:[['x','Zwölf Eigelb. Und eine Prise Salz. Das haben Sie nicht von mir.'],['bruno','Darf er manchmal zum Tee kommen? Er hat noch nie in Ruhe gesessen, sagt er.'],['bruno','Er hat jetzt eine eigene Tasse. Es steht Chef drauf. Er hat geweint, aber nur mit einem Auge.']],e:{s:12}},
- {t:'Die Matte',h:3,v:[['bruno','Der Ringerverein macht zu. Nach sechzig Jahren. Es kommen nur noch vier Leute, und drei davon wegen der Heizung.'],['bruno','Die Matte soll auf den Müll. Zwölf mal zwölf Meter. Ich habe auf ihr gewonnen und verloren und einmal geschlafen.'],['bruno','Sie passt nicht durch die Tür. Ich habe schon gemessen.']],o:[['Dann schneiden wir ein Stück heraus',[['bruno','Zwei mal zwei. Genau die Mitte.'],['bruno','Sie liegt jetzt hinten im Lager. Die Kleinen halten dort Mittagsschlaf, wenn die Eltern noch tauschen.'],['bruno','So friedlich war es auf ihr noch nie.']],{kd:[4,7]}],['Die vier Ringer hierher einladen',[['bruno','Sie sind da. Alle vier. Zusammen wiegen sie so viel wie die Theke.'],['bruno','Egon hat ein Kind auf den Schultern. Das Kind gibt die Anweisungen.']],{r:6}]]},
+bruno:{da:'Goro stellt zwei Tassen hin. Eine davon ist für dich, die andere für das, was er sagen will.',nl:'Goro schwimmt eine Bahn. Danach hält er sich am Rand fest und lobt das Wasser.',K:[
+ {t:'Tee ohne Geschmack',h:1,v:[['bruno','Trink bitte. Und sag mir, was es ist.'],['bruno','Ich hatte Schnupfen, und seitdem rieche ich nichts. Seit acht Tagen. Ich koche nach Farbe.'],['bruno','Die Leute sind höflich. Das macht mir Sorgen.']],o:[['Die Wahrheit sagen',[['bruno','Suppe.'],['bruno','Ich habe euch acht Tage lang Suppe gegeben. Und Maki Iwase hat zwei Tassen davon getrunken.'],['bruno','Bleib bitte bei mir stehen. Du bist jetzt meine Nase.']],{r:3}],['Er schmeckt mutig',[['bruno','Mutig.'],['bruno','Danke. Du bist ein schlechter Lügner und ein guter Freund. Reich mir bitte den Zucker. Falls das der Zucker ist.']],{r:3}]]},
+ {t:'Zweihundert Kekse',h:1,v:[['bruno','Die Schule will zweihundert Kekse. Bis morgen. In Form von Karten.'],['bruno','Ich habe Teig für alle und Hände für fünfzig.'],['bruno','Karasu hat schon einen ausgestochen. Er sagt, es sei ein Rabe. Es ist ein Klecks. Wir sagen Rabe.']],o:[['Mitbacken',[['bruno','Vier Uhr früh. Du hast Mehl auf der Stirn. Lass es, es steht dir.'],['bruno','Zweihundertelf. Elf sind Raben.'],['bruno','Die Raben waren zuerst weg.']],{r:5}],['Den ganzen Laden zum Backen holen',[['pixel','Ich habe eine Fertigungsstraße entworfen. Riku ist das Problem in der Fertigungsstraße.'],['riku','Ich TESTE!'],['bruno','Hundertneunzig haben es bis in die Schule geschafft. Es war der schönste Abend seit langem.']],{kd:[4,3]}]]},
+ {t:'Der Koch vom Grand Hotel',h:2,v:[['x','Kumasaki. Ihr Gebäck hat drei Sterne verdient. Dieser Laden hat keinen Parkplatz.'],['x','Kommen Sie zu mir ins Grand Hotel. Oder wir spielen darum, wie unter Männern mit Schürze.'],['bruno','Ich spiele nicht um mich selbst. Aber ich spiele gern um das Rezept für Ihre Zitronencreme.'],['bruno','Zu zweit. Ich spiele nie ohne Tischnachbarn.']],gx:{h:'schwarz',fr:'glatt',k:'kittel',a:FRB[7],b:FRB[0],es:'mandel',mo:'streng',ba:4,s:HAUT[1],br_:0,ac:[],ma:0,oh:0,za:0,t:0},g:['Küchenchef Moreau',8321,49,0,'Trägt die Mütze auch im Auto'],el:'flut',x:.38,n:[['x','Zwölf Eigelb. Und eine Prise Salz. Das haben Sie nicht von mir.'],['bruno','Darf er manchmal zum Tee kommen? Er hat noch nie in Ruhe gesessen, sagt er.'],['bruno','Er hat jetzt eine eigene Tasse. Es steht Chef drauf. Er hat geweint, aber nur mit einem Auge.']],e:{s:12}},
+ {t:'Die Matte',h:3,v:[['bruno','Der Ringerverein macht zu. Nach sechzig Jahren. Es kommen nur noch vier Leute, und drei davon wegen der Heizung.'],['bruno','Die Matte soll auf den Müll. Zwölf mal zwölf Meter. Ich habe auf ihr gewonnen und verloren und einmal geschlafen.'],['bruno','Sie passt nicht durch die Tür. Ich habe schon gemessen.']],o:[['Dann schneiden wir ein Stück heraus',[['bruno','Zwei mal zwei. Genau die Mitte.'],['bruno','Sie liegt jetzt hinten im Lager. Die Kleinen halten dort Mittagsschlaf, wenn die Eltern noch tauschen.'],['bruno','So friedlich war es auf ihr noch nie.']],{kd:[4,7]}],['Die vier Ringer hierher einladen',[['bruno','Sie sind da. Alle vier. Zusammen wiegen sie so viel wie die Theke.'],['bruno','Eiji hat ein Kind auf den Schultern. Das Kind gibt die Anweisungen.']],{r:6}]]},
  {t:'Messe in Taipeh',h:4,m:['Taipeh','Teemarkt mit Kartenhalle'],v:[['bruno','Vorne Tee, hinten Karten. Und dazwischen eine Bank. Ich habe ein Bild davon gesehen und musste mich setzen.'],['bruno','Ich fahre mit dem Schiff, soweit es geht. Was darf ich dir mitbringen?']],n:[['bruno','Ich habe zwei Tage auf dieser Bank gesessen. Die Händler sind zu mir gekommen. Einer nach dem anderen.'],['bruno','Eine alte Frau hat mir diese hier gegeben. Sie sagte: Du siehst aus wie einer, der warten kann.'],['bruno','Und das hier ist nur Tee. Aber was für einer.']]},
- {t:'Kutter 7',h:5,ge:1,v:[['bruno','Ich wohne seit elf Jahren auf einem Boot.'],['bruno','Das weißt du. Was du nicht weißt: Ich kann nicht schwimmen.'],['bruno','Am Anfang wollte ich es jemandem sagen. Dann war ein Jahr vorbei, und es wäre peinlich gewesen. Dann waren es fünf.'],['bruno','Bei Sturm trage ich zwei Schwimmwesten und lese Rezepte.']],o:[['Dienstag. Hallenbad. Du und ich',[['bruno','Ich habe die Badehose von meinem Vater. Sie hat Träger.'],['bruno','Das Wasser reichte mir bis zum Bauch. Ich habe mich festgehalten. An dir. Entschuldige die Schulter.'],['bruno','Nächsten Dienstag lasse ich mit einer Hand los.']]],['Dein Geheimnis ist sicher',[['bruno','Danke.'],['bruno','Korall weiß es auch. Sie hat mir einen Rettungsring geschenkt, ohne ein Wort. Er hängt in der Küche. Ich stelle Kuchen darin ab.']]]],e:{k:[4],s:20}}]},
+ {t:'Kutter 7',h:5,ge:1,v:[['bruno','Ich wohne seit elf Jahren auf einem Boot.'],['bruno','Das weißt du. Was du nicht weißt: Ich kann nicht schwimmen.'],['bruno','Am Anfang wollte ich es jemandem sagen. Dann war ein Jahr vorbei, und es wäre peinlich gewesen. Dann waren es fünf.'],['bruno','Bei Sturm trage ich zwei Schwimmwesten und lese Rezepte.']],o:[['Dienstag. Hallenbad. Du und ich',[['bruno','Ich habe die Badehose von meinem Vater. Sie hat Träger.'],['bruno','Das Wasser reichte mir bis zum Bauch. Ich habe mich festgehalten. An dir. Entschuldige die Schulter.'],['bruno','Nächsten Dienstag lasse ich mit einer Hand los.']]],['Dein Geheimnis ist sicher',[['bruno','Danke.'],['bruno','Sango weiß es auch. Sie hat mir einen Rettungsring geschenkt, ohne ein Wort. Er hängt in der Küche. Ich stelle Kuchen darin ab.']]]],e:{k:[4],s:20}}]},
 
 pixel:{da:'Pixel hat dir eine Nachricht geschickt. Sie steht neben dir.',nl:'Pixel hat der Sternwarte einen Brief geschrieben, auf Papier. Sie sagt, das sei Retro.',K:[
- {t:'Kein Netz',h:1,v:[['pixel','Das Netz ist weg. In der ganzen Straße. Seit vierzig Minuten.'],['pixel','Ich habe aus dem Fenster gesehen. Da gehen Leute vorbei. Die ganze Zeit. Wusstest du das?'],['pixel','Was macht man jetzt?']],o:[['Man geht raus',[['pixel','Ich war draußen. Es war hell und roch nach Brot.'],['pixel','Ein Kind hat mich gefragt, ob ich die vom Internet bin. Ich habe ja gesagt. Es hat sich bedankt.'],['pixel','Das Netz ist seit einer Stunde wieder da. Sag es niemandem.']]],['Man bedient Kundschaft',[['pixel','Die Frau mit dem Schal heißt also Kessel. Bei mir war sie immer Kundin 0914.'],['pixel','Und der Mann, der ständig dieselbe Karte ansieht, hat graue Augen. Das steht in keiner Tabelle.']],{kd:[3,2]}]],e:{s:5}},
+ {t:'Kein Netz',h:1,v:[['pixel','Das Netz ist weg. In der ganzen Straße. Seit vierzig Minuten.'],['pixel','Ich habe aus dem Fenster gesehen. Da gehen Leute vorbei. Die ganze Zeit. Wusstest du das?'],['pixel','Was macht man jetzt?']],o:[['Man geht raus',[['pixel','Ich war draußen. Es war hell und roch nach Brot.'],['pixel','Ein Kind hat mich gefragt, ob ich die vom Internet bin. Ich habe ja gesagt. Es hat sich bedankt.'],['pixel','Das Netz ist seit einer Stunde wieder da. Sag es niemandem.']]],['Man bedient Kundschaft',[['pixel','Die Frau mit dem Schal heißt also Kamata. Bei mir war sie immer Kundin 0914.'],['pixel','Und der Mann, der ständig dieselbe Karte ansieht, hat graue Augen. Das steht in keiner Tabelle.']],{kd:[3,2]}]],e:{s:5}},
  {t:'Kundin in Lima',h:1,v:[['pixel','Jeden Monat kauft jemand in Lima genau eine Karte. Immer eine von den billigen. Seit einem Jahr.'],['pixel','Ich habe nachgesehen. Es ist eine Schule. Achtundzwanzig Kinder. Sie losen aus, wer sie behalten darf.'],['pixel','Es dauert also über zwei Jahre, bis jedes Kind eine hat. Das habe ich in einer halben Sekunde ausgerechnet, und dann saß ich eine Stunde davor.']],a:['dop',12],n:[['pixel','Zwölf auf einmal. Ich habe die Versandmarke selbst gestempelt. Mit der Hand.'],['pixel','Es kam ein Bild zurück. Achtundzwanzig Kinder, zwölf halten etwas hoch, und die anderen sechzehn zeigen mit dem Finger darauf.'],['pixel','Ich habe es ausgedruckt. Auf Papier! Es hängt über meinem Bildschirm.']],stadt:'Lima',e:{s:10,r:4}},
- {t:'Eins gegen zwei',h:2,v:[['eins','Pixel. Null und ich haben ein neues Programm. Es sagt, dass ihr verliert.'],['pixel','Hat es auch gesagt, wann?'],['eins','In Runde neun. Null wollte nicht mitkommen. Er hat Angst, dass es stimmt.'],['pixel','Oder dass es nicht stimmt. Setz dich, Eins. Bruno macht Waffeln.']],g:'eins',el:'maschine',x:.44,n:[['eins','Runde neun ist vorbei. Ihr seid noch da.'],['eins','Darf ich eine Waffel für Null mitnehmen?'],['pixel','Nimm zwei. Und sag ihm, die zweite ist ein Rechenfehler.']],e:{s:12}},
+ {t:'Eine gegen zwei',h:2,v:[['eins','Pixel. Rei und ich haben ein neues Programm. Es sagt, dass ihr verliert.'],['pixel','Hat es auch gesagt, wann?'],['eins','In Runde neun. Rei wollte nicht mitkommen. Er hat Angst, dass es stimmt.'],['pixel','Oder dass es nicht stimmt. Setz dich, Ichi. Goro macht Waffeln.']],g:'eins',el:'maschine',x:.44,n:[['eins','Runde neun ist vorbei. Ihr seid noch da.'],['eins','Darf ich eine Waffel für Rei mitnehmen?'],['pixel','Nimm zwei. Und sag ihm, die zweite ist ein Rechenfehler.']],e:{s:12}},
  {t:'Eintrag im Kalender',h:3,v:[['pixel','Du hast in meinen Kalender gesehen. Das merke ich, ich habe eine Benachrichtigung dafür.'],['pixel','Ja. Morgen. Zwanzig. Ich wollte es nicht sagen, weil dann alle so gucken.'],['pixel','Genau so. Genau so wie du jetzt.']],o:[['Alle singen',[['riku','ZWANZIG!'],['pixel','Ich habe die Lautstärke gemessen. 94 Dezibel. Riku allein war 91.'],['pixel','Es war schrecklich. Ich habe es aufgenommen.']],{r:3}],['Einen Kuchen hinstellen und nichts sagen',[['pixel','Da stand ein Kuchen neben meiner Tastatur. Ohne Zettel. Eine Kerze.'],['pixel','Niemand hat geguckt. Alle haben so nicht geguckt, dass man es gesehen hat.'],['pixel','Danke.']],{s:6}]]},
  {t:'Messe in Osaka',h:4,m:['Osaka','Halle für alte Automaten'],v:[['pixel','In Osaka gibt es eine Halle voller Kartenautomaten von früher. Ohne Netz. Man wirft eine Münze ein und dreht.'],['pixel','Man DREHT. Ich brauche zwei Tage und sehr viele Münzen. Wonach soll ich drehen?']],n:[['pixel','Mein Handgelenk ist kaputt. Es war großartig.'],['pixel','Ein alter Mann hat mir gezeigt, wie man den Hebel hält. Er hat die Dinger gebaut. Er wusste nicht, dass noch jemand kommt.'],['pixel','Ich habe ihm eine Webseite gemacht. Er hat mir das hier gegeben.']]},
- {t:'Der richtige Name',h:5,ge:1,v:[['pixel','Keiner hier hat mich je gefragt, wie ich wirklich heiße. Ich rechne es euch hoch an.'],['pixel','Hedwig.'],['pixel','Nach meiner Urgroßmutter. Sie war Rechnerin. So hieß der Beruf. Sie saß in einer Sternwarte und hat Bahnen von Kometen ausgerechnet, mit Bleistift. Vierzig Jahre lang.'],['pixel','Wenn du das jemals laut sagst, steht in deiner Kasse ab morgen überall Hedwig.']],o:[['Hedwig ist ein guter Name',[['pixel','Ich weiß.'],['pixel','Einer ihrer Kometen kommt wieder. In vier Jahren. Ich habe ihn nachgerechnet. Sie lag um elf Minuten daneben. Mit einem Bleistift.']]],['Welcher Name?',[['pixel','Genau.'],['pixel','Danke. Du darfst ihn benutzen, wenn es brennt. Nur dann.']]]],e:{k:[4],s:20}}]},
+ {t:'Der richtige Name',h:5,ge:1,v:[['pixel','Keiner hier hat mich je gefragt, wie ich wirklich heiße. Ich rechne es euch hoch an.'],['pixel','Hedori.'],['pixel','Nach meiner Urgroßmutter. Sie war Rechnerin. So hieß der Beruf. Sie saß in einer Sternwarte und hat Bahnen von Kometen ausgerechnet, mit Bleistift. Vierzig Jahre lang.'],['pixel','Wenn du das jemals laut sagst, steht in deiner Kasse ab morgen überall Hedori.']],o:[['Hedori ist ein guter Name',[['pixel','Ich weiß.'],['pixel','Einer ihrer Kometen kommt wieder. In vier Jahren. Ich habe ihn nachgerechnet. Sie lag um elf Minuten daneben. Mit einem Bleistift.']]],['Welcher Name?',[['pixel','Genau.'],['pixel','Danke. Du darfst ihn benutzen, wenn es brennt. Nur dann.']]]],e:{k:[4],s:20}}]},
 
 yuki:{da:'Yuki steht hinter dem dritten Regal. Du hast sie nicht hereinkommen hören.',nl:'Yuki hat eine Tür in eurem Keller gezeigt, die niemand kannte. Dahinter ist eine Wand. Sie findet das lustig.',K:[
  {t:'Das Fach in der Wand',h:1,v:[['yuki','Komm her. Leg die Hand hier hin. Etwas tiefer.'],['yuki','Jedes Haus aus dieser Zeit hat so ein Fach. Für das, was man nicht verlieren will.'],['yuki','Es ist etwas darin. Ich habe es noch nicht geöffnet. Es ist dein Laden.']],o:[['Öffnen',[['yuki','Ein Schlüssel ohne Schloss. Ein Milchzahn. Und das hier.'],['yuki','Der Milchzahn war in Papier gewickelt. Darauf steht dein Name.']],{k:[3]}],['Geschlossen lassen',[['yuki','Gut.'],['yuki','Ich habe etwas dazugelegt. Falls jemand in fünfzig Jahren die Hand an die richtige Stelle legt.']],{s:10}]]},
  {t:'Die Maske ausleihen',h:1,v:[['yuki','Ein Mädchen hat gefragt, ob es meine Maske aufsetzen darf. Es heißt Mina. Es traut sich nicht, vor der Klasse zu sprechen.'],['yuki','Ich habe sie noch nie jemandem gegeben. Ich wollte zuerst mit dir reden.']],o:[['Gib sie ihr für einen Tag',[['yuki','Sie hat ihr Referat gehalten. Über Füchse. Mit Maske.'],['yuki','Danach hat sie die Maske abgenommen, um die Fragen zu beantworten. Sie sagt, darunter sei es zu warm gewesen.']],{r:4}],['Bastelt ihr eine eigene',[['yuki','Wir haben den ganzen Nachmittag geklebt. Es ist ein Fuchs. Oder eine Katze. Oder Riku.'],['yuki','Sie hat sie nur in der Schultasche gehabt. Das hat gereicht.']],{r:4}]]},
- {t:'Was unserer Mutter gehörte',h:2,v:[['x','Schöne Sachen hier. Alles aus einem Haushalt. Kamm, Fächer, drei Karten. Der Vorbesitzer braucht es nicht mehr.'],['yuki','Die Vorbesitzerin war unsere Mutter.'],['x','Dann ist es ja rührend. Der Preis bleibt.'],['yuki','Wir spielen darum. Wir beide gegen dich. Wenn du gewinnst, zahle ich das Doppelte.']],gx:{h:'braun',fr:'seite',k:'mantel',a:FRB[10],b:FRB[5],es:'mandel',mo:'grins',ba:2,s:HAUT[0],br_:'sonne',ac:[],ma:0,oh:0,za:0,t:0},g:['Hehler Moritz',8341,45,0,'Weiß nie, woher etwas kommt'],el:'schatten',x:.46,n:[['x','Nehmt es. Und behaltet auch den Fächer. Der hat mich sowieso immer angesehen.'],['yuki','Raban hat den Kamm in die Hand genommen und wieder hingelegt. Dann hat er ihn doch eingesteckt.'],['yuki','Du hast nicht gefragt, was er wert ist. Das merke ich mir.']],e:{s:12}},
+ {t:'Was unserer Mutter gehörte',h:2,v:[['x','Schöne Sachen hier. Alles aus einem Haushalt. Kamm, Fächer, drei Karten. Der Vorbesitzer braucht es nicht mehr.'],['yuki','Die Vorbesitzerin war unsere Mutter.'],['x','Dann ist es ja rührend. Der Preis bleibt.'],['yuki','Wir spielen darum. Wir beide gegen dich. Wenn du gewinnst, zahle ich das Doppelte.']],gx:{h:'braun',fr:'seite',k:'mantel',a:FRB[10],b:FRB[5],es:'mandel',mo:'grins',ba:2,s:HAUT[0],br_:'sonne',ac:[],ma:0,oh:0,za:0,t:0},g:['Hehler Mosuke',8341,45,0,'Weiß nie, woher etwas kommt'],el:'schatten',x:.46,n:[['x','Nehmt es. Und behaltet auch den Fächer. Der hat mich sowieso immer angesehen.'],['yuki','Karasu hat den Kamm in die Hand genommen und wieder hingelegt. Dann hat er ihn doch eingesteckt.'],['yuki','Du hast nicht gefragt, was er wert ist. Das merke ich mir.']],e:{s:12}},
  {t:'Das Rezept auf der Rückseite',h:3,v:[['yuki','Unsere Mutter hat Rezepte auf Kartenrückseiten geschrieben. Papier war teuer, Karten hatten wir.'],['yuki','Zwei Zeilen fehlen mir. Sie standen auf einer hellen Karte, einer einfachen. Ich weiß nicht mehr, welche es war. Aber wenn ich eine in der Hand halte, fällt es mir vielleicht wieder ein.']],a:['karte',{el:'licht'},.8],n:[['yuki','Ich habe sie umgedreht, und da stand natürlich nichts. Aber ich wusste, wo die Zeilen gestanden hätten.'],['yuki','Erst der Ingwer, dann warten, bis jemand ungeduldig wird.'],['raban','Es schmeckt nach Dienstag.'],['yuki','Er hat zwei Teller gegessen. Dienstags gab es das immer.']],e:{s:8,r:4}},
  {t:'Nachtmarkt in Fukuoka',h:4,m:['Fukuoka','Nachtmarkt am Fluss'],v:[['yuki','In Fukuoka öffnen die Stände, wenn hier die Sonne aufgeht. Man kauft dort bei Laternenlicht. Man sieht nicht alles. Man fühlt es.'],['yuki','Zwei Nächte. Wonach soll ich die Hand ausstrecken?']],n:[['yuki','Ein Händler hat mich nach der Maske gefragt. Er kannte die Werkstatt. Er kannte sogar den Pinselstrich.'],['yuki','Sie ist hundertvierzig Jahre alt. Elf Frauen haben sie getragen. Er hat mir die Namen aufgeschrieben.'],['yuki','Die letzte Zeile hat er frei gelassen. Hier, das ist für den Laden.']]},
- {t:'Ein Euro zu viel',h:5,ge:1,v:[['yuki','Hana sucht seit Monaten einen Fehler. Es ist jeden Monat ein Euro zu viel in der Kasse.'],['yuki','Das bin ich.'],['yuki','Ich war neun. Ich habe hier ein Pack gestohlen, unter der Jacke. Genzo hat es gesehen. Er hat nur gesagt: Es soll heute noch regnen, geh lieber gleich nach Hause.'],['yuki','Ich zahle es ab. Es ist längst bezahlt. Ich kann nur nicht damit aufhören.']],o:[['Dann zahl weiter',[['yuki','Ja.'],['yuki','Hana darf es nicht erfahren. Sie hat inzwischen ein eigenes Heft über den Fehler. Er macht ihr Freude.']]],['Was war in dem Pack?',[['yuki','Nichts. Fünf gewöhnliche Karten.'],['yuki','Raban war krank. Ich habe sie ihm eine nach der anderen gezeigt und zu jeder etwas erfunden. Es hat eine ganze Woche gereicht.']]]],e:{k:[4],s:20}}]},
+ {t:'Ein Euro zu viel',h:5,ge:1,v:[['yuki','Hana sucht seit Monaten einen Fehler. Es ist jeden Monat ein Euro zu viel in der Kasse.'],['yuki','Das bin ich.'],['yuki','Ich war neun. Ich habe hier ein Pack gestohlen, unter der Jacke. Genzo hat es gesehen. Er hat nur gesagt: Es soll heute noch regnen, geh lieber gleich nach Hause.'],['yuki','Ich zahle es ab. Es ist längst bezahlt. Ich kann nur nicht damit aufhören.']],o:[['Dann zahl weiter',[['yuki','Ja.'],['yuki','Hana darf es nicht erfahren. Sie hat inzwischen ein eigenes Heft über den Fehler. Er macht ihr Freude.']]],['Was war in dem Pack?',[['yuki','Nichts. Fünf gewöhnliche Karten.'],['yuki','Karasu war krank. Ich habe sie ihm eine nach der anderen gezeigt und zu jeder etwas erfunden. Es hat eine ganze Woche gereicht.']]]],e:{k:[4],s:20}}]},
 
-raban:{da:'Raban steht neben der Tür. Er überlegt noch, ob er dich stören darf.',nl:'Raban hat jemanden angerufen, um zu fragen, wie es geht. Er hatte sich vorher einen Zettel gemacht. Den Zettel hat er nicht gebraucht.',K:[
+raban:{da:'Karasu steht neben der Tür. Er überlegt noch, ob er dich stören darf.',nl:'Karasu hat jemanden angerufen, um zu fragen, wie es geht. Er hatte sich vorher einen Zettel gemacht. Den Zettel hat er nicht gebraucht.',K:[
  {t:'Guten Tag',h:1,v:[['raban','Ich übe. Guten Tag. Guten TAG. Guten Tag?'],['raban','Bei mir klingt es immer, als würde gleich etwas passieren.'],['raban','Ein Mann hat gestern sein Geld auf die Theke gelegt und die Hände gehoben.']],o:[['Versuch es mit Hallo',[['raban','Hallo.'],['raban','Ein Kind hat zurückgegrüßt. Einfach so. Es hatte ein Eis.'],['raban','Hallo ist besser. Es fängt schon mit Ausatmen an.']],{kd:[2,3]}],['Nick einfach nur',[['raban','Ich habe den ganzen Tag genickt.'],['raban','Eine Frau hat mir ihre Lebensgeschichte erzählt. Drei Stunden. Sie sagt, mit mir könne man gut reden.']],{r:4}]]},
- {t:'Nachtwache',h:1,v:[['raban','Ich schlafe nicht gut. Also gehe ich nachts durch die Straße und sehe nach, ob alles zu ist.'],['raban','Heute saß ein Junge auf deiner Stufe. Halb zwei. Er sagte, er warte auf das neue Pack. Das kommt erst in einer Woche.'],['raban','Ich glaube nicht, dass er auf das Pack gewartet hat.']],o:[['Was hast du gemacht?',[['raban','Mich daneben gesetzt. Ich habe gesagt, ich warte auch.'],['raban','Um drei hat er seine Schwester angerufen. Sie kam mit einer Decke.'],['raban','Er heißt Jannik. Er kommt morgen tagsüber.']],{r:5}],['Wir lassen nachts ein Licht an',[['raban','Das kleine über der Tür. Ja.'],['raban','Seitdem haben sich drei Leute daruntergestellt. Einer hat nur etwas gelesen. Dann ging er weiter.']],{r:5}]]},
+ {t:'Nachtwache',h:1,v:[['raban','Ich schlafe nicht gut. Also gehe ich nachts durch die Straße und sehe nach, ob alles zu ist.'],['raban','Heute saß ein Junge auf deiner Stufe. Halb zwei. Er sagte, er warte auf das neue Pack. Das kommt erst in einer Woche.'],['raban','Ich glaube nicht, dass er auf das Pack gewartet hat.']],o:[['Was hast du gemacht?',[['raban','Mich daneben gesetzt. Ich habe gesagt, ich warte auch.'],['raban','Um drei hat er seine Schwester angerufen. Sie kam mit einer Decke.'],['raban','Er heißt Jinta. Er kommt morgen tagsüber.']],{r:5}],['Wir lassen nachts ein Licht an',[['raban','Das kleine über der Tür. Ja.'],['raban','Seitdem haben sich drei Leute daruntergestellt. Einer hat nur etwas gelesen. Dann ging er weiter.']],{r:5}]]},
  {t:'Zwei, die verloren haben',h:2,v:[['foliant','Nachtschatten. Sie und ich haben eines gemeinsam. Man hat uns alles genommen, und es geht uns besser.'],['raban','Mir geht es … ja.'],['foliant','Ich möchte spielen. Ohne Einsatz. Ich habe das noch nie gemacht. Ihr zwei gegen mich, damit es ungerecht ist. Ich will wissen, wie das ist.']],g:'foliant',el:'schatten',x:.5,n:[['foliant','Ich habe verloren und behalte trotzdem alles. Das ist ja großartig. Machen das alle so?'],['raban','Ich glaube, ja.'],['foliant','Und dafür nehmen Sie kein Geld.']],e:{s:12}},
  {t:'Mittwochs wird gesungen',h:3,v:[['raban','Ich habe früher gesungen. Vor dem Vertrag. Im Chor, zweite Reihe, hinten.'],['raban','Den Chor gibt es noch. Mittwochs. Ich gehe jede Woche hin und bleibe draußen stehen.'],['raban','Man hört es durch die Tür. Sie singen es zu schnell.']],o:[['Mit ihm hineingehen',[['raban','Wir standen hinten. Du kannst nicht singen.'],['raban','Das war gut. Dadurch hat niemand auf mich geachtet.'],['raban','Beim dritten Lied habe ich gemerkt, dass ich schon seit dem zweiten singe.']],{r:4}],['Sag ihnen, dass es zu schnell ist',[['raban','Ich habe die Tür aufgemacht und gesagt: Es ist zu schnell.'],['raban','Alle haben mich angesehen. Die Leiterin hat gesagt: Endlich. Zweite Reihe, hinten.'],['raban','Der Platz war noch frei. Sieben Jahre lang.']],{r:4}]]},
  {t:'Messe in Prag',h:4,m:['Prag','Sammlermarkt unter den Arkaden'],v:[['raban','In Prag verkaufen sie Dinge, die niemand vermisst. Ich kenne mich damit aus.'],['raban','Diesmal fahre ich nur, um etwas zurückzubringen. Was soll es sein?']],n:[['raban','Dreimal hat jemand gefragt, für wen ich arbeite. Ich habe gesagt: für Hana.'],['raban','Der Dritte kannte sie. Er sagte, dann solle ich die Quittung nicht vergessen.'],['raban','Ich habe die Quittung.']]},
- {t:'Die Stimme am Abend',h:5,ge:1,v:[['raban','Ihr denkt alle, er hätte mir Befehle gegeben. Die Stimme.'],['raban','Tagsüber, ja. Aber abends hat er mir vorgelesen. Jeden Abend. Märchen. Er hat die Tiere mit verschiedenen Stimmen gesprochen.'],['raban','Mir hatte noch nie jemand vorgelesen. Yuki war zu klein, und unsere Mutter hat gearbeitet.'],['raban','Ich vermisse es. Yuki darf das nie erfahren. Sie würde denken, sie hätte etwas falsch gemacht.']],o:[['Ihm etwas vorlesen',[['raban','Was ist das?'],['raban','Das ist die Rückseite einer Packung. Zwölf Karten, Zufallsauswahl, nicht zum Verzehr geeignet.'],['raban','… Mach die Stimme von den Karten.']]],['Das bleibt hier',[['raban','Danke.'],['raban','Bruno lässt seit einer Woche abends ein Hörbuch laufen, beim Teigkneten. Laut. Er sagt, für den Teig.'],['raban','Hast du ihm etwas gesagt? … Nein. Der merkt so etwas.']]]],e:{k:[4],s:20}}]},
+ {t:'Die Stimme am Abend',h:5,ge:1,v:[['raban','Ihr denkt alle, er hätte mir Befehle gegeben. Die Stimme.'],['raban','Tagsüber, ja. Aber abends hat er mir vorgelesen. Jeden Abend. Märchen. Er hat die Tiere mit verschiedenen Stimmen gesprochen.'],['raban','Mir hatte noch nie jemand vorgelesen. Yuki war zu klein, und unsere Mutter hat gearbeitet.'],['raban','Ich vermisse es. Yuki darf das nie erfahren. Sie würde denken, sie hätte etwas falsch gemacht.']],o:[['Ihm etwas vorlesen',[['raban','Was ist das?'],['raban','Das ist die Rückseite einer Packung. Zwölf Karten, Zufallsauswahl, nicht zum Verzehr geeignet.'],['raban','… Mach die Stimme von den Karten.']]],['Das bleibt hier',[['raban','Danke.'],['raban','Goro lässt seit einer Woche abends ein Hörbuch laufen, beim Teigkneten. Laut. Er sagt, für den Teig.'],['raban','Hast du ihm etwas gesagt? … Nein. Der merkt so etwas.']]]],e:{k:[4],s:20}}]},
 
-genzo:{da:'Opa Genzo sitzt auf dem Hocker, den du nie wegräumst. Er tut so, als wäre er zufällig hier.',nl:'Genzo hat Kumo besucht. Sie haben zusammen geschlafen, sagt er, im Sitzen, vier Stunden. Es sei ein sehr gutes Gespräch gewesen.',K:[
- {t:'Eine Stunde wie früher',h:1,v:[['genzo','Ich wollte nur fragen, ob ich eine Stunde an die Kasse darf. Zum Sitzen.'],['hana','Die Kasse ist jetzt elektrisch, Opa Genzo.'],['genzo','Das war sie bei mir auch. Man musste nur öfter draufhauen.']],o:[['Ihm die Kasse überlassen',[['genzo','Drei Verkäufe. Einer davon war geschenkt, einer war getauscht gegen eine Birne.'],['hana','Und der dritte?'],['genzo','Den hat Hana gemacht, als ich kurz die Birne gegessen habe.']],{r:4}],['Ihm die neue Kasse zeigen',[['genzo','Es piept, wenn man etwas richtig macht. Zu meiner Zeit hat es gepiept, wenn sie brannte.'],['hana','Er hat es dreimal piepen lassen. Für jedes Enkelkind einmal, sagt er. Er hat nur eines.']],{r:4}]]},
+genzo:{da:'Sensei Genzo sitzt auf dem Hocker, den du nie wegräumst. Er tut so, als wäre er zufällig hier.',nl:'Genzo hat Kumo besucht. Sie haben zusammen geschlafen, sagt er, im Sitzen, vier Stunden. Es sei ein sehr gutes Gespräch gewesen.',K:[
+ {t:'Eine Stunde wie früher',h:1,v:[['genzo','Ich wollte nur fragen, ob ich eine Stunde an die Kasse darf. Zum Sitzen.'],['hana','Die Kasse ist jetzt elektrisch, Sensei Genzo.'],['genzo','Das war sie bei mir auch. Man musste nur öfter draufhauen.']],o:[['Ihm die Kasse überlassen',[['genzo','Drei Verkäufe. Einer davon war geschenkt, einer war getauscht gegen eine Birne.'],['hana','Und der dritte?'],['genzo','Den hat Hana gemacht, als ich kurz die Birne gegessen habe.']],{r:4}],['Ihm die neue Kasse zeigen',[['genzo','Es piept, wenn man etwas richtig macht. Zu meiner Zeit hat es gepiept, wenn sie brannte.'],['hana','Er hat es dreimal piepen lassen. Für jedes Enkelkind einmal, sagt er. Er hat nur eines.']],{r:4}]]},
  {t:'Die Schuhschachtel',h:1,v:[['genzo','Hinter der Heizung liegt eine Schuhschachtel. Hol sie mal. Ich komme da nicht mehr runter.'],['genzo','Dreiundvierzig Zettel. Leute, die angeschrieben haben. Der hier von 1987 hat einen Drachen mitgenommen und gesagt, er zahlt am Freitag.'],['genzo','Es war dann doch nicht der Freitag, den ich meinte. Was machen wir damit?']],o:[['Alle verbrennen',[['genzo','Alle? Gut. Den einen lese ich noch vor.'],['genzo','„Zwei Packs, für meine Tochter, sie weiß nicht, dass wir kein Geld haben.“'],['genzo','Sie kommt heute noch her. Jeden Samstag. Sie weiß es immer noch nicht. Gib mir mal das Feuerzeug.']],{r:8}],['Jedem einen Brief schreiben: erledigt',[['genzo','Dreiundvierzig Briefe. Meine Hand ist hin.'],['genzo','Neun haben zurückgeschrieben. Und einer stand gestern vor der Tür, mit einem Drachen, einem sehr alten. Er sagte, es sei Freitag.']],{k:[3],r:4}]]},
  {t:'Kumo im Schlaf',h:2,v:[['kumo','Zzz.'],['genzo','Seit vierzig Jahren sagt er, er habe mich 1985 nur verlieren lassen, weil ich Geburtstag hatte.'],['kumo','Du hattest Geburtstag.'],['genzo','Ich hatte im März! Es war Oktober! Komm, Kind, setz dich zu mir. Heute wecken wir ihn auf.']],g:'kumo',el:'sturm',x:.46,n:[['kumo','Ah. Ich bin wach.'],['kumo','Das ist lange her. Es ist hell hier. War die Theke immer schon links?'],['genzo','Alles Gute zum Geburtstag, du alter Teppich.']],e:{s:12}},
- {t:'Vier Stühle',h:3,v:[['genzo','Jeden ersten Donnerstag saßen wir hier zu viert. Kumo, ich, der dicke Wilhelm und Frieda.'],['genzo','Wilhelm ist letztes Jahr gegangen. Frieda davor. Kumo kommt noch, aber er schläft auf zwei Stühlen, damit es nicht so auffällt.'],['genzo','Morgen ist Donnerstag. Ich wollte nur fragen, ob ich die Stühle wegstellen soll.']],o:[['Lass sie stehen, wir setzen uns dazu',[['genzo','Riku hat Friedas Platz. Er redet genauso viel wie sie. Und er verliert genauso wütend.'],['genzo','Du hast auf Wilhelms Stuhl gesessen. Er knarrt links. Das hat er immer als Ausrede benutzt.'],['genzo','Nächsten Donnerstag wieder. Hana bringt ein eigenes Kissen mit.']],{kd:[4,4]}],['Erzähl mir von Frieda',[['genzo','Sie hat beim Mischen gesungen. Falsch. Und wenn sie gewann, hat sie allen etwas zu essen gegeben, als wäre es ihre Schuld.'],['genzo','Einmal hat sie gegen einen Minister gewonnen und ihm danach die Krawatte gerichtet.'],['genzo','Die Stühle bleiben. Jetzt weiß ich wieder, warum.']],{r:6}]]},
+ {t:'Vier Stühle',h:3,v:[['genzo','Jeden ersten Donnerstag saßen wir hier zu viert. Kumo, ich, der dicke Waichi und Fujiko.'],['genzo','Waichi ist letztes Jahr gegangen. Fujiko davor. Kumo kommt noch, aber er schläft auf zwei Stühlen, damit es nicht so auffällt.'],['genzo','Morgen ist Donnerstag. Ich wollte nur fragen, ob ich die Stühle wegstellen soll.']],o:[['Lass sie stehen, wir setzen uns dazu',[['genzo','Riku hat Fujikos Platz. Er redet genauso viel wie sie. Und er verliert genauso wütend.'],['genzo','Du hast auf Waichis Stuhl gesessen. Er knarrt links. Das hat er immer als Ausrede benutzt.'],['genzo','Nächsten Donnerstag wieder. Hana bringt ein eigenes Kissen mit.']],{kd:[4,4]}],['Erzähl mir von Fujiko',[['genzo','Sie hat beim Mischen gesungen. Falsch. Und wenn sie gewann, hat sie allen etwas zu essen gegeben, als wäre es ihre Schuld.'],['genzo','Einmal hat sie gegen einen Minister gewonnen und ihm danach die Krawatte gerichtet.'],['genzo','Die Stühle bleiben. Jetzt weiß ich wieder, warum.']],{r:6}]]},
  {t:'Messe in Kopenhagen',h:4,m:['Kopenhagen','Alte Börse am Kanal'],v:[['genzo','Ich war seit vierzig Jahren nicht mehr verreist. Immer war ja der Laden.'],['genzo','Jetzt hast du den Laden. Ich habe eine Thermoskanne und einen Hut. Was bringe ich mit?']],n:[['genzo','Weißt du, dass man im Zug jetzt den Kaffee mit dem Telefon bezahlt? Ein junger Mann hat mir seinen gegeben. Ich habe ihm dafür erklärt, was eine Erstauflage ist.'],['genzo','Zwei Händler kannten mich noch. Einer hat geweint. Der andere wollte sein Geld von 1981.'],['genzo','Das hier habe ich ihm wieder abgekauft. Ich glaube, es war einmal meins.']]},
  {t:'Der Name auf der Urkunde',h:5,ge:1,v:[['genzo','Ich muss dir etwas über den Laden sagen. Du denkst, er war immer meiner.'],['genzo','Ich habe ihn 1971 verspielt. In einer einzigen Partie, an dem Tisch da hinten. An eine junge Frau mit einem grünen Mantel.'],['genzo','Am nächsten Morgen stand sie vor der Tür, mit dem Schlüssel. Sie sagte: Ich will keinen Laden. Aber der Verlierer macht mir Frühstück.'],['genzo','Das war deine Großmutter. Auf der Urkunde steht bis heute ihr Name. Ich habe nie etwas ändern lassen.']],o:[['Was gab es zum Frühstück?',[['genzo','Eier. Sie waren angebrannt. Sie hat alle gegessen.'],['genzo','Achtundvierzig Jahre lang hat sie mir erzählt, ich hätte absichtlich verloren.'],['genzo','Habe ich nicht. Ich habe ihr nur nie widersprochen.']]],['War es eine gute Partie?',[['genzo','Die beste, die ich je verloren habe.'],['genzo','Ihre letzte Karte habe ich noch. Nimm du sie. Sie gehört in den Laden. Sie gehört ja zu ihm.']]]],e:{k:[5],s:25}}]}};
 
@@ -6025,7 +6035,7 @@ const TGE=[
 ['mai',D=>D.m===4&&D.d===1,'Erster Mai','Halb frei, halb hell. Auf der Theke steht eine Vase, und niemand hat sie hingestellt.',{ecke:.3},99],
 ['katze',D=>D.m===7&&D.d===8,'Tag der Katze','Die Katze des Metzgers liegt im Schaufenster, genau auf dem Preisschild. Niemand traut sich zu fragen.',{kd:8},99],
 ['hell',D=>D.m===5&&D.d===21,'Längster Tag','Um acht ist es noch hell, und keiner merkt, dass er schon seit zwei Stunden hier steht.',{kd:9,ecke:.2},99],
-['neun',D=>D.m===8&&D.d===9,'Der Neunte Neunte','Frau Kessel hat Kuchen mitgebracht. Neun Stück. Sie erklärt niemandem, warum.',{rf:1,kd:4},99],
+['neun',D=>D.m===8&&D.d===9,'Der Neunte Neunte','Frau Kamata hat Kuchen mitgebracht. Neun Stück. Sie erklärt niemandem, warum.',{rf:1,kd:4},99],
 ['hallo',D=>D.m===9&&D.d===31,'Halloween','Süßes, Saures oder ein Pack. Ein sehr kleines Gespenst will wissen, ob du auch bar auszahlst.',{art:['bunt',.35],kd:6},99],
 ['lat',D=>D.m===10&&D.d===11,'Laternenumzug','Vierzig Laternen gehen am Fenster vorbei. Eine davon brennt, aber nur kurz.',{art:['knirps',.35]},99],
 ['niko',D=>D.m===11&&D.d===6,'Nikolaus','Vor der Ladentür steht ein einzelner Stiefel. Darin liegen eine Mandarine und ein Zettel: Weiter so.',{art:['knirps',.25],rf:1},99],
@@ -6043,7 +6053,7 @@ const TGE=[
 ['floh',D=>D.t===6&&(D.n===2||D.n===4),'Flohmarkt am Fluss',['Die Ersten kommen mit Kisten vorbei, die sie auf dem Flohmarkt doch nicht losgeworden sind.','Ein Mann hat auf dem Flohmarkt eine Lampe gekauft, und in der Lampe steckte ein Pack. Jetzt will er die Lampe loswerden.','Vom Fluss her riecht es nach Bratwurst und alten Büchern. Wer hereinkommt, will handeln, aus Schwung.','Zwei Schwestern haben denselben Karton zweimal gekauft, einmal hin und einmal zurück. Er soll jetzt weg.','Heute war der Standplatz Nummer sieben leer. Deshalb steht der Mann von Platz sieben jetzt bei dir, mit allem.'],{vk:12},66],
 ['meis',D=>D.t===6&&D.l,'Meistersonntag',['In der Stadt wird um den Monatstitel gespielt. Wer ausgeschieden ist, tröstet sich bei dir.','Alle fünf Minuten kommt jemand mit einem Zwischenstand. Es sind jedes Mal andere.','Einer kommt und kauft genau die Karte, gegen die er gerade verloren hat.'],{art:['profi',.35]},66],
 ['zahl',D=>D.t===4&&D.l,'Zahltag',['Das Geld ist da, und bei manchen hält es keine zwei Straßen weit.','Ein Mann rechnet auf dem Kassenzettel Miete, Strom und ein Pack aus. Es geht auf. Er rechnet noch einmal, mit zweien.','Freitag, das Geld ist da, der Abend auch. Niemand fragt heute nach dem Preis, bevor er zugreift.'],{kd:12},66],
-['sperr',D=>D.t===1&&D.l,'Sperrmüll',['Vor den Häusern stehen Kommoden. In mindestens zweien waren noch Karten.','Emre hat einen Schrank gerettet, Kranich einen Koffer, und Bruno einen Hund, der aber jemandem gehörte.','Jemand hat einen ganzen Ordner auf den Bordstein gestellt, mit Schleife. Bis er hier ankam, hatte er dreimal den Besitzer gewechselt.'],{vk:10,art:['oma',.2]},64],
+['sperr',D=>D.t===1&&D.l,'Sperrmüll',['Vor den Häusern stehen Kommoden. In mindestens zweien waren noch Karten.','Emre hat einen Schrank gerettet, Tsurumi einen Koffer, und Goro einen Hund, der aber jemandem gehörte.','Jemand hat einen ganzen Ordner auf den Bordstein gestellt, mit Schleife. Bis er hier ankam, hatte er dreimal den Besitzer gewechselt.'],{vk:10,art:['oma',.2]},64],
 ['markt',D=>D.t===2&&D.n===2,'Markttag',['Zwischen Lauch und Eiern passt noch ein Pack in den Korb. Es riecht bis abends nach Sellerie.','Die Käsefrau hat Mittagspause und erklärt jedem, der es nicht wissen will, den Unterschied zwischen Reife und Alter. Es gilt auch für Karten.','Drei Kürbisse stehen im Weg. Sie gehören niemandem. Jeder sagt, sie gehörten dem Nächsten.'],{art:['oma',.35]},64],
 ['kegel',D=>D.t===3&&D.n===3,'Der Kegelclub kommt',['Acht Damen, ein Pokal, sehr laute Meinung zu Rittern.','Der Kegelclub hat gewonnen und will es feiern. Der Kegelclub hat verloren und will es vergessen. Es sind dieselben Damen.','Die Älteste vom Kegelclub ist 91 und nimmt nur Karten, die knallen.'],{art:['leut',.3],ecke:.2},62],
 ['inv',D=>D.t===0&&D.n===1,'Zähltag',['Hana zählt. Wer sie anspricht, wird mitgezählt.','Hana zählt rückwärts, damit es nicht langweilig wird. Bei siebenhundert hat jemand Guten Tag gesagt.','Der Bestand stimmt bis auf eine Karte. Hana sucht sie, seit sie da ist, und niemand traut sich zu fragen, welche.'],{vk:5,rf:1},58],
@@ -6075,7 +6085,7 @@ const TGE=[
 ['gewB',D=>D.w==='gewitter','Stromausfall gegenüber','Drüben ist es dunkel, bei dir nicht. Es kommen Leute mit leeren Telefonen und viel Zeit.',{kd:8,ecke:.25},28],
 ['froA',D=>D.w==='frost','Eisblumen','Am Fenster sind Eisblumen. Ein Kind hat mit dem Finger einen Preis hineingeschrieben. Er ist zu niedrig.',{ecke:.3},24],
 ['froB',D=>D.w==='frost','Bitterkalt','Wer heute kommt, meint es ernst. Und behält die Handschuhe an, das ist gut für die Kanten.',{su:7},24],
-['froC',D=>D.w==='frost','Rutschige Straße','Emre hat Salz gestreut. Bruno hat Zucker gestreut. Es war ein Missverständnis.',{rf:1,ecke:.2},20],
+['froC',D=>D.w==='frost','Rutschige Straße','Emre hat Salz gestreut. Goro hat Zucker gestreut. Es war ein Missverständnis.',{rf:1,ecke:.2},20],
 ['sonA',D=>D.w==='sonne','Sonne auf der Vitrine','Um elf fällt das Licht genau auf deine besten Karten. Leute bleiben draußen stehen und schirmen die Augen ab.',{su:6,art:['kenner',.2]},11],
 ['sonB',D=>D.w==='sonne'&&D.m>2&&D.m<9,'Tische vor der Tür','Zwei Tauschpartien sind nach draußen gezogen. Eine Karte ist in den Gully gefallen. Sie wurde gerettet.',{ecke:.3,kd:4},12],
 ['sonC',D=>D.w==='sonne'&&D.t<5,'Zu schönes Wetter zum Arbeiten','Drei Leute in Anzügen haben auswärts einen Termin. Es ist dreimal derselbe Laden.',{art:['anzug',.35]},10],
@@ -6095,32 +6105,32 @@ const TGE=[
 ['reis',D=>D.m>3&&D.m<10&&D.t<5,'Reisegruppe','Ein Bus hält. Dreißig Leute fotografieren dein Schild und fragen, ob es echt ist.',{kd:9},7],
 ['foto',D=>D.w==='nebel'||D.w==='wolken','Die Zeitung war da','Im Abendboten ist ein Foto vom Laden. Man sieht vor allem Rikus Ellbogen.',{kd:8,rf:1},4],
 ['musi',D=>D.w!=='regen'&&D.t>3,'Musik vor der Tür','Ein Akkordeonspieler hat sich vor deinem Fenster eingerichtet. Er kennt vier Lieder. Drei davon sind gut.',{kd:5,ecke:.2},7],
-['stil',D=>D.t===1||D.t===3,'Stille Stunde','Zwischen eins und zwei war niemand da. Bruno hat den Tee einmal nur für sich gekocht.',{tr:1,rf:1},6]];
+['stil',D=>D.t===1||D.t===3,'Stille Stunde','Zwischen eins und zwei war niemand da. Goro hat den Tee einmal nur für sich gekocht.',{tr:1,rf:1},6]];
 /* Baukasten: Wer ist da, was tun sie, was bleibt davon. 17 mal 14 mal 14 Sätze */
 const TBK=[
 ['Drei Angler','Zwei Bauarbeiter','Die Damen vom Kegelclub','Vier Studenten','Ein paar Taxifahrer','Die Leute von der Feuerwache','Drei Großmütter','Zwei Schornsteinfeger','Ein paar Pfadfinder','Acht Leute vom Kirchenchor','Zwei Köche in der Pause','Drei Lehrerinnen','Zwei Herren mit gleichem Hut','Vier Matrosen','Zwei Umzugshelfer','Die Gäste einer Hochzeit','Drei Cousins'],
 ['fragen nach einer Karte, die es nicht gibt','öffnen ein Pack zu gleichen Teilen','streiten, ob Drachen Eier legen','lassen sich von einem Kind die Regeln erklären','suchen ein Geschenk und finden nur etwas für sich selbst','wollten eigentlich nach dem Weg fragen','spielen um eine Tüte Kirschen','vergleichen ihre schlechtesten Karten','halten eine Karte gegen das Licht und nicken','stehen vor der Vitrine und flüstern','losen aus, wer bezahlt','lesen sich gegenseitig Kartentexte vor','feilschen zu lange um zu wenig','bewundern eine Karte, die nur zwanzig Cent kostet'],
-['Am Ende kaufen alle dasselbe.','Auf der Theke bleibt ein Handschuh liegen.','Der Kleinste hat gewonnen.','Einer kommt gleich noch einmal zurück.','Sie haben sich für nächste Woche verabredet.','Niemand weiß, wer bezahlt hat, aber die Kasse stimmt.','Einer hat dabei geweint, aber vor Lachen.','Es wurde kein Wort zu viel gesprochen.','Beim Hinausgehen halten sie einander die Tür auf, sehr lange.','Zurück bleibt ein leeres Pack, sauber gefaltet.','Eine Karte haben sie vergessen. Absichtlich, glaubst du.','Riku hat mitgemacht. Ungefragt.','Bruno musste Tee nachkochen.','Hana hat es ins Kassenbuch geschrieben, unter Sonstiges.']],
+['Am Ende kaufen alle dasselbe.','Auf der Theke bleibt ein Handschuh liegen.','Der Kleinste hat gewonnen.','Einer kommt gleich noch einmal zurück.','Sie haben sich für nächste Woche verabredet.','Niemand weiß, wer bezahlt hat, aber die Kasse stimmt.','Einer hat dabei geweint, aber vor Lachen.','Es wurde kein Wort zu viel gesprochen.','Beim Hinausgehen halten sie einander die Tür auf, sehr lange.','Zurück bleibt ein leeres Pack, sauber gefaltet.','Eine Karte haben sie vergessen. Absichtlich, glaubst du.','Riku hat mitgemacht. Ungefragt.','Goro musste Tee nachkochen.','Hana hat es ins Kassenbuch geschrieben, unter Sonstiges.']],
 /* Abends und nachts, wenn der Versand läuft */
-TNA=['Jemand bleibt vor dem Schaufenster stehen, sieht lange hinein und geht dann etwas schneller weiter.','Die Straße gehört jetzt den Katzen. Eine sitzt vor der Tür und tut so, als hätte sie bestellt.','Ein Taxi wartet mit laufendem Motor. Der Fahrer sortiert auf dem Lenkrad seine Doppelten.','In der Bäckerei gegenüber geht das Licht an. Emre winkt mit einem Tablett.','Es ist so still, dass man die Hüllen im Regal knistern hört.','Zwei Leute küssen sich unter deinem Ladenschild. Das Schild flackert höflich.','Der Drucker spuckt Adressen aus. Eine davon kann niemand aussprechen.','Weit weg packt gerade jemand etwas aus, das du eingepackt hast.','Ein Nachtbus fährt vorbei. Alle darin schlafen, nur ein Kind sieht dich an.','Auf dem Dach geht etwas hin und her. Kranich sagt, er kenne die Zeugin.','Die Laterne vor der Tür brummt. Sie hat es ruhiger, sobald du das Licht ausmachst.','Jemand hat einen Zettel unter der Tür durchgeschoben: Habt ihr morgen offen? Ihr habt morgen offen.','Der Mond steht genau über der Kreuzung. Für einen Moment sieht die Straße aus wie eine Karte.','Im Hafen tutet ein Schiff. Mareike würde sagen, es grüßt.'];
+TNA=['Jemand bleibt vor dem Schaufenster stehen, sieht lange hinein und geht dann etwas schneller weiter.','Die Straße gehört jetzt den Katzen. Eine sitzt vor der Tür und tut so, als hätte sie bestellt.','Ein Taxi wartet mit laufendem Motor. Der Fahrer sortiert auf dem Lenkrad seine Doppelten.','In der Bäckerei gegenüber geht das Licht an. Emre winkt mit einem Tablett.','Es ist so still, dass man die Hüllen im Regal knistern hört.','Zwei Leute küssen sich unter deinem Ladenschild. Das Schild flackert höflich.','Der Drucker spuckt Adressen aus. Eine davon kann niemand aussprechen.','Weit weg packt gerade jemand etwas aus, das du eingepackt hast.','Ein Nachtbus fährt vorbei. Alle darin schlafen, nur ein Kind sieht dich an.','Auf dem Dach geht etwas hin und her. Tsurumi sagt, er kenne die Zeugin.','Die Laterne vor der Tür brummt. Sie hat es ruhiger, sobald du das Licht ausmachst.','Jemand hat einen Zettel unter der Tür durchgeschoben: Habt ihr morgen offen? Ihr habt morgen offen.','Der Mond steht genau über der Kreuzung. Für einen Moment sieht die Straße aus wie eine Karte.','Im Hafen tutet ein Schiff. Nami würde sagen, es grüßt.'];
 
 /* ===== Gerede der Stadt =====
    Arten und Platzhalter: {a} {b} Sammler, {k} deine wertvollste Karte, {w} ihr Wert, {v} Karte aus deiner Vitrine, {u} ein Unikat, {x} dessen Besitzer, {r} ein anderer Laden, {o} Stadt, {n} Zahl, {c} Karte zum Ereignis, {p} Preis, {l} dein Laden */
 const GRD={
 neid:['{a} hat gehört, dass {k} bei dir liegt. Seitdem grüßt {a} nicht mehr zuerst.','{a} erzählt überall, {k} sei überschätzt. Und fragt dann, ob du sie verkaufst.','Man sagt, {a} habe ein Fach im Album frei gelassen. Es hat genau die Größe von {k}.','{a} und {b} haben gewettet, wer dir {k} zuerst abschwatzt. Der Einsatz ist ein Fahrrad.','{b} hat {k} einmal in der Hand gehabt und erzählt seit drei Wochen davon.','{a} fragt nach dem Wetter. Dann nach der Familie. Dann nach {k}.','Jemand hat an die Bushaltestelle geschrieben: {k} gehört in ein Museum. Es sieht aus wie die Schrift von {a}.','{a} hat sich eine Kopie von {k} gezeichnet. Mit Buntstift. Sie ist erstaunlich gut.','{b} sagt, Glück müsse man haben. {b} sagt es so, dass man lieber einen Schritt zurückgeht.','{w} soll {k} wert sein. {a} hat die Zahl zweimal wiederholt und dann ein Glas Wasser bestellt.','{a} geht jeden Morgen den längeren Weg zur Arbeit, an deinem Fenster vorbei. Wegen {k}, sagt {b}.','Beim Friseur ging es heute zwanzig Minuten um {k}. Danach saß bei {b} der Scheitel schief.','{a} hat gefragt, ob man {k} auch mieten kann. Nur für ein Familienfest.','{b} hat drei Träume von {k} gehabt. In einem hat die Karte gesprochen und einen Rabatt abgelehnt.','Zwischen {a} und {b} ist Streit. Einer hat gesagt, er freue sich für dich.','{a} sucht jetzt auch eine {k}. Die Suche läuft nachts, mit Taschenlampe, durch die Kleinanzeigen.','{r} soll jemanden geschickt haben, der nur so tut, als wolle er {k} ansehen. Er trägt neue Schuhe, sagt {b}.','*{a} hat seinem Hund den Namen {k} geben wollen. Der Hund hört aber schon auf Waldi.'],
 bew:['{a} bringt heute die Tochter mit, damit sie {k} einmal gesehen hat.','*{b} zieht vor {k} den Hut. Wirklich. Man musste ihn daran erinnern, dass er ihn wieder aufsetzen kann.','In der Schule hat ein Kind {k} gemalt. Es hängt jetzt neben der Tafel, größer als die Landkarte.','{a} sagt, mit {k} im Laden sei die ganze Straße ein bisschen gerader geworden.','{b} hat dir zu {k} gratuliert und dabei beide Hände benutzt.','{a} kam aus dem Umland, zwei Stunden mit dem Zug, eine Minute vor {k}, zwei Stunden zurück. Es habe sich gelohnt.'],
-vit:['Vor deiner Vitrine stand heute eine Frau elf Minuten lang. {v}, hat sie gesagt, sonst nichts.','{a} hat an der Vitrine einen Nasenabdruck hinterlassen. Auf Höhe von {v}.','{b} fragt, ob {v} abends auch schläft. Es war wohl ein Scherz. {b} hat aber auf die Antwort gewartet.','Zwei Kinder spielen draußen Vitrine. Eines ist {v}, das andere darf nicht anfassen.','{a} hat gemerkt, dass {v} jetzt weiter links liegt. Es ist {a} sofort aufgefallen.','{r} hat die eigene Vitrine umgeräumt. Sie sieht jetzt aus wie deine, sagt {b}, nur ohne {v}.','*{b} bringt Besuch mit und erklärt ihm {v}, als hätte er sie selbst hineingelegt.','{a} hat {v} fotografiert. Auf dem Bild sieht man vor allem {a}.','Ljuba sagt, an keinem Glas der Stadt kleben so viele Finger wie an dem vor {v}.','Die Straßenlampe ist kaputt, aber vor {v} ist es hell genug, um Zeitung zu lesen. {b} hat es probiert.'],
+vit:['Vor deiner Vitrine stand heute eine Frau elf Minuten lang. {v}, hat sie gesagt, sonst nichts.','{a} hat an der Vitrine einen Nasenabdruck hinterlassen. Auf Höhe von {v}.','{b} fragt, ob {v} abends auch schläft. Es war wohl ein Scherz. {b} hat aber auf die Antwort gewartet.','Zwei Kinder spielen draußen Vitrine. Eines ist {v}, das andere darf nicht anfassen.','{a} hat gemerkt, dass {v} jetzt weiter links liegt. Es ist {a} sofort aufgefallen.','{r} hat die eigene Vitrine umgeräumt. Sie sieht jetzt aus wie deine, sagt {b}, nur ohne {v}.','*{b} bringt Besuch mit und erklärt ihm {v}, als hätte er sie selbst hineingelegt.','{a} hat {v} fotografiert. Auf dem Bild sieht man vor allem {a}.','Ruri sagt, an keinem Glas der Stadt kleben so viele Finger wie an dem vor {v}.','Die Straßenlampe ist kaputt, aber vor {v} ist es hell genug, um Zeitung zu lesen. {b} hat es probiert.'],
 verk:['{c} für {p}! {a} hat es zweimal nachgerechnet, einmal auf dem Handrücken.','{b} ist sauer. {c} lag wochenlang in deinem Laden, und {b} wollte nur noch eine Nacht darüber schlafen.','Wer {c} gekauft hat, soll auf dem Heimweg dreimal stehen geblieben sein, um nachzusehen.','{a} hat gehört, was {c} gebracht hat, und räumt seitdem den Keller auf.','{p} für eine Karte, sagt der Busfahrer. Dann fragt er, ob es noch so eine gibt.','{r} verkauft jetzt auch {c}. Mit einem Schild daran: Wie nebenan.','{b} behauptet, {c} damals weggeworfen zu haben. Seit gestern isst {b} schlecht.'],
-such:['{a} sucht {u}. Es gibt sie nur ein einziges Mal, und {x} gibt sie nicht her.','{b} hat {x} zum Essen eingeladen. Es gab drei Gänge und kein Wort über {u}. Beide wissen Bescheid.','Bei {x} wurde nachts geklingelt. Draußen stand {a} und fragte nach {u}. Im Bademantel.','{a} hat im Kleingedruckten eines Mietvertrags {u} erwähnt. Der Vermieter ist {x}.','{x} schläft schlecht, heißt es, seit {u} im Haus ist. Nachts hört man durch die Wand ein Gespräch, aber nur eine Stimme.','Für {u} hat jemand {x} einen Garten geboten. Mit Laube.','{b} sagt, {u} sei verflucht. {b} sagt es immer dann, wenn {x} zuhört.','{a} und {b} suchen beide {u}. Sie sitzen im selben Café, an verschiedenen Tischen, mit demselben Stadtplan.','{x} hat {u} auf eine Reise mitgenommen, im eigenen Koffer, mit eigenem Handtuch.','*{a} hat sein Auto verkauft. Fragt man, warum, sagt {a} nur: {u}.','{x} soll überlegen, {u} zu versteigern. {x} überlegt das seit elf Jahren.','{b} hat {x} einen Heiratsantrag gemacht. Man ist sich nicht einig, wem er galt, {x} oder {u}.','Foliant hat nach {u} gefragt. {x} hat gesagt, sie sei nicht zu Hause.'],
-suchd:['{u} gibt es nur einmal, und sie gehört dir. {a} hat heute dreimal an deinem Fenster gewunken. Keiner weiß, wem.','{a} fragt im Café, ob jemand weiß, wann du schläfst. Es geht um {u}. Natürlich geht es um {u}.','{b} hat gehört, dass {u} bei dir ist, und lernt jetzt, wie man höflich fragt.','Drei Leute sagen, {u} habe ihnen einmal beinahe gehört. Es kann höchstens bei einem stimmen.','{a} schreibt dir jede Woche einen Brief wegen {u}. Tilda sagt, die Umschläge werden besser.'],
+such:['{a} sucht {u}. Es gibt sie nur ein einziges Mal, und {x} gibt sie nicht her.','{b} hat {x} zum Essen eingeladen. Es gab drei Gänge und kein Wort über {u}. Beide wissen Bescheid.','Bei {x} wurde nachts geklingelt. Draußen stand {a} und fragte nach {u}. Im Bademantel.','{a} hat im Kleingedruckten eines Mietvertrags {u} erwähnt. Der Vermieter ist {x}.','{x} schläft schlecht, heißt es, seit {u} im Haus ist. Nachts hört man durch die Wand ein Gespräch, aber nur eine Stimme.','Für {u} hat jemand {x} einen Garten geboten. Mit Laube.','{b} sagt, {u} sei verflucht. {b} sagt es immer dann, wenn {x} zuhört.','{a} und {b} suchen beide {u}. Sie sitzen im selben Café, an verschiedenen Tischen, mit demselben Stadtplan.','{x} hat {u} auf eine Reise mitgenommen, im eigenen Koffer, mit eigenem Handtuch.','*{a} hat sein Auto verkauft. Fragt man, warum, sagt {a} nur: {u}.','{x} soll überlegen, {u} zu versteigern. {x} überlegt das seit elf Jahren.','{b} hat {x} einen Heiratsantrag gemacht. Man ist sich nicht einig, wem er galt, {x} oder {u}.','Makimura hat nach {u} gefragt. {x} hat gesagt, sie sei nicht zu Hause.'],
+suchd:['{u} gibt es nur einmal, und sie gehört dir. {a} hat heute dreimal an deinem Fenster gewunken. Keiner weiß, wem.','{a} fragt im Café, ob jemand weiß, wann du schläfst. Es geht um {u}. Natürlich geht es um {u}.','{b} hat gehört, dass {u} bei dir ist, und lernt jetzt, wie man höflich fragt.','Drei Leute sagen, {u} habe ihnen einmal beinahe gehört. Es kann höchstens bei einem stimmen.','{a} schreibt dir jede Woche einen Brief wegen {u}. Tsugumi sagt, die Umschläge werden besser.'],
 tur:['*Der Pokal stand kaum im Regal, da hat {a} schon erzählt, er sei dabei gewesen. War er auch. Er schied in Runde eins aus.','*{b} will das Finale gesehen haben und spielt es im Café nach, mit Zuckerstücken. Du bist der braune Würfel.','Seit du das große Turnier gewonnen hast, sagt der Bäcker Meister zu dir. Er meint es ernst. Es gibt ein Brötchen extra.','{a} hat gegen dich verloren und erzählt es wie eine Auszeichnung.','Ein Kind will wissen, ob man vom Gewinnen größer wird. Es hat dich vorher gemessen. Mit den Augen.','{r} hat ein Schild im Fenster: Hier übte der Sieger. Du warst dort nie.','*{b} hat sein Deck umgebaut. Es sieht jetzt deinem sehr ähnlich, sagt {a}. Sehr.'],
 turk:['Das kleine Turnier gestern Abend hat sich herumgesprochen. {a} will wissen, wie du den letzten Zug gemacht hast. {b} auch, aber mit verschränkten Armen.','*{a} sagt, unter der Woche gewinnen sei schwerer als am Samstag. {a} war am Samstag Vierter.','Drei Jungen spielen vor deiner Tür deine letzte Partie nach. Der mit der roten Mütze bist du.'],
-kgw:['Krongold hat verloren. Gegen dich. {a} hat es heute siebenmal erzählt und wird mit jedem Mal größer dabei.','Beim Kinpaku sind heute die Rollläden unten. Wegen Inventur, sagt das Schild. {b} hat gelacht, bis die Brille beschlug.','{c} liegt jetzt bei dir. Man sagt, Krongold habe den leeren Platz mit Samt ausgelegt.','Krongolds Fahrer hat bei dir ein Pack gekauft. Heimlich. Er hat dir dabei zugezwinkert.','{a} hat ein Glas auf dich gehoben. {b} hat ein Glas auf Krongold gehoben. Es war derselbe Tisch und sehr lustig.','Ein Mädchen hat Krongold gefragt, ob er traurig ist. Er hat ihr eine Karte geschenkt und ist schnell gegangen.'],
-kgl:['Alle wissen, dass {c} jetzt bei Krongold liegt. Keiner sagt es laut. Dafür bekommst du heute auffallend oft einen Keks.','{a} war bei Krongold und hat {c} gesehen. Sie liege schlecht, sagt {a}. Viel zu viel Licht.','{b} bietet an, mit dir zu üben. {b} hat noch nie gegen jemanden gewonnen, aber es geht ums Prinzip.','Im Café haben sie gesammelt, damit du {c} zurückholen kannst. Es sind vier Euro und ein Knopf.','Krongold hat neben {c} ein Kärtchen gestellt. Darauf steht dein Name. Ljuba sagt, er wischt es jeden Morgen selbst ab.','Genzo hat gesagt, er habe auch einmal gegen einen Krongold verloren. Gegen den Vater. Er hat dir nicht gesagt, wie es weiterging.'],
+kgw:['Kinjo hat verloren. Gegen dich. {a} hat es heute siebenmal erzählt und wird mit jedem Mal größer dabei.','Beim Kinpaku sind heute die Rollläden unten. Wegen Inventur, sagt das Schild. {b} hat gelacht, bis die Brille beschlug.','{c} liegt jetzt bei dir. Man sagt, Kinjo habe den leeren Platz mit Samt ausgelegt.','Kinjos Fahrer hat bei dir ein Pack gekauft. Heimlich. Er hat dir dabei zugezwinkert.','{a} hat ein Glas auf dich gehoben. {b} hat ein Glas auf Kinjo gehoben. Es war derselbe Tisch und sehr lustig.','Ein Mädchen hat Kinjo gefragt, ob er traurig ist. Er hat ihr eine Karte geschenkt und ist schnell gegangen.'],
+kgl:['Alle wissen, dass {c} jetzt bei Kinjo liegt. Keiner sagt es laut. Dafür bekommst du heute auffallend oft einen Keks.','{a} war bei Kinjo und hat {c} gesehen. Sie liege schlecht, sagt {a}. Viel zu viel Licht.','{b} bietet an, mit dir zu üben. {b} hat noch nie gegen jemanden gewonnen, aber es geht ums Prinzip.','Im Café haben sie gesammelt, damit du {c} zurückholen kannst. Es sind vier Euro und ein Knopf.','Kinjo hat neben {c} ein Kärtchen gestellt. Darauf steht dein Name. Ruri sagt, er wischt es jeden Morgen selbst ab.','Genzo hat gesagt, er habe auch einmal gegen einen Kinjo verloren. Gegen den Vater. Er hat dir nicht gesagt, wie es weiterging.'],
 ten:['Eine Zehn! {a} hat {c} gesehen und danach die eigenen Karten zu Hause alle noch einmal angeschaut. Keine Zehn.','{b} sagt, {c} sei so sauber, dass man sich darin kämmen könne.','Der Prüfer soll bei {c} aufgestanden sein. Er steht sonst nie auf.','{a} hält seit gestern jede Karte nur noch am Rand. Wegen deiner Zehn. Sogar die Fahrkarte.','Bei {R} hängt jetzt ein Zettel: Auch wir haben sehr schöne Achten.'],
 label:['Viermal die Zehn auf einem einzigen Siegel. Schwarzes Etikett. {a} hat {c} gesehen und den Satz danach nicht zu Ende gesprochen.','*Ein schwarzes Etikett in dieser Stadt! {b} hat seine Mutter angerufen, um es zu erzählen. Die sammelt gar nicht.','Drei Leute aus dem Umland wollten nur {c} sehen. Sie haben vorher die Schuhe abgetreten. Alle drei.','Doktor Kurogane hat {c} mit der Lupe betrachtet und dann etwas gesagt, das niemand glaubt: nichts.'],
 uni1:['Du hast {c} gezogen. Eins von eins. {a} hat danach ein Pack ungeöffnet zurück ins Regal gestellt, aus Respekt.','{c}! {b} hat bei dem Namen den Kaffee neben die Tasse gegossen.','Der Boden vor deiner Theke gilt seit {c} als Glücksstelle. {a} stellt sich jeden Tag einmal darauf.','Drei Leute wollen genau das Regalfach kaufen, aus dem {c} kam. Das ganze Fach, mit Schrauben.','{r} behauptet, {c} sei beinahe dort im Regal gelandet. Beinahe ist ein großes Wort, sagt {b}.'],
-stadt:['Dein erstes Paket nach {o}! Tilda hat gefragt, ob sie den Umschlag kurz halten darf.','{a} hat einen Vetter in {o}. Seit es Pakete von dir dorthin gibt, ruft er wieder an.','In {o} hat jemand dein Paket ausgepackt und das Klebeband aufgehoben. Es riecht nach Bruno, schreibt er. Nach Tee.','{b} hat auf dem Globus nachgesehen, wo {o} liegt. Der Finger war auf der falschen Seite, aber der Wille war da.','{o}, steht jetzt auf deiner Karte. Ein Kind hat gefragt, ob dort auch Leute wohnen oder nur Kunden.'],
+stadt:['Dein erstes Paket nach {o}! Tsugumi hat gefragt, ob sie den Umschlag kurz halten darf.','{a} hat einen Vetter in {o}. Seit es Pakete von dir dorthin gibt, ruft er wieder an.','In {o} hat jemand dein Paket ausgepackt und das Klebeband aufgehoben. Es riecht nach Goro, schreibt er. Nach Tee.','{b} hat auf dem Globus nachgesehen, wo {o} liegt. Der Finger war auf der falschen Seite, aber der Wille war da.','{o}, steht jetzt auf deiner Karte. Ein Kind hat gefragt, ob dort auch Leute wohnen oder nur Kunden.'],
 serie:['*{n} Siege hintereinander. {a} zieht im Café den Stuhl für dich zurück. {b} zieht seinen eigenen ein Stück weg.','Man wettet nicht mehr gegen dich. Man wettet nur noch, wie lange es dauert.','{b} will dich herausfordern, sagt {b}. Seit einer Woche. Immer kommt etwas dazwischen.'],
 nied:['Man hat gehört, dass du verloren hast. {a} hat gefragt, ob es dir gut geht, und meinte es so.','{b} hat gestern gewonnen, gegen dich, und kauft seitdem Brötchen mit Sonnenbrille.','Riku erzählt allen, du habest absichtlich verloren. Niemand glaubt es. Er glaubt es.'],
 rang:['Platz {n}. {a} hat die Liste fotografiert, weil der eigene Name direkt darunter steht.','In der Rangliste bist du an {b} vorbeigezogen. {b} sagt, die Liste sei alt.','Seit du auf Platz {n} stehst, wird im Café leiser gesprochen, wenn du kommst. Eine Minute lang. Dann fragt jemand nach Keksen.'],
@@ -6133,11 +6143,11 @@ wq:['Platz {n} in der Wochenrangliste. {a} hat ausgerechnet, was dir bis Samstag
 deck:['{a} spielt jetzt {c} statt {d}. {b} findet das mutig. {b} findet alles mutig.','{a} hat {d} aus dem Deck genommen. Es gab einen kleinen Abschied, sagt {b}, mit Keksen.','{c} ist neu im Deck von {a}. Seitdem redet {a} von nichts anderem, nicht einmal vom Wetter.','{d} liegt jetzt bei {a} auf dem Fensterbrett und sieht hinaus. {c} hat den Platz im Deck bekommen.'],
 form:['{a} gewinnt gerade alles. {b} hat es mit Kopf oder Zahl versucht und auch verloren.','Gegen {a} will diese Woche niemand spielen. {b} hat plötzlich Rückenschmerzen.'],
 unf:['Bei {a} läuft es gerade nicht. {b} hat zum Trost absichtlich verloren und wurde dafür ausgeschimpft.','{a} hat viermal hintereinander verloren und danach das Fahrrad geputzt, zwei Stunden lang.'],
-allg:['{a} hat {b} eine Karte geliehen, vor zwei Jahren. Beide wissen, welche. Keiner fängt davon an.','Bei {R} soll es nach Farbe riechen. Entweder wird renoviert, oder jemand hat eine sehr frische Fälschung verkauft.','*{a} hat gestern Geburtstag gehabt und sich selbst eine Karte geschenkt. Mit Schleife. Er war überrascht.','{b} und {a} tauschen seit zwanzig Jahren dieselbe Karte hin und her. Gerade ist {b} dran.','{r} hat die Preise gesenkt. Oder das Schild ist heruntergefallen. {a} will es morgen genauer wissen.','{a} hat sich verliebt, sagt {b}. In eine Karte oder in die Frau, die sie verkauft, das sei noch offen.','{b} hat aufgehört zu sammeln. Zum dritten Mal in diesem Jahr. Bis Freitag, schätzt {a}.','Jemand hat im Park eine Karte an einen Baum gelehnt, mit einem Zettel: Für den, der sie braucht. Sie steht seit vier Tagen da.','{a} spart auf etwas Großes. {b} weiß, worauf, und hat es heute gekauft. Es wird ein schwieriger Abend.','*Zwei Ordner wurden im Bus vertauscht. {a} hat jetzt den von {b} und sagt, er fühle sich beobachtet.','{b} behauptet, im Kinpaku gebe es jetzt eine Karte, die man nur mit Handschuhen bezahlen darf.','*{a} hat eine Karte in der Waschmaschine gehabt. Sie ist jetzt kleiner und sehr sauber.','Oma Brandt hat {b} einen Kuchen gebracht. {b} fragt seitdem, was sie wissen will.','{a} hat alle Karten verkauft und sich ein Boot gekauft. Es heißt wie die erste Karte.','Im Akibako ist seit drei Tagen Licht. {b} hat Essen vor die Tür gestellt. Heute war der Teller leer und gespült.','*{a} hat {b} im Duell geschlagen und ihm danach das Fahrrad repariert. So geht es auch.']};
+allg:['{a} hat {b} eine Karte geliehen, vor zwei Jahren. Beide wissen, welche. Keiner fängt davon an.','Bei {R} soll es nach Farbe riechen. Entweder wird renoviert, oder jemand hat eine sehr frische Fälschung verkauft.','*{a} hat gestern Geburtstag gehabt und sich selbst eine Karte geschenkt. Mit Schleife. Er war überrascht.','{b} und {a} tauschen seit zwanzig Jahren dieselbe Karte hin und her. Gerade ist {b} dran.','{r} hat die Preise gesenkt. Oder das Schild ist heruntergefallen. {a} will es morgen genauer wissen.','{a} hat sich verliebt, sagt {b}. In eine Karte oder in die Frau, die sie verkauft, das sei noch offen.','{b} hat aufgehört zu sammeln. Zum dritten Mal in diesem Jahr. Bis Freitag, schätzt {a}.','Jemand hat im Park eine Karte an einen Baum gelehnt, mit einem Zettel: Für den, der sie braucht. Sie steht seit vier Tagen da.','{a} spart auf etwas Großes. {b} weiß, worauf, und hat es heute gekauft. Es wird ein schwieriger Abend.','*Zwei Ordner wurden im Bus vertauscht. {a} hat jetzt den von {b} und sagt, er fühle sich beobachtet.','{b} behauptet, im Kinpaku gebe es jetzt eine Karte, die man nur mit Handschuhen bezahlen darf.','*{a} hat eine Karte in der Waschmaschine gehabt. Sie ist jetzt kleiner und sehr sauber.','Oma Umeda hat {b} einen Kuchen gebracht. {b} fragt seitdem, was sie wissen will.','{a} hat alle Karten verkauft und sich ein Boot gekauft. Es heißt wie die erste Karte.','Im Akibako ist seit drei Tagen Licht. {b} hat Essen vor die Tür gestellt. Heute war der Teller leer und gespült.','*{a} hat {b} im Duell geschlagen und ihm danach das Fahrrad repariert. So geht es auch.']};
 /* Was man sich über die Stammgäste erzählt: [Person, ab Kapitel, Text] */
-const GRS=[['fiete',3,'Eine Stehlampe geht an, wenn man hustet. {a} hat sie bei Fiete gesehen und hustet seitdem zu Hause.'],['fiete',6,'Auf dem Kanal fährt ein Kanu, das aus zwei halben besteht. {b} sagt, vorn sei es rot und hinten beleidigt.'],['fiete',8,'Im Kino wird ein Herr Erwin begrüßt, der aussieht wie Magnus Krongold. {a} hat Popcorn neben ihm gegessen.'],['kessel',4,'Frau Kessel hat Krongold auf der Straße angehalten und nach seinem Fahrschein gefragt. Dem von 2003.'],['kessel',7,'Der Laufbus hat jetzt einen Fahrplan. {a} hat ihn mit dem der Stadt verglichen. Der Laufbus ist pünktlicher.'],['emre',5,'Emre hat einen Drachen aus Hefe gebacken. {b} hat den Schwanz bekommen und will wissen, ob es davon mehr gibt.'],['emre',9,'*Defne hat 52 Tage lang nicht gewonnen, obwohl sie konnte. {a} hat das gehört und seinen Vater angerufen.'],['kranich',3,'Kranich hat {a} verhört. Wegen Zucker. {a} hat gestanden, aber etwas ganz anderes.'],['kranich',7,'Eine Krähe hat {b} eine Schraube gebracht. {b} hatte sie seit zwei Tagen gesucht.'],['pfau',2,'Pfau und Amrein waren gestern im selben Restaurant. An verschiedenen Tischen. Sie haben dasselbe bestellt.'],['pfau',7,'Aus der Kanzlei von Frau Amrein hat man gestern Lachen gehört. Der Hausmeister ist nachsehen gegangen.'],['pauline',4,'*Paulines Verleih verlangt jetzt keine Gebühr mehr von Kindern mit kranken Großvätern. {a} hat dreimal nach dem Alter seines Großvaters gefragt.'],['tilda',4,'Tilda pfeift beim Austragen. Seitdem bekommt die ganze Straße ihre Rechnungen etwas lieber.'],['tilda',6,'Rosa ist ein Boot. Falls es noch jemanden gibt, der das nicht weiß.'],['sauer',5,'Der Kartenverlag hat Sauerbier recht gegeben. {b} hat ihn danach auf einer Bank sitzen sehen, ganz still, mit einem Brief.'],['jascha',5,'Der Pizzabote mischt an roten Ampeln Karten. {a} hat gehupt und sich dann entschuldigt.'],['jascha',9,'*Frau Ohlsen hat elf Leute geschlagen. Drei davon üben jetzt heimlich, einer davon ist {b}.'],['konrad',4,'Im Boxverein sitzen sie jetzt donnerstags. Alle. Man hört nur Karten und manchmal einen Seufzer.'],['konrad',8,'Konrad hat {a} Champ genannt. {a} geht seitdem aufrechter.'],['mareike',4,'Eine Karte von hier war in Singapur und lag neben einer Krabbe. {b} war noch nie weiter als bis zum Bahnhof.'],['mareike',9,'Die Karte mit den elf Häfen ist zurück. {a} hat sie gelesen wie einen Brief.'],['ljuba',5,'Krongold hat neue Vorhänge bestellt. {b} will wissen, warum jemand so viel Stoff braucht.'],['ljuba',8,'Ljuba singt jetzt immer beim Putzen. In der Lindenstraße machen sie dafür die Fenster auf.'],['valentin',3,'Bei {R} war ein Herr vom Kartenamt. Sie haben ihm alle Bücher gezeigt.'],['valentin',9,'Im Theater am Kanal spielt einer dich. {a} war schon dreimal drin und verbessert jetzt den echten.'],['bartek',9,'Am Sonntag lagen zweihundert leere Packs auf deinem Boden. {b} hat eine Hülle mitgenommen und eingerahmt.'],['quint',3,'Im Supermarkt ist der Vanillepudding aus. Schuld ist ein Mathelehrer, sagt {a}.'],['zwill',4,'*Die Sander-Zwillinge haben {b} etwas verkauft. Er weiß nur nicht, welche.'],['ayumi',7,'Der Boxtrainer trägt eine Kartoffel mit Flügeln auf dem Arm. {a} hat nicht gelacht. {a} ist ja nicht verrückt.'],['obi',4,'In deiner Wand stand etwas von 1952. {b} klopft seitdem zu Hause gegen die Tapete.'],['obi',8,'Ein alter Herr hat nach 74 Jahren eine Karte zurückgebracht. {a} hat daraufhin drei Bücher in die Bücherei getragen.'],['effi',8,'Sauerbier hat geklatscht. {a} hat es mit eigenen Augen gesehen und möchte trotzdem einen Beleg.'],['tanabe',9,'*Vor deiner Wanduhr standen zwei alte Männer und haben sich über eine Sekunde gestritten. {b} sagt, es war das Schönste, was er dieses Jahr gesehen hat.'],['smilla',4,'Halb die Stadt übt jetzt, vor der Kamera zu niesen. {a} hat sich dabei den Rücken verrenkt.'],['smilla',9,'Eine alte Dame mit Hut hat allen Leuten in deinem Laden Kuchen gegeben. {b} hat zwei Stück und einen Kommafehler gestrichen bekommen.']];
+const GRS=[['fiete',3,'Eine Stehlampe geht an, wenn man hustet. {a} hat sie bei Futa gesehen und hustet seitdem zu Hause.'],['fiete',6,'Auf dem Kanal fährt ein Kanu, das aus zwei halben besteht. {b} sagt, vorn sei es rot und hinten beleidigt.'],['fiete',8,'Im Kino wird ein Herr Eiichi begrüßt, der aussieht wie Masamune Kinjo. {a} hat Popcorn neben ihm gegessen.'],['kessel',4,'Frau Kamata hat Kinjo auf der Straße angehalten und nach seinem Fahrschein gefragt. Dem von 2003.'],['kessel',7,'Der Laufbus hat jetzt einen Fahrplan. {a} hat ihn mit dem der Stadt verglichen. Der Laufbus ist pünktlicher.'],['emre',5,'Emre hat einen Drachen aus Hefe gebacken. {b} hat den Schwanz bekommen und will wissen, ob es davon mehr gibt.'],['emre',9,'*Defne hat 52 Tage lang nicht gewonnen, obwohl sie konnte. {a} hat das gehört und seinen Vater angerufen.'],['kranich',3,'Tsurumi hat {a} verhört. Wegen Zucker. {a} hat gestanden, aber etwas ganz anderes.'],['kranich',7,'Eine Krähe hat {b} eine Schraube gebracht. {b} hatte sie seit zwei Tagen gesucht.'],['pfau',2,'Kujaku und Amamiya waren gestern im selben Restaurant. An verschiedenen Tischen. Sie haben dasselbe bestellt.'],['pfau',7,'Aus der Kanzlei von Frau Amamiya hat man gestern Lachen gehört. Der Hausmeister ist nachsehen gegangen.'],['pauline',4,'*Rikos Verleih verlangt jetzt keine Gebühr mehr von Kindern mit kranken Großvätern. {a} hat dreimal nach dem Alter seines Großvaters gefragt.'],['tilda',4,'Tsugumi pfeift beim Austragen. Seitdem bekommt die ganze Straße ihre Rechnungen etwas lieber.'],['tilda',6,'Rosa ist ein Boot. Falls es noch jemanden gibt, der das nicht weiß.'],['sauer',5,'Der Kartenverlag hat Suda recht gegeben. {b} hat ihn danach auf einer Bank sitzen sehen, ganz still, mit einem Brief.'],['jascha',5,'Der Pizzabote mischt an roten Ampeln Karten. {a} hat gehupt und sich dann entschuldigt.'],['jascha',9,'*Frau Oshima hat elf Leute geschlagen. Drei davon üben jetzt heimlich, einer davon ist {b}.'],['konrad',4,'Im Boxverein sitzen sie jetzt donnerstags. Alle. Man hört nur Karten und manchmal einen Seufzer.'],['konrad',8,'Kentaro hat {a} Champ genannt. {a} geht seitdem aufrechter.'],['mareike',4,'Eine Karte von hier war in Singapur und lag neben einer Krabbe. {b} war noch nie weiter als bis zum Bahnhof.'],['mareike',9,'Die Karte mit den elf Häfen ist zurück. {a} hat sie gelesen wie einen Brief.'],['ljuba',5,'Kinjo hat neue Vorhänge bestellt. {b} will wissen, warum jemand so viel Stoff braucht.'],['ljuba',8,'Ruri singt jetzt immer beim Putzen. In der Lindenstraße machen sie dafür die Fenster auf.'],['valentin',3,'Bei {R} war ein Herr vom Kartenamt. Sie haben ihm alle Bücher gezeigt.'],['valentin',9,'Im Theater am Kanal spielt einer dich. {a} war schon dreimal drin und verbessert jetzt den echten.'],['bartek',9,'Am Sonntag lagen zweihundert leere Packs auf deinem Boden. {b} hat eine Hülle mitgenommen und eingerahmt.'],['quint',3,'Im Supermarkt ist der Vanillepudding aus. Schuld ist ein Mathelehrer, sagt {a}.'],['zwill',4,'*Die Sander-Zwillinge haben {b} etwas verkauft. Er weiß nur nicht, welche.'],['ayumi',7,'Der Boxtrainer trägt eine Kartoffel mit Flügeln auf dem Arm. {a} hat nicht gelacht. {a} ist ja nicht verrückt.'],['obi',4,'In deiner Wand stand etwas von 1952. {b} klopft seitdem zu Hause gegen die Tapete.'],['obi',8,'Ein alter Herr hat nach 74 Jahren eine Karte zurückgebracht. {a} hat daraufhin drei Bücher in die Bücherei getragen.'],['effi',8,'Suda hat geklatscht. {a} hat es mit eigenen Augen gesehen und möchte trotzdem einen Beleg.'],['tanabe',9,'*Vor deiner Wanduhr standen zwei alte Männer und haben sich über eine Sekunde gestritten. {b} sagt, es war das Schönste, was er dieses Jahr gesehen hat.'],['smilla',4,'Halb die Stadt übt jetzt, vor der Kamera zu niesen. {a} hat sich dabei den Rücken verrenkt.'],['smilla',9,'Eine alte Dame mit Hut hat allen Leuten in deinem Laden Kuchen gegeben. {b} hat zwei Stück und einen Kommafehler gestrichen bekommen.']];
 /* Eigene Zeilen für besondere Städte */
-const GRST={Kapstadt:'Ein Paket von hier ist in Kapstadt angekommen. {a} fragt, ob es dort auf dem Kopf geöffnet wird.','Reykjavík':'In Reykjavík liegt jetzt eine Karte von dir auf einer Fensterbank, und draußen ist es um drei Uhr dunkel. Sie leuchtet, steht in der Antwort.',Honolulu:'Honolulu! {b} hat sich sofort ein Hemd mit Blumen gekauft. Man weiß nicht, was das eine mit dem anderen zu tun hat.',Lissabon:'Tilda hat das Paket nach Lissabon selbst zum Schalter getragen. In beiden Händen.',Sapporo:'Herr Tanabe hat gefragt, wie lange ein Paket nach Sapporo braucht. Er hat die Antwort auf die Stunde genau gewusst.',Nairobi:'In Nairobi hat eine ganze Klasse ein Pack von dir geöffnet. Jeder durfte eine Ecke ziehen.','Havanna':'Aus Havanna kam ein Dankeschön, auf einer Zigarrenkiste. {a} hat daran gerochen und eine Weile nichts gesagt.',Manila:'Kapitän Reyes lässt aus Manila grüßen. Er kennt den Empfänger. Er kennt dort jeden, sagt er.'};
+const GRST={Kapstadt:'Ein Paket von hier ist in Kapstadt angekommen. {a} fragt, ob es dort auf dem Kopf geöffnet wird.','Reykjavík':'In Reykjavík liegt jetzt eine Karte von dir auf einer Fensterbank, und draußen ist es um drei Uhr dunkel. Sie leuchtet, steht in der Antwort.',Honolulu:'Honolulu! {b} hat sich sofort ein Hemd mit Blumen gekauft. Man weiß nicht, was das eine mit dem anderen zu tun hat.',Lissabon:'Tsugumi hat das Paket nach Lissabon selbst zum Schalter getragen. In beiden Händen.',Sapporo:'Herr Tanabe hat gefragt, wie lange ein Paket nach Sapporo braucht. Er hat die Antwort auf die Stunde genau gewusst.',Nairobi:'In Nairobi hat eine ganze Klasse ein Pack von dir geöffnet. Jeder durfte eine Ecke ziehen.','Havanna':'Aus Havanna kam ein Dankeschön, auf einer Zigarrenkiste. {a} hat daran gerochen und eine Weile nichts gesagt.',Manila:'Kapitän Reyes lässt aus Manila grüßen. Er kennt den Empfänger. Er kennt dort jeden, sagt er.'};
 
 /* ===== Wenn eine Geschichte zu Ende ist, geht der Alltag weiter =====
    [Text, Bitte oder Antworten]. {er} {ihm} {sein} richten sich nach der Person, {e} ist ein Element */
@@ -6159,7 +6169,7 @@ const NKB=[
    l [Karte, bis Tag, Person] geliehen, r [Freund, Rückkehr in ms, Wahl] auf Reisen, e [[Art, Tag, Karte, Zahl, Stadt]] Ereignisse, m Zählerstände, z [[Person, Kapitel, Tag]] zuletzt, b [Prozent, bis Tag], nk {Person:[Tag, Zahl]} spätere Besuche, g [Sammler, Karte, bis Tag] Gesuch, vk [Karte, Preis, Tag]} */
 const ATR=['fiete','kessel','emre','kranich','pfau','amrein','tilda','pauline','sauer','jascha','konrad','mareike','ljuba','valentin','quint','bartek','zwill','obi','tanabe','effi','ayumi','smilla'],ATF=['hana','genzo','riku','bruno','pixel','yuki','raban'];
 const atS=()=>{let a=S.alt;if(!a){a=S.alt={s:KT(),t:KT(),sl:1,fs:1,p:{},w:[],o:{},l:null,r:null,e:[],m:null,z:[],b:null,nk:{},g:null,n0:KT()-9};atZaehl(a);atFuell()}return a};
-const atDef=k=>STG[k]||STFR[k],atFr=k=>!!STFR[k],atLen=k=>atDef(k).K.length,atName=k=>STG[k]?STG[k].n:CHAR[k].n,atKurz=k=>({kessel:'Frau Kessel',pfau:'Herr Pfau',amrein:'Frau Amrein',sauer:'Herr Sauerbier',quint:'Dr. Quint',obi:'Professorin Obi',tanabe:'Herr Tanabe',zwill:'Die Zwillinge',genzo:'Opa Genzo',effi:'Effi',konrad:'Konrad',kranich:'Kranich'})[k]||atName(k).split(' ')[0],atTi=k=>STG[k]?STG[k].ti:CHAR[k].ti,atFertigP=k=>(S.alt?.p[k]?.[0]||0)>=atLen(k);
+const atDef=k=>STG[k]||STFR[k],atFr=k=>!!STFR[k],atLen=k=>atDef(k).K.length,atName=k=>STG[k]?STG[k].n:CHAR[k].n,atKurz=k=>({kessel:'Frau Kamata',pfau:'Herr Kujaku',amrein:'Frau Amamiya',sauer:'Herr Suda',quint:'Dr. Kazuno',obi:'Professorin Obi',tanabe:'Herr Tanabe',zwill:'Die Zwillinge',genzo:'Sensei Genzo',effi:'Etsuko',konrad:'Kentaro',kranich:'Tsurumi'})[k]||rufN(atName(k)),atTi=k=>STG[k]?STG[k].ti:CHAR[k].ti,atFertigP=k=>(S.alt?.p[k]?.[0]||0)>=atLen(k);
 /* Während der Einführung bleibt alles still */
 const atZu=()=>!S||S.intro||S.ez==null||!frei('zettel')||!!(S.le&&!S.le.all&&S.le.s<(window.LZ?.lehre?.schritte?.length||14));
 /* ===== Aussehen ===== */
@@ -6172,7 +6182,7 @@ const WTN={schnee:'Schnee',frost:'Frost',nebel:'Nebel',regen:'Regen',wind:'Wind'
 const atWI=w=>`<svg class="atw" viewBox="0 0 24 24" aria-label="${WTN[w]}">${WTI[w]}</svg>`;
 /* ===== Der Tag im Laden ===== */
 const atOst=j=>{const a=j%19,b=Math.floor(j/100),c=j%100,d=Math.floor(b/4),e=b%4,g=Math.floor((8*b+13)/25),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),n=Math.floor((h+l-7*m+114)/31),t=(h+l-7*m+114)%31+1;return Math.floor(Date.UTC(j,n-1,t)/864e5)};
-const atFrei=x=>!(/Riku/.test(x)&&!S.fr?.riku||/Bruno/.test(x)&&!S.fr?.bruno||/Yuki/.test(x)&&!S.fr?.yuki);
+const atFrei=x=>!(/Riku/.test(x)&&!S.fr?.riku||/Goro/.test(x)&&!S.fr?.bruno||/Yuki/.test(x)&&!S.fr?.yuki);
 const ATD=new Map();function atTagD(t=KT()){const ky=t+'_'+Object.keys(S.fr||{}).length;let r=ATD.get(ky);if(r)return r;const x=new Date(t*864e5),d=x.getUTCDate(),m=x.getUTCMonth(),dm=new Date(Date.UTC(x.getUTCFullYear(),m+1,0)).getUTCDate(),D={t:(t+3)%7,m,d,n:Math.ceil(d/7),l:d+7>dm,w:wetD(t),o:t-atOst(x.getUTCFullYear())},L=TGE.filter(q=>{try{return q[1](D)&&atFrei([].concat(q[3]).join())}catch{return 0}}),v=L.filter(q=>q[5]>=50).sort((a,b)=>b[5]-a[5])[0],R=rng(t*919+7);R();let q=v;if(!q){/* nichts, was in den letzten Tagen schon dran war */const alt=new Set();for(let i=1;i<9&&t-i>=(S.alt?.s??t)-9;i++){const y=ATD.get((t-i)+'_'+Object.keys(S.fr||{}).length);if(y)alt.add(y.id)}const F=L.filter(z=>!alt.has(z[0])),Z=F.length?F:L;let s=R()*Z.reduce((a,z)=>a+z[5],0);for(const z of Z){s-=z[5];if(s<0){q=z;break}}q=q||Z[0]||TGE.find(z=>z[0]==='woll')}
  const z=[0,1,2].map(j=>{let e=TBK[j][Math.floor(R()*TBK[j].length)],i=0;while(!atFrei(e)&&i++<9)e=TBK[j][Math.floor(R()*TBK[j].length)];return e});r={id:q[0],ti:q[2],t:Array.isArray(q[3])?q[3][Math.floor(t/7+t%3)%q[3].length]:q[3],e:q[4]||{},w:D.w,z:`${z[0]} ${z[1]}. ${z[2]}`,na:TNA[Math.floor(R()*TNA.length)]};ATD.set(ky,r);if(ATD.size>40)ATD.delete(ATD.keys().next().value);return r}
 /* Damit sich ein Tag nicht wiederholt, müssen die Tage davor bekannt sein */
@@ -6203,7 +6213,7 @@ function atEreig(){const a=S.alt;if(!a?.m)return;const m=a.m,s=S.st,best=(L,f)=>
 {const k0=kgLos;kgLos=function(op,a){atKg=[a?.p?.id,a?.x?.id];return k0(op,a)}}
 {const b0=buyOne;buyOne=function(c){const V=S.vit.slice(),g=S.day?.einzel||0;b0(c);if(!S.alt||S.vit.length>=V.length)return;const i=V.findIndex((k,j)=>S.vit[j]!==k),p=(S.day?.einzel||0)-g+0;if(i<0)return;const q=p>0?p:val(V[i]>>3,V[i]&7),o=S.alt.vk;if(q>=8*inf()&&(!o||KT()-o[2]>2||q>=o[1]))S.alt.vk=[V[i],+q.toFixed(2),KT()]}}
 /* ===== Gerede: Bausteine füllen ===== */
-const atLeut=(R,m)=>{const P=S.pop;for(let i=0;i<40;i++){const a=P[Math.floor(R()*P.length)];if(!m||!a.f)return vonN(a.n)}return'Jemand'},atRv=(R,d)=>(d?['Karuta-Kalle','Foliant','Null und Eins','Krongold','Oma Brandt']:['Karuta-Kalle','Foliant','Das Akibako','Das Kinpaku','Oma Brandt'])[Math.floor(R()*5)];
+const atLeut=(R,m)=>{const P=S.pop;for(let i=0;i<40;i++){const a=P[Math.floor(R()*P.length)];if(!m||!a.f)return vonN(a.n)}return'Jemand'},atRv=(R,d)=>(d?['Banzo','Makimura','Rei und Ichi','Kinjo','Oma Umeda']:['Karuta','Makimono','Das Akibako','Das Kinpaku','Oma Umeda'])[Math.floor(R()*5)];
 const atTop=()=>{const x=top_(1)[0];return x&&x.w>=Math.max(6,4*inf())?x:null},atUn=R=>{const L=Object.keys(S.u1).filter(id=>card(+id));if(!L.length)return null;const id=L[Math.floor(R()*L.length)];return{id:+id,x:S.u1[id]}};
 /* Was die anderen gerade tun: Wochenrangliste, Umbauten an festen Decks, gute und schlechte Wochen */
 function atStadt(R,add_){try{if(typeof wqPlatz==='function'&&S.un?.duell&&twS().p>0&&!S.wq?.neu){const n=wqPlatz();if(n<=60)add_(GRD.wq,3,{n})}if(typeof ldForm!=='function'||!S.un?.duell)return;const L=rang().slice(0,150),x=L[Math.floor(R()*L.length)],h=L.map(a=>[a,a.dk?.h?.[0]]).filter(q=>q[1]?.[1]&&S.d-q[1][0]<16);if(h.length){const[a,z]=h[Math.floor(R()*h.length)];add_(GRD.deck,3,{A:a.n,c:z[2],d:z[1]})}const f=x?ldForm(x):0;if(f>.6)add_(GRD.form,2,{A:x.n});else if(f<-.6)add_(GRD.unf,2,{A:x.n})}catch{}}
@@ -6332,7 +6342,7 @@ function atBuch(){const a=atS(),W=a.w,O=Object.keys(a.o).filter(k=>!W.includes(k
 /* Eine Person, alle gemeinsamen Kapitel. Texte werden aus den gespeicherten Entscheidungen wieder zusammengesetzt */
 function atWerD(k){const a=atS(),p=a.p[k]||[0,0,'',0],n=p[0],d=p[2],fr=atFr(k),q=atDef(k);let T='';for(let i=n-1;i>=0;i--){const K=q.K[i],c=d[i],D=d.slice(0,i),X=atKD(k)[1],tx=x=>typeof x==='function'?x(D,X):x||'';if(fr){const E=K,o=E.o?.[+c];T+=`<div class="atka"><small>Erlebnis ${i+1}</small><strong>${esc(E.t)}</strong>${E.ge&&!atGh.has(k)?`<button class="alt" data-at="gh,${k}">Ein Geheimnis. Zum Lesen öffnen</button>`:`${E.v.map(z=>atRd(z,E)).join('')}${E.m?`<p class="atdu">Du hast dir gewünscht: ${ATW[+c]?.[1].toLowerCase().replace('etwas a','etwas A').replace('etwas s','etwas S')||''}</p>`:''}${o?`<p class="atdu">Du: ${esc(o[0])}</p>${o[1].map(z=>atRd(z,E)).join('')}`:''}${(E.n||[]).map(z=>atRd(z,E)).join('')}`}</div>`}else{const o=K.o?.[+c],b=K.a?atBT(k,K.a)[0]:'',r=K.o?o?.[1]:c==='n'?q.nein:typeof K.r==='function'?K.r(d.slice(0,i+1),X):K.r;T+=`<div class="atka"><small>Kapitel ${i+1}</small><p>${esc(tx(K.t))}</p>${o?`<p class="atdu">Du: ${esc(o[0])}</p>`:K.a?`<p class="atdu">${esc(b)}: ${c==='n'?'abgesagt':K.a[0]==='duell'?c==='0'?'gewonnen':'verloren':'erledigt'}</p>`:K.w?`<p class="atdu">Du: ${esc(K.w)}</p>`:''}<p>${esc(r||'')}</p></div>`}}
  const w=a.w.includes(k),o=a.o[k];dlg(`${atBild(k,Math.max(0,n-1))}<p class="atsb">${n?`${n} von ${atLen(k)} ${fr?'Erlebnissen':'Kapiteln'}`:'Ihr kennt euch erst flüchtig'}${fr?`, ${'♥'.repeat(atH(k))}${'♡'.repeat(5-atH(k))}`:''}${!w&&!o&&n<atLen(k)?fr&&atH(k)<q.K[n].h?`. Das nächste Erlebnis kommt mit ${q.K[n].h} Herzen.`:'. Es geht in den nächsten Tagen weiter.':''}</p>${w||o?`<div class="btns"><button class="go" data-at="auf,${k}">${w?'Jetzt ansprechen':'Zur offenen Bitte'}</button></div>`:''}${atFertigP(k)?atAnd(k):''}${T}<div class="btns"><button class="alt" data-x="cl">Zuklappen</button></div>`);atMal(k,atFertigP(k)?-1:Math.max(0,n-1))}
-const atGh=new Set(),atRd=(z,E)=>`<p><b>${esc(z[0]==='x'?(E.g?.[0]||''):CHAR[z[0]]?.n.split(' ')[0]==='Opa'?'Genzo':CHAR[z[0]]?.n.split(' ')[0]||'')}:</b> ${esc(z[1])}</p>`;
+const atGh=new Set(),atRd=(z,E)=>`<p><b>${esc(z[0]==='x'?(E.g?.[0]||''):rufN(CHAR[z[0]]?.n))}:</b> ${esc(z[1])}</p>`;
 STT.splice(1,0,['tage','Tagebuch',()=>!atZu()&&!!S.alt]);
 {const s0=stadtH;stadtH=function(){if(STB!=='tage'||atZu())return s0();const T=stTabs();return`<div class="tabs lzst2">${T.map(t=>`<button data-lz="st,${t[0]}" class="${STB===t[0]?'an':''} ${stNeu(t[0])?'neu':''}">${t[1]}</button>`).join('')}</div>${atBuch()}`}}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-at]');if(!b||b.disabled||!S?.alt)return;const[x,k,j]=b.dataset.at.split(',');if(x!=='auf')kl('klick',.6);switch(x){
@@ -6631,7 +6641,7 @@ const RKL=(()=>{
 /* ---------- Kampagne, zweiter Teil: Texte. Vier Akte, zwölf Kapitel, zweiundsiebzig Stufen ---------- */
 'use strict';
 /* Was gilt, damit alles zusammenpasst:
- - Konstanze Ganz stellt keine einzige Frage, bis zum letzten Satz. Anselm Lücke bringt keinen Satz zu Ende, bis zum letzten. Fräulein Soll zählt auf. Herr Falz misst.
+ - Kotoko Zen stellt keine einzige Frage, bis zum letzten Satz. Arata Lücke bringt keinen Satz zu Ende, bis zum letzten. Fräulein Chobo zählt auf. Herr Orime misst.
  - Der Chef sagt nie etwas. Er nickt höchstens.
  - Reißt eine Karte, stoßen sich ihre Hälften ab. Zwei falsche Hälften halten, mit Gold. Eine geflickte Karte gibt es nur einmal, sie steht auf keiner Liste.
  - Wer das Nachtbuch schon zu Ende gelesen hat (K2N), bekommt an drei Stellen andere Zeilen.
@@ -6640,16 +6650,16 @@ const K2N=()=>(S.b2?.n||0)>=61,K2O=()=>!K2N();
 /* Entscheidungen: {e Schlüssel, f Frage, o zwei Antworten [Text, Zusatz], r was darauf folgt}. Gemerkt in S.k2.e, K2E_('s',0) fragt danach */
 const K2E_=(k,v)=>()=>S.k2?.e?.[k]===v;
 const K2F=[
-['k2_ganz','Konstanze Ganz','Ihr fehlt nichts','licht',7103,49,1,{h:'silber',t:0,fr:'bob',k:'anzug',a:['#e8e4da','#8d877a','#ffffff'],b:FRB[2],ac:['ohrring'],es:'mandel',mo:'klein',ma:0,br_:0,ac_:'#6a6f80'}],
-['k2_falz','Herr Falz','Rahmen und Passepartouts','fels',7121,56,0,{h:'silber',t:0,fr:'glatze',k:'kittel',a:FRB[2],b:FRB[10],ac:[],es:'mandel',mo:'ernst',ma:0,ba:4,br_:'rand',w:50,jw:46,cw:18,br:1.2,ac_:'#6a6f80'}],
-['k2_soll','Fräulein Soll','Führt die Liste','maschine',7127,31,1,{h:'schwarz',t:0,fr:'dutt',k:'bluse',a:FRB[2],b:FRB[7],ac:[],es:'mandel',mo:'streng',ma:'punkt',br_:'rund',ac_:'#2f8a4a'}],
-['k2_luecke','Anselm Lücke','Stiehlt nie mehr als eine','schatten',7129,51,0,{h:'braun',t:'weiss',fr:'glatt',k:'mantel',a:FRB[2],b:FRB[11],ac:['schal'],es:'mandel',mo:'schmunzel',ma:0,ba:4,br_:0,ac_:'#c07a1a'}],
+['k2_ganz','Kotoko Zen','Ihr fehlt nichts','licht',7103,49,1,{h:'silber',t:0,fr:'bob',k:'anzug',a:['#e8e4da','#8d877a','#ffffff'],b:FRB[2],ac:['ohrring'],es:'mandel',mo:'klein',ma:0,br_:0,ac_:'#6a6f80'}],
+['k2_falz','Herr Orime','Rahmen und Passepartouts','fels',7121,56,0,{h:'silber',t:0,fr:'glatze',k:'kittel',a:FRB[2],b:FRB[10],ac:[],es:'mandel',mo:'ernst',ma:0,ba:4,br_:'rand',w:50,jw:46,cw:18,br:1.2,ac_:'#6a6f80'}],
+['k2_soll','Fräulein Chobo','Führt die Liste','maschine',7127,31,1,{h:'schwarz',t:0,fr:'dutt',k:'bluse',a:FRB[2],b:FRB[7],ac:[],es:'mandel',mo:'streng',ma:'punkt',br_:'rund',ac_:'#2f8a4a'}],
+['k2_luecke','Arata Lücke','Stiehlt nie mehr als eine','schatten',7129,51,0,{h:'braun',t:'weiss',fr:'glatt',k:'mantel',a:FRB[2],b:FRB[11],ac:['schal'],es:'mandel',mo:'schmunzel',ma:0,ba:4,br_:0,ac_:'#c07a1a'}],
 ['k2_rabatt','Rabatt','Papagei. Noch nie verloren','glut',18,49,0,'kalle'],
 ['k2_zufr','Vierzig Nachbarn','Sie wollen nichts. Nur Ruhe','hain',7151,58,1,{h:'silber',t:0,fr:'seite',k:'mantel',a:FRB[7],b:FRB[8],ac:['schal'],es:'zu',mo:'lieb',ma:0,br_:0}],
 ['k2_entwurf','Ein Entwurf','Nie fertig gezeichnet','kosmos',7159,30,0,{h:'weiss',t:0,fr:'stachel',k:'kittel',a:FRB[7],b:FRB[7],ac:[],es:'rund',mo:'schmunzel',ma:0,ba:0,br_:0,s:['#efe9da','#a9a294','#ffffff'],ac_:'#6a6f80'}],
-['k2_feier','Herr Feierabend','Macht überall das Licht aus','schatten',7177,62,0,{h:'silber',t:0,fr:'igel',k:'jersey',a:FRB[8],b:FRB[2],ac:['kappe'],es:'mandel',mo:'ernst',ma:0,ba:4,br_:0,ac_:'#6a6f80'}],
-['k2_wort','Dorothea Punktum','Hat das letzte Wort','sturm',7187,66,1,{h:'weiss',t:0,fr:'dutt',k:'bluse',a:FRB[5],b:FRB[2],ac:['ohrring'],es:'mandel',mo:'streng',ma:0,br_:'gold',ac_:'#7a4ac0'}],
-['k2_stanzi','Stanzi','Neun Jahre, rote Finger','glut',7193,9,1,{h:'schwarz',t:0,fr:'zopf',k:'bluse',a:FRB[0],b:FRB[7],ac:[],es:'rund',mo:'grins',ma:'sommer',br_:0,ac_:'#6a6f80'}],
+['k2_feier','Herr Owari','Macht überall das Licht aus','schatten',7177,62,0,{h:'silber',t:0,fr:'igel',k:'jersey',a:FRB[8],b:FRB[2],ac:['kappe'],es:'mandel',mo:'ernst',ma:0,ba:4,br_:0,ac_:'#6a6f80'}],
+['k2_wort','Toko Maru','Hat das letzte Wort','sturm',7187,66,1,{h:'weiss',t:0,fr:'dutt',k:'bluse',a:FRB[5],b:FRB[2],ac:['ohrring'],es:'mandel',mo:'streng',ma:0,br_:'gold',ac_:'#7a4ac0'}],
+['k2_stanzi','Suzu','Neun Jahre, rote Finger','glut',7193,9,1,{h:'schwarz',t:0,fr:'zopf',k:'bluse',a:FRB[0],b:FRB[7],ac:[],es:'rund',mo:'grins',ma:'sommer',br_:0,ac_:'#6a6f80'}],
 ['k2_schluss','Der Schluss','Kommt immer zuletzt','schatten',7207,60,0,{h:'schwarz',t:'weiss',fr:'glatt',k:'anzug',a:FRB[2],b:FRB[2],ac:['zylinder'],es:'zu',mo:'lieb',ma:0,ba:0,br_:0,s:['#d9d6df','#8d8a99','#f4f2f8'],ac_:'#6a6f80'}],
 ['k2_erster','Riku im Rahmen','Erster','sturm',77,22,0,'riku',{k:'anzug',a:['#e9d9a8','#a0803a','#fffbe8'],b:FRB[2],ac:['krone'],ma:0,h:'blond',t:'rot',mo:'grins'}]];
 /* Die zwölf geflickten Karten: linke Hälfte, rechte Hälfte (Bildnummern), Werte */
@@ -6669,12 +6679,12 @@ const K2K=[
 /* Folgen der Entscheidungen: [Stufen ab null, Folge der ersten Antwort, Folge der zweiten]. Folge: [Name, Text, Wirkung]. zug eine Karte mehr, en zwei Runden eine Energie mehr, leb Lebenspunkte, schild1/schild2 Wesen mit Schild */
 const K2FO={
 s:[[9,10,11],['Ihre Liste','Du weißt, welche Karten sie sucht. Du beginnst mit einer Karte mehr.','zug'],['Eine höfliche Geste','Die Stadt redet gut über dich. Du beginnst mit {l} Lebenspunkten mehr.','leb']],
-l:[[16,17],['Ein offenes Fenster','Lücke hat es für dich offen gelassen. In den ersten zwei Runden hast du eine Energie mehr.','en'],['Sein Grundriss','Lücke hat dir alles aufgezeichnet. Du beginnst mit einer Karte mehr.','zug']],
+l:[[16,17],['Ein offenes Fenster','Sukima hat es für dich offen gelassen. In den ersten zwei Runden hast du eine Energie mehr.','en'],['Sein Grundriss','Sukima hat dir alles aufgezeichnet. Du beginnst mit einer Karte mehr.','zug']],
 r:[[35],['Er ist sich zu sicher','Du hast genickt, und er hat es geglaubt. Dein erstes Wesen trägt einen Schild.','schild1'],['Er zögert','Du warst ehrlich, und das hat er nicht vergessen. Du beginnst mit einer Karte mehr.','zug']],
 n:[[40,49,50],['Du bist ihm nachgegangen','Das zählt noch. Du beginnst mit einer Karte mehr.','zug'],['Du hast ihm Zeit gelassen','Das zählt auch. Du beginnst mit {l} Lebenspunkten mehr.','leb']],
 g:[[53],['Eine Tasse Tee','Sie steht zwischen euch und dampft. Du beginnst mit {l} Lebenspunkten mehr.','leb'],['Ein schiefes Foto','Sie sieht immer wieder hin. In den ersten zwei Runden hast du eine Energie mehr.','en']],
 m:[[62,64,65],['Tausend Lichter','Moreas Lampen brennen für dich. In den ersten zwei Runden hast du eine Energie mehr.','en'],['Eine Laterne','Sie reicht. Du beginnst mit {l} Lebenspunkten mehr.','leb']],
-k:[[64,65,66,71],['Asche im Leim','Was einmal gebrannt hat, brennt nicht noch einmal. Deine ersten zwei Wesen tragen einen Schild.','schild2'],['Reines Gold','So hat es Oskar gemacht. Du beginnst mit {l} Lebenspunkten mehr.','leb']]};
+k:[[64,65,66,71],['Asche im Leim','Was einmal gebrannt hat, brennt nicht noch einmal. Deine ersten zwei Wesen tragen einen Schild.','schild2'],['Reines Gold','So hat es Osamu gemacht. Du beginnst mit {l} Lebenspunkten mehr.','leb']]};
 /* Was nach drei Niederlagen ein Freund sagt, je Gesetz */
 const K2RAT={
 haelften:['hana','Große Wesen lohnen sich hier doppelt. Was groß fällt, lässt auch eine große Hälfte liegen.'],
@@ -6741,14 +6751,14 @@ const K2A=[
  kap:[
 {n:'Mittendurch',el:'glut',ort:'Gasse hinter dem Laden',i:'Wer hat vierhundert Karten zerrissen, ohne eine davon anzufassen?',st:[
  {t:'Halber Preis',g:'kalle',el:'glut',G:[['haelften']],m:['r',9],
-  v:[['x','HALBE KARTEN! HALBER PREIS! Wer zwei nimmt, zahlt auch nur den halben!'],['hana','Kalle. Woher hast du vierzig halbe Karten?'],['x','Gestern waren es zwanzig ganze! Dann hat es in der Kiste geknistert. Rabatt hat seitdem kein Wort gesagt. DER VOGEL! KEIN WORT!']],
+  v:[['x','HALBE KARTEN! HALBER PREIS! Wer zwei nimmt, zahlt auch nur den halben!'],['hana','Banzo. Woher hast du vierzig halbe Karten?'],['x','Gestern waren es zwanzig ganze! Dann hat es in der Kiste geknistert. Rabatt hat seitdem kein Wort gesagt. DER VOGEL! KEIN WORT!']],
   n:[['x','Sagen wir, es war unentschieden.'],['hana','Es war wieder nicht unentschieden.'],['hana','Alle an derselben Stelle gerissen, Chef. Als hätte jemand ein Lineal angelegt.']]},
  {t:'Zuckergold',g:'n5',el:'glut',G:[['kleinvieh']],m:['k5'],
-  v:[['','In der Nacht knistert es noch einmal. Diesmal sind es die Drachen.'],['x','Mein Drache ist kaputt. Beim Einschlafen war er noch ganz.'],['x','Die andere Hälfte will nicht mehr dran. Die hüpft immer weg. Da habe ich einen halben Felsen genommen. Und Gold von Oma Brandts Torte. Und Spucke.'],['riku','Das hält doch nie.']],
+  v:[['','In der Nacht knistert es noch einmal. Diesmal sind es die Drachen.'],['x','Mein Drache ist kaputt. Beim Einschlafen war er noch ganz.'],['x','Die andere Hälfte will nicht mehr dran. Die hüpft immer weg. Da habe ich einen halben Felsen genommen. Und Gold von Oma Umedas Torte. Und Spucke.'],['riku','Das hält doch nie.']],
   n:[['x','Hält.'],['riku','Ich ziehe ja schon! … Das hält WIRKLICH.'],['x','Kriege ich jetzt ein Pausenbrot?']]},
  {t:'Eine Mauer, zwei Nachbarn',g:'n62',el:'flut',G:[['zwei','n71','hain']],m:['v',4],
-  V:{k:'besuch',w:'n62',t:'Makrelen-Marta hat etwas gesehen. Geh in die Stadt und hör sie dir an.',s:[['x','Ich habe ihn gesehen! Den Egon! Mit einer Schere! Um sechzehn Uhr siebzehn!'],['x','Gut, es war eine Rosenschere. Und er stand an den Rosen. Aber wie er GEGUCKT hat!']]},
-  v:[['x','Vierzig Jahre teilen wir uns eine Mauer. Und jetzt schneidet er mir den Kauz durch!'],['n71','Runter von meiner Seite, Marta.'],['x','Erst der Laden. Dann du, Egon.']],
+  V:{k:'besuch',w:'n62',t:'Sabako hat etwas gesehen. Geh in die Stadt und hör sie dir an.',s:[['x','Ich habe ihn gesehen! Den Eiji! Mit einer Schere! Um sechzehn Uhr siebzehn!'],['x','Gut, es war eine Rosenschere. Und er stand an den Rosen. Aber wie er GEGUCKT hat!']]},
+  v:[['x','Vierzig Jahre teilen wir uns eine Mauer. Und jetzt schneidet er mir den Kauz durch!'],['n71','Runter von meiner Seite, Sabako.'],['x','Erst der Laden. Dann du, Eiji.']],
   n:[['n71','Deine ist an derselben Stelle gerissen wie meine.'],['x','Dann warst du es gar nicht.'],['n71','Nein.'],['x','Schade. Ich war so schön wütend.']]},
  {t:'Der Tresor hustet',g:'krongold',el:'licht',G:[['fein']],m:['l',.5],
   v:[['x','Mein Tresor hat gehustet.'],['hana','Wie bitte?'],['x','Er ist aus Stahl. Er steht im Dunkeln. Und am Dienstag um sechzehn Uhr siebzehn hat er gehustet. Seitdem liegen meine besten Stücke in zwei Stapeln.'],['x','Man erzählt sich, eure seien heil geblieben. Also komme ich zuerst zu euch.']],
@@ -6757,7 +6767,7 @@ const K2A=[
   v:[['pixel','Ich habe vierhundert Risse übereinandergelegt. Es ist vierhundertmal derselbe.'],['x','Wahrscheinlichkeit für Zufall: null.'],['eins','Er meint die Zahl. Nicht sich.'],['x','Wir haben die Lage nachgebaut. Ein einziger Zug. Zeig, dass du hinsehen kannst.']],
   n:[['x','Außer deinen ist in der ganzen Stadt nur noch eine einzige heil. Sie wurde am Dienstag verkauft.'],['pixel','Wann?'],['x','Um sechzehn Uhr sechzehn.']]},
  {t:'Maß genommen',g:'k2_falz',el:'fels',G:[['glas']],m:['t',7],
-  v:[['x','Guten Tag. Falz. Rahmen und Passepartouts. Die letzte heile haben wir gekauft. Alle vier Ecken wie gezeichnet.'],['hana','Und eine Minute später reißen alle anderen.'],['x','So gehört es sich für ein Einzelstück. Nur Ihre sind noch heil. Das ist nicht vorgesehen.'],['x','Sie sind übrigens eins zweiundachtzig, junger Mann. Das ist kein Vorwurf.'],['riku','Eins DREIundachtzig!']],
+  v:[['x','Guten Tag. Orime. Rahmen und Passepartouts. Die letzte heile haben wir gekauft. Alle vier Ecken wie gezeichnet.'],['hana','Und eine Minute später reißen alle anderen.'],['x','So gehört es sich für ein Einzelstück. Nur Ihre sind noch heil. Das ist nicht vorgesehen.'],['x','Sie sind übrigens eins zweiundachtzig, junger Mann. Das ist kein Vorwurf.'],['riku','Eins DREIundachtzig!']],
   n:[['x','Verloren. Um null Komma null sieben Millimeter.'],['x','Am Freitag öffnet das Kabinett Ganz am Marktplatz. Der Eintritt ist frei. Man sagt, danach fehlt einem nichts mehr.'],['','Tim schiebt dir seinen geflickten Drachen über die Theke. Für Freitag, sagt er. Falls du etwas brauchst, das hält.']]}]},
 {n:'Freier Eintritt',el:'licht',ort:'Marktplatz, Kabinett Ganz',i:'Ein weißer Saal, ein einziges Bild. Der Ausgang ist offen. Nur sucht ihn keiner.',st:[
  {t:'Null Euro',g:'n91',el:'maschine',G:[['drei']],m:['v',4],
@@ -6771,7 +6781,7 @@ const K2A=[
   n:[['x','Fünftens …'],['x','Ich habe kein Fünftens.'],['hana','Sie hat ihre Liste liegen lassen. Hinter jeder Karte der Stadt ein Haken. Nur hinter zwölf ein Kreis.'],
    {e:'s',f:'Was machst du mit ihrer Liste?',o:[['Behalten','Zwölf Kreise. Zwölf Karten, die ihr fehlen'],['Zurückbringen','Sie sucht bestimmt schon danach']],r:[[['pixel','Zwölf Kreise. Jetzt wissen wir, wo sie als Nächstes klingelt.']],[['x','Sie stehen trotzdem nicht auf der Liste.'],['','Sie sieht euch nach. Länger als nötig.']]]}]},
  {t:'Mit Dampf',g:'zahnrad',el:'glut',G:[['bunt']],m:['el',4],
-  V:{k:'paket',n:1,t:'Schick Doktor Zahnrad ein paar Hälften. Sobald dein Laden die nächste Bestellung verschickt, fährt sein Paket mit.'},
+  V:{k:'paket',n:1,t:'Schick Doktor Haguruma ein paar Hälften. Sobald dein Laden die nächste Bestellung verschickt, fährt sein Paket mit.'},
   v:[['x','Dein Paket! Herrlich! Ich habe die Hälften gepresst, gekocht und ANGESCHRIEN!'],['x','Die richtigen stoßen sich ab. Wie zwei Brüder, wenn es ans Erben geht. Aber zwei FALSCHE halten! Das ist wissenschaftlich gesehen eine Frechheit!']],
   n:[['x','Je weniger es zusammenpasst, desto besser hält es! Das hänge ich mir über die Tür!'],['bruno','Das könnte auch über unserer hängen.']]},
  {t:'Nach dem Abwasch',g:'brandt',el:'hain',G:[['naht']],m:['l',.6],
@@ -6779,10 +6789,10 @@ const K2A=[
   n:[['x','Behalt sie ruhig. In meinem Alter sammelt man keine Karten mehr. Nur noch Niederlagen.'],['hana','Dreißig Jahre, Chef. Und sie hält immer noch.']]},
  {t:'Dreihundertelf zu null',g:'lysandra',el:'licht',G:[['leben2',.5]],m:['u',.3],
   v:[['x','Geht nicht hinein. Nicht, weil es gefährlich ist. Weil es schön ist.'],['x','In dem Rahmen habe ich mich gesehen. Dreihundertelf zu null. Ich hatte noch nie verloren. Es war so … fertig.'],['x','Ich muss wissen, ob ich dahin zurückwill. Spiel.']],
-  n:[['x','Nein. Will ich nicht. Verlieren tut weh, aber danach hat man etwas vor.'],['k2_ganz','Das war ein schönes Duell. Konstanze Ganz. Sie haben im vierten Zug gezögert.'],['k2_ganz','Ihre Sammlung lebt noch. Das lässt sich beheben.'],['k2_ganz','Nur die Karte dort mit der Goldnaht ist beschädigt. Die dürfen Sie behalten.'],['hana','Hat sie gerade … weggesehen?']]}]},
+  n:[['x','Nein. Will ich nicht. Verlieren tut weh, aber danach hat man etwas vor.'],['k2_ganz','Das war ein schönes Duell. Kotoko Zen. Sie haben im vierten Zug gezögert.'],['k2_ganz','Ihre Sammlung lebt noch. Das lässt sich beheben.'],['k2_ganz','Nur die Karte dort mit der Goldnaht ist beschädigt. Die dürfen Sie behalten.'],['hana','Hat sie gerade … weggesehen?']]}]},
 {n:'Nur eine',el:'schatten',ort:'Über den Dächern',i:'Aus jeder Sammlung der Stadt fehlt ein Stück. Genau eins.',st:[
  {t:'Null von eins',g:'foliant',el:'schatten',G:[['unikat']],m:['einz'],
-  v:[['x','Man hat mich bestohlen. Eins von eins. Jetzt null von eins.'],['x','Am Haken hing diese Visitenkarte. „A. Lücke. Nur eine.“ Ich weiß nicht, ob ich empört bin oder sie behalten will.'],['pixel','Bei uns fehlt auch was, Chef. Genau ein Stück. Der kaputte Heizlüfter.'],['hana','DER HEIZLÜFTER?']],
+  v:[['x','Man hat mich bestohlen. Eins von eins. Jetzt null von eins.'],['x','Am Haken hing diese Visitenkarte. „A. Sukima. Nur eine.“ Ich weiß nicht, ob ich empört bin oder sie behalten will.'],['pixel','Bei uns fehlt auch was, Chef. Genau ein Stück. Der kaputte Heizlüfter.'],['hana','DER HEIZLÜFTER?']],
   n:[['x','Aus jeder Sammlung nur eine. Er hätte bei mir alles nehmen können. Das kränkt mich am meisten.']]},
  {t:'Rücken an Rücken',g:'korall',el:'flut',mit:'riku',G:[['zwei','ignis','glut']],m:['t',9],
   v:[['','Auf dem Marktplatz zeigt jeder auf jeden. Sammler, die sich seit zwanzig Jahren kennen, zählen einander laut die Taschen vor.'],['x','Dem Feuerkopf da fehlt nichts! Komisch, was?'],['ignis','MIR fehlt die GEDULD mit dir!'],['riku','Chef. Rücken an Rücken. Das machen wir zusammen.']],
@@ -6804,14 +6814,14 @@ const K2A=[
 /* ================================ ZWEITER AKT ================================ */
 {n:'Was jedem fehlt',jp:'欠',el:'hain',i:'Das Kabinett ist zurück. Diesmal verschenkt es etwas.',
  vor:[['','Das Kabinett ist zurück. Es hängen mehr Rahmen darin als beim letzten Mal. Vor jedem steht jetzt eine Bank.'],
-  ['pixel','Frau Ganz verschenkt etwas. Jeder bekommt genau das zu sehen, was ihm fehlt. Kostet nichts. Kein Haken.'],
+  ['pixel','Frau Zen verschenkt etwas. Jeder bekommt genau das zu sehen, was ihm fehlt. Kostet nichts. Kein Haken.'],
   ['yuki','Das ist der Haken.']],
  wart:'Rikus Haken an der Garderobe ist leer. Keiner hängt etwas anderes daran.',
  kap:[
 {n:'Wunschlos',el:'hain',ort:'Stadtpark',i:'Auf den Bänken im Park sitzen Leute, die nichts mehr wollen. Sie lächeln.',st:[
  {t:'Noch nie verloren',g:'k2_rabatt',el:'glut',G:[['nachplapp']],m:['v',4],
-  v:[['','Karuta-Kalle sitzt auf einer Parkbank und lächelt. Seit gestern. Verkauft hat er seitdem nichts.'],['hana','Kalle? Räumungsverkauf? Alles muss raus? … Er reagiert nicht einmal auf ALLES MUSS RAUS.'],['x','RABATT! RABATT!'],['riku','Der Vogel will spielen. Der Vogel hat KARTEN!']],
-  n:[['x','UN! ENT! SCHIEDEN!'],['','Kalles Mundwinkel zuckt. Dann lächelt er wieder, genau wie vorher.']]},
+  v:[['','Banzo sitzt auf einer Parkbank und lächelt. Seit gestern. Verkauft hat er seitdem nichts.'],['hana','Banzo? Räumungsverkauf? Alles muss raus? … Er reagiert nicht einmal auf ALLES MUSS RAUS.'],['x','RABATT! RABATT!'],['riku','Der Vogel will spielen. Der Vogel hat KARTEN!']],
+  n:[['x','UN! ENT! SCHIEDEN!'],['','Banzos Mundwinkel zuckt. Dann lächelt er wieder, genau wie vorher.']]},
  {t:'Zu viel Salz',g:'n72',el:'hain',G:[['wunschlos']],m:['l',.5],
   v:[['x','Meine Oma sagt seit drei Tagen, dass alles schön ist. Meine Oma findet NIE alles schön!'],['x','Ich habe ihr Salz in den Tee getan. Sie hat gesagt: köstlich.'],['bruno','Das ist ernst.']],
   n:[['x','Weißt du, was ihr gefehlt hat? Dass Opa noch mal anruft. In dem Rahmen klingelt es die ganze Zeit.'],['x','Jetzt wartet sie nicht mehr. Auch nicht auf mich.']]},
@@ -6826,14 +6836,14 @@ const K2A=[
   v:[['raban','Sie sitzt seit heute früh da. In ihrem Rahmen kämmt unsere Mutter ihr die Haare.'],['x','Noch fünf Minuten.'],['raban','Das hast du vor fünf Stunden gesagt.'],['x','Dann muss mich jemand holen.']],
   n:[['x','Mama hat beim Kämmen gezogen. Jeden Morgen. Ich habe jeden Morgen geschrien.'],['x','In dem Rahmen hat es nicht wehgetan. Daran habe ich gemerkt, dass sie es nicht ist.']]},
  {t:'Hausbesuch',g:'k2_falz',el:'fels',G:[['nebel'],['zwei','k2_soll','maschine']],m:['u',.35],
-  v:[['k2_ganz','Ein schöner Laden. Es fehlt an Licht, an Platz und an Geld. Das lässt sich beheben.'],['bruno','Tee?'],['k2_ganz','Danke. Ich bin nie durstig.'],['k2_ganz','Herr Falz und Fräulein Soll nehmen solange Maß. Lassen Sie sich nicht stören.']],
+  v:[['k2_ganz','Ein schöner Laden. Es fehlt an Licht, an Platz und an Geld. Das lässt sich beheben.'],['bruno','Tee?'],['k2_ganz','Danke. Ich bin nie durstig.'],['k2_ganz','Herr Orime und Fräulein Chobo nehmen solange Maß. Lassen Sie sich nicht stören.']],
   n:[['','Als sie fort ist, liegt eine geflickte Karte auf der Theke. Auf dem Zettel steht: Beschädigt, zurück. Und hinten drauf: O. K.'],['hana','Habt ihr es gemerkt? Sie hat den ganzen Abend keine einzige Frage gestellt.'],['bruno','Wem nichts fehlt, der muss nichts fragen.'],['riku','Hat sie einem von euch was … zugesteckt?'],['hana','Nein. Dir?'],['riku','Nee.']]}]},
 {n:'O. K.',el:'fels',ort:'Unter dem Kinpaku',i:'Jemand hat vor langer Zeit Karten geflickt. Für ein Stück Torte oder für gar nichts.',st:[
  {t:'Ein O und ein K',g:'krongold',el:'licht',G:[['kauf']],m:['r',10],
   v:[['hana','Lauter geflickte Karten, und alle sind unterschrieben. O. K. Wer so etwas kann, der könnte uns helfen.'],['x','Zeig her.'],['x','Das kann jeder geschrieben haben. Ein O. Ein K. Ein Kind kann das. Raus aus meinem Laden.'],['pixel','Du bist ganz weiß im Gesicht. Weißer als dein Marmor.']],
   n:[['x','Unter meinem Marmor ist NICHTS! Kein Keller, keine Treppe, und schon gar keine Klappe!'],['pixel','Wer hat denn was von einer Klappe gesagt?']]},
  {t:'Vierzehn Stifte',g:'n122',lage:1,G:[['lage']],m:['se'],
-  v:[['x','Ein Krongold-Schloss. Vierzehn Stifte, und einer davon ist beleidigt.'],['x','Das geht nur in einer einzigen Reihenfolge auf. Wie bei Kindern vor dem Zubettgehen.']],
+  v:[['x','Ein Kinjo-Schloss. Vierzehn Stifte, und einer davon ist beleidigt.'],['x','Das geht nur in einer einzigen Reihenfolge auf. Wie bei Kindern vor dem Zubettgehen.']],
   n:[['x','Klack. Übrig geblieben: eine Feder. War bestimmt eine Verbesserung.'],['','Unter dem Marmor riecht es nach Leim und altem Holz. Es riecht wie bei euch.']]},
  {t:'Die Werkbank',g:'k2_falz',el:'fels',mit:'krongold',G:[['tresor',12]],m:['h',6],
   v:[['','Ein kleiner Raum. Puppen mit goldenen Nähten, ein Schaukelpferd mit goldenem Knie. An der Wand ein Schild: Wir machen es nicht neu. Wir machen es wieder.'],['x','Eine Werkbank, zwei Meter zehn. Ein Goldkessel. Das nehmen wir mit.'],['krongold','Fass den Kessel an, und ich kaufe die Straße, in der du wohnst.'],['krongold','Rückt zur Seite. Ich spiele mit. Erzählt es keinem.']],
@@ -6846,7 +6856,7 @@ const K2A=[
   v:[['x','Erstens: Gestern fehlten uns zwölf Karten. Zweitens: Heute früh sind es dreizehn. Drittens: Das geht nicht.'],['x','Viertens: Hören Sie sofort auf damit.']],
   n:[['krongold','Jede geflickte Karte gibt es nur ein einziges Mal. Und sie hat sie nicht.'],['hana','Dann wird sie nie fertig. Solange wir schneller flicken, als sie sammelt.'],['x','Fünftens: Das habe ich nicht gehört.']]},
  {t:'Höfliche Nachbarn',g:'k2_zufr',el:'hain',G:[['halte',6]],m:['v',5],
-  v:[['','Sie kommen ohne Eile. Vierzig Nachbarn von vierzig Bänken. Keiner ist böse. Das ist das Schlimme.'],['foliant','Bitte geben Sie uns den Kessel. Er macht Unruhe.'],['kalle','Leise, bitte.'],['riku','Kalle hat LEISE gesagt.']],
+  v:[['','Sie kommen ohne Eile. Vierzig Nachbarn von vierzig Bänken. Keiner ist böse. Das ist das Schlimme.'],['foliant','Bitte geben Sie uns den Kessel. Er macht Unruhe.'],['kalle','Leise, bitte.'],['riku','Banzo hat LEISE gesagt.']],
   n:[['','Gegen Mitternacht gehen sie zurück auf ihre Bänke. Es ist kein lautes Wort gefallen.'],['krongold','Er hieß … Es ist lächerlich. Ich weiß, wie der Leim roch. Den Vornamen weiß ich nicht mehr.'],['krongold','Der Kessel bleibt bei euch. Bei mir passt er nicht zum Marmor.']]}]},
 {n:'Zweiter',el:'sturm',ort:'Dach und Bühne',i:'Auf dem Foto in der Zeitung bist du in der Mitte. Am Rand sieht man eine Schulter.',st:[
  {t:'Nur so',g:'riku',el:'sturm',G:[['wucht']],m:['r',8],
@@ -6863,7 +6873,7 @@ const K2A=[
   v:[['x','Ich habe etwas gesehen. Vor drei Nächten. Ich habe es nicht gesagt.'],['x','Ich weiß, wie es ist, wenn man etwas unterschreibt. Man denkt, danach wird es leichter.'],['x','Schlag mich. Dann sage ich es.']],
   n:[['x','Er hatte einen Schlüssel. Und er hat geweint.'],['','Im Dunkeln klirrt Glas. Jemand hat zugehört.'],['morea','Ich habe ihn auch gesehen. Er hat nicht einmal nach dem Preis gefragt.'],['morea','Bei mir hätte er weniger bezahlt.'],['x','Hör nicht auf sie. Frag ihn leise.']]},
  {t:'Der erste Platz',g:'k2_falz',el:'fels',G:[['rahmen','Der Rahmen',14]],m:['r',10],
-  v:[['','Im Kabinett hängt ein neuer Rahmen. Auf dem Schild steht: Riku Falkenberg. Erster.'],['k2_ganz','Er hat mir nichts verkauft. Er hat mir gebracht, was fehlte. Dafür bekam er, was ihm fehlt.'],['x','In Wirklichkeit eins zweiundachtzig. Im Rahmen eins neunzig. Die Leute mögen das.'],['hana','Zur Seite.']],
+  v:[['','Im Kabinett hängt ein neuer Rahmen. Auf dem Schild steht: Riku Takamori. Erster.'],['k2_ganz','Er hat mir nichts verkauft. Er hat mir gebracht, was fehlte. Dafür bekam er, was ihm fehlt.'],['x','In Wirklichkeit eins zweiundachtzig. Im Rahmen eins neunzig. Die Leute mögen das.'],['hana','Zur Seite.']],
   n:[['','Riku steht vor dem Bild. In der Hand hat er dein Deck. Karte für Karte dasselbe.'],['riku','Da drin klatschen sie.']]},
  {t:'Dein Deck, deine Züge',g:'riku',el:'sturm',bo:1,G:[['eigen']],m:['u',.25],
   v:[['hana','Riku. Warum.'],['x','Weil ich EIN MAL wissen wollte, wie sich das anfühlt! Ich stehe die ganze Zeit neben dir! Und auf dem Foto ist meine SCHULTER!'],['x','Und du hast GENICKT! Es war nicht knapp! Ich weiß doch, wie knapp aussieht!',K2E_('r',0)],['x','Du hast den Kopf geschüttelt. Du warst ehrlich. Weißt du, wie oft ich daran gedacht habe?',K2E_('r',1)],
@@ -6874,7 +6884,7 @@ const K2A=[
 {n:'Das erste Pack',jp:'約',el:'glut',i:'Vor vierzig Jahren hat jemand etwas versprochen. Auf einer Treppe, die du jeden Morgen fegst.',
  vor:[['','Rikus Haken ist seit einer Woche leer. Nur Regal drei räumt sich nachts von allein ein. Ein bisschen schief.'],
   ['bruno','Ich stelle abends Tee vor die Tür. Morgens ist die Tasse leer. Mehr wissen wir gerade nicht voneinander.'],
-  ['pixel','Und Frau Ganz sammelt weiter. Warum macht ein Mensch so etwas?'],
+  ['pixel','Und Frau Zen sammelt weiter. Warum macht ein Mensch so etwas?'],
   ['genzo','Manchmal, weil ihm jemand etwas schuldet.'],
   ['hana','Wie kommst du darauf?'],['genzo','Nur so.']],
  wart:'Es ist still geworden. Auf dem Marktplatz stehen mehr Bänke als Stände.',
@@ -6884,9 +6894,9 @@ const K2A=[
   v:[['x','Den Schlüssel habe ich ihm gegeben. Zum Geburtstag. Mit einer Schleife.'],['x','Spiel mit mir, Chef. Ich muss heute etwas ausrechnen, das aufgeht.']],
   n:[['x','Im ältesten Kassenbuch klebt etwas vor der ersten Seite. Quittung Nummer eins. Ein Pack, achtzig Pfennig.'],['x','Und ein Fleck. Rot. Wie von einem Wachsmalstift.']]},
  {t:'Ich habe gesagt: morgen',g:'genzo',el:'fels',G:[['morgen']],m:['teu',6],
-  V:{k:'besuch',w:'n71',t:'Moos-Egon pflegt den Park seit vierzig Jahren. Frag ihn nach einem Kind mit Wachsmalstiften.',s:[['x','Wachsmalstifte? Die hat mir damals die Parkbank angemalt. Mit einem Drachen. Ich habe ihn nie übergestrichen.'],['x','Nachmittags saß sie immer auf eurer Treppe. Ganz links. Als wäre rechts besetzt.']]},
+  V:{k:'besuch',w:'n71',t:'Eiji Kokemori pflegt den Park seit vierzig Jahren. Frag ihn nach einem Kind mit Wachsmalstiften.',s:[['x','Wachsmalstifte? Die hat mir damals die Parkbank angemalt. Mit einem Drachen. Ich habe ihn nie übergestrichen.'],['x','Nachmittags saß sie immer auf eurer Treppe. Ganz links. Als wäre rechts besetzt.']]},
   v:[['hana','Genzo. Wer hat vor vierzig Jahren das erste Pack gekauft?'],['x','Das fällt mir gerade nicht ein.'],['hana','Du weißt noch, was damals der Tee gekostet hat.'],['x','… Misch du.']],
-  n:[['x','Stanzi. Neun Jahre alt, rote Finger vom Malen. Sie hat das erste Pack gekauft, das wir je verkauft haben.'],['x','Sechs Karten standen drauf. Fünf waren drin.'],['hana','Und du hast ihr die sechste gegeben.'],['x','Ich habe gesagt: morgen.']]},
+  n:[['x','Suzu. Neun Jahre alt, rote Finger vom Malen. Sie hat das erste Pack gekauft, das wir je verkauft haben.'],['x','Sechs Karten standen drauf. Fünf waren drin.'],['hana','Und du hast ihr die sechste gegeben.'],['x','Ich habe gesagt: morgen.']]},
  {t:'Die sechste Karte',g:'n124',el:'maschine',G:[['band']],m:['t',10],
   v:[['x','Das erste Pack? Das lief über meine Maschine. Da war ich fünfzehn und hatte noch alle Ölkannen.'],['x','Die hat sich nie verzählt. Nicht ein Mal. Und jetzt leise. Ich will hören, ob deine Karten quietschen.']],
   n:[['x','Sechs sind hineingekommen. Dann kam der junge Herr mit dem weißen Haar und hat eine wieder herausgenommen. Einen Drachen.'],['x','Er hat sich umgesehen wie ein Dieb. Dabei waren es doch seine eigenen Karten.']]},
@@ -6908,7 +6918,7 @@ const K2A=[
   n:[['x','In den Papierkorb kamen nur die, vor denen er Angst hatte. Ich bin einer, den er vergessen hat. Das ist viel netter.'],['x','Könnte mir jemand einen Hut malen?']]},
  {t:'Dienstags wird geleert',g:'k2_feier',el:'schatten',G:[['drei']],m:['l',.5],
   v:[['x','So. Schluss für heute. Seit dreißig Jahren mache ich hier oben das Licht aus.'],['hana','Und den Papierkorb leeren Sie auch?'],['x','Dienstags.']],
-  n:[['x','Einmal stand da eine junge Frau mit roten Fingern. Sie nahm eine einzige Karte aus dem Müll. Ich sagte: Die ist doch ganz zerknüllt.'],['x','Sie sagte: Es ist die einzige, die er mir je gegeben hat.'],['hana','Rote Finger. Wie das Mädchen von der Treppe.'],['','Niemand sagt etwas. Tief unten auf dem Marktplatz brennt im Kabinett noch Licht.'],['hana','Stanzi ist eine Abkürzung, Chef. Für Konstanze.']]},
+  n:[['x','Einmal stand da eine junge Frau mit roten Fingern. Sie nahm eine einzige Karte aus dem Müll. Ich sagte: Die ist doch ganz zerknüllt.'],['x','Sie sagte: Es ist die einzige, die er mir je gegeben hat.'],['hana','Rote Finger. Wie das Mädchen von der Treppe.'],['','Niemand sagt etwas. Tief unten auf dem Marktplatz brennt im Kabinett noch Licht.'],['hana','Suzu ist eine Abkürzung, Chef. Für Konstanze.']]},
  {t:'Der Schlussstein',g:'aeon',el:'kosmos',G:[['zeit']],m:['r',9],
   v:[['x','Es gab eine Nacht, da war ich müde. Ich zeichnete eine Karte, die eine Sammlung schließt. Einen Schlussstein.'],['x','Nichts kommt mehr dazu. Nichts darf fehlen. Und nichts darf es ein zweites Mal geben. Darum reißen die anderen.'],['hana','Und dann haben Sie ihn weggeworfen.'],['x','Wo hätte ich ihn sonst hintun sollen?']],
   n:[['x','Noch schließt er nur einzelne Karten. Wenn ihr nichts mehr fehlt, schließt er alles.'],['hana','Alles?'],['x','Alles, was noch offen ist. Geschichten. Türen. Läden.']]},
@@ -6918,11 +6928,11 @@ const K2A=[
  {t:'Abgemalt',g:'aeon',el:'kosmos',G:[['malt']],m:['t',9],
   v:[['genzo','Sag es ihnen.'],['x','Nach dem Duell. Ich möchte noch einmal der sein, der die Karten gemacht hat.']],
   n:[['x','Alle fragen mich, woher die erste Karte kam. Ich lächle dann. Das reicht den Leuten.'],['x','Sie kam von einem Kind. Ihr Drache war besser als meiner. Er hatte keine Angst, hässlich zu sein. Ich habe ihn abgemalt und Pyraxis genannt.'],['x','Und als das Pack fertig war, habe ich mich geschämt und die Karte wieder herausgenommen.'],['genzo','Und ich habe es ihr versprochen. Und dann Kasse gemacht.'],['hana','Dann hat SIE die Karten erfunden. Und wir haben ihr nicht einmal diese eine gegeben.'],['genzo','Ich gehe zu ihr. Aber nicht mit leeren Händen.'],
-   {e:'g',f:'Was nimmt Genzo mit?',o:[['Eine Tasse Tee','Sie ist nie durstig, sagt sie'],['Ein Foto von der Parkbank','Mit dem Drachen, den Egon nie überstrichen hat']],r:[[['bruno','Drei Löffel Zucker. Kinder mögen das so.']],[['n71','Es ist ein bisschen schief geworden. Die Bank auch.']]]}]}]},
+   {e:'g',f:'Was nimmt Genzo mit?',o:[['Eine Tasse Tee','Sie ist nie durstig, sagt sie'],['Ein Foto von der Parkbank','Mit dem Drachen, den Eiji nie überstrichen hat']],r:[[['bruno','Drei Löffel Zucker. Kinder mögen das so.']],[['n71','Es ist ein bisschen schief geworden. Die Bank auch.']]]}]}]},
 {n:'Vollständig',el:'licht',ort:'Kabinett Ganz',i:'Ihr fehlt noch genau eine Karte. Die vom letzten Dienstag.',st:[
  {t:'Zwei Zentimeter',g:'k2_falz',el:'fels',G:[['nebel'],['tresor',10,'Die Drehtür','rahmen']],m:['l',.5],
   v:[['genzo','Ich gehe hinein. Ich habe etwas abzugeben, das vierzig Jahre zu spät ist.'],['x','Sie waren vor vier Wochen zwei Zentimeter größer.'],['genzo','Ich trage etwas.'],['x','Sie empfängt niemanden. Ich bedaure das. Um etwa vier Millimeter.']],
-  n:[['genzo','Stanzi! Hier ist Genzo! Von der Treppe!'],['k2_ganz','Hier gibt es niemanden mit diesem Namen.'],['','Die Tür schließt sich. Sehr langsam. So, wie man eine Tür schließt, wenn man noch zuhört.']]},
+  n:[['genzo','Suzu! Hier ist Genzo! Von der Treppe!'],['k2_ganz','Hier gibt es niemanden mit diesem Namen.'],['','Die Tür schließt sich. Sehr langsam. So, wie man eine Tür schließt, wenn man noch zuhört.']]},
  {t:'Mein eigenes',g:'riku',el:'sturm',G:[['wucht']],m:['r',7],
   v:[['x','Ich spiele heute mein Deck. Nicht deins. Es ist schlechter.'],['x','Aber es ist meins.']],
   n:[['x','Verloren. Ganz normal verloren. War es knapp?'],['','Du schüttelst den Kopf. Diesmal sagst du ihm die Wahrheit.',K2E_('r',0)],['','Du schüttelst den Kopf. Genau wie damals.',K2E_('r',1)],['x','Weißt du, wie GUT das tut? … Das war ein bisschen laut. Tschuldigung.'],['bruno','Nein. Genau richtig laut.']]},
@@ -6930,14 +6940,14 @@ const K2A=[
   v:[['x','Drei Hefte. Vierhundertzwölf Seiten. Ich verlange Zinsen.'],['riku','Ich habe sie abgeschrieben. Von Hand. Alle. Elf Nächte.'],['x','Auf Seite neun fehlt ein Komma.'],['x','… Setz dich auf die andere Seite. Zum Chef. Ich nehme euch beide.']],
   n:[['x','Den Schlüssel behältst du. Die Schleife will ich zurück.'],['riku','Die habe ich noch. Die war … also, die war im Portemonnaie.'],['x','Regal drei ist übrigens schief.'],['riku','ICH WEISS!']]},
  {t:'Zwei Minuten, ein Fenster',g:'eins',lage:2,G:[['lage']],m:['se'],
-  v:[['pixel','Null und Eins sitzen in der Alarmanlage vom Kabinett und streiten.'],['x','Zwei Minuten, ein offenes Fenster, ein Zug. Die Wahrscheinlichkeit, dass das gut geht, sage ich lieber nicht.'],['null_','Das heißt, sie ist niedrig.']],
+  v:[['pixel','Rei und Ichi sitzen in der Alarmanlage vom Kabinett und streiten.'],['x','Zwei Minuten, ein offenes Fenster, ein Zug. Die Wahrscheinlichkeit, dass das gut geht, sage ich lieber nicht.'],['null_','Das heißt, sie ist niedrig.']],
   n:[['x','Wir haben ihre neue Liste gesehen. Alle Kreise sind jetzt Haken. Auch der hinter deinem Namen.'],['x','Ihr fehlt noch genau eine Karte.'],['pixel','Welche?'],['x','Die vom letzten Dienstag.']]},
- {t:'Eintausendvierzig',g:'k2_soll',el:'maschine',G:[['schutz','Anselm Lücke',14,'k2_luecke']],m:['s',.5],
-  v:[['k2_luecke','Wenn sie es weiß, sollte ich wohl besser …'],['yuki','Laufen.'],['x','Erstens: Herr Lücke. Zweitens: eintausendvierzig Dienstage. Drittens: Das hört jetzt auf.']],
-  n:[['k2_ganz','Eintausendvierzig, Anselm. Ich habe jeden gezählt.'],['k2_luecke','Dann haben Sie es die ganze Zeit …'],['k2_ganz','Mir entgeht nichts. Das ist ja das Traurige daran.'],['k2_luecke','Sie haben mich einmal laufen lassen, Chef. Heute laufe ich …',K2E_('l',0)],['k2_luecke','Sie haben mich einmal festgehalten, Chef. Das hatte vorher noch niemand …',K2E_('l',1)],['yuki','Nicht.',K2E_('l',0)],['yuki','Versucht.',K2E_('l',1)],['','Er geht mit ihr. Freiwillig. Das Wort, das ihm fehlt, sagt er auch diesmal nicht.']]},
+ {t:'Eintausendvierzig',g:'k2_soll',el:'maschine',G:[['schutz','Arata Lücke',14,'k2_luecke']],m:['s',.5],
+  v:[['k2_luecke','Wenn sie es weiß, sollte ich wohl besser …'],['yuki','Laufen.'],['x','Erstens: Herr Sukima. Zweitens: eintausendvierzig Dienstage. Drittens: Das hört jetzt auf.']],
+  n:[['k2_ganz','Eintausendvierzig, Arata. Ich habe jeden gezählt.'],['k2_luecke','Dann haben Sie es die ganze Zeit …'],['k2_ganz','Mir entgeht nichts. Das ist ja das Traurige daran.'],['k2_luecke','Sie haben mich einmal laufen lassen, Chef. Heute laufe ich …',K2E_('l',0)],['k2_luecke','Sie haben mich einmal festgehalten, Chef. Das hatte vorher noch niemand …',K2E_('l',1)],['yuki','Nicht.',K2E_('l',0)],['yuki','Versucht.',K2E_('l',1)],['','Er geht mit ihr. Freiwillig. Das Wort, das ihm fehlt, sagt er auch diesmal nicht.']]},
  {t:'Nichts fehlt',g:'k2_ganz',el:'licht',bo:1,G:[['vollst']],m:['voll'],
-  v:[['x','Herr Lücke hat mir alles zurückgegeben. Tausend Rahmen, tausend Karten. Jetzt fehlt mir nicht einmal mehr eine Lücke.'],['','An der Wand hängt ein neuer Rahmen, eins achtundsiebzig hoch. Jemand darin hebt höflich die Hand an den Hut, den er nicht mehr hat.'],['x','Genzo hat mir Tee gebracht. Er ist kalt geworden. Ich habe ihn trotzdem stehen lassen.',K2E_('g',0)],['x','Genzo hat mir ein Foto gebracht. Es hängt schief. Ich bin noch nicht dazu gekommen.',K2E_('g',1)],['hana','Machen Sie den Rahmen auf. SOFORT.'],['x','Nach dem Duell. Falls dann noch jemand etwas möchte.']],
-  n:[['x','Gewonnen haben Sie. Das stört jetzt nicht mehr.'],['','Sie setzt den Schlussstein ein.'],['','Dann reißt alles. In den Läden, in den Taschen, in den Tresoren, überall gleichzeitig. Es klingt wie Regen.'],['','Nur die geflickten reißen nicht.'],['hana','Frau Ganz?'],['','Sie sitzt vor dem kleinen Rahmen aus Pappe und lächelt. Sie blinzelt nicht.']]}]}]},
+  v:[['x','Herr Sukima hat mir alles zurückgegeben. Tausend Rahmen, tausend Karten. Jetzt fehlt mir nicht einmal mehr eine Lücke.'],['','An der Wand hängt ein neuer Rahmen, eins achtundsiebzig hoch. Jemand darin hebt höflich die Hand an den Hut, den er nicht mehr hat.'],['x','Genzo hat mir Tee gebracht. Er ist kalt geworden. Ich habe ihn trotzdem stehen lassen.',K2E_('g',0)],['x','Genzo hat mir ein Foto gebracht. Es hängt schief. Ich bin noch nicht dazu gekommen.',K2E_('g',1)],['hana','Machen Sie den Rahmen auf. SOFORT.'],['x','Nach dem Duell. Falls dann noch jemand etwas möchte.']],
+  n:[['x','Gewonnen haben Sie. Das stört jetzt nicht mehr.'],['','Sie setzt den Schlussstein ein.'],['','Dann reißt alles. In den Läden, in den Taschen, in den Tresoren, überall gleichzeitig. Es klingt wie Regen.'],['','Nur die geflickten reißen nicht.'],['hana','Frau Zen?'],['','Sie sitzt vor dem kleinen Rahmen aus Pappe und lächelt. Sie blinzelt nicht.']]}]}]},
 /* ================================ VIERTER AKT ================================ */
 {n:'Die Lücke',jp:'隙',el:'flut',i:'Seit alles vollständig ist, fängt nichts mehr an.',
  vor:[['','Seit neun Tagen ist es still. Der Bus um vier hält und fährt nicht weiter. Lieder hören auf, und niemand summt sie zu Ende.'],
@@ -6951,7 +6961,7 @@ const K2A=[
   n:[['x','Na gut. Eine Laterne lasse ich an. Aber nur, weil ihr so nett gewonnen habt.']]},
  {t:'Einer muss ja',g:'n66',el:'flut',G:[['beute']],m:['nm'],
   v:[['x','Ich rede jetzt. Einer muss ja.'],['x','Siebenunddreißig Jahre habe ich geschwiegen, weil alle anderen geredet haben. Das war schön.'],['x','Jetzt ist es zu still. Also. Guten Tag. Es regnet. Ich mag Erbsen.'],['riku','Er macht das GROSSARTIG.']],
-  n:[['x','Das war anstrengend. Wie macht Kalle das?'],['','Auf der Bank gegenüber hebt jemand den Kopf. Nur ein wenig.']]},
+  n:[['x','Das war anstrengend. Wie macht Banzo das?'],['','Auf der Bank gegenüber hebt jemand den Kopf. Nur ein wenig.']]},
  {t:'Kein leeres Fach',g:'k2_du',el:'licht',G:[['satt'],['eigen']],m:['l',.5],
   v:[['','Das Kabinett steht offen. An der Kasse sitzt niemand. Ganz hinten hängt ein Rahmen mit deinem Namen.'],['riku','Den hat sie aus Hanas drei Heften gemacht. Aus denen, die ich ihr gebracht habe.'],['','Im Bild sitzt du an deiner Theke. Vor dir liegt ein Ordner. Jedes Fach ist voll.'],['x','Setz dich. Hier fehlt keine einzige. Nie wieder.'],['hana','Chef? … Chef. Du blinzelst nicht mehr.']],
   n:[['','Dein Bild blättert um. Nach der letzten Seite kommt keine mehr.'],['x','Alle da. Und morgen …'],['','Ihm fällt nichts ein. Das Glas bekommt einen Sprung.'],['hana','Zeig mal deinen eigenen Ordner. Da. Und da. Lauter leere Fächer.'],['hana','Darum sind deine ganz geblieben, Chef. Du bist noch lange nicht fertig.'],['','So schön haben leere Fächer noch nie ausgesehen.']]},
@@ -6972,19 +6982,19 @@ const K2A=[
  {t:'Halbe zu Halben',g:'morea',el:'schatten',G:[['spiegel']],m:['el',5],
   V:{k:'doppelte',n:10,t:'Heute Nacht bringt jeder etwas mit. Halte zehn doppelte Karten bereit. Sie bleiben dir.'},
   v:[['','Um acht kommen die Ersten. Jeder hält eine halbe Karte hoch und sucht jemanden, der nicht zu ihm passt.'],['x','Nach acht gehört der Platz mir. Nimm, was du willst. Ich nehme nur, was du vergisst.'],['hana','Und was wäre das?'],['x','Das weißt du dann ja nicht mehr.']],
-  n:[['n74','Ich habe eine Linke! Wer hat eine Rechte? Nein, nicht die RICHTIGE! Eine falsche!'],['n62','Egon. Dein halber Karpfen, mein halber Kauz.'],['n71','Hält?'],['n62','Hält.'],['x','Ein Angebot noch. Mein Markt hat tausend Lichter. Sie brennen die ganze Nacht für euch.'],['x','Der Preis ist eine Erinnerung. Eine kleine. Du wirst nicht merken, dass sie fehlt.'],
+  n:[['n74','Ich habe eine Linke! Wer hat eine Rechte? Nein, nicht die RICHTIGE! Eine falsche!'],['n62','Eiji. Dein halber Karpfen, mein halber Kauz.'],['n71','Hält?'],['n62','Hält.'],['x','Ein Angebot noch. Mein Markt hat tausend Lichter. Sie brennen die ganze Nacht für euch.'],['x','Der Preis ist eine Erinnerung. Eine kleine. Du wirst nicht merken, dass sie fehlt.'],
    {e:'m',f:'Nimmst du Moreas Angebot an?',o:[['Annehmen','Tausend Lichter für eine Erinnerung'],['Ablehnen','Ihr habt noch eine Laterne']],r:[[['','Alle Lichter gehen an. Gleichzeitig. Dir fällt nicht ein, was fehlt.']],[['x','Schade. Sie war schön.'],['hana','Eine Laterne reicht.']]]}]},
  {t:'Ein Lied ohne Ende',g:'k2_wort',el:'sturm',mit:'stella',G:[['zugabe'],['zwei','k2_feier','schatten']],m:['t',11],
-  v:[['stella','Solange das Lied nicht aufhört, kriegt er es nicht zu! Also singe ich, bis ihr fertig seid! Flickt bitte SCHNELL!'],['x','Dorothea Punktum. Ich habe immer das letzte Wort. Und jedes Lied hat eine letzte Strophe.'],['k2_feier','Und dann geht das Licht aus.']],
+  v:[['stella','Solange das Lied nicht aufhört, kriegt er es nicht zu! Also singe ich, bis ihr fertig seid! Flickt bitte SCHNELL!'],['x','Toko Maru. Ich habe immer das letzte Wort. Und jedes Lied hat eine letzte Strophe.'],['k2_feier','Und dann geht das Licht aus.']],
   n:[['stella','Strophe vierhundertzwölf! Und jetzt ALLE!'],['x','Die vierhundertdreizehnte geht übrigens anders. … Ach, geben Sie her.'],
    ['kiro','Dreihundert Siege, dreihundert Karten im Feuer. Eine konnte ich nicht verbrennen. Jetzt ist es nur noch eine halbe.'],['kaya','Die andere Hälfte habe ich. Schau. Sie stoßen sich ab.'],['kiro','War bei uns auch so.'],['kaya','Dann nehmen wir eben falsche.'],['kiro','In der Dose ist die Asche der anderen. Rührt sie in den Leim. Oder lasst es.'],
-   {e:'k',f:'Kommt Kiros Asche in den Leim?',o:[['Asche hinein','Dreihundert Karten, die wieder etwas halten'],['Nur Gold','So, wie Oskar es gemacht hat']],r:[[['kiro','Gut. Dann waren sie nicht umsonst.'],['','Er setzt sich neben Kaya. Mit einer Handbreit Abstand.']],[['kiro','Verstehe.'],['','Er setzt sich trotzdem. Kaya rückt ein Stück. Nicht weg.']]]}]},
+   {e:'k',f:'Kommt Kiros Asche in den Leim?',o:[['Asche hinein','Dreihundert Karten, die wieder etwas halten'],['Nur Gold','So, wie Osamu es gemacht hat']],r:[[['kiro','Gut. Dann waren sie nicht umsonst.'],['','Er setzt sich neben Kaya. Mit einer Handbreit Abstand.']],[['kiro','Verstehe.'],['','Er setzt sich trotzdem. Kaya rückt ein Stück. Nicht weg.']]]}]},
  {t:'Ein geträumter Zug',g:'kumo',lage:3,G:[['lage']],m:['se'],
   v:[['x','Zzz. Diesen Zug habe ich geträumt. Es gibt genau einen. Leider bin ich vorher aufgewacht.'],['x','Zeig du mir, wie er ausgeht.']],
   n:[['x','Ah. So. Viel einfacher als im Traum.'],['x','Ich glaube, heute bleibe ich wach.'],['riku','Er hat die AUGEN offen!']]},
  {t:'Im Hutfutter',g:'k2_falz',el:'fels',G:[['glas'],['tresor',12,'Die Kiste','rahmen']],m:['r',10],
-  v:[['','Lückes Hut fällt vom Haken. Das Futter geht auf. Darin steckt eine Karte, geflickt mit Gold und rotem Wachs.'],['hana','Hinten steht: Für Stanzi. Hält wieder. Und darunter nicht O. K. Da steht es ausgeschrieben.'],['x','Der erste Dienstag. Herr Lücke hat eintausendneununddreißig Karten zurückgegeben. Nicht eintausendvierzig. Ich habe es gezählt. Und nicht gemeldet.'],['hana','Dann war ihre Sammlung nie vollständig.'],['x','Um genau diese eine. Nehme ich sie mit, geht nie wieder etwas auf. Es tut mir leid. Neun Millimeter.']],
-  n:[['krongold','Oskar.'],['krongold','Oskar Krongold. Ich dachte immer, er schreibt darunter, dass es in Ordnung ist.'],['krongold','Du solltest mir den Namen aufschreiben, falls du ihn findest. Er hat es selbst getan.',K2N],['x','Ich habe die Karte gemessen. Sie ist an keiner Stelle gerade.'],['x','Dürfte ich … noch einmal?']]},
+  v:[['','Sukimas Hut fällt vom Haken. Das Futter geht auf. Darin steckt eine Karte, geflickt mit Gold und rotem Wachs.'],['hana','Hinten steht: Für Suzu. Hält wieder. Und darunter nicht O. K. Da steht es ausgeschrieben.'],['x','Der erste Dienstag. Herr Sukima hat eintausendneununddreißig Karten zurückgegeben. Nicht eintausendvierzig. Ich habe es gezählt. Und nicht gemeldet.'],['hana','Dann war ihre Sammlung nie vollständig.'],['x','Um genau diese eine. Nehme ich sie mit, geht nie wieder etwas auf. Es tut mir leid. Neun Millimeter.']],
+  n:[['krongold','Osamu.'],['krongold','Osamu Kinjo. Ich dachte immer, er schreibt darunter, dass es in Ordnung ist.'],['krongold','Du solltest mir den Namen aufschreiben, falls du ihn findest. Er hat es selbst getan.',K2N],['x','Ich habe die Karte gemessen. Sie ist an keiner Stelle gerade.'],['x','Dürfte ich … noch einmal?']]},
  {t:'Zu jedem einmal',g:'k2_schluss',el:'schatten',G:[['vorbei'],['gold',3]],m:['l',.4],
   v:[['x','Es ist spät. Ihr habt sehr schöne Ränder gemacht. Jetzt ist es gut.'],['riku','Nichts ist gut! Wir haben noch Hälften für eine WOCHE!'],['x','Das sagen sie immer. Kurz vorher.']],
   n:[['','Es wird hell. Moreas Lichter gehen aus, eines nach dem anderen.',K2E_('m',0)],['','Es wird hell. Eure eine Laterne brennt noch.',K2E_('m',1)],['','Er sieht über den Platz. Tausend Karten, die es gestern nicht gab. Sie stehen auf keiner Liste. Keine ist wie die andere.'],['x','Da komme ich ja nie durch.'],['x','Ich besuche jeden von euch. Einmal. Aber nicht heute, und nicht alle auf einmal.'],['','Er hebt den Hut und geht. Auf den Bänken gähnt jemand. Dann noch jemand.'],['kalle','… LEUTE?'],['hana','Genau so hat er an deinem ersten Tag gerufen, Chef. Weißt du noch?',K2E_('m',0)],['','Du nickst. Du weißt es nicht mehr.',K2E_('m',0)]]}]},
@@ -7000,22 +7010,22 @@ const K2A=[
   n:[['x','Aber wenn ich weg bin, ist der erste Platz leer.'],['riku','Ja. Da kann sich hinsetzen, wer will.'],['riku','Und Chef? Das war gut eben. Für einen zweiten Platz.']]},
  {t:'Der rote',g:'n5',el:'glut',G:[['kleinvieh'],['vollgas']],m:['r',7],
   V:{k:'pack',t:'Am Ende braucht ihr ein verschlossenes Pack. Eines aus deinem Regal reicht. Leg es bereit.'},
-  v:[['hana','Sie muss den Drachen selbst malen. Sonst ist es wieder nur unserer. Hat jemand einen roten Wachsmalstift?'],['x','Ich. Aber der ist fast alle, und er heißt Herbert.'],['x','Wenn ich gewinne, kriegst du ihn. Wenn du gewinnst, auch. Aber dann musst du sagen, dass ich gut war.']],
-  n:[['','Du nickst. Und diesmal ist es nicht gelogen.',K2E_('r',0)],['','Du nickst. Sehr deutlich.',K2E_('r',1)],['x','Herbert malt am besten, wenn man nicht aufdrückt.']]},
+  v:[['hana','Sie muss den Drachen selbst malen. Sonst ist es wieder nur unserer. Hat jemand einen roten Wachsmalstift?'],['x','Ich. Aber der ist fast alle, und er heißt Heihachi.'],['x','Wenn ich gewinne, kriegst du ihn. Wenn du gewinnst, auch. Aber dann musst du sagen, dass ich gut war.']],
+  n:[['','Du nickst. Und diesmal ist es nicht gelogen.',K2E_('r',0)],['','Du nickst. Sehr deutlich.',K2E_('r',1)],['x','Heihachi malt am besten, wenn man nicht aufdrückt.']]},
  {t:'Etwas später geworden',g:'k2_stanzi',el:'glut',G:[['krakel',2]],m:['t',8],
-  v:[['','Sie sitzt vor dem Rahmen aus Pappe. Auf ihren Schultern liegt Staub.'],['genzo','Stanzi. Ich habe morgen gesagt. Es ist etwas später geworden.'],['genzo','Sie ist noch leer. Du musst sie selbst malen. Das hätte ich dir gleich sagen sollen.'],['','Ihre Hand rührt sich nicht. Aber im Rahmen sitzt auf einmal ein Mädchen auf einer Treppe und mischt.']],
-  n:[['x','Gib mal den Roten.'],['','Frau Ganz sieht auf ihre Finger. Darin liegt ein Wachsmalstift. Sie blinzelt.'],['','Dann malt sie.'],['','Neben ihr steht Genzos Tasse. Irgendwann trinkt sie einen Schluck. Kalt.',K2E_('g',0)],['','Hinter ihr hängt Egons Bank. Immer noch schief. Sie lässt sie so.',K2E_('g',1)],['n102','Du hast die Zähne vergessen.',K2N],['k2_ganz','… Mio.',K2N],['','Neben ihr auf der Bank ist noch Platz. Sie rückt ein Stück, ohne zu wissen, für wen.',K2O]]},
+  v:[['','Sie sitzt vor dem Rahmen aus Pappe. Auf ihren Schultern liegt Staub.'],['genzo','Suzu. Ich habe morgen gesagt. Es ist etwas später geworden.'],['genzo','Sie ist noch leer. Du musst sie selbst malen. Das hätte ich dir gleich sagen sollen.'],['','Ihre Hand rührt sich nicht. Aber im Rahmen sitzt auf einmal ein Mädchen auf einer Treppe und mischt.']],
+  n:[['x','Gib mal den Roten.'],['','Frau Zen sieht auf ihre Finger. Darin liegt ein Wachsmalstift. Sie blinzelt.'],['','Dann malt sie.'],['','Neben ihr steht Genzos Tasse. Irgendwann trinkt sie einen Schluck. Kalt.',K2E_('g',0)],['','Hinter ihr hängt Eijis Bank. Immer noch schief. Sie lässt sie so.',K2E_('g',1)],['n102','Du hast die Zähne vergessen.',K2N],['k2_ganz','… Mio.',K2N],['','Neben ihr auf der Bank ist noch Platz. Sie rückt ein Stück, ohne zu wissen, für wen.',K2O]]},
  {t:'Tauschst du?',g:'k2_ganz',el:'glut',bo:1,G:[['krakel',3],['doppelt']],m:['l',.35],
   v:[['x','Der Schwanz ist zu kurz geworden. Er war damals auch zu kurz.'],['aeon','Er ist besser als meiner.'],['x','Ich weiß.'],['x','Ein Duell noch. Ich schreibe nicht mit.']],
-  n:[['x','Verloren.'],['x','Das hat mir gefehlt.'],['hana','Hier. Ein Pack, geht aufs Haus. Sechs Karten. Ich habe nachgezählt.'],['','Sie reißt es schief auf. So, wie man das macht, wenn man neun ist.'],['x','Die habe ich schon.'],['n5','Echt? Die fehlt MIR!'],['','Konstanze Ganz sieht ihn an. Dann stellt sie die erste Frage, die jemand von ihr gehört hat.'],['x','Tauschst du?']]}]}]}];
+  n:[['x','Verloren.'],['x','Das hat mir gefehlt.'],['hana','Hier. Ein Pack, geht aufs Haus. Sechs Karten. Ich habe nachgezählt.'],['','Sie reißt es schief auf. So, wie man das macht, wenn man neun ist.'],['x','Die habe ich schon.'],['n5','Echt? Die fehlt MIR!'],['','Kotoko Zen sieht ihn an. Dann stellt sie die erste Frage, die jemand von ihr gehört hat.'],['x','Tauschst du?']]}]}]}];
 /* Nach dem letzten Duell */
 const K2E=[['','Am Morgen sind alle Karten der Stadt wieder ganz. Nur die geflickten sind geblieben, wie sie waren. Niemand wollte sie hergeben.'],
  ['kalle','GANZE KARTEN! GANZER PREIS! … WAS? NA GUT! HALBER PREIS!'],
- ['','Die Mauer zwischen Martas und Egons Garten hat ein Loch. Es ist ungefähr so groß wie eine Tür.'],
- ['kaya','Drüben ist auch alles wieder ganz. Sie fragen nach euch. Ich soll sagen: Bitte wieder.'],['kiro','Ich habe heute gewonnen. Und nichts verbrannt.'],['','Seine Dose ist leer. In den Goldnähten schimmert es seitdem ein wenig grau.',K2E_('k',0)],['','Seine Dose steht auf eurem Fensterbrett. Bruno hat etwas hineingepflanzt.',K2E_('k',1)],
+ ['','Die Mauer zwischen Sabakos und Eijis Garten hat ein Loch. Es ist ungefähr so groß wie eine Tür.'],
+ ['kaya','Drüben ist auch alles wieder ganz. Sie fragen nach euch. Ich soll sagen: Bitte wieder.'],['kiro','Ich habe heute gewonnen. Und nichts verbrannt.'],['','Seine Dose ist leer. In den Goldnähten schimmert es seitdem ein wenig grau.',K2E_('k',0)],['','Seine Dose steht auf eurem Fensterbrett. Goro hat etwas hineingepflanzt.',K2E_('k',1)],
  ['hana','Weißt du noch, was ich an deinem ersten Tag zu dir gesagt habe?',K2E_('m',0)],['','Du weißt es nicht mehr.',K2E_('m',0)],['hana','Dann erzähle ich es dir. Setz dich.',K2E_('m',0)],
  ['','Auf der Theke liegt ein Splitter aus schwarzem Glas. Auf dem Zettel steht: Nichts vergessen. Schade.',K2E_('m',1)],
- ['','Dienstags kommt jetzt Frau Ganz vorbei. Zum Tauschen. Dienstags kommt auch Herr Lücke. Zufällig.'],
+ ['','Dienstags kommt jetzt Frau Zen vorbei. Zum Tauschen. Dienstags kommt auch Herr Sukima. Zufällig.'],
  ['k2_luecke','Ich wollte nur etwas zurückbringen. Und sehen, ob ich vielleicht …'],['k2_ganz','Bleiben Sie zum Tee?'],['k2_luecke','Ich bleibe.'],
  ['','Es ist der erste Satz, den er zu Ende bringt.'],
  ['k2_soll','Erstens: Die Inventur geht nicht auf. Zweitens: Es fehlen drei Karten. Drittens: Schön.'],['k2_soll','Viertens: Meine alte Liste dürfen Sie behalten.',K2E_('s',0)],['k2_soll','Viertens: Danke für die Liste. Damals.',K2E_('s',1)],
@@ -7112,7 +7122,7 @@ const GS={
  wind:()=>({n:'Wechselwind',t:'In ungeraden Runden können alle Wesen fliegen, dann hält kein Wächter sie auf. In geraden Runden fliegt niemand.',uhr:N=>N.r%2?'Aufwind, alle fliegen':'Flaute, niemand fliegt',nach(e,S_,N){for(const s of S_)for(const u of s.f)if(!u.fest)u.kw.flug=N.r%2?1:0}}),
  asche:()=>({n:'Alles ins Feuer',t:'Jede zweite Runde verbrennt jeder sein schwächstes Wesen. Sein stärkstes bekommt dessen Angriff und Leben dazu.',uhr:N=>rnde(N.r%2,'Feuer'),h:{zug(e,S_){const s=e.s;if(rd(e)%2)return;const L=leb(S_[s]),w=schw(L),u=stark_(L.filter(x=>x!==w));if(!u)return;return function*(){S_[s].f.splice(S_[s].f.indexOf(w),1);S_[s].tot.push(w);hoch(u,Math.max(0,w.a),Math.max(1,w.h));yield{k:'buff',s,i:S_[s].f.indexOf(u),t:`${nm(s,w)} geht ins Feuer`,r:`${nm(s,u)} hat jetzt ${hu(u.a)} Angriff und ${hu(u.h)} Leben`}}()}}}),
  spiegel:()=>({n:'Glas und Schatten',t:`Jede dritte Runde spiegelt jeder das stärkste Wesen des anderen, ohne dessen Fähigkeiten. Das kostet ihn jedes Mal ${2*PT} Lebenspunkte.`,uhr:N=>rnde((3-(N.r||1)%3)%3,'Spiegel'),h:{zug(e,S_){const s=e.s;if(rd(e)%3||S_[s].f.length>4||S_[s].life<3)return;const u=stark_(leb(S_[1-s]));if(!u)return;return function*(){const w=kopie(u,'Spiegelbild '+kn(u.c));w.a=u.a;w.h=w.mh=u.h;S_[s].f.push(w);S_[s].life-=2;yield{k:'buff',s,i:S_[s].f.length-1,t:s?`Sie spiegelt ${nm(0,u)}`:`Du spiegelst ${nm(1,u)}`,r:`${hu(w.a)} Angriff, ${hu(w.h)} Leben, für ${2*PT} Lebenspunkte`}}()}}}),
- kauf:()=>({n:'Bar bezahlt',t:'Jede dritte Runde kauft jeder das schwächste Wesen des anderen, wenn der mindestens zwei hat. Es wechselt die Seite.',uhr:N=>rnde((3-(N.r||1)%3)%3,'Einkauf'),h:{zug(e,S_){const s=e.s,q=1-s;if(rd(e)%3)return;const u=schw(leb(S_[q]));if(!u||leb(S_[q]).length<2||S_[s].f.length>4)return;return function*(){S_[q].f.splice(S_[q].f.indexOf(u),1);u.rdy=false;u.vd=u.df=0;S_[s].f.push(u);yield{k:'buff',s,i:S_[s].f.length-1,t:s?`Krongold kauft ${nm(1,u)}`:`Du kaufst ${nm(0,u)}`,r:s?'Es kämpft jetzt für ihn':'Es kämpft jetzt für dich'}}()}}}),
+ kauf:()=>({n:'Bar bezahlt',t:'Jede dritte Runde kauft jeder das schwächste Wesen des anderen, wenn der mindestens zwei hat. Es wechselt die Seite.',uhr:N=>rnde((3-(N.r||1)%3)%3,'Einkauf'),h:{zug(e,S_){const s=e.s,q=1-s;if(rd(e)%3)return;const u=schw(leb(S_[q]));if(!u||leb(S_[q]).length<2||S_[s].f.length>4)return;return function*(){S_[q].f.splice(S_[q].f.indexOf(u),1);u.rdy=false;u.vd=u.df=0;S_[s].f.push(u);yield{k:'buff',s,i:S_[s].f.length-1,t:s?`Kinjo kauft ${nm(1,u)}`:`Du kaufst ${nm(0,u)}`,r:s?'Es kämpft jetzt für ihn':'Es kämpft jetzt für dich'}}()}}}),
  zwei:(g,el)=>({n:'Zwei Gegner',t:`Hat dein Gegner nur noch halb so viele Lebenspunkte, setzt sich ${CHAR[g].n} auf seinen Platz und spielt mit dem eigenen Deck weiter. Lebenspunkte, Kartenzahl und beide Felder bleiben, wie sie sind.`,...zweiter({g,el})}),
  leben2:()=>({n:'Noch nicht fertig',t:'Wer zum ersten Mal auf die halben Lebenspunkte fällt, holt sich die stärkste Karte aus seinem Deck auf die Hand. Das gilt für beide.',...atem()}),
  eigen:()=>({n:'Dein Spiegelbild',t:'Der Gegner spielt dasselbe Deck wie du. Wenn du es vorher änderst, ändert er es auch.'}),
@@ -7130,7 +7140,7 @@ const fehltE=n=>{for(let i=0;i<Math.min(n,Z().n);i++){const z=st_(i).n.find(z=>z
 /* ===== Freunde, die mitspielen ===== */
 const ruf_=function*(s,x,t){const u=unit(x,null);u.rdy=true;s.f.push(u);yield{k:'ruf',s:0,i:s.f.length-1,id:u.id,v:u.v,c:0,kl:1,t,r:`${hu(u.a)} Angriff, ${hu(u.h)} Leben. Greift sofort an`}};
 /* Freunde gehören zur Geschichte, im Duell bewirken sie nichts */
-const MIT=Object.fromEntries(Object.entries({riku:'Riku stürmt mit',krongold:'Krongold zahlt',yuki:'Yuki hält Wache',stella:'Stella singt'}).map(([k,t])=>[k,[t,'Steht an deiner Seite. Im Duell zählt nur dein Deck.',()=>({})]]));
+const MIT=Object.fromEntries(Object.entries({riku:'Riku stürmt mit',krongold:'Kinjo zahlt',yuki:'Yuki hält Wache',stella:'Stella singt'}).map(([k,t])=>[k,[t,'Steht an deiner Seite. Im Duell zählt nur dein Deck.',()=>({})]]));
 /* ===== Decks und Stärke ===== */
 /* Gemessen mit je 240 stillen Duellen je Stufe gegen drei Spielstände (14 Tage, viele Monate, sehr viel gespielt). X_K gilt für ein Deck vom Ende des ersten Teils (mittlere Kartenkraft 7).
    Wer mit stärkeren Karten ankommt, trifft stärkere Gegner, aber etwas weniger, als sein Deck gewachsen ist. Festgelegt wird das, wenn die Stufe zum ersten Mal dran ist (S.k2.x). Danach hilft jede Verbesserung voll */
@@ -7205,7 +7215,7 @@ function tor(i){const s=st_(i);if(s.A||s.lage!=null)return kampf(i);if(!deckOK()
 const kurzS=t=>{const L=t.match(/[^.!?…]+[.!?…]+\s*/g)||[t];let r=L[0];for(let i=1;i<L.length&&(r+L[i]).length<58;i++)r+=L[i];return r.trim().slice(0,110)};
 const boS=i=>{const b=Z().bo;return b&&b.i===i?b:null};
 function kampf(i){const k=Z(),s=st_(i);wegD();closeDlg(1);if(!deckOK())autoDeck();if(S.deck.length<20&&s.lage==null)return say('Du brauchst 20 Karten für ein Deck');window.zaSetz?.();if(!FEST(s))k.x[i]=xVon(i);const B=bau(i),b=s.bo?boS(i)||(k.bo={i,s:[0,0],an:Math.random()<.5?0:1}):null;if(b){B.anf=b.an;save()}let D=null;/* Beginnt gerade ein neues Zeitalter, spricht erst Aeon. Darum hängt alles am Beginn des Duells und nicht am Aufruf */
- B.vor_=d=>{D=d;ruesten(D.A,D.B);D.L=[D.A.life,D.B.life];D.k2={i};if(s.mit)D.mit=CHAR[s.mit].n.split(' ')[0];if(B.k2.lg)D.sp=Math.max(2,D.sp);const g=document.createElement('button');g.className='k2u';g.dataset.k2='regeln';$('mid').append(g);dvR();$('dr').textContent=B.k2.lg?'Gewinne in diesem einen Zug':D.A.life===D.B.life?`Beide starten mit ${hu(D.A.life)} Lebenspunkten`:`Du startest mit ${hu(D.A.life)}, dein Gegner mit ${hu(D.B.life)} Lebenspunkten`;const it=D.it;D.it={next(v){if(v==='auto')D.k2au=1;const n=it.next(v),e=n.value;if(e?.ph&&!D.still)gross_(D,e.ph);return n}}};
+ B.vor_=d=>{D=d;ruesten(D.A,D.B);D.L=[D.A.life,D.B.life];D.k2={i};if(s.mit)D.mit=rufN(CHAR[s.mit].n);if(B.k2.lg)D.sp=Math.max(2,D.sp);const g=document.createElement('button');g.className='k2u';g.dataset.k2='regeln';$('mid').append(g);dvR();$('dr').textContent=B.k2.lg?'Gewinne in diesem einen Zug':D.A.life===D.B.life?`Beide starten mit ${hu(D.A.life)} Lebenspunkten`:`Du startest mit ${hu(D.A.life)}, dein Gegner mit ${hu(D.B.life)} Lebenspunkten`;const it=D.it;D.it={next(v){if(v==='auto')D.k2au=1;const n=it.next(v),e=n.value;if(e?.ph&&!D.still)gross_(D,e.ph);return n}}};
  B.spr=kurzS(satz((s.v.filter(z=>z[0]==='x'&&(!z[2]||z[2]()))[0]||['','Setz dich.'])[1]));watch(B,w=>ende(i,w,D),`Stufe ${61+i}: ${s.t}${b?`, Spiel ${b.s[0]+b.s[1]+1}`:''}`)}
 function gross_(D,[a,b]){const o=document.createElement('div');o.className='k2ph';o.innerHTML=`<b>${esc(a)}</b><small>${esc(b)}</small>`;D.e.append(o);kl('wucht',.7);o.animate([{opacity:0,transform:'scale(1.12)'},{opacity:1,transform:'none',offset:.14},{opacity:1,offset:.82},{opacity:0,transform:'scale(.98)'}],{duration:2300/Math.min(4,D.sp),fill:'forwards'}).onfinish=()=>o.remove()}
 function uhrZ(D){const N=D.B.k2,e=D.e.querySelector('.k2u');if(!N||!e)return;const U=N.re.map(r=>r.uhr?.(N)).filter(Boolean),t=(U.length>1?U.map(x=>x.replace(/ in (\d+) Runden?$/,' in $1').replace(/^Seine Hand: /,'Hand: ')):U).join(' · ')||N.re.filter(r=>!r.fo).map(r=>r.n).join(' · ')||'Ohne Gesetz';if(e._t!==t){e._t=t;e.textContent=t}e.classList.toggle('eng',/Letzte Runde|2 von 3 Bildern|4 von 4|^Alarm 2|Es schließt|^(Abrechnung|Tausch|Diebstahl|Haken|Einkauf|Kassensturz|Abschied|Zeichnung|Zugabe|Feuer|Spiegel)$/.test(t))}
@@ -7216,7 +7226,7 @@ function ende(i,w,D){const k=Z(),s=st_(i),N=D.B.k2,R=D.k2,b=s.bo?boS(i):null;ueb
  const neu=i===k.n,mk=(4+Math.floor(i/24))*(neu?5:1);R.neu=neu;S.st.duel++;prog('duel');xp(neu?20:6);S.tok=(S.tok||0)+mk;R.X.push(`+${mz(mk,'Marke','Marken')}`);if(!k.m[i]&&mOk(s,N,D.A,D.B,D)){k.m[i]=1;R.mw=1;S.tok+=6;R.X.push('Meisterweg geschafft: +6 Marken');const q=Math.floor(i/6);if(kapM(q)===6){R.gl=q;if(k.n>=q*6+6||neu&&i%6===5){add(gfId(q),1);R.X.push(`Ganzes Kapitel auf dem Meisterweg: ${kn(card(gfId(q)))} mit Glanz`)}}}
  delete k.f[i];delete k.h[i];if(neu){k.n=i+1;k.na=i;const si=i%6,q=Math.floor(i/6),m=freiS_(pick([3000,3010,3020,3030,3040].filter(m=>setOf(m).w.includes(KAPS[q].el)))||3000),pk_=si===5?5:si===2?3:2,g=si===5?60:24;mine(m,pk_);S.gems+=g;R.pk=m;R.X[0]+=`, +${g} Splitter, ${mz(pk_,'Pack','Packs')} ${setOf(m).n}`;if(si===5){add(gfId(q));if(kapM(q)===6&&!cnt(gfId(q),1))add(gfId(q),1);R.ka=q}news(`Kampagne: „${s.t}“ geschafft.${si===5?` ${kn(card(gfId(q)))} gehört dir.`:''}`,1);lohn(i)}save();return''}
 /* Bleibendes: Titel, Kartenrücken, Dinge im Laden */
-const DINGE=[[15,'hut','Lückes Hut','Hängt neben der Kasse. Er riecht nach Dachpfanne und ein wenig nach Wachs.'],[30,'kessel','Oskars Goldkessel','Steht auf der Theke. Ein Tropfen ist immer noch drin.'],[37,'quittung','Quittung Nummer eins','Gerahmt an der Wand. Ein Pack, achtzig Pfennig, ein roter Fleck.'],[72,'bild','Stanzis Drache','Hängt schief. Niemand rückt ihn gerade.'],[72,'heiz','Der Heizlüfter','Läuft. Eine Schraube fehlt. Gut so.']];
+const DINGE=[[15,'hut','Sukimas Hut','Hängt neben der Kasse. Er riecht nach Dachpfanne und ein wenig nach Wachs.'],[30,'kessel','Osamus Goldkessel','Steht auf der Theke. Ein Tropfen ist immer noch drin.'],[37,'quittung','Quittung Nummer eins','Gerahmt an der Wand. Ein Pack, achtzig Pfennig, ein roter Fleck.'],[72,'bild','Suzus Drache','Hängt schief. Niemand rückt ihn gerade.'],[72,'heiz','Der Heizlüfter','Läuft. Eine Schraube fehlt. Gut so.']];
 const TI=['Spurenleser','Hand am Gold','Hält Wort','Nie ganz fertig','Meister der Lücke'],akte=()=>Math.floor(Z().n/18);
 SNAM.push(['gesch','Geschichte',[1,2,3,4,5],TI,()=>S?.k2?akte()+(akte()>3&&alleM()>=NS?1:0):0,'Akte der Kampagne abschließen']);
 RUE.push(['Goldnaht','#2c1018','#0b0407','#ffd98a']);rsP.push(0);rsW.push('Wer die Kampagne bis zum letzten Akt spielt');const RI=RUE.length-1,rueckN=()=>{S.rk=S.rk||[0];if(!S.rk.includes(RI))S.rk.push(RI)};
@@ -7226,7 +7236,7 @@ function lohn(i){if((i+1)%18)return;const a=aktV(i);if(a===3)rueckN();try{snPr()
 {const e0=dvE;dvE=function(w){const D=DV,R=D?.k2;if(D?.w&&R){const b=$('dwt');if(b)b.hidden=true;D.w=null}e0(w);if(!R||!DVe)return;const x=DVe.e.querySelector('.ov .bx'),i=R.i,s=st_(i),k=Z(),N=DVe.B.k2;if(!x)return;w=R.zw?w:R.w??w;const h=x.querySelector('h1');h.textContent=R.zw?`Es steht ${R.bo[0]} zu ${R.bo[1]}`:w===0?R.bo?`Gewonnen, ${R.bo[0]}\u00a0zu\u00a0${R.bo[1]}`:'Gewonnen!':R.bo?`Verloren, ${R.bo[0]}\u00a0zu\u00a0${R.bo[1]}`:'Verloren';h.className=w===0&&!R.zw?'sieg':'';if(N.lg)x.querySelector('.ausw')?.remove();else if(w!==0&&(s.A||N.grund))x.querySelector('.ausw .gold')?.remove();
  const nf=k.f[i]||0,p=document.createElement('div');p.className='k2er';p.innerHTML=`${(R.X||[]).map((t,j)=>`<p class="${w===0?'pos':'neg'}"><b>${t}</b></p>`).join('')}${w===0&&!R.zw?`<div class="k2mw ${k.m[i]?'an':''} ${R.mw?'neu':''}"><i></i><span><small>Meisterweg${k.m[i]&&!R.mw?', schon geschafft':''}</small>${mT(s)}</span></div>`:''}${R.neu?`<div class="kpr"><canvas data-pk="${R.pk}" width="330" height="510"></canvas>${R.ka!=null?kH(gfId(R.ka),0,{tag:'div',at:''}):''}</div>`:''}${R.zw?`<p>${w===0?`${esc(DVe.B.n)} beginnt das nächste Spiel.`:'Du beginnst das nächste Spiel.'}</p>`:''}${w!==0&&!R.zw&&nf>2?ratH(i):''}`;h.nextElementSibling.after(p);hyd(p);
  const B=x.querySelector('.btns'),bes=B.querySelector('[data-z=dubes]')&&!s.A&&!N.lg?'<button class="alt" data-z="dubes">Deck verbessern</button>':'';B.innerHTML=R.zw?`${bes}<button class="go" data-k2="spiel">Nächstes Spiel</button><button class="alt" data-k2="raus">Später weiterspielen</button>`:w===0?'<button class="go" data-k2="nach">Weiter</button>':`${bes}<button class="go" data-k2="noch">Noch einmal</button>${nf>2&&hilf(i)<3&&s.lage==null?`<button class="alt" data-k2="hilfe,${i}">Hilfe annehmen<small>${hilT(i,hilf(i)+1)}</small></button>`:''}<button class="alt" data-k2="raus">Zur Karte</button>`}}
-const wer=i=>{const r=K2RAT[st_(i).G.map(g=>g[0]).find(k=>K2RAT[k])];let q=r?.[0]||'bruno';if(q===st_(i).g||q==='riku')q=q==='hana'?'bruno':'hana';return q},hilT=(i,h)=>['Dein Gegner nimmt ein schwächeres Deck','Dein Gegner nimmt ein deutlich schwächeres Deck','Dein Gegner nimmt sein schwächstes Deck'][h-1]||'',ratH=i=>{const s=st_(i);if(s.lage!=null)try{const P=lagen()[s.lage%lagen().length];zaAlt(1);const q=AR.leise(()=>AR.folge(P,[])),w=P.W[0],c=w==='ende'?null:q.e?.C?.[w];zaAlt(0);return`<div class="k2ra">${figH(CHAR.pixel.P)}<span><small>Ein Tipp von Pixel</small>${c?`Fang mit ${esc(kn(card(c.x.id)))} an. Dann sieh noch einmal hin.`:'Spiel diesmal zuerst keine Karte. Geh gleich zum Angriff.'}</span></div>`}catch{zaAlt(0);return''}const r=K2RAT[st_(i).G.map(g=>g[0]).find(k=>K2RAT[k])];if(!r)return'';return`<div class="k2ra">${figH(CHAR[wer(i)].P)}<span><small>Ein Rat von ${CHAR[wer(i)].n.split(' ')[0]}</small>${esc(r[1])}</span></div>`};
+const wer=i=>{const r=K2RAT[st_(i).G.map(g=>g[0]).find(k=>K2RAT[k])];let q=r?.[0]||'bruno';if(q===st_(i).g||q==='riku')q=q==='hana'?'bruno':'hana';return q},hilT=(i,h)=>['Dein Gegner nimmt ein schwächeres Deck','Dein Gegner nimmt ein deutlich schwächeres Deck','Dein Gegner nimmt sein schwächstes Deck'][h-1]||'',ratH=i=>{const s=st_(i);if(s.lage!=null)try{const P=lagen()[s.lage%lagen().length];zaAlt(1);const q=AR.leise(()=>AR.folge(P,[])),w=P.W[0],c=w==='ende'?null:q.e?.C?.[w];zaAlt(0);return`<div class="k2ra">${figH(CHAR.pixel.P)}<span><small>Ein Tipp von Pixel</small>${c?`Fang mit ${esc(kn(card(c.x.id)))} an. Dann sieh noch einmal hin.`:'Spiel diesmal zuerst keine Karte. Geh gleich zum Angriff.'}</span></div>`}catch{zaAlt(0);return''}const r=K2RAT[st_(i).G.map(g=>g[0]).find(k=>K2RAT[k])];if(!r)return'';return`<div class="k2ra">${figH(CHAR[wer(i)].P)}<span><small>Ein Rat von ${rufN(CHAR[wer(i)].n)}</small>${esc(r[1])}</span></div>`};
 /* Weiter in der Geschichte */
 function nach(){const D=DVe,R=D?.k2;if(!R)return;const i=R.i,s=st_(i);wegD();if(!R.neu)return zurK();nachS(i,R.ka)}
 function nachS(i,ka){const k=Z(),s=st_(i);szn(s.n,{...szO(i)},()=>{const q=Math.floor(i/6),w2=()=>{delete k.na;save();if(i===NS-1)return szn(K2E,{x:'hana',el:'glut',k:3},()=>aktE(3));if(i%18===17)return aktE(aktV(i));if(i%6===5){zurK();return aktFrei(aktV(i+1))?kapAnf(q+1,()=>{}):0}zurK();const n=jetzt();if(n!=null)blatt(n)};ka!=null?karteZ(q,w2):w2()})}
@@ -8889,7 +8899,7 @@ const KMX=5760,kmKid=i=>KMX*100+i+1,istKM=id=>id>KMX*100&&id<KMX*100+9;
 const kmKw=k=>Object.values(S.own||{}).length?new Set(Object.keys(S.own).filter(q=>S.own[q]>0&&card(q>>3)?.kw?.[k]).map(q=>q>>3)).size:0,
  kmFa=()=>new Set(Object.keys(S.own||{}).filter(q=>{const c=S.own[q]>0&&card(q>>3);return c&&isF(c)}).map(q=>q>>3)).size;
 const KMD=[
-{k:'km_fumi',n:'Fumi Sandkorn',a:19,ti:'Die nie wartet',w:1,p:{k:'leder',a:['#2f57b8','#111f52','#8fb8ff'],b:['#262c44','#0d1020','#6f7ea8'],h:'nacht',fr:'pferd',ac:['schal'],mo:'schmunzel',es:'wild'},ort:'Dachgarten auf dem Kranichturm',el:'sturm',f:'#3f6fd8',u:'sturm',ma:'donner',mu:'k1',si:{n:'Siegel der Hast',z:'疾'},
+{k:'km_fumi',n:'Fumi Sunagawa',a:19,ti:'Die nie wartet',w:1,p:{k:'leder',a:['#2f57b8','#111f52','#8fb8ff'],b:['#262c44','#0d1020','#6f7ea8'],h:'nacht',fr:'pferd',ac:['schal'],mo:'schmunzel',es:'wild'},ort:'Dachgarten auf dem Kranichturm',el:'sturm',f:'#3f6fd8',u:'sturm',ma:'donner',mu:'k1',si:{n:'Siegel der Hast',z:'疾'},
  satz:'Oben auf dem Kranichturm trommelt jemand mit den Fingern. Seit dreiunddreißig Jahren im selben Takt.',stil:'Schnelle Wesen, die sofort angreifen. Wer zögert, hat schon verloren.',
  v:['Meine Großmutter war die schnellste Spielerin, die diese Stadt je hatte. Sie kannte ihren nächsten Zug, bevor du deinen beendet hattest. Dann saß sie da und trommelte mit den Fingern.',
   'Vor dreiunddreißig Jahren spielten neun Leute an einem langen Tisch, jede Nacht. Eine davon dachte immer sehr lange nach. An einem Abend im Schnee sagte meine Großmutter zu ihr: Nun mach schon.',
@@ -8903,7 +8913,7 @@ const KMD=[
  be:[['Gewinne 8 Duelle',()=>S.st.duel||0,8],['Besitze 120 verschiedene Karten',()=>S.st.uni||0,120]],
  kf:c=>(c.kw?.eile?3.4:0)+(c.kw?.doppel?1.4:0)+(c.kw?.flug?.8:0)+(c.plan==='relikt'?0:c.cost<4?1.2:c.cost>5?-2:0),ku:[0,4,6,5,3,2,1,0,0,0],zk:.467,ki:{ms:250,n:250},
  x:['Sekundra, Flügel ohne Rast','sturm','vogel',4,5,5,{eile:1,doppel:1},'Sie landet nicht. Sie hat es einmal versucht, und in dieser Sekunde ging jemand fort.']},
-{k:'km_ishi',n:'Ishimaru Steinwart',a:63,ti:'Der die Tür hält',p:{k:'umhang',a:['#6b7078','#24272d','#b9c0ca'],b:['#a58a5c','#3f2e18','#e6cf98'],h:'silber',fr:'glatze',ac:['kasa'],ba:5,mo:'streng',es:'mandel'},ort:'Nachtwache am Stadttor',el:'fels',f:'#6b7480',u:'winter',ma:'schuppe',mu:'d1',si:{n:'Siegel der Schwelle',z:'門'},
+{k:'km_ishi',n:'Ishimaru Iwakura',a:63,ti:'Der die Tür hält',p:{k:'umhang',a:['#6b7078','#24272d','#b9c0ca'],b:['#a58a5c','#3f2e18','#e6cf98'],h:'silber',fr:'glatze',ac:['kasa'],ba:5,mo:'streng',es:'mandel'},ort:'Nachtwache am Stadttor',el:'fels',f:'#6b7480',u:'winter',ma:'schuppe',mu:'d1',si:{n:'Siegel der Schwelle',z:'門'},
  satz:'Er hat in seinem Leben nur einen einzigen Menschen durchgelassen, ohne zu fragen. Das bereut er.',stil:'Wächter und Schilde. An ihm kommt nur vorbei, wer einen Plan hat.',
  v:['Bleib da stehen. Ja, genau da. An dieser Stelle hat sie auch gestanden.',
   'Ich war dreißig und hatte gerade verloren. Ich lehnte an der Tür, weil ich nicht mehr sitzen wollte. Draußen lag der Schnee so hoch wie die Schwelle.',
@@ -8917,7 +8927,7 @@ const KMD=[
  be:[['Bau deinen Laden zum Kartenladen aus',()=>S.lvl||0,1,0,()=>'jetzt '+LV[S.lvl||0].n],['Komm in der Rangliste unter die besten 700',()=>ich(),700,1],['Gewinne 20 Duelle',()=>S.st.duel||0,20]],
  kf:c=>(c.kw?.wacht?3.2:0)+(c.kw?.schild?2.2:0)+(c.kw?.heil?.8:0)+(c.plan!=='relikt'&&c.hp>=c.atk+2?.8:0),zk:.433,ki:{ms:280,n:400},
  x:['Angulor, Der nie zur Seite trat','fels','golem',5,4,11,{wacht:1,schild:1},'Man hat ihn gebeten, nur kurz zu warten. Um ihn herum ist seitdem eine Stadt entstanden.']},
-{k:'km_nana',n:'Nanami Tiefenlicht',a:44,ti:'Die niemand gefragt hat',w:1,p:{k:'kimono',a:['#1f7f7c','#0a2f33','#7fe0d2'],b:['#e9eee8','#7f9a9a','#ffffff'],h:'schwarz',fr:'dutt',ac:[],mo:'ernst',es:'mandel'},ort:'Badehaus nach Feierabend',el:'flut',f:'#1f8f8a',u:'tempel',ma:'bronze',mu:'k1',si:{n:'Siegel der Stille',z:'伏'},
+{k:'km_nana',n:'Nanami Fukami',a:44,ti:'Die niemand gefragt hat',w:1,p:{k:'kimono',a:['#1f7f7c','#0a2f33','#7fe0d2'],b:['#e9eee8','#7f9a9a','#ffffff'],h:'schwarz',fr:'dutt',ac:[],mo:'ernst',es:'mandel'},ort:'Badehaus nach Feierabend',el:'flut',f:'#1f8f8a',u:'tempel',ma:'bronze',mu:'k1',si:{n:'Siegel der Stille',z:'伏'},
  satz:'Sie hat an jenem Abend alles gesehen. Niemand hat sie je danach gefragt.',stil:'Fallen und verdeckte Wesen. Was offen liegt, ist nie das, was zählt.',
  v:['Sprich leise, das Wasser trägt jedes Wort. Ich war elf. Ich durfte wach bleiben, wenn ich den Tee brachte. Neun Tassen, jede an ihren Platz. Man lernt viel über Menschen, wenn sie vergessen, dass man da ist.',
   'An jenem Abend blieb eine Tasse voll. Ihre. Sie hatte daran gerochen und sie zur Seite gestellt. Als ich abräumte, habe ich probiert. Der Tee war bitter. In keiner anderen Tasse war er bitter.',
@@ -8930,7 +8940,7 @@ const KMD=[
  be:[['Gewinne ein kleines oder großes Turnier',()=>(S.st.tur||0)+(S.st.turk||0),1],['Schaffe 12 Stufen der Kampagne',()=>S.ka||0,12],['Besitze 6 verschiedene Fallenkarten',kmFa,6]],
  kf:c=>(c.plan==='relikt'&&isF(c)?4.2:0)+(c.kw?.hint?3:0)+(c.kw?.wacht?.7:0)+(c.kw?.zieh?.8:0),zk:.384,ki:{ms:330,n:800},
  x:['Suimara, Was unter dem Wasser liegt','flut','schlange',4,5,6,{hint:2,zieh:1},'Die Oberfläche war an diesem Abend vollkommen glatt. Darüber hätte man sich wundern müssen.']},
-{k:'km_ansg',n:'Ansgar Rußfeder',a:67,ti:'Der den Tisch zerbrach',p:{k:'schuerze',a:['#6e4128','#24110a','#c08655'],b:['#8a8078','#2f2a28','#d8cfc4'],h:'rot',fr:'mittel',ac:[],ba:5,mo:'streng',es:'mandel'},ort:'Glashütte unter der alten Fabrik',el:'glut',f:'#c4481c',u:'vulkan',ma:'phoenix',mu:'d1',si:{n:'Siegel der Glut',z:'炎'},
+{k:'km_ansg',n:'Susumu Kurobane',a:67,ti:'Der den Tisch zerbrach',p:{k:'schuerze',a:['#6e4128','#24110a','#c08655'],b:['#8a8078','#2f2a28','#d8cfc4'],h:'rot',fr:'mittel',ac:[],ba:5,mo:'streng',es:'mandel'},ort:'Glashütte unter der alten Fabrik',el:'glut',f:'#c4481c',u:'vulkan',ma:'phoenix',mu:'d1',si:{n:'Siegel der Glut',z:'炎'},
  satz:'In seiner Nähe bleibt nichts lange auf dem Tisch stehen.',stil:'Feuer über das ganze Feld. Wer alles auf einmal auslegt, verliert alles auf einmal.',
  v:['Nicht anfassen. Das hat achthundert Grad und sieht aus wie Honig. Gefährliche Dinge sehen immer freundlich aus.',
   'Ich war vierunddreißig und laut. Als klar war, dass sie nicht zurückkommt, schlug ich mit beiden Fäusten auf den Tisch. Er brach mittendurch. Die Karten blieben liegen, jede an ihrem Platz, über dem Riss.',
@@ -8944,7 +8954,7 @@ const KMD=[
  be:[['Schaffe 24 Stufen der Kampagne',()=>S.ka||0,24],['Besitze 200 verschiedene Karten',()=>S.st.uni||0,200],['Komm in der Rangliste unter die besten 500',()=>ich(),500,1]],
  kf:c=>(c.kw?.welle?3.4:0)+(c.kw?.funke?2.2:0)+(c.plan==='relikt'&&(c.k===3||c.k===23||c.k===18)?3:0)+(c.kw?.kette?1.2:0),zk:.348,ki:{ms:340,n:800},
  x:['Ignath, Das Letzte im Ofen','glut','drache',6,6,7,{welle:2,schild:1},'Siebenhundert sind verbrannt. Er lag dazwischen und hat die Augen nicht geschlossen.']},
-{k:'km_haru',n:'Haru Zweiklang',a:51,ti:'Die eine Glocke läutet',w:1,p:{k:'mantel',a:['#b98a2e','#4a3008','#ffdf90'],b:['#2a2622','#0c0a08','#7d7064'],h:'silber',fr:'bob',ac:[],mo:'ernst',es:'mandel'},ort:'Glockenturm mit zwei Glocken',el:'licht',f:'#b98a2e',u:'uhrwerk',ma:'werk',mu:'k2',si:{n:'Siegel der Zwillinge',z:'双'},
+{k:'km_haru',n:'Haru Hibiki',a:51,ti:'Die eine Glocke läutet',w:1,p:{k:'mantel',a:['#b98a2e','#4a3008','#ffdf90'],b:['#2a2622','#0c0a08','#7d7064'],h:'silber',fr:'bob',ac:[],mo:'ernst',es:'mandel'},ort:'Glockenturm mit zwei Glocken',el:'licht',f:'#b98a2e',u:'uhrwerk',ma:'werk',mu:'k2',si:{n:'Siegel der Zwillinge',z:'双'},
  satz:'Sie zählt beim Läuten mit. Und jedes Mal wartet sie danach noch auf einen Schlag.',stil:'Alles erscheint doppelt. Aus zwei Wesen werden vier, bevor du bis drei gezählt hast.',
  v:['Zähl mit. Zwölf Schläge. Und jetzt hör noch einen Augenblick weiter. Da fehlt einer. Das bilde ich mir nicht ein.',
   'Wir waren zu zweit und teilten uns einen Stuhl, mein Bruder Aki und ich. Achtzehn Jahre alt. Er saß links, ich rechts. Wir hatten ein Deck und eine Meinung.',
@@ -8958,7 +8968,7 @@ const KMD=[
  be:[['Komm in der Rangliste unter die besten 350',()=>ich(),350,1],['Gewinne 60 Duelle',()=>S.st.duel||0,60],['Besitze 300 verschiedene Karten',()=>S.st.uni||0,300]],
  kf:c=>(c.kw?.klon?4.2:0)+(c.kw?.ruft?2.2:0)+(c.kw?.boss?2:0)+(c.kw?.schar?1.6:0)+(c.kw?.segen?1.4:0)+(c.plan==='relikt'&&(c.k===5||c.k===22)?2.4:0),zk:.318,ki:{ms:350,n:800},
  x:['Zwiehall, Zweiter Schlag der Glocke','licht','geist',5,5,6,{klon:1,rache:2},'Man hört ihn erst, wenn der andere verklungen ist. Manchmal erst nach Jahren.']},
-{k:'km_enju',n:'Enju Nebelkraut',a:81,ti:'Die den Tee kochte',w:1,p:{k:'kimono',a:['#5f7440','#222c14','#c0d08a'],b:['#a02838','#450c16','#e88a90'],h:'weiss',fr:'dutt',ac:['blume'],mo:'lieb',es:'mandel'},ort:'Kräutergarten hinter dem Schrein',el:'hain',f:'#5f7d3a',u:'kirsch',ma:'jade',mu:'d1',si:{n:'Siegel der Bitterkeit',z:'薬'},
+{k:'km_enju',n:'Enju Kirisame',a:81,ti:'Die den Tee kochte',w:1,p:{k:'kimono',a:['#5f7440','#222c14','#c0d08a'],b:['#a02838','#450c16','#e88a90'],h:'weiss',fr:'dutt',ac:['blume'],mo:'lieb',es:'mandel'},ort:'Kräutergarten hinter dem Schrein',el:'hain',f:'#5f7d3a',u:'kirsch',ma:'jade',mu:'d1',si:{n:'Siegel der Bitterkeit',z:'薬'},
  satz:'Ihr Tee ist berühmt. Getrunken hat ihn schon lange niemand mehr.',stil:'Gift und Rache. Ihre kleinsten Wesen nehmen deine größten mit.',
  v:['Setz dich zwischen die Beete. Das linke heilt. Das rechte auch, nur anders. Ich habe Tee gemacht. Du musst ihn nicht trinken.',
   'Ich war die Älteste am Tisch. Ich habe gesehen, dass sie gehen würde. Sie hatte ihre guten Schuhe an. Die anderen sahen nur auf ihre Karten.',
@@ -8972,7 +8982,7 @@ const KMD=[
  be:[['Schaffe 42 Stufen der Kampagne',()=>S.ka||0,42],['Besitze 8 verschiedene Wesen mit Gift',()=>kmKw('gift'),8],['Komm in der Rangliste unter die besten 250',()=>ich(),250,1]],
  kf:c=>(c.kw?.gift?3.8:0)+(c.kw?.rache?2:0)+(c.kw?.heil?.8:0)+(c.kw?.seele?.8:0)+(c.plan==='relikt'&&(c.k===15||c.k===16)?1.6:0),zk:.287,ki:{ms:370,n:900},
  x:['Belladorna, Blüte der Geduld','hain','pflanze',3,2,5,{gift:1,rache:2},'Sie wuchs in jener Nacht auf der Fensterbank, neben einer vollen Tasse.']},
-{k:'km_seve',n:'Severin Grabenau',a:76,ti:'Der den Vertrag schrieb',p:{k:'anzug',a:['#2b2436','#0b0812','#7d6c98'],b:['#5a3f86','#1f1236','#b89cf0'],h:'silber',fr:'seite',ac:[],ba:2,mo:'streng',es:'mandel'},ort:'Archivkeller unter dem Rathaus',el:'schatten',f:'#5a3f86',u:'grab',ma:'lack',mu:'k2',si:{n:'Siegel des Vertrags',z:'契'},
+{k:'km_seve',n:'Shigure Hakamori',a:76,ti:'Der den Vertrag schrieb',p:{k:'anzug',a:['#2b2436','#0b0812','#7d6c98'],b:['#5a3f86','#1f1236','#b89cf0'],h:'silber',fr:'seite',ac:[],ba:2,mo:'streng',es:'mandel'},ort:'Archivkeller unter dem Rathaus',el:'schatten',f:'#5a3f86',u:'grab',ma:'lack',mu:'k2',si:{n:'Siegel des Vertrags',z:'契'},
  satz:'Er gibt nie etwas her, ohne etwas Größeres dafür zu bekommen. Einmal hat er sich verrechnet.',stil:'Er opfert das Kleine für das Große. Was dann kommt, hält kaum jemand auf.',
  v:['Vorsicht, die letzte Stufe fehlt. Hier unten liegt jedes Versprechen, das diese Stadt je aufgeschrieben hat. Die meisten sind gebrochen. Darum hebt man sie auf.',
   'Ich war der Notar. Im Frühling jenes Jahres kam Post aus Kurohama. Man suchte dort die beste Spielerin, die es gibt. Nach dem Preis fragte niemand. Nur nach ihrem Namen.',
@@ -8987,7 +8997,7 @@ const KMD=[
  be:[['Bau deinen Laden zum Sammlerhaus aus',()=>S.lvl||0,3,0,()=>'jetzt '+LV[S.lvl||0].n],['Beende den ersten Teil der Kampagne',()=>S.ka||0,60],['Komm in der Rangliste unter die besten 120',()=>ich(),120,1]],
  kf:c=>(c.plan!=='relikt'&&c.cost>5?2.6:0)+(c.kw?.opfer?3:0)+(c.plan!=='relikt'&&c.cost<3?1.6:0)+(c.kw?.rache?.8:0)+(c.kw?.wieder?1.4:0)+(c.plan==='relikt'&&(c.k===8||c.k===19||c.k===27||c.k===7)?2:0),ku:[0,3,4,3,2,2,3,2,2,1],zk:.253,ki:{ms:410,n:1400},
  x:['Mortakar, Preis der großen Dinge','schatten','ritter',8,10,12,{opfer:1,boss:1},'Unterschrieben wird mit dem, was man nicht zurückbekommt.']},
-{k:'km_tada',n:'Tadashi Winterlicht',a:72,ti:'Der achte Stuhl',p:{k:'moench',a:['#262c58','#0a0c22','#8a96e0'],b:['#eceef8','#8a90b8','#ffffff'],h:'weiss',fr:'wellen',ac:[],ba:5,mo:'lieb',es:'mandel'},ort:'Der lange Tisch, Dachboden über deinem Laden',el:'kosmos',f:'#39407e',u:'stern',ma:'karte',mu:'k2',si:{n:'Siegel der Leere',z:'空'},
+{k:'km_tada',n:'Tadashi Fuyuki',a:72,ti:'Der achte Stuhl',p:{k:'moench',a:['#262c58','#0a0c22','#8a96e0'],b:['#eceef8','#8a90b8','#ffffff'],h:'weiss',fr:'wellen',ac:[],ba:5,mo:'lieb',es:'mandel'},ort:'Der lange Tisch, Dachboden über deinem Laden',el:'kosmos',f:'#39407e',u:'stern',ma:'karte',mu:'k2',si:{n:'Siegel der Leere',z:'空'},
  satz:'Er war dir die ganze Zeit näher, als du denkst.',stil:'Ihr Deck, ihre Züge, ihre Geduld. Es hat keine Schwäche, die man sofort sieht.',
  v:['Ich hoffe, ich habe dich nachts nie geweckt. Ich komme über die Hintertreppe. Genzo hat mir vor langer Zeit den Schlüssel gegeben und nie gefragt, wozu.',
   'Das ist der Tisch. Neun Stühle, eine goldene Naht. Alles liegt noch, wie es lag. Jeden Morgen wische ich den Staub fort und lege jede Karte genau an ihren Platz zurück.',
@@ -9428,1006 +9438,1006 @@ ZA[0].R.push(['Urahnen','Drei alte Familien haben ein Oberhaupt. Es kommt, wenn 
 /* Erzeugt von tools/vorzeit.sh, nicht von Hand ändern: 480.520 gespielte Duelle, jeder gegen rund 400 andere, immer bis zwei Siege. Reihen: Name, Nummer, Alter, Art, Element, Geld, Laden, Frau, Begabung, Können, Handel, Wertung, Siege, Niederlagen, Packs, Karten, Kleidung, Rücken, Zuschlag */
 'use strict';
 const VZK=[0.906,0.793,0.741,0.704,0.667,0.639,0.616,0.593,0.564,0.541,0.516,0.487,0.454,0.421,0.39,0.354,0.32,0.281,0.244,0.187,0.096];
-const VZD=`Hiroshi der Eiserne|k9lp|22|2|1|1t|5|0|67|535|120|1333|201|14|9|1fst4.1fmu8.1fsy0.1fymg.1g574.1fg40.1fmmo.1fync.1fyi0|||192
-Neon-Kurt|3ens|36|2|2|1k|2|0|126|559|231|1278|144|16|9|1fyh4.1fsi0.1fmfs.1fgmw.7c.1fml4.a8.1g57k.1fm5l|||160
-Helga die Kartenhexe|embi|36|2|0|1n|5|1|156|572|291|1278|112|11|9|1fz0g.1fyi8.1fz5c.1fgds.1fsl5.1fyts.48.1fm14.1fm9d|||95
-Lotte die Rechnerin|avbk|35|2|1|27|1|1|79|438|130|1271|132|19|7|1fsog.1g4kg.ag.1fm14.1fg95.1g4kg.1ffvk|||282
-Gisela die Klinge|dbrg|23|2|1|3e|2|1|140|477|331|1246|211|23|7|1fsaw.1g4sp.1fsf4.1fgig.8w.1fgdc.1fs8w|||150
-Onkel Albers|cv1u|34|1|0|5b|5|0|61|132|190|1239|29|2|3|1fsxc.7d.1g535|||472
-Kometen-Ren|3ayl|17|2|1|36|3|0|142|483|161|1226|115|14|7|1fyfc.1fg7c.1fg0g.1g4og.1fz0o.1g56w.1fmxk|||94
-Noah der Kartenhai|6jxv|23|2|5|1o|4|0|152|674|141|1219|81|9|11|b4.1fywh.1fsjs.1g4z4.1g528.1g528.1fsvs.1fs8y.4p.a0|||-8
-Tante Aoki|fdgh|38|2|4|3c|2|1|150|738|181|1219|112|15|13|1fslk.1fmcx.1g4ko.1fsug.1fs9k.1g4s8.1fgnc.1g588.1fsq8.1fg9k.1fsl5.1g56x.1g528|||-144
-Sören Peters|cgfg|29|5|0|1lh|0|0|43|58|571|1218|17|0|7|1g4wx.1fsdk.1fysw.1fmk0.1fyu8.d4.1fg14.1fgs0.1fgrl.ci.1fgrs.1fgqa|||94
-Rost-Haruto|4euj|18|2|1|2y|5|0|113|692|411|1197|159|30|11|1fz4g.1fgjk.1fyfd.1fm4w.1fyt4.1ft1d.1fgkx.1fz5s|||53
-Haruto Stark|12qn|35|2|4|2j|3|0|113|454|191|1192|116|20|7|1fg94.1g50w.1fz0h.b4.1fyfc.1fg7k.1fss0|||132
-Rätsel-Emi|db5t|16|2|1|2d|2|1|83|437|191|1187|55|9|7|7k.1fmvl.68.1fgps.1fydk.1g4sg.1fgjk|||157
-Pfeffer-Helga|5oez|19|2|5|2n|1|1|36|463|280|1179|144|28|7|1fssw.1fgjs.8g.1fyvs.1g534.1fsb4.1g56g|||145
-Feuer-Jonas|5hy7|24|2|3|1c|0|0|77|544|210|1178|72|12|9|1fg4w.w.1g53k.1fge9.5c.1fgow.4o.1fg2g.1g4zl|||88
-Rätsel-Oskar|g4db|32|2|3|2c|5|0|116|695|191|1176|173|24|12|1fz14.1fmk0.1fyk9.1fsb4.1g59s.1fsf4.1fmog.68.1g4og.2p.1fg60.1s|||-117
-Rin Rossi|4mmq|42|1|2|tf|2|1|64|194|401|1175|39|8|3|9k.1fg8h.4o.1fgrc.cx.1fgq9.1fgs0.1fgr4.ch.d4.cx.d4.1fgrm|kimono||-142
-Marlene die Leise|l3gu|32|2|0|2p|0|1|160|559|161|1174|115|22|9|1fyi0.1fm54.9c.1fg40.8g.1fmbk.1fgah.1fmll.9c|||-21
-Prinzessin Marx|e8c4|24|2|1|1p|3|1|113|592|171|1169|59|10|9|1fs8w.1fgoo.1g4k0.1fz34.1fspt.48.1fg88.1fs7s.7k|||41
-Ida die Leise|5gpp|52|1|0|4b|5|1|56|150|310|1168|21|2|3|1fmdc.1fmdc.1fsgo|||352
-Diego der Fuchs|ceal|31|2|5|1i|3|0|41|325|230|1165|77|17|5|2o.1fsaw.9c.1g4k0.1fgnc|||203
-Bodo der Sture|ius3|17|2|4|1n|3|0|42|466|280|1164|79|15|7|1fmu0.1fsvs.1fsa0.1fshs.cw.1fml4.1g4rs|||27
-Karpfen-Uschi|1k8k|24|1|4|3o|0|1|134|499|281|1163|35|6|8|1fmdc.1fyfc.1fgrk.1fmb4.1fm7k.1k.1fsqo.9c|||-11
-Yusuf der Schweiger|dtzu|37|2|4|1k|4|0|38|424|120|1161|45|10|7|1fme0.48.7c.1g4z4.1fz20.49.1fsqo|||88
-Sora Aoki|4k6r|26|2|0|2x|3|0|83|624|170|1161|166|43|10|9c.1fmdc.1fsps.1fmvs.1fglc.1g59c.1fsps.1fz14.1fmwo.20|||-131
-Nebel-Merle|7b5p|35|1|5|2d|0|1|48|307|161|1159|46|10|5|1fgls.1fyfk.7k.1g500.1g4ns|||207
-Madame Yilmaz|9ba7|31|2|3|6a|0|1|45|476|410|1155|47|10|7|1fyh4.1fg08.1fgm8.8o.1fykw.1ft1s.1fyuw|||112
-Haruto Falk|3g9j|37|2|0|2t|0|0|117|612|171|1153|95|25|10|1fg3c.1k.ag.1g4lk.1fshk.1k.48.20.1fgkw.1fgo0|||-96
-Gisela Silva|j7sj|20|1|5|1q|1|1|118|294|171|1150|28|5|5|1g52g.1fgfs.1fg0o.1fm14.1g4yw|||195
-Carla die Flinke|9wt6|17|2|2|2d|1|1|85|596|140|1149|48|12|10|1fmqg.1fm9s.ag.1fyfs.1ffvk.20.1fsiw.1fmdl.1g4xc|||48
-Jule die Flinke|fcf0|28|2|3|1e|5|1|138|631|161|1147|176|53|10|1fyfs.1fgo0.7c.1fymo.1fgd4.1fstc.a8.1g540.1fstc|||-35
-Tante Sato|hc9r|26|1|4|t6|2|1|156|513|182|1144|42|9|8|1fyyw.1fgeg.4x.1fgjt.1fgow.1g4sg.ag.1g4k0|||71
-Paul Shimizu|gkeh|8|0|4|d|5|0|114|427|120|1140|18|2|7|7l.1fse8.1fz4g.1fyfs.7c.1g580.1fsow|||154
-Baronin Demir|ogs|29|5|5|un|3|1|82|243|631|1140|16|2|9|1fmf4.1fs94.1fshs.1fyi0.1fsug.1fmjc.1fz15.1fgrl.d6.1fgs0.1fgq1.1fgr5.1fgrk.1fgrs|jog||-168
-Tempel-Riku|ij1f|14|0|4|n|0|0|38|217|380|1140|24|5|4|3k.1fsko.7d.1fsgh|||286
-Ben Ihde|enn7|18|2|5|1l|5|0|61|338|190|1139|115|33|5|88.1s.1fmrs.1fml4.1fsr5|||197
-Graf Suzuki|2d23|28|1|1|1x|3|0|80|269|350|1137|49|14|4|1fm8g.1g528.1fyt4.1g4lt|||242
-Kranich-Emi|90o0|20|2|5|2v|3|1|112|570|180|1137|103|29|9|1fypk.1fmg0.1fmjc.1fgns.4o.1fmio.cw.1fmeg.1fssg|||-52
-Baronin Peters|ebw7|28|1|1|66|3|1|97|391|301|1136|23|4|6|1g4tc.1fyq1.1fsig.1fshk.1fsmd.1ft3s|||103
-Greta Otte|8776|23|2|0|28|1|1|84|576|181|1136|57|13|9|1fz14.1fmi0.1fst4.40.8g.68.1fm14.1g4yw.1fgfs|||-39
-Riku der Ruhelose|80bj|27|2|4|1y|2|0|114|527|310|1135|150|46|8|1g4so.8.4o.1fgew.1ft34.1fsvs.20.1fmds|||-10
-Noah Tanaka|fu8e|34|2|3|2b|5|0|146|582|451|1135|89|26|9|1fym0.1fz60.4o.1fz7s.1fmdk.1ffxs.1fsfk.1fg3c.1ffy8|||-65
-Tiger-Ravi|3rvr|21|2|4|1s|3|0|137|627|271|1135|79|23|10|20.1fm2g.a0.1fmlc.1fse8.1g4kq.1fs7k.3k.1fyfk.1fsd4|||-50
-Nachtbus3|9j36|30|2|0|1z|5|0|139|586|131|1132|68|21|9|1fm9c.1s.1fgj4.1fg14.1fyfs.1fyqo.1g4qh.1fsps.1ffyg|||-16
-Meisterin Kato|3tuu|27|2|4|3b|4|1|120|552|201|1130|179|59|9|5c.1fmnk.1fyp4.1fyew.1fsw0.68.1fmhc.1fygg.1fsxc|||-6
-Rost-Ole|fix|21|1|2|2a|3|0|142|522|231|1128|32|9|8|1fsaw.1fglt.1g4tc.bs.1fmdk.4o.1fsl4.1fysw|||95
-Ravi Tanaka|5evu|35|2|0|5c|4|0|48|287|390|1124|84|26|5|1fmf4.1fmjc.ag.1g4z4.1fyh4|||168
-Wal-Diego|dw0v|37|2|5|57|5|0|74|468|370|1123|133|40|7|1fmds.1fs9k.7c.1g4t4.1fmhc.1g4v5.1fmvs.1ffyh|||28
-Zoe Rau|7lt9|18|2|0|2x|4|1|37|255|120|1122|127|40|4|1fm8o.1fg40.1fsig.1ft0g|||212
-Moos-Nanami|2nar|50|1|1|4i|2|1|114|383|181|1122|16|1|6|1fypk.1g534.1fm9s.1fz14.1fyvd.1fsi0|||140
-Rin die Leise|75mh|44|1|1|82|5|1|140|329|301|1122|29|6|5|1fg2g.1fmxk.1fsao.1fyj5.1s|||166
-Rätsel-Frieda|kmh3|20|2|0|u|3|1|55|556|120|1121|65|19|9|1g4rt.1fsaw.1fma0.1fyxs.8.1fyk0.1ft34.1fsq8.1fywg|||12
-Gisela die Schlaflose|go6q|32|2|1|3t|5|1|144|668|221|1118|114|32|11|1fywy.1fgig.1fsps.1g59k.1g4o0.1g4op.1fsgg.1g4sw.1fmw8.4q.1ffzs|||-229
-Rolf der Fuchs|btwh|17|2|2|6n|5|0|145|658|441|1118|108|32|11|1fz5c.1fmug.1fmfs.1fmdk.1fshs.1fm9t.1fgls.1fyeo.1g4qg.1fsa0.1g4kw|||-118
-Bruder Ishida|87zm|24|2|5|49|4|0|149|572|271|1118|81|23|9|1g57k.1fma8.1fyxs.1fgco.1fmjc.1fsug.a0.1fg3c|||-24
-Tusche-Tilda|hzfe|36|2|2|2s|5|1|41|468|170|1117|132|47|7|1fs8w.1fyvc.1fmds.1fgfk.1fypc.1fs7l.1fgkw|||61
-Akira der Bluffer|bmkw|24|2|1|1b|1|0|118|477|191|1116|112|42|7|1fz0o.1fz21.1fgag.1s.1fsa0.1fsjk.1g514|||0
-Doktorin Hoshino|2vbw|22|2|0|3b|4|1|160|679|371|1116|38|12|11|9c.1fmm8.1fgns.1g4kw.1g535.1g4vk.3k.b4.1fsvt.1fsjk.7k|||-120
-Hina die Flinke|dm71|16|2|3|42|5|1|103|590|201|1116|139|41|9|1fgns.1g57k.1fg94.b4.1ffvl.1g4uw.1fyvs.1fg28.1fgdk|||-69
-Akira Sato|hcen|38|5|0|i3|3|0|133|405|412|1115|32|10|11|1fm7k.1g4sw.4o.48.1fm5c.1g4pt.1g4y0.1fgs1.1fgpu.1fgrl.1fgr5.cq.d5.1fgs0|jog||-303
-Koi-Akira|bi9m|21|2|1|3d|4|0|37|505|160|1114|101|34|8|1fmxk.1fm4o.1ffvk.1g4uo.7k.1g4m0.3t.1k|||-24
-Gisela die Träumerin|65e3|68|4|2|18|1|1|102|207|220|1112|32|8|3|a8.1fz8g.1fmm8|||219
-Mondkeks75|7er5|20|2|1|32|2|1|83|561|180|1109|109|41|9|1g4xc.1fydk.9l.1ffzt.68.1fssw.1fmdk.1fynk.1fgds|||-4
-Sake-Kurt|gh39|74|4|4|1h|2|0|135|467|161|1106|16|2|7|1fg9k.5c.1fyeo.1fmhc.1fsb4.68.1ft2w|||68
-Meister Vogel|bjvt|34|1|1|7y|1|0|78|287|371|1106|51|14|5|1fsig.1ffvs.1g4y8.7c.1g56w|||169
-Ritter Lang|dzf2|18|2|1|2h|3|0|143|499|181|1105|100|37|8|1fmu0.1fgh4.1g528.1fsg0.1fyk0.1fgfs.1fgoo.7c.1fgag|||-3
-Renate Vogel|hm7a|50|1|1|1r|3|1|145|385|241|1105|20|4|6|1g52h.3l.1fyxk.1g4zk.1fyko.1fsqo|||119
-Moritz der Letzte|e529|35|1|3|59|0|0|128|271|181|1103|30|8|4|1g57l.1g4js.1fgbl.1fm2h|||243
-Mei die Klinge|1vo7|36|2|1|35|3|1|116|558|141|1102|119|38|9|1fmcw.1fz3c.1fyeo.a0.1ffxk.1fspk.1fs7s.3k.1g4z4|||-40
-Mondschein-Ben|crn|23|2|0|1r|1|0|155|772|301|1102|164|69|13|1fm8g.1ffxs.1fsnt.1fgdk.a8.1fyeo.1fmg0.9k.1fyj5.1fyi8.1fyp4.1fgpc|||-133
-Lady Costa|4ghz|25|2|4|22|4|1|117|453|210|1100|88|29|7|1fmjk.1fg0h.1g4oo.1ft1s.1fg4g.1ffxk.1fydk|||40
-Selin die Eiskönigin|gh08|36|2|2|3u|4|1|86|586|191|1100|142|50|9|1fgjc.dc.1fmm8.1fm9s.1fm89.1fywg.1fm9s.bs.1fmo0|||-93
-Goldzahn-Emil|ci19|36|1|2|60|2|0|44|304|440|1100|33|7|5|1g4rs.1fsjc.1fsi8.1g56w.1fg28|||169
-Zoe Matsuda|idml|67|4|2|1r|1|1|91|400|400|1100|27|10|6|1fsqh.68.1fshk.8g.1ft1s.1fgbc|||153
-Misaki die Klinge|ksgv|22|2|4|3o|5|1|68|411|230|1099|103|39|6|ag.1fmo0.1g4o0.1fsq8.1g4y1.1fyfl|||55
-StummerZeuge|9n6f|32|3|2|ia|0|0|153|511|622|1099|20|5|13|1fssw.1fm7k.1ffzs.1fsa8.1fg4g.1fmjs.1g4tc.1fsjs.1s.1fz0o.1fz34.1g528|||3
-Glocken-Ravi|8ilu|31|2|4|1s|0|0|128|695|231|1098|64|24|12|1fgfc.1fywx.b4.1fgkg.1g514.1fykp.1fgfk.8g.1fs8w.1fsjs.1g4uo.1g4xd|||-114
-Ritter Falk|ecuz|19|2|4|3e|0|0|71|547|130|1097|60|22|9|1fgmw.1fg9k.1fyeo.1fz5s.3k.1fg9t.1g4so.1ffx4.1fml4|||-16
-Karpfen-Kaori|ciqh|21|1|2|3s|5|1|135|312|281|1097|19|4|5|1s.1fmjl.1fsag.1fmvs.1fsvs|||196
-Karim Adler|5k9a|19|2|4|3z|5|0|98|612|460|1097|138|45|10|5c.1fm2o.1ffy8.7c.1fgag.3s.1g568.1g500.8i.1fyfs|||-142
-Uschi Matsuda|45h9|51|1|1|4l|5|1|146|526|251|1096|31|6|8|20.1fsog.1fm3k.1fsjk.1fmhc.1g4k0.1fymo.1fgh4|||2
-Malik Reuter|f8ra|8|0|1|e|3|0|136|490|141|1096|21|6|8|1fmgg.1fz1k.1fyvs.1g4kw.1fm54.1g514.1fssg.1fmk8|||42
-Jakob der Schweiger|iz06|49|1|0|3p|0|0|142|307|171|1094|31|8|5|1fsvk.2o.1fm8o.1fsy0.1fymg|||146
-Bodo der Sammlerkönig|iic2|69|4|3|1d|2|0|144|415|181|1093|42|16|6|1g540.1fmdc.1fsk0.1fmg8.1fyeo.4o|||108
-Onkel Adler|8oii|23|2|0|28|1|0|108|482|140|1092|101|38|7|1fm40.1fz8g.1fmf4.1fmog.1fmeg.1fyew.1fg0o|||-32
-Rätsel-Sota|5btn|48|1|1|46|1|0|104|283|361|1092|44|12|4|1g4uo.1g4ko.2w.1g4o0|||168
-Frieda Demir|45k9|33|2|3|17|4|1|159|516|151|1092|129|49|8|1fz0g.1fmmw.1fm4w.1fyp4.7k.1g534.5c.1fg8g.1fgfs|||-40
-Lotte Fuchs|agg2|29|2|3|2l|3|1|153|602|311|1092|63|25|10|1fm9s.1fm9s.21.1fm2o.1fmxk.1ft0o.1fsog.1g4t5.1fma1|||-94
-Emil der Rechner|85vv|36|2|4|2b|1|0|151|554|131|1090|73|29|9|1fync.1fmjs.1fyh5.1g4o1.1fg00.68.5d.1fyuw.1g560|||-53
-Lady Wolff|sou|26|2|1|1g|2|1|51|537|130|1089|67|26|9|1fshs.ag.1fs8w.1fym8.1fyvs.1g4vk.1fsaw.1g4vk.1fsrd|||-48
-Kaito Yamada|91fw|43|1|0|4i|2|0|35|267|250|1089|27|9|4|1g4wo.1fgdl.1fyyw.1fypc|||208
-Jonas Busch|g5yk|20|1|4|89|0|0|38|39|310|1088|12|3|2|bs.1fgr4|||387
-Rosa Mori|ausx|47|1|5|2e|4|1|42|266|180|1088|25|7|4|1g4ko.a1.ag.5c|||187
-Yuto Sato|2c6u|25|1|1|2b|3|0|126|426|291|1088|19|7|6|8w.1fstc.1fyu9.1fsr4.1g4rs.1fsf4|||149
-Prinzessin Ishida|hgld|36|2|5|2h|0|1|102|504|190|1087|92|35|8|1fyo0.1fyp4.1fg5k.1fms0.4o.1fmk9.1g4wo.1fmeh|||-6
-Zucker-Jule|2ojo|25|2|4|v|2|1|39|517|220|1087|110|47|8|1fsqo.1g4p4.1fyxk.9.1g4ps.20.1fyts.1g4q8|||2
-Oskar der Träumer|1l5h|23|2|1|4j|3|0|76|590|410|1085|50|22|9|1fmhk.1ffyg.1s.1fg08.1fmw9.1fz1k.1fmjc.1fgi0.1k|||-107
-Blitz-Helga|hwxt|22|2|5|1d|4|1|140|569|201|1085|167|64|9|1fsdk.1fysw.1g4zl.1g568.a0.1fg9k.1fylk.1fgns.1fg7l|||-43
-Yuto Busch|8byj|51|1|0|39|0|0|135|471|161|1084|27|9|7|1g4yw.1k.a0.1g4qg.3l.1fz3k.20.1fgl4|||13
-Prinzessin Kaya|c2x1|21|2|2|2l|4|1|107|477|131|1084|27|9|7|1g4z4.1fg61.1fsm8.1k.1fgoo.1fsgo.1fynd|||5
-Sören Kessler|c0s4|34|2|0|1e|2|0|42|484|360|1083|82|37|8|1g4nk.b5.1ffvs.4o.1fypc.7c.1g4s9.1fmmg|||24
-Svea die Leise|aq9e|25|1|3|1z|5|1|103|385|171|1081|25|7|6|1g529.1g4so.1g4xc.1fmi0.1fmeg.1fssg|||101
-Nanami Yamada|bgty|37|2|4|2c|0|1|43|505|120|1080|97|35|8|69.1fyi8.1fgih.1fsag.68.89.1fyfc.1fmex|||-35
-Kapitänin Kimura|9yt6|22|2|5|32|3|1|40|464|190|1079|89|38|7|1g554.1fm88.1fsts.1fgow.1ffzs.1g4qg.1fz1s|||30
-Mondschein-Kaito|7wlx|25|2|1|3g|3|0|86|413|230|1079|71|29|6|1fgix.1fmk9.1ffyg.1fmjc.1fyo0.8w|||20
-Zucker-Mila|h2wu|30|2|1|u|4|1|144|504|151|1079|127|54|8|1fym0.1fga9.1fyww.1g500.1g4l4.1g540.1g548.1fyls|||6
-Levi der Träumer|k3an|33|1|0|5i|3|0|52|69|380|1078|30|9|2|1fypd.4o.1fgs0|||231
-Moritz der Flüsterer|hkuu|41|5|5|ka|3|0|85|259|421|1077|18|4|9|1g568.48.1fst4.1fsqo.1fg9l.1fg7k.1fgrk.1fgqp.9e.1fgrt.d4.cy.d6.1fgrc|jog||-293
-Riku Ziegler|aipi|8|0|0|s|2|0|46|278|350|1077|8|1|4|1fyts.1fgdt.1g4o0.1fm54|||314
-Ben Matsuda|i7tp|40|5|0|3aj|2|0|44|295|601|1076|14|2|10|1fsio.7k.4p.1fsdc.1fmew.1g4ps.1g4y8.1fmp4.1s.1fg8g.d4.1fgs0|smok||-1
-Holofieber65|exwz|35|2|5|1e|2|1|64|330|260|1076|61|27|5|1fm4o.1fgew.1fsps.1g4pc.9k|||101
-Bambus-Helga|bfqm|29|2|1|27|2|1|113|570|230|1076|156|68|9|1g4y0.ag.1g568.bs.1g4mw.1fsg0.1g4o0.1fmj5|||-52
-Kapitän Kobayashi|6l2f|40|1|2|30|0|0|50|89|250|1075|21|5|2|1fg40.1fmgg|||306
-Kapitän Costa|8r3t|32|1|1|6y|3|0|114|297|441|1075|17|5|5|1fstc.1fyww.1fm2g.1fgi0.1fst4|||181
-Rätsel-Konrad|akwm|19|2|0|1j|1|0|136|677|171|1075|66|24|11|1fstt.1fg4g.1fsio.b4.1fse8.1fss0.1fss0.bc.1g4zk.1g4sg.7c.1fgjd|||-171
-Fabio Böhm|gxfj|32|1|1|3e|0|0|92|384|241|1074|33|16|6|1fg0o.7c.a0.1g568.1g53c.1g4v5|||135
-Tempel-Zoe|a5gv|51|1|0|8b|5|1|136|464|491|1073|18|6|7|1fsvc.1fg0g.9d.1k.1g4q8.1fync.1g4ow.1s|||70
-Tante Hein|ghjc|43|1|5|2b|0|1|89|271|191|1071|17|6|4|1ft0g.1fgn4.d4.1g4qg|||199
-Lotte die Eiskönigin|h0oj|37|2|5|4m|3|1|146|748|431|1071|149|66|13|1g4xc.1fgps.1fmlc.1fyi1.1fsug.1fmwg.1g4sg.1fsxc.1fynd.1fm7k.1g500.1fmup.68|||-317
-Luis der Rechner|hxa0|26|2|5|34|5|0|90|462|261|1070|115|50|7|1fgex.ag.1fsnl.1fyxk.1fs8w.1g56g.1fyso|||1
-Nele Otte|dzg|25|1|5|3j|2|1|156|458|231|1070|25|10|7|1g4k0.1fyi8.1fmfs.1fyep.2w.1fm34.1fsxc.1fgcw|||63
-Regen-Kenji|jfd9|70|4|0|1d|1|0|147|453|141|1069|20|6|7|1fsg1.1fgls.1fg40.1fsvc.1fmo8.1fsr4.1fmxk|||36
-Sake-Helga|4xte|47|3|3|uo|0|1|49|305|471|1068|16|3|10|1ft1s.1fmhc.1g4js.1g4td.1fs7s.4o.1s.1fsi8.5f.1fsw0|||94
-Koi-Diego|1o6|25|2|0|2b|5|0|95|576|150|1066|97|50|9|1fsjk.1fshk.1fs7l.1g514.1fyqg.1g4ps.48.1g549|||-74
-Luis der Unbeugsame|a32k|47|5|5|l8|0|0|57|199|381|1065|17|5|8|1fsug.1fyts.4o.1g514.1fg74.1g4m1.1g4ns.1fgq9.d4.d6.d6.d5.1fgs1.cq|jog||-214
-Doktor Engel|8nwl|26|2|5|14|4|0|86|615|300|1065|116|48|10|1fg28.1g4zc.1fmdc.1fsu8.1fsiw.1fsps.1fsn4.1fstc.1fg7k.1fgag|||-145
-Nele die Träumerin|4zw8|66|4|5|1o|4|1|106|372|310|1063|24|10|6|1fgft.1fz0p.ag.1fg00.1fyex.1fmo8.1fgq0|||45
-Kirsch-Karim|6ngl|17|1|0|5j|2|0|97|421|381|1062|31|12|6|1fm14.1fmf4.1g568.1fgd4.1fyow.8h|||36
-Ole Marx|bfmo|30|2|4|3y|4|0|97|628|380|1062|121|54|10|1fmjk.1g4zc.7c.1k.1ffw9.1fgco.2o.1g4so.1fmkg.1g4uo|||-138
-Regenmantel71|glql|48|1|0|3e|5|1|134|340|161|1061|33|16|5|1l.1fsy0.1fse8.1g53c.1fyp4|||101
-Baron Graf|ggft|51|1|2|6j|1|0|137|303|301|1061|23|9|5|1fss0.1fyfk.7k.4q.1fgls.d4|||71
-Milan Fuchs|l2vb|25|2|3|1o|5|0|141|563|331|1060|116|57|9|7c.1fmj5.1fg40.1ft1s.1g4qg.1fgmw.1fsl4.1fslk.1fmug|||-70
-Thea die Klinge|yw0|40|3|1|jf|2|1|53|196|511|1060|14|3|8|68.cg.1fsgo.1g57c.7c.1fz41.1fyvs.9k|||152
-Oskar der Bluffer|dkxv|30|2|1|3z|1|0|36|384|430|1059|66|28|6|1fst4.1fgiw.1fss0.1g4ux.1g4qo.1fz54|||29
-Jonas Ishida|5p2z|74|4|2|2k|1|0|130|360|211|1059|26|8|5|1fmjc.1fmnk.1g4mw.1fg0o.1ffzs|||58
-Daichi Otte|8d3f|33|1|1|6z|0|0|66|288|260|1058|27|10|5|1fg94.1ffyg.1fgeg.2w.1ffy9|||128
-Akari Brandt|adgc|48|1|5|4e|5|1|43|235|160|1058|19|7|4|1g4tc.1fsko.1fsao.1fyo0|||184
-Selin die Rechnerin|65ik|25|2|5|1m|3|1|117|446|161|1058|74|35|7|1fsjk.1g4mo.3k.1g4xc.1fmjc.1ffww.8o|||11
-Jule die Träumerin|f2m8|28|2|2|35|1|1|52|524|320|1057|130|65|8|1g574.4o.1k.1fg0g.bs.1fstd.1g4oq.1g4o0.49|||-93
-Silber-Matteo|dx4o|29|2|4|2n|3|0|36|363|390|1057|119|56|6|1g4uw.1fmnk.1g56w.1ffww.1fgdk.1fyh4|||46
-Yui die Letzte|5iit|41|1|5|5h|5|1|62|209|160|1057|18|5|4|1fm2g.2w.1fgnd.5s|||197
-Nora die Hüterin|fs88|29|2|0|1v|2|1|89|368|120|1056|74|33|6|1fs8x.1fsig.1g54o.1g4js.b4.1g56w|||61
-Misaki die Leise|hit6|36|1|4|5y|1|1|52|139|201|1055|29|13|3|1fmg0.1fgft.1fsfk|||234
-Anton der Eiserne|brid|35|1|4|6i|3|0|91|299|361|1055|25|12|5|1fypk.1fgo0.ag.1g53d.1g59k|||82
-Wolken-Kurt|84zv|72|4|2|11|1|0|37|69|230|1055|17|7|2|1fgig.1fsd4|||312
-Graf Voss|b190|35|2|4|26|4|0|94|386|460|1054|53|20|6|1fz0g.1fyew.1fyq8.1g568.1fmcw.1fyxt|||40
-Meister Yilmaz|5g17|43|5|4|5ax|5|0|36|58|391|1052|18|7|7|1fsaw.1fm2g.8g.1fsko.1fyq8.4o.4o.1fgrs.dc|smok||119
-Ren Otte|ilxc|18|2|0|2s|2|0|98|488|350|1052|180|90|8|1fsps.1fml4.1fywh.20.1fm5k.1g4pc.1ft40.4o.a0|||-119
-Runen-Haruto|bsri|30|1|1|3b|1|0|140|375|171|1051|23|8|6|1fgkg.1fyf4.1fsyg.1fsi8.1s.1fyls|||88
-Glückspilz|jug6|41|3|2|93|1|1|139|400|711|1051|20|3|11|1ft1s.1fml4.1fgls.1fgkg.1ffy8.1fm7k.1fmug.1g4yo.1fz6g.1fgeo.1fgnc.1t|||-132
-Mondschein-Nora|5q8c|33|2|3|20|0|1|109|558|121|1049|134|67|9|1g57k.1fm2g.1fz14.1fshs.1fssg.1g4o8.1fz7c.1fssg.ag|||-144
-Papier-Walter|8nut|28|2|4|1p|5|0|106|463|160|1049|81|38|7|1g528.1fsig.1fse8.1g56g.co.1g57c.1fspt.1ffzc|||-68
-Onkel Brandt|8b52|31|1|5|dx|5|0|102|374|321|1049|19|7|6|1fg00.1fyt5.1g54o.ag.1fsps.1fmf4.1fgs1.1fgrl.1fgrc.dc.1fgqa.1fgre.d5|||-358
-Lina Kimura|hmn0|27|1|3|3l|3|1|120|461|231|1048|32|11|7|1fsy0.1ft0o.1fsgo.1g4kx.3k.1g4z4.1fyk8.1ffxc|||-60
-Hiroshi der Unbeugsame|cj0t|19|1|2|47|2|0|80|377|201|1048|39|19|6|1fgk0.1fgr4.1fmcw.1fyi1.1fsjk.4p|||7
-Arda Yilmaz|czel|24|2|1|2t|0|0|35|513|310|1048|77|39|8|b4.1fszt.1g4y1.1fm4o.b5.68.1g4o8.1fmo0|||-102
-Schatten-Elif|esj1|32|2|3|v|3|1|46|444|120|1048|99|45|7|1fz3c.1fsua.88.1s.1fm74.1fyew.1fgco|||11
-Zucker-Anton|7u5b|29|1|0|42|5|0|153|401|161|1048|11|1|6|1fmls.1fgk0.1fyeh.1g51c.1fgjs.1g514|||88
-Krähen-Merle|h2nn|23|2|5|3q|0|1|100|600|350|1047|77|50|10|1fsk0.1fyfs.1fyjs.1fs7s.1ffxs.1g5a9.4o.1fg4w.7c.1g57l|||-127
-Leyla die Mondkatze|8nrf|74|4|5|2b|2|1|42|267|330|1045|12|1|4|1fmf1.1fgj4.1fz1s.3s|||160
-Nebel-Ben|5u1e|32|1|0|4n|4|0|67|241|411|1045|14|4|4|1g4wo.1fmg0.a0.1g4zc|||207
-Samt-Akira|2lpd|31|2|0|2p|3|0|86|551|250|1045|87|46|9|1fm5c.1fse8.49.1g4y0.1fsgg.20.1fypc.1fyk8.1fstc.1fgqo|||-144
-Klingen-Emi|g6xk|27|2|5|2u|3|1|50|355|350|1044|104|62|5|1fm9c.1g4v5.1fsa0.1fgco.1fg74|||72
-Haruto der Tausendsassa|fm68|35|2|5|2y|4|0|61|435|150|1044|97|54|7|1fmvs.8x.1g4mw.1fynl.1fm14.1fz54.1fslc|||23
-Mitternacht55|j4bh|25|2|1|24|5|0|94|481|230|1042|133|79|7|1fgeo.1ft48.1s.1ffy0.1fg0o.1fgg0.4w|||-52
-Selin Jung|ag8i|18|2|4|1o|1|1|40|287|120|1042|61|33|5|1fs94.1g4tc.1fsdl.1g568.1g500|||81
-Tim Sakai|cxwq|29|1|0|5i|1|0|100|209|411|1042|17|7|4|1fym8.1fyex.1fz4g.1fsso|||204
-Rost-Tim|aszz|44|5|0|uk|4|0|37|256|420|1042|7|1|9|9c.1fsso.1g4ko.89.1fmuo.1fgls.1fsy0.1fsy0.cx.ch.1fgqq.d5.d4.d4|||-112
-Merle die Mondkatze|lbwc|30|2|2|1i|3|1|80|578|120|1041|71|39|9|1g4kw.48.1fyvs.40.1fyh4.1g4yw.1fyv4.1fshk.a0|||-126
-Bruder Nowak|gwm6|17|2|3|3j|5|0|37|404|190|1041|61|35|6|1fmwg.8g.1fykw.1fyi1.1k.1g4l4.5k|||-33
-Mila Otte|4wn1|33|5|5|1mj|1|1|51|141|401|1041|10|1|8|1fs7k.4p.7k.1fgns.ag.1fsdk.1fg5l.1fmw8.1fgrs.1fgqh.d6.cy|leder||-64
-Nebel-Amira|6cks|38|2|3|2z|2|1|94|412|350|1040|66|39|6|1fgdc.1fmu0.1fgj4.a8.1fgm8.1fmdk|||46
-Professor Shimizu|j3lw|72|4|0|1u|0|0|107|381|111|1040|26|10|6|1g568.1fyxs.1g4x4.9c.1fyfc.1g529|||38
-Sora Yilmaz|7zkk|16|2|2|14|2|0|67|339|120|1039|85|52|5|cw.1fmmo.1fyo0.1fsrc.1fyu0|||59
-Rolf Petrov|gh4n|29|2|1|2t|1|0|80|347|300|1039|87|47|5|1fshk.8o.1fsgo.5c.1fstc|||20
-Glocken-Aoi|iykx|18|2|5|27|1|1|47|417|390|1039|49|25|6|1fsko.1g4up.1fyv4.1fg0o.1fyxk.1g4og|||10
-Professor Mori|cf2r|28|2|4|1d|4|0|159|776|181|1038|60|31|13|1g4s8.1fsb4.1fsso.1fg7l.1fyk0.3k.1ffww.3k.ah.7c.1fmdc.48|||-297
-Riku Kessler|ekb2|21|2|2|41|4|0|89|411|440|1038|61|34|6|1fgk0.1g4yy.1g4l4.1fgoo.1fgoo.1fmo1|||-6
-Riku der Tausendsassa|aia|23|1|1|4q|2|0|107|243|241|1038|16|7|4|1g4sh.1fyh4.1ft2g.1g4oo|||136
-Hiroshi Wendt|hami|30|2|2|12|5|0|137|616|161|1037|86|53|10|1fyxs.1fsjk.1fg74.1fslk.1fym0.1fmio.1fsqo.1fmu1.68.1ffy0|||-160
-Baronin Costa|1zsr|33|2|2|1z|4|1|65|397|230|1037|47|27|6|1fgmw.1g4vk.1fymi.7k.1fmw0.1fm4p|||-33
-Pia die Nachteule|kdyi|29|2|2|10|4|1|41|534|160|1037|156|82|9|1fmmg.1g57k.1g4og.ag.1fm14.1fgmw.48.1g59s|||-149
-Yuto der Blender|6n9j|37|2|1|24|1|0|83|401|240|1037|84|48|6|1g5a8.1ft1s.20.7c.1fm34.1fgew|||-30
-Hiroshi Petrov|i69k|35|2|2|2n|2|0|37|485|120|1036|25|14|8|1fyyw.1fmdk.1g58w.1ft1d.1fsdk.b5.1fz5s.1fym0|||-37
-Krähen-Mei|3gg1|40|1|4|rz|5|1|110|422|381|1036|22|10|6|1fshk.8w.1ffyg.1fgig.1fyso.1g4kw.d4.d5.d4.1fgs0.cx.1ffxm|||-330
-Edda Bauer|csle|32|1|1|7w|0|1|156|327|331|1036|39|21|5|1fmg0.20.1fm2g.1g4ns.1fmog.1ffxc|||95
-Misaki Horn|7peq|66|4|4|1s|1|1|65|169|330|1035|16|9|3|1fsko.1g560.1fm35|||227
-Kenji der Nachtfalke|3r9m|51|1|5|25|0|0|39|218|200|1035|25|9|4|9c.1fmu0.b4.1fynk|||102
-Takumi Kaya|iz8w|23|2|2|4p|0|0|43|385|370|1034|51|27|6|8o.w.1fml4.1fyew.1fg40.1fsl4|||44
-Mondschein-Ravi|7wtv|24|2|0|1b|4|0|52|325|130|1034|58|36|5|1fmi8.1fmnk.1g4t5.1fmj4.1g588.1fgq0|||-15
-Samt-Chiyo|bxhe|40|1|5|2j|0|1|45|137|220|1033|32|17|3|8h.1fgcp.1g56w|||211
-Sternen-Greta|dh8g|70|4|5|1i|1|1|126|230|120|1032|18|7|4|b4.1fye1.1fm4o.1fgs0|||95
-Ida Brandt|9o43|46|1|3|52|1|1|128|463|171|1032|25|13|7|1fgfc.7k.1fyqo.1fylt.1fm5k.1g4pc.1g4ko|||-30
-Falken-Makoto|2ayf|43|1|2|5w|4|0|118|298|181|1031|39|19|5|1g4pc.1g4vk.1fgrs.1fsip.1fmxt|||-66
-Kirsch-Jakob|la5v|48|3|0|63|2|0|64|327|491|1031|13|6|10|1fstc.3s.1fmkg.1fymg.1fsps.1fga8.1ft3k.8g.1fyj4.1fsd4|||53
-Baron Jansen|f4bg|28|2|1|2x|2|0|150|546|151|1030|133|76|9|1fyv4.1fgmw.1fshk.1fslc.1fym0.4w.1fmdc.1fyow|||-108
-Emi Tanaka|5g6d|37|2|5|4o|2|1|126|540|430|1030|41|23|9|1fs7k.1fypc.1ffvc.1fg4g.1fsiw.1fg6o.1fyvs.1ffxk.1g4sx.1fgmg|||-70
-Rätsel-Hina|e1tn|47|5|1|ov|4|1|128|289|562|1029|13|5|9|9c.1fsl4.1fsu8.40.1g4k0.1fmnk.1fyk0.1fmm8.48.1fgrs.1fgs0.1fgrl.1fgs1.d6|street||-257
-Onkel Otte|kaa|21|2|5|1g|1|0|41|316|120|1029|68|39|5|1fslk.1fsg0.1fypc.1fm5s.b4|||83
-Yuna Haas|4igr|23|1|3|43|2|1|105|351|161|1028|17|6|5|1g54p.1fyww.1fgi0.1fs9k.1fm2g|||53
-Tim Lang|331u|29|2|3|1s|4|0|37|434|120|1028|143|88|7|1ffww.1fsoh.1g57c.1fm34.1fg88.1fgk0.1ffy8.1fgjc|||-10
-Blitz-Oskar|1wz4|47|1|1|29|5|0|144|473|181|1028|23|11|7|8g.1fsa0.1g4pc.1ft28.20.bc.1fyp4|||-84
-Zoe die Unbeugsame|j2pi|14|0|1|h|5|1|61|363|90|1027|17|8|5|1fyu8.1fshs.3k.1fma0.1fsqo|||15
-Rätsel-Haruto|l0pu|27|2|4|3i|3|0|40|463|250|1027|95|54|7|1fz3k.1fs9k.1fmwo.1fmcw.1fmw0.1fgqo.ag|||-176
-Wal-Nele|jwwo|39|1|4|1z|4|1|157|321|261|1027|16|7|5|ah.1fz1k.1g4sx.1fmwg.1fyi9.1fgmo|||51
-Nele die Eiskönigin|e37r|42|5|0|1uk|4|1|155|478|422|1027|14|4|12|80.1fsgg.a1.1fsko.1fm4w.1fyfl.9c.1ft1c.1fgeo.1fym0.1fsqo.1fgrl.dc.1fgrl|jog||-275
-Eisfaust-Takumi|av4o|31|1|4|fa|1|0|35|146|500|1027|29|13|3|5c.1fyqo.1fmvk|||135
-Levi der Unbeugsame|avic|18|2|5|4t|5|0|57|503|400|1025|79|57|8|1g54o.1fs9k.3k.1fmi0.1fz68.1fssg.1t.1g4nk|||-125
-Koi-Rolf|7azm|28|2|5|2p|0|0|37|514|150|1025|75|50|8|1fspk.1ffzs.1fgd4.4w.2o.1g4pc.1fm54.1fsgo.1fgd5|||-164
-Graf Ritter|1ihs|30|3|1|ii|2|0|111|384|462|1024|13|5|11|1g4pd.1fg0g.1fszv.1fz1k.7c.1g4xc.1g534.ch.1fgns.1fstc.1fgqw|||-80
-Doktorin Ishida|jgu9|46|3|2|194|3|1|150|420|702|1024|13|6|11|1ft1s.1fsi8.1g568.1k.1g4mo.1fswp.1fslk.20.dc.dc.dc.cy.ch.1fgrm|||-340
-Tante Silva|gmcb|70|4|0|k|3|1|139|437|131|1024|21|12|7|1fmw9.1fmdc.1fgow.1fgo0.1fsq9.b4.1g4xc|||-55
-Onkel Kimura|5jrc|23|2|1|2l|0|0|83|446|180|1024|80|52|7|1fmnk.1fmf4.1fgdk.1fywg.1fym0.1fmdt.1fz0g|||-55
-Uschi Kato|hule|37|1|4|3l|2|1|47|247|270|1024|14|9|4|bc.1g4js.1fs7k.1fsi0|||208
-Hina die Klinge|ajh4|65|4|1|61|0|1|69|328|150|1023|18|10|5|1fmf4.1fmhc.1fsyw.b4.1g4td|||96
-Yuna Hein|k62n|73|4|4|1i|3|1|122|350|210|1022|16|9|5|1fm2o.1fg6o.1fsq0.1fz68.1g568|||85
-Hina die Nachteule|83gd|31|1|2|5k|1|1|36|237|320|1021|21|15|4|1fgbc.1fm7k.1g53k.8g|||187
-Sören der Blender|3gd7|34|1|0|3c|0|0|159|497|201|1020|21|11|8|1fgd7.1g4wo.1fsg0.7c.1fsvs.1fmso.1fyk0.bs.1fgr4|||-89
-Koboldking61|fu6x|28|1|4|7d|1|0|94|222|401|1020|25|15|4|1fgig.1fsa8.1g4sg.1ffxu|||118
-Gräfin Hartmann|94hd|62|4|0|24|5|1|37|119|150|1020|28|15|3|1fz4w.1ft40.1fg0o|||155
-Mondschein-Yuto|jn1e|35|2|1|56|2|0|141|550|380|1020|40|25|9|1fsa8.1fst4.1fgco.1fm14.1fygg.1fgig.1fyep.1fgag.1fmnl|||-149
-Marlene die Flinke|gdpf|21|2|4|3v|2|1|140|661|331|1020|51|36|11|1fsko.8w.1s.1fz5s.1fsvk.1fyvs.1fmvk.1fsqo.1fsr4.1g4oh|||-182
-Sternen-Kaan|ii5u|44|1|4|1m|5|0|123|411|191|1019|50|36|6|1g56w.a0.1fmlc.21.1fyi8.1fyfd.9l|||-4
-Prinzessin Pohl|404f|11|0|0|n|3|1|150|554|61|1019|21|12|9|1fsjk.4o.1g4y0.1fmuo.ag.1g4so.1fm9c.1fsig.1fg3c|||-122
-Frost-Pia|xu4|48|5|1|x7|4|1|121|364|401|1019|14|5|10|1fz5s.1fyi8.1fml4.1g4js.40.1fs9c.1ffzt.1fg60.a0|||-8
-Takumi der Flüsterer|bnzy|47|1|5|39|2|0|138|502|281|1019|24|18|8|1fz34.1ffxk.1g4tc.4p.1fg6o.1fmwo.7d.1g4kg|||-55
-Hanna die Unbeugsame|4f0m|50|1|4|2c|1|1|65|346|480|1018|22|13|5|1fmdc.1fmnk.1fsmo.1k.1fyo8|||51
-Mondschein-Shin|joe|28|2|4|2z|0|0|68|348|240|1017|127|84|5|1fs8w.1fsvs.1fsvs.1fgkw.1fg60|||8
-Goldzahn-Jonas|fc0s|18|2|3|1r|5|0|36|464|130|1016|30|16|7|1g580.1g4x4.20.ag.1fyls.7k.1fg4w|||-78
-Diego Horn|cld5|25|1|1|6m|5|0|55|235|281|1016|34|24|4|1fsmo.cg.1g4mo.1fm4o|||98
-Walter der Sture|bqko|32|2|3|20|3|0|67|316|300|1014|104|71|5|1fsvl.a0.1fm14.1ffy8.1g4o8|||54
-Shin der Eiserne|2pao|27|2|2|30|0|0|75|359|190|1014|24|16|5|1fg54.1fsg0.1g4tc.1g594.1fmcx|||48
-Aylin Costa|hy4g|35|2|3|12|1|1|105|422|131|1013|32|22|6|1fmwo.7k.1g57k.1g56h.1fyeg.a0|||-61
-Baron Novak|8dxz|62|4|4|1q|0|0|58|117|240|1013|19|12|3|1fsag.1fm9s.1ft20|||236
-Donner-Merle|16ex|12|0|1|a|2|1|96|410|100|1013|13|5|6|1fsa0.1fg40.1fmw8.1fswo.1fgbc.1fmuo|||3
-SchnellesEnde49|in06|22|1|0|78|4|0|149|347|321|1012|14|7|5|1fg74.1fyll.1fmi8.9k.b4.1fg7s|||91
-Riku der Kartenhai|2qlp|28|1|4|1v|0|0|39|278|160|1012|30|17|4|1fgex.3k.1fmkg.1g4oo|||50
-Ingrid die Dornige|8j1g|27|1|0|58|2|1|35|157|170|1011|12|5|3|1fgjs.1g56g.1fsr4|||211
-Graf Sakai|jlkb|16|2|2|1i|2|0|150|688|301|1011|49|35|11|1g4vc.1fg9t.1fg40.1fmkx.w.1fg9s.1fm5c.1fz3c.1g4y0.1fsko|||-176
-Marlene Nakano|84ib|24|2|4|2l|1|1|40|424|200|1010|47|30|7|1fms8.1g4o0.1fgm8.ai.1fgkh.1fz6x.3k|||-93
-Yuto Ernst|2krq|48|5|3|nd|4|0|98|353|432|1010|12|5|10|1fmjc.1fg0p.1fmi0.20.1g560.1g4uo.1fyxk.1fsig.1fgrl.1fgr6.1fgqx.1fgs1.ch.1fgrs|leder||-322
-Karussell38|3jdx|43|1|1|70|5|1|36|95|240|1010|8|4|2|1g4zk.48|||309
-Aylin Kaya|azuc|27|2|1|24|3|1|38|425|230|1010|32|22|7|1fstc.1s.w.9k.1fyxk.1fg5k.1g4q8|||20
-Jonas Falk|9zvx|22|1|3|22|1|0|59|291|280|1009|13|8|5|1fsso.1fgq0.1g540.ag.1fgo0.1fga1|||65
-StummerZeuge19|h316|37|5|3|12f|3|0|88|277|581|1009|10|5|9|1g4qg.1g4zk.1g57c.1g53e.1fync.1fyqo.1fg7c.1fm4p.1g501.1fgrl.1fgr5.d5.1fgrd|jog||-171
-Akira der Blender|c8xq|8|0|3|o|0|0|85|391|310|1009|11|5|6|1fgd4.1fmxk.1fg9k.1fmlk.1ft28.1fmio|||-22
-Ben Arnold|5kow|39|1|5|2z|5|0|44|320|180|1009|25|17|5|1fydl.1fsfk.1fm9c.1fsts.5c|||68
-Clara die Rechnerin|cec0|27|2|2|27|4|1|61|388|230|1008|53|39|6|1g4sg.1fsvl.1fgag.1s.1fg7l.1fmex|||1
-Mitternacht22|ijgr|31|2|3|1z|4|0|77|544|120|1008|130|97|9|1fgls.a8.1fszs.1g4sw.1g4xc.1fyqg.1g4zk.1g58g.1fmdk|||-152
-Clara Suzuki|2xza|35|2|5|36|4|1|56|436|330|1008|51|32|7|1fyj4.1ffvk.1ffy0.1fg14.1fsoj.1g514.1fgrc|||-75
-Sakura Marx|jzvs|27|5|5|l3|0|1|62|186|411|1007|10|5|8|3k.1ft0g.1g4uq.1fmgg.1fg7k.1g568.1fm9d.1fm34|||160
-Kaori die Flinke|g0ny|9|0|1|n|3|1|148|426|51|1006|15|7|6|1fgk0.1fm2o.4p.1fmvs.b4.1fgc0|||14
-Paul Aoki|3fd9|33|1|2|3i|1|0|75|337|201|1006|32|24|5|1fm4o.1g4v5.1fz0o.1fgd4.1fz5c|||16
-Eisfaust-Henry|gp19|47|5|4|hm|0|0|100|368|471|1006|16|8|11|1fyxk.1fmnk.1g4zk.1g4kw.1g541.1fgrt.1fgq9.d5.9e.1fgq9.d5.dc.1fgrs.d5|street||-450
-Pixel-Mila|kptl|32|1|4|27|1|1|156|368|171|1006|27|19|5|1fsih.7k.1fg2g.1g4ls.1fgi0|||33
-Pfeffer-Oskar|cx8e|40|1|4|2v|2|0|149|383|251|1006|23|14|6|1g57c.1fgds.1fgfc.7c.bc.1fmi9|||6
-Tusche-Hina|2dnz|21|1|4|157|0|1|44|163|270|1005|18|11|3|1fsfk.1fgkw.1fgfs.5k.1fgqy.cy.1fgqp.1fgrl.1fgre|||-104
-Kurt der Rechner|c4y6|14|0|2|l|5|0|113|443|320|1005|12|6|7|5s.5t.1fsnk.1fyls.1fmgh.1g4or.1g528|||31
-Bodo der Blender|cqot|27|5|1|1hw|0|0|39|68|581|1005|13|6|7|1fsdd.1g540.b5.1fgk0.1fgk0.1g4o0.48.1fgs0.1fgs0.1fgs1.1fgqh.d5.dc.d5|anzug||-261
-Zoe Thiel|kup6|67|4|5|s|2|1|122|267|180|1005|13|6|4|1fsd4.1g557.1fynk.1fm7k|||122
-Tempel-Tilda|aiod|50|1|2|x2|2|1|58|80|360|1003|10|8|2|4o.1fsr5.1fgft.1fgrl.1fgrs.d5.cx.d4.1fgq1.1fgrc|||-121
-Selin die Nachteule|5ax1|25|1|1|2r|2|1|77|356|370|1003|25|13|5|1fymg.1fgeh.1fstc.1ffxk.1g4vk|||-16
-Tempel-Aylin|6521|36|2|3|4w|5|1|80|372|360|1002|69|45|6|8g.1g4sw.1fsag.1fg8h.2w.1fz2o|||5
-Frieda die Furchtlose|6asq|18|1|5|8m|2|1|38|75|490|1001|11|6|2|8o.21|||287
-Karpfen-Hanna|5p|71|4|3|1f|0|1|115|454|110|1001|10|4|7|1fmo1.1fm14.1k.1g4y8.1fym8.1g4kh.1fm4w|||16
-Pfeffer-Luis|bdhr|70|4|3|1a|5|0|37|37|350|1001|8|1|2|4o.1fsao|||292
-Anton Kobayashi|cydl|27|3|4|ry|4|0|103|217|442|1001|14|5|9|1s.1g528.1ft28.1fyvk.5c.2w.1fsvs.ag.1fgfd|||18
-Kurt Ritter|1s8s|33|5|5|3zl|3|0|72|234|451|1000|15|12|9|1g568.1fyfc.1fmi8.1fg74.1g4qg.1fyu8.1fsts.1fga8.1fg94.1fgs1.1fgrm|leder||-63
-Graf Horn|e7ur|30|5|2|33b|3|0|150|417|432|1000|15|9|11|1g500.8g.1fyxl.1g4vs.1g4mw.1fz6w.88.1fg7c.1g4vl.1fsag.dd|duell||-147
-Bernd Kuhn|2q21|35|2|3|3w|0|0|146|718|301|1000|81|62|12|1fywg.1fmfs.cg.b4.7k.1fgns.1fz4w.1g51c.1fm5c.1fgew.1fgq8.1fg9k.1ffwo|||-308
-Baronin Dietz|gt39|31|2|4|66|5|1|50|463|430|999|61|44|7|8g.4o.7c.1fm14.1fm3c.8g.1fz1t|||-47
-Pfeffer-Paul|fkqx|35|2|5|27|5|0|98|502|140|999|79|61|8|1g528.1fyow.1k.1fmgh.1g4s8.1ft21.1fz0g.1g540|||-77
-Rin Fujita|gv51|26|2|5|3k|1|1|111|542|200|999|86|66|9|1g4vc.1fmds.1fsa0.1fm94.1ffvt.1g4p4.1g528.1fsa8.1fmf5|||-155
-Selin die Dornige|9uho|25|2|5|2s|3|1|52|312|150|998|73|54|5|1g57c.7k.1fyll.1fsqo.7c|||28
-Hiroshi der Sture|j7wo|38|1|3|1j|2|0|40|226|180|997|27|18|4|1g54o.1fmjc.1fsdl.1g569.1fgr4|||29
-Frost-Theo|6s13|33|5|4|gk|5|0|87|347|591|997|9|4|10|1fm4o.1fyyw.8h.1k.1fst4.1fgs1.1fgrs.1fg62.d4.1fgs1.1fgrl.cx.d5.1fgih|||-392
-Konrad der Letzte|7jpp|70|4|1|13|1|0|154|478|121|996|11|4|7|1fmcw.1g4l4.1fmk0.1fmg9.1g588.1fmj4.1g57c|||-69
-Fliegenpilz77|esdw|26|3|3|ha|3|0|35|148|750|995|22|9|8|1fsts.1s.8i.1g4og.cx.1fgow.1fgrt.dc.1fgr5.ci.1fgpu.1fgrk.cg.1fgpt|||-391
-Donner-Greta|hww2|43|1|1|38|1|1|60|197|270|995|26|17|3|1fyls.68.1fm3m|||124
-KnickInDerKarte49|z85|37|3|3|ql|2|0|96|404|472|995|15|11|11|1g4zk.1fs9c.1ffxk.1fgdc.1fmdk.1fgoo.1fyvt.1fgls.20.1g4xc|||-24
-Amira Wolff|8t5g|32|5|1|2f5|4|1|138|491|382|994|10|8|13|1g4t4.1fmo0.1fslk.1ft0o.1fsvt.1fgdk.9d.1fg3c.dc.1fgrs.dd.1fgrs.dc.1fgrt|duell||-448
-Regenmantel24|28j3|29|1|5|bc|0|1|71|337|161|993|31|23|5|1g528.1fmnk.1fsko.1fm5k.1ffxt.1ffy0|||15
-Sake-Noah|eg6e|48|5|0|2en|4|0|137|308|422|993|6|1|10|5d.1fsa8.1fywg.1fm9s.1g4r4.1fg8g.1g4kx.1fssg.1fm7k.1fgrl.1fgrs.1fgrt|anzug||-114
-Rost-Sören|l70n|29|1|2|31|3|0|46|308|190|993|9|3|5|1fyso.1g4vc.1fsm8.1fs8w.1fsso|||100
-Prinzessin Matsuda|i36v|35|1|5|58|5|1|105|421|281|992|20|14|6|1fsjs.1fz88.1g4z4.1fsow.1fgjs.1fyxk|||-49
-Akira der Träumer|2wig|63|4|5|3i|0|0|94|198|100|992|10|5|3|1g56w.1g4t5.ah.1fgmg|||191
-Graf Rossi|epwg|26|2|4|1q|3|0|55|438|350|992|96|76|7|1fz14.1g4xc.1fmnk.1fmbs.1fsgo.1g500.1fm5k|||-83
-Frost-Jakob|5x7u|28|5|1|9fa|5|0|121|425|651|992|7|3|11|1fmrs.1fyep.9c.1fmnk.1fg68.ag.1fsqg.1fsgg.1g4qg.1g514.1fylt.dd||18|-26
-Aoi die Spielerin|e3c2|41|1|0|72|2|1|36|175|260|992|8|5|3|1g4mw.1g4og.1fyyw|||224
-Meister Köhler|9ifp|37|1|0|2x|2|0|37|97|300|991|25|19|2|8g.1fsow|||215
-Frost-Helga|3ggn|37|2|0|1x|4|1|37|515|220|991|31|26|8|1fyyx.9k.1g500.4o.1fgfc.1fyh4.1fyls.1g4oi|||-118
-Emi Mori|g0ip|27|1|5|88|5|1|46|317|460|990|9|3|5|1fync.1fg0o.1fsjk.1fmkw.1fypk|||88
-Gräfin Stark|j22l|25|2|3|2v|2|1|88|381|120|990|35|28|6|4o.1fmf4.1g4o8.68.1fgg0.1fms0|||-1
-Emi die Wölfin|kfux|44|1|1|5w|1|1|110|238|161|990|23|13|4|ag.1fgmw.1fmhc.1fyt4|||84
-Tim der Bluffer|8m4f|51|1|4|51|2|0|150|551|221|989|19|11|9|1fgcp.1fmgg.1fse8.1fm2o.1fgi0.1g4nk.1g4so.7c.1fmio|||-130
-Tante Ihde|hfmd|31|5|3|xa|0|1|38|218|451|989|16|7|9|1fss0.1fypk.a1.a0.7k.1fs7k.1fyfl.1fync.1fgrk.1fgs0.cx.1fgrs.1fgs0.d4|||-347
-Sensei Kimura|gvaf|23|2|4|2l|1|0|48|317|150|988|97|78|5|1fgls.69.1fg60.b4.1fgo0|||-9
-Nele die Sternenfängerin|2jzf|33|2|1|4q|0|1|57|496|390|988|39|29|8|1fsrc.1g4js.1fg0o.1fyxs.1fg40.d4.1fyvs.1fm3k|||-127
-Kranich-Romy|i5x1|20|1|1|2j|5|1|118|272|161|988|16|10|4|1fz0g.1k.1g4p4.1g59k|||38
-Merle die Flinke|iz84|41|5|1|oy|2|1|39|225|411|988|13|5|9|5c.1fstc.1fgi0.1fsso.1fsjk.1g4y0.ch.1fgrl.d4.1fgrt.ch.1fgr5.1ffvu.1fgr4|||-389
-Sakura Ziegler|50iq|26|5|1|68o|4|1|50|196|441|987|18|12|8|1g4vk.1fg94.1fz3l.1g4pc.1ffxs.1fmnk.1ft1s.5s.1fgrt|||-24
-Baron Wendt|flga|28|2|5|3e|4|0|42|475|170|987|41|30|7|ag.1fsq0.b4.1fms8.ag.1fsiw.1fms8|||-46
-Paul der Ruhelose|dvm9|67|4|1|2t|2|0|115|449|360|987|15|11|7|1fgrk.1fz1k.1fsq8.1fsps.ag.1ffvs.2o.1ffxc|||-76
-Finn Costa|5coj|23|2|2|5g|4|0|64|468|420|986|97|78|7|1g568.1fmiw.1fse8.1fyj5.1g57k.1fgag.1g57c|||-89
-Kartoffelheld|ij8n|44|1|3|3b|1|1|112|466|311|985|17|14|7|1fmhc.1g56w.1fmdc.1fsdl.1fmi8.1fm5c.1fswo|||-58
-Rätsel-Svea|ciog|73|4|1|23|5|1|143|450|310|985|19|13|7|1fmjs.1fmg0.5s.1ffxs.7c.1fmuh.1g5a1|||-102
-Sternen-Sören|a6b0|8|0|1|j|5|0|143|462|41|984|14|8|7|1fgnt.1fsdk.1ffww.1fmk8.1ffvs.68.1fyi1|||-93
-Kapitän Kuhn|1rml|45|1|1|56|5|0|74|193|181|984|18|10|3|1g4sg.1fm3c.1fmbk|||141
-Drachenzungen-Thea|6cl5|45|1|5|6m|2|1|141|287|481|984|36|26|4|1fml4.1l.1g4oo.20|||18
-Falken-Paul|9da3|36|2|2|11|3|0|65|317|120|984|46|34|5|1fg4w.1g4ko.1fsjk.1fg88.1g4kp|||31
-Lotus-Rosa|h3wt|17|2|0|42|0|1|127|642|341|983|38|28|10|1fsf4.4o.b5.1g4ko.1fslc.1fs9k.1fmi1.1fsw0.1fz09.1fsw0|||-207
-Schatten-Romy|iswd|34|5|4|km|4|1|91|351|391|983|8|7|10|1fz7s.1g534.1fs7s.1ffxk.1fyls.1fyjt.1fmi0.1fg60.1g4z4.1fyu8|||-25
-Zoe die Stürmische|4nz7|41|1|0|8j|5|1|117|399|401|983|19|14|6|1ffvs.a8.cg.1g4sw.3k.1fgls|||-65
-Akari die Leise|cj6r|13|0|1|1a|5|1|54|129|350|982|9|5|3|1fgo1.1fg8g.8g|||209
-Ritter Berger|cayf|56|3|4|fq|1|0|35|236|471|982|7|1|9|20.1fgo0.1fsjk.1fgm8.1fz40.1fmlk.1fm4o.1fmp5|||74
-Tusche-Hanna|h5hj|23|2|1|37|2|1|61|437|220|982|76|68|7|1fse8.1fslk.7c.1fsvt.1g4ko.1s.1fgew|||-58
-Anton Silva|17u3|28|5|1|m0|1|0|149|334|532|981|12|8|10|1fgox.1fsjk.1fymg.1ft0o.5c.1fz0p.1fg8h.1fg28.cx.1fgq1.1fgs0.cq.1fgs0.1fgrt|street||-364
-Leyla die Rechnerin|9q35|36|2|5|6r|3|1|39|256|450|981|36|29|4|b5.1g57c.1fmp4.1g58o|||26
-Doktorin Jansen|6wl2|43|1|5|4m|1|1|35|294|270|980|17|12|5|1fsw0.1fg00.b4.1ft0w.d4|||22
-Amira Yilmaz|j4x|31|1|5|35|0|1|85|369|331|979|16|11|6|1fslc.1g529.1g4pc.1fsq8.1g57k.1k|||-25
-Tempel-Rolf|g5y1|30|1|1|7e|5|0|75|158|211|978|12|8|3|1fsl4.1fgco.1fz3k|||179
-Kartoffelheld77|fo1h|53|3|2|ii|0|1|118|377|442|978|7|3|11|1fyeo.1fmnk.21.1g4uw.1fsvt.1fm54.1g4uw.1fmm9.1fym1.1g554|||-23
-Amira Otte|dq51|33|5|2|lq|4|1|44|166|381|977|7|2|8|1fgns.1fgdd.1fz3l.1fmio.1fmu8.1fgqo.d4.d5.ci.cy.1fgqx.d4.cq.1fgs1|||-304
-Levi der Glücksritter|d39d|36|2|1|1z|0|0|54|339|230|977|44|39|5|9k.1fgd4.1fmm8.1fyww.1g4tc|||25
-Sake-Emi|cgwi|46|1|5|3y|5|1|87|281|341|977|20|17|4|1fz4w.1fmio.3k.1fgbk.1fggo|||81
-Tempel-Jule|5wm8|47|3|3|g4|5|1|149|433|512|977|16|8|11|5c.1ffvs.1fs8w.2w.8h.1g534.1fgj4.1fssg.1fssg.1fgdk|||-117
-Koi-Fabio|fdoq|14|0|5|y|5|0|99|341|201|976|14|8|5|1fg40.1fmog.1fsb4.1fm2p.1fm4o|||27
-Emil Falk|b129|28|2|2|2j|2|0|88|410|120|976|83|72|6|1fsqo.1fm8o.1fmj5.1g4qg.1fm5c.1fm3k|||-76
-Ida Nowak|fbna|10|0|5|c|5|1|150|500|141|976|10|6|8|1fmkg.1fz0g.d4.1fmvn.9c.1fg7k.1fs9k.1fshk|||-159
-Selin die Mondkatze|g6jt|23|2|5|40|3|1|53|306|380|976|36|26|5|1g54o.1fm5c.1fsf5.1fm2g.1fm35|||42
-Bernd der Tausendsassa|et8m|21|1|4|24|5|0|125|437|181|976|17|13|7|8o.88.1fynk.9c.1fg0w.1fm7k.1fsm8|||-29
-Baron Peters|5w2s|36|1|2|4f|4|0|130|306|411|976|21|15|5|ag.1g4yw.1fszt.1fmx4.1ffvc|||0
-Walter der Rechner|c822|72|4|3|24|5|0|79|219|150|976|10|5|4|1fg09.68.20.1fmww|||92
-Ivo Sommer|2gkd|61|4|3|1u|5|0|74|198|340|975|8|5|3|1fsxd.1g4qo.1fmvs|||207
-Aoi Lorenz|hdc9|17|2|2|38|4|1|123|663|151|974|61|51|11|1g4k0.1fg0o.1g4y0.1fgkg.8g.1fmkg.1fstc.1fylk.1g4t4.1fsw0.1fywg|||-265
-Rin die Hüterin|l5n9|48|3|4|h4|0|1|63|355|661|974|10|6|10|1fyjc.1fyvk.a0.1fyvk.1g4ns.1fyts.1fm2g.9c.1s|||12
-Onkel Dietz|638r|44|1|4|2p|1|0|80|277|331|974|26|17|4|1fz20.1g4o0.1s.8p|||37
-Doktor Ritter|asx9|51|1|0|2y|5|0|114|341|181|974|19|13|5|88.1fsjk.1s.1fsa0.1fg0g.1ffzt|||-12
-Lady Böhm|b3zd|22|2|1|28|3|1|42|294|180|973|87|67|5|1fg8g.9c.9d.1fyj4.1g4sw|||-21
-Falken-Ingrid|hfqq|25|2|0|13|1|1|88|373|130|972|83|68|6|1g54o.1g54o.1fg14.1g4q8.1fsi0.1fyi8|||-27
-Yui die Spielerin|lb69|40|1|2|6h|1|1|82|333|340|972|11|7|5|1fsgg.1g4og.1fgop.1fyft.1fsyw|||71
-Moos-Kurt|fxdp|24|1|0|3p|3|0|65|193|180|972|13|9|3|5d.1fsq0.68|||128
-Sternen-Paul|bkzx|17|2|2|5n|5|0|88|449|370|972|89|76|7|80.1fsw0.1fsjt.1fgrc.1fsog.1fgig.1ft1s|||-142
-Walter Novak|ivmv|21|1|5|6w|0|0|53|278|320|972|25|14|4|1fmp4.1g4k0.1fm9s.1g4ps|||14
-Shin Otte|cyd5|19|2|3|z|5|0|51|494|200|972|16|16|8|1g4kw.1g4og.1g58o.20.1fyfc.1fge8.1g4nt.1fz54|||-82
-Kapitän Wendt|er6y|69|4|3|15|1|0|44|247|370|972|15|11|4|1fg3k.3k.1fmgg.1fg8g|||93
-Kenji der Bluffer|9zw8|27|2|2|1m|1|0|100|416|420|972|27|20|6|1fsog.1fsmp.1fsjk.1fz0w.1ffx4.1fgdc|||-16
-Doktorin Otte|6wvr|33|1|2|3w|5|1|158|500|281|972|44|31|8|3k.1fs7k.4o.1fgh4.1fsig.1fz5c.1fszs.1fmw0.bc|||-179
-Oskar der Letzte|f87j|38|1|3|96|4|0|130|377|321|971|19|18|6|5c.1fmjl.1fgmw.1fgmw.1g4vk.1fyvs|||-31
-Yusuf der Ruhelose|j42h|23|1|2|8c|1|0|72|130|310|970|19|14|3|1fgfc.1fsug.1fsq8|||134
-Mondkeks|5ygw|11|0|2|g|2|1|153|356|251|970|7|3|5|1fshs.68.1ft3c.1fshk.1g514|||15
-Ben Marx|3yux|38|1|4|53|2|0|37|96|440|969|27|19|2|1fg7k.1fmvs|||157
-Mondschein-Thea|7jfr|48|1|2|42|5|1|92|284|171|969|17|9|4|1fsyg.1fsps.1fsa8.9c|||26
-Emil der Schweiger|is7a|49|1|1|5t|1|0|61|111|360|969|13|7|3|1g500.1fz0g.7c|||141
-Ida Demir|4t4q|65|4|4|6d|5|1|143|492|161|969|9|5|8|1g4pc.1fmi0.1fgls.1fsjk.1fgig.4o.1fyfd.1g528|||-97
-Mei die Leise|18e1|44|1|2|7j|1|1|114|372|401|969|12|9|6|cg.1fyyx.8w.1fyi1.1fz5c.1fg3k|||-34
-Rolf der Tausendsassa|d88s|24|1|4|3d|0|0|143|491|411|968|17|11|8|1fgfc.b4.1g4l4.1g4xc.7c.1fydk.1fsdk.3k|||-115
-FoliFee|gmxc|41|1|4|52|3|1|38|94|240|968|18|11|2|1g594.1fyk8|||140
-Doktorin Ziegler|mpv|18|1|3|4y|3|1|69|268|161|968|39|33|4|1fgk0.2w.1fs7k.cg|||25
-Onkel Voss|dkxk|45|1|5|3m|4|0|58|301|390|968|23|17|5|1g4v4.1ffw8.1fg7k.1fsgo.1fyeg|||9
-Meisterin Silva|dq3j|43|5|4|od|4|1|112|290|412|967|12|9|9|8w.1g4t4.1g4rt.1fgdk.1fssw.1fyqw.d4.1g4oo.1ft1s|||-13
-Doktor Kobayashi|43m7|48|1|0|7z|2|0|35|68|480|967|20|15|2|7c.1fmp4|||172
-Onkel Kuhn|2pau|43|1|1|45|5|0|39|117|280|966|24|19|3|1k.1fyo0.1g52g|||97
-Bodo der Nachtfalke|e8ul|37|5|3|v6|5|0|145|288|612|966|9|5|9|1fg74.1g4x5.1fg7c.1fsjs.1fz6h.1fmm8.1fsa8.1g4o1.1fm14|||9
-Koi-Milan|4ght|30|1|3|2j|0|0|68|268|251|966|24|25|4|1fgkw.8o.w.ch|||63
-Bernd der Turm|72mk|57|3|3|df|2|0|58|144|481|966|9|4|8|5c.1g4ko.1fmg0.1fyyw.ag.20.1fyds.1fszt|||72
-Graf Lorenz|26qq|38|2|2|22|5|0|80|352|250|966|128|110|5|1g57c.1fg7k.1g57c.1fmk8.1fyfs|||-38
-Meisterin Thiel|cbb|48|5|5|mg|4|1|95|294|471|965|7|3|10|3k.1g4sw.1fg40.1fyqg.1fmmw.1g4mo.1fms8.1fmi0|||70
-Schwester Silva|krmi|46|1|0|2d|0|1|75|180|251|965|15|11|3|1g4ll.1fm5s.1ft0x|||156
-Graf Thiel|f5lp|29|2|3|33|0|0|90|560|160|965|99|88|9|9.1g540.1g57c.1fmuo.1fyq8.1fmnk.1fg94.1g4ko.1g4t4|||-158
-Tempel-Ella|enls|33|5|0|ih|4|1|38|282|630|964|10|5|10|1fg28.1ft0o.1fgrc.1ffzs.1g514.1fyt4.1fse8.1fmg0.7l.ch.dc.1fgs0.1fgs0.1fgs0|||-389
-Ida die Listige|12t2|14|0|1|m|3|1|110|267|80|964|18|14|4|1fsdk.1fmmw.9c.1fynk|||53
-Marlene die Spielerin|3ds9|32|2|0|35|1|1|36|435|340|964|45|44|7|ag.7k.1fgco.1fm5c.1fmfs.1g4z4.bc|||-57
-Onkel Ernst|kxcx|18|1|4|4u|3|0|130|484|371|964|31|31|7|1g4mo.1fgew.1g4t4.1fsjs.1fg9s.1fsu8.1fmi0|||-61
-Bernd Voss|5eze|21|2|5|4h|2|0|52|404|240|964|43|36|6|1fgk0.1fyyw.1g56g.1fgeg.1fmj4.1g540|||-89
-Kirsch-Elif|5ros|18|1|1|3b|4|1|82|230|420|963|18|14|4|1g568.1fmf4.1fgdk.1fg00|||63
-Nora Krämer|8rnl|17|1|5|3k|0|1|152|527|291|963|32|25|8|1g4p4.1ft1s.1g4k0.1fm5k.1g4qg.1fmhd.1g569.1fz1k|||-137
-Goldzahn-Jakob|607g|40|1|0|53|3|0|35|222|440|962|20|18|4|1g4sg.1g4mo.1g4t4.3k|||81
-Wolken-Romy|bsd7|31|2|1|1h|5|1|118|634|151|962|60|57|10|1fsd4.20.7c.1g4nk.1fmxs.1g4zc.1g4vk.1g4zc.1fgls.1fsgo|||-292
-Koi-Chiyo|b371|38|1|1|3t|3|1|123|432|301|961|26|26|7|8g.1g4o0.1fsag.1ffxs.1g4t4.1g514.1fg95|||-57
-Donner-Fabio|g9gy|41|1|1|4u|0|0|93|410|241|961|16|13|6|1g4mq.1fsjc.1fyvs.1ft1c.1fmhc.1g57c|||-15
-Sensei Böhm|el9e|42|1|3|2r|1|0|73|297|231|961|23|15|5|68.5d.1fyu1.1fywg.1fm88|||8
-Karpfen-Lotte|5gwe|37|1|3|2v|5|1|128|486|241|960|10|9|7|8o.1fgfc.1fsf4.1fmg0.1fsxc.1fm7k.1ffy8|||-31
-Drachenzungen-Riku|a0ok|28|2|0|1a|0|0|120|501|141|960|91|77|8|1fm5c.9k.b4.1fz4x.1g57c.1fsvt.1fgeg.1fmuo|||-122
-Thea Suzuki|7tmp|14|0|4|19|2|1|104|218|320|960|16|13|4|1ffvs.1fz0h.1fyfs.1fyqg|||71
-Regen-Malik|75k4|28|2|1|3i|4|0|52|346|240|960|46|46|5|1fse8.7l.1g528.1g56w.7c|||-3
-Gummibärin|4yos|30|2|4|3r|2|0|44|366|380|960|103|91|6|1g4zk.1fgi0.1fz5k.1fyxm.1fz3c.1fsvc|||-22
-Herbstlaub|d8wm|12|0|2|q|3|0|159|511|191|960|9|5|8|1g51c.3k.1fyvk.1fsa8.48.1fsvk.1g4p4.b4|||-92
-Milan der Fuchs|l90j|41|1|3|6r|2|0|78|272|380|959|12|12|4|1fmjs.1fg28.7k.1fz3k.1ffy8|||65
-Graf Engel|g9zv|44|1|1|5y|4|0|55|318|400|959|17|14|5|88.1g4ps.1fymg.1fz0g.ag|||31
-Tim Ernst|7uft|35|1|1|58|4|0|56|349|180|958|32|27|5|1fgls.1g514.1fmio.1fsns.1fync.80|||-21
-Shin Petrov|l88m|14|0|1|p|3|0|144|482|141|958|36|33|7|1fsq8.1fmug.1fmg0.1fgiw.4o.1fss0.1g4o8|||-113
-Wal-Jonas|l2km|22|1|4|5u|1|0|43|284|230|958|10|8|5|1fshs.1ft1c.1fsr4.8g.1fs7k|||58
-Selin Albers|2eh|51|1|1|8m|4|1|45|180|430|958|11|9|3|1fz80.1fgls.1fgoo|||95
-Papier-Luis|jbrs|10|0|0|9|1|0|83|330|80|958|11|11|5|8p.1fynk.20.1fsvs.1fsso|||46
-Holofieber80|er3d|29|2|0|3q|1|0|79|419|270|957|42|37|6|1g4r4.1fsko.1g53k.1fml4.7c.1fm9s|||-93
-Horst Köhler|848i|70|4|4|1q|0|0|94|408|130|957|8|5|6|4o.40.1g4kw.1fyxs.1g51s.1fslk|||18
-Lotus-Ida|fz98|12|0|3|a|4|1|101|363|110|956|10|6|5|1fgft.7k.1fz1s.8g.1fs7c|||9
-Ole der Rechner|8ch3|68|4|4|15|1|0|84|235|100|956|7|3|4|1fz14.20.1fmm8.3s|||124
-Jonas der Fuchs|dnwq|37|2|3|3n|3|0|35|404|270|956|125|125|6|9c.1fsjs.1fg88.1ft2w.1g4pc.20.1ffy1|||-121
-Wolken-Yui|rh|36|1|1|33|1|1|109|203|161|955|15|10|3|1fss0.1g4o0.b5|||73
-Matteo Lindner|ezsh|16|2|4|49|5|0|67|556|370|954|112|105|9|1fsxc.1fmjk.1fsr5.1g528.1fsjk.1fyu8.1fyls.1ffyg.9c.1ffxd|||-232
-Gräfin Hoshino|2a0l|47|3|4|v7|0|1|110|290|771|954|5|5|9|1fmvs.a0.1g4yo.ag.1g4o8.1fyxk.1fmjc.1fswo.1g4so|||92
-Blitz-Mei|2kz6|45|3|0|83|2|1|118|464|582|953|7|4|12|1fz1k.1fs9c.1fg8h.1fsjk.1fyp4.1fz14.1fyvc.1fyqo.1s.1fshk.1fg94.1fg0p|||-135
-Svea Fuchs|5ls7|38|5|5|ra|1|1|61|175|441|952|7|4|8|1fyew.bs.1ffxk.1fgnc.7c.1fysz.1fss0.1g4yw.1fgs2.1fgq1.d5.1fgqx.d5.dc|kimono||-303
-Prinzessin Graf|eywd|21|2|1|6h|2|1|39|455|450|952|36|35|7|1fmvk.1fs7s.1fmqo.1fslk.3s.1fstc.2w|||-57
-Oskar der Tausendsassa|4nbh|63|4|4|11|3|0|135|457|131|952|7|1|7|1fgjk.1fs8g.1g4ps.1g4ls.9k.1g534.7k|||-68
-Meisterin Yilmaz|2mof|25|2|3|2h|2|1|63|448|170|951|80|82|7|1fg7k.1fykp.1fgmg.1fz14.1g4xc.1fyxk.1fsm8|||-76
-Tempel-Emil|2gp1|32|5|4|s2|3|0|51|295|411|951|10|7|10|3k.5s.1fm4w.9k.1fz3k.1fygg.1fgfs.1ffxk.1fgeo.1fma0|||-30
-Amira die Schlaflose|e16f|25|2|3|22|0|1|66|486|200|951|74|75|8|1fmu8.1fsts.1fgoo.1fgmw.1fymo.1fm2o.1g4sg.1fyk1|||-126
-Hanna Shimizu|kaqm|27|1|2|4u|5|1|101|384|271|951|24|20|6|1g554.2o.7k.1fmjc.1g4y0.1fyh4|||-71
-Rolf der Sammlerkönig|b8v7|44|5|2|nb|2|0|148|419|383|950|7|2|11|1fyxk.7f.1fg4g.1fm40.1fm9c.1g51s.1fsvs.1fmg1.1fgow.7l|jog||-60
-Hanna die Klinge|7m27|21|1|5|15c|2|1|35|168|240|950|24|25|3|1s.9k.1fgew.1fgrd.1fgq1.1fgrs.cq.ch|||-148
-Mei die Flinke|5wxl|70|4|2|o|3|1|86|287|110|950|6|4|4|1fm8o.w.1fgag.1ffy8|||105
-Sota Ishida|1rip|20|2|4|2u|4|0|43|513|380|950|60|53|8|1fmkg.3s.ag.1fgn5.1g554.1s.1fmmw.8g|||-123
-Finn Lang|50jf|10|0|2|c|2|0|132|469|260|950|12|9|7|1fyfs.1ffy8.1ffw8.1fmcw.1fmds.1fg00.1fsig|||-74
-Kometen-Arda|3jfr|33|1|4|5d|0|0|154|365|381|950|13|12|5|8g.1fypc.bs.1fsa0.1g4zk|||-3
-Levi Kaya|a44p|56|3|0|pe|0|0|152|328|552|950|8|3|10|1s.1fsqg.1fmug.1ffxk.1fmmo.1fmhk.1fmvs.1fz15.1fyi0.1fgi2|||-60
-Malik der Flüsterer|c2ag|31|2|1|3t|2|0|41|275|450|950|60|57|4|1fsa9.1ft0o.1g57d.1fgoo|||31
-Thea die Listige|1mso|41|1|0|2y|0|1|159|564|261|950|23|17|9|1fysw.1fg94.1g548.1fg3c.1fm14.1fypc.1g554.1fsa8.1fgeo.20|||-178
-Milan Haas|maa|10|0|2|x|0|0|89|409|200|950|5|1|6|1fyk8.1fmcw.1ft0w.1fma0.1fsw0.1fyts|||67
-Anton der Turm|2d7g|17|1|1|2v|2|0|86|401|321|949|7|6|6|1fsq8.7c.1ft0o.1fsns.1fmg0.1g4k1|||22
-Ingrid die Klinge|2sws|12|0|3|j|1|1|52|177|100|949|7|4|3|1fmu0.1fgft.1fypc|||122
-Mei Sommer|l8ku|20|1|0|5p|1|1|149|274|371|949|6|5|4|b4.1fz3k.1fsjt.1fsq8.1fgs0|||61
-Rolf der Letzte|2s1k|42|3|5|k4|3|0|86|248|491|949|18|15|9|8g.1fsps.3k.1fz0o.b4.1ffxk.1fgep.d4.1fgs0.1fgq9.1fgs0.1fgs1.1fgqh.1fgs0|||-456
-Theo der Träumer|ctzy|27|1|2|3g|5|0|64|246|400|949|13|9|4|1fywg.8g.1fstc.1g4sx|||56
-Nora Hayashi|ko4w|28|2|2|2j|2|1|93|547|140|949|81|78|9|8g.bs.20.1g528.5c.1g4ls.1g4kw.1g4p4.1fywg|||-196
-Haruto Kuhn|1k|16|2|5|13|5|0|105|625|280|949|140|155|10|1fm2g.1g4p4.1fm5k.1fz6g.1ft3c.3k.1g4pc.1g560.1fmdt.1fsjk|||-334
-Graf Conrad|gwy9|37|2|5|2g|5|0|43|377|120|948|40|43|6|1fgkw.7c.8g.1fgds.1fm7k.1g4p4|||-32
-Selin die Spielerin|9qbx|74|4|0|1x|0|1|76|376|170|947|13|13|6|3k.a1.1fg7c.1g4p5.1fsxc.1fz0o|||-28
-Doktor Graf|ank1|26|5|1|36o|1|0|102|407|611|947|15|13|11|ag.1fz14.1fm40.1fsso.a0.1g4qg.1ft0g.1fmm8.1fg94.1fyqo.1fgl5.dc|||-191
-Tempel-Hanna|bqew|24|1|1|1s|4|1|103|387|191|947|22|23|6|1fsts.1fm3c.1g4tc.1g4ww.68.1fm9s|||-16
-Leyla die Eiskönigin|imqg|29|2|1|14|4|1|84|369|130|946|58|59|6|1fsn4.1g57k.20.1fm5k.1fyew.1ft3c|||-69
-Chrom-Diego|63s3|20|2|0|1l|5|0|104|470|160|946|78|77|7|1fsxc.1fskp.1fmjk.1g4z4.1ft0g.1fs95.a0|||-141
-Prinzessin Silva|ej8v|39|1|2|4m|1|1|57|147|280|945|11|7|3|1g4vs.1fyxs.1ft0o|||128
-Donner-Pia|gvig|36|1|4|6n|2|1|62|238|500|945|17|18|4|1g4ps.bs.1g4z5.1fm4o|||67
-Tante Kimura|bbll|65|4|0|1r|1|1|126|350|381|944|17|19|5|1fypc.1fg15.1fmwg.68.1fgdk|||-20
-Levi Albers|h8gz|18|1|5|1x|4|0|94|164|171|944|31|32|3|1fspk.1k.1fypk|||79
-Walter der Sammlerkönig|fbx6|32|2|5|33|3|0|69|536|440|944|52|55|9|1g4l4.1fstc.1g59c.1fz0g.1fgls.1g57k.b4.1ft41.1fyls|||-251
-Diego Brandt|l014|11|0|0|l|3|0|73|331|330|944|6|3|5|1g56g.1fsi8.4o.1fsdk.1fyft|||47
-Tante Winter|f8pp|20|1|0|5o|3|1|121|248|181|944|6|3|4|1fyxk.48.8g.1g534|||96
-Thea die Wölfin|jls|45|1|0|3i|3|1|47|83|161|944|16|15|2|1fm2o.1k|||154
-Goldzahn-Greta|cvc2|39|1|5|3q|3|1|81|370|191|943|16|14|6|1fsyw.1g4rs.1fgbc.1fmug.bc.a0|||-1
-Wolken-Finn|a15c|18|2|0|1y|1|0|79|349|180|943|67|63|5|1fg88.1fz1k.1fm4o.1fymg.1fs8g|||-33
-Karpfen-Diego|43b7|51|1|1|6c|3|0|116|321|461|942|21|24|5|1fyqo.1fyqg.1fshk.3k.1g574|||-29
-Kometen-Oskar|hzyh|42|1|4|5z|3|0|103|263|490|942|29|31|4|1fmug.1fgow.1fm5d.1fsso|||23
-Regen-Oskar|emqk|41|1|1|3j|5|0|152|299|181|942|12|13|5|1g4ps.1fglc.1fmvk.1fslk.1fg74|||51
-Yusuf der Rechner|jnsx|11|0|4|f|5|0|117|352|90|941|6|6|5|1fmds.1fsts.ag.1fgoo.1fszt|||68
-Arda der Ruhelose|7hgg|10|0|1|o|3|0|86|182|330|941|7|5|3|1ffxs.1fsl4.1fsjs|||141
-Wolken-Haruto|6nuq|10|0|0|b|2|0|60|266|240|940|6|3|4|1fm4o.1fz7k.1fz40.4o|||41
-Jule die Kartenhexe|b210|29|5|3|2bl|4|1|64|240|381|940|5|3|9|1fmug.1fs7l.1g4zc.1fsr4.1fz21.1g568.1ffy8.1fydk.1fz15.1fgrs.dc|anzug||-73
-Fliegenpilz|9vkv|9|0|1|o|0|0|37|107|90|939|7|6|3|1g4o8.21.4p|||183
-Tilda Suzuki|is7r|13|0|1|12|3|1|110|446|331|939|15|15|7|a0.1fyh5.1fmfk.4o.1fmnl.1fm5c.1fmvk|||-73
-Frost-Matteo|k7t3|67|4|1|2j|3|0|140|408|230|939|21|16|6|1g514.1fynk.1fsjc.1fmug.1fm14.1fm7k|||-70
-Anouk Fujita|gtdu|68|4|5|17|1|1|51|267|130|939|16|16|4|1fgq8.1fyew.1fye0.1fmi1|||21
-Donner-Ingrid|g39f|17|2|1|1n|2|1|130|675|271|939|103|117|11|4w.1k.1ffvk.1g568.1fg08.1fm3k.1fyew.1fsm8.1fgi1.1fmvk|||-255
-Regen-Haruto|2ffj|29|2|1|44|5|0|60|527|410|938|56|62|8|1fms0.1g560.1t.1s.1g57k.1fsxc.1fgd4.1g54o|||-179
-Nebel-Aylin|ajsn|9|0|3|n|3|1|146|273|350|938|5|4|4|1fmp4.1g4ps.1ft3s.7k|||72
-Haruto der Glücksritter|a0tb|71|4|1|1m|0|0|37|205|100|938|10|12|4|1fmls.1g560.9c.1fgoo|||86
-Donner-Levi|bufo|16|2|3|41|0|0|113|436|271|938|68|64|7|8g.1g57c.1fgdl.1fz40.7k.1fgeg.1g4wp|||-90
-Noah der Turm|ibl4|35|1|1|4k|2|0|64|229|270|936|11|7|4|1g589.1g4z4.1g4kw.1g52g|||1
-Falken-Karim|555u|13|0|0|q|1|0|38|265|90|936|5|2|4|1fms0.1fsa8.1fsjk.dc|||58
-Renate die Listige|kp7|27|1|4|3l|5|1|68|161|240|936|14|11|3|1g4vs.1fszs.1g4zl|||108
-Wal-Aoi|emzx|42|3|3|hh|1|1|40|243|650|936|6|4|9|1g4pc.1g568.1g540.1g569.d5.1fgq9.1fgii.dc.d5.1fgrk.1fgrl.ch.d5.ch|||-404
-Sensei Marx|h08v|68|4|1|19|4|0|74|229|100|935|15|17|4|1fgdd.1g4sw.1g54o.1fsoh|||73
-Gisela die Hüterin|1e5b|12|0|2|o|4|1|125|267|170|934|8|6|4|1fszs.1fmf4.1fsjs.1fg4w.1fg14|||40
-Schatten-Finn|mwx|44|3|1|iw|2|0|109|425|471|934|5|1|11|1fmg0.1ft1c.1ft21.1fgds.1fgdk.1fg9l.1fs8w.1fz40.7k.8g|||-41
-Kranich-Edda|7ktk|30|1|2|5y|5|1|39|285|250|934|10|9|5|8.68.1ft0o.2w.7c|||51
-Schwester Kuhn|25wp|20|2|4|2h|5|1|128|473|201|933|49|54|7|1fyxk.1g4vs.1fsk8.4o.1fsio.1fg00.dd|||-162
-Kaori Marx|cwp6|74|4|2|2k|4|1|38|57|200|933|12|12|2|b4.1fsm8|||181
-Regen-Misaki|jx7z|37|1|3|35|2|1|39|306|200|933|22|25|5|1fm78.1fgfd.1fmxt.1fyso.1g57k.5k|||-49
-Renate die Nachteule|h5yp|35|1|5|u3|4|1|90|159|261|933|10|7|3|1fg14.1g514.1fmkg.cq.1fgrc.1fgqp.1fgpt.ch|||-136
-Mila Albers|60aj|25|1|3|6d|1|1|46|158|161|933|8|7|3|1fm9t.1fyi8.1g4mw.1fgox|||109
-Rätsel-Merle|csuu|20|2|3|1n|2|1|88|449|281|933|28|34|7|1ffw8.1fmuo.1ffx4.1fsog.1g4s8.1ffy8.1fg88|||-58
-Kaori die Kartenhexe|1qc8|20|1|5|4z|1|1|126|305|201|932|8|9|5|1g4ww.1fm2g.1g4og.1fsjc.1ft3k.1fgmp|||18
-Zoe die Sternenfängerin|d3lx|25|5|2|uv|0|1|85|146|551|932|5|0|8|1fymg.1fz3k.9d.1fsb4.1fmu8.1g4vk.1fz3k.1fs8w.1fgrl.1fgs0.1fgrk.ci.dc.dc|||-356
-Ravi Ogawa|dnnj|12|0|2|a|0|0|91|400|40|932|7|6|6|1g4sg.1ft0w.1fsg0.1g4tc.1fsy0.1fm2g|||-16
-Hanna die Mondkatze|3vnn|41|5|4|1c6|5|1|134|402|661|932|6|5|11|1fyyw.1fyh4.1fstt.a9.1fm9c.1fmhc.1g554.cg.1fyqg.1fgrd.1fgrs.d6.d5.dd|anzug||-398
-Pixel-Tim|ixvf|65|4|4|1q|5|0|68|316|180|931|5|4|5|1fssg.d5.88.1fsk8.1fmkg|||50
-Anouk Suzuki|d8h2|31|1|0|nl|2|1|48|188|400|931|9|6|3|1fm5e.1fml4.88.cx.d5.dc|||-84
-Schwester Yilmaz|2zmm|25|1|2|3l|0|1|36|208|370|931|13|16|4|1fs8w.1fz3k.1g4y0.1fyfl|||74
-Blitz-Takumi|d7x3|23|1|1|2j|3|0|61|157|240|931|24|27|3|1fmxs.1fg94.1fz5c|||57
-Sota der Turm|6t1o|9|0|5|h|3|0|52|188|280|930|7|8|3|1fgo0.1fz74.1fmk8|||71
-Lotus-Mila|jf49|67|4|5|1h|0|1|67|345|290|930|10|9|5|1s.1g4lk.1fgoo.1ft1s.1fmk8.1fgmg|||-20
-Prinzessin Albers|799i|10|0|5|n|4|1|70|151|170|930|6|6|3|1fsdk.1g54o.1fsi0|||175
-Goldzahn-Kenji|6ifk|12|0|4|u|0|0|123|270|61|930|5|3|4|1fsig.1fsgo.1fz1s.1fsa0|||76
-Kaugummi|hfby|23|1|5|3s|0|0|48|326|250|930|18|21|5|1fz14.1g58w.b4.1g4mw.1fg74|||-37
-Luis der Fuchs|kuud|13|0|4|12|3|0|75|133|320|930|9|8|3|8g.88.1fsox|||155
-Rolf der Wanderer|amp|29|5|4|6tw|3|0|118|250|451|929|6|4|9|1fssg.20.1g4l4.1fync.1fsns.1fm9s.1g56w.1s.1g4tc.dd.dc|||-120
-Walter Otte|f9t3|19|1|0|5s|2|0|140|327|201|929|21|25|5|1fyq8.1s.8w.1g4qg.8h|||9
-Glocken-Nanami|emsf|67|4|2|1o|4|1|128|365|260|929|22|21|5|1fsb4.1g4ow.1fsip.1fsjl.1fstc|||-26
-Rosa die Unbeugsame|3xi3|13|0|4|8|1|1|109|314|40|929|8|8|5|1fz4w.1fg41.1fmk0.1fsdc.1fsu8|||35
-Ohnefurcht|an5a|56|3|2|hc|3|1|45|218|441|929|4|4|9|8h.1fgmw.1g4sg.1fsy0.1fgmw.7c.1fmi0.1fz5c.3k|||79
-Pfeffer-Lina|32dr|8|0|2|9|2|1|141|525|181|929|5|3|8|1fsio.1fs7c.1fsjl.69.80.1fgps.1fgns.1fgk1|||-102
-Arda der Schweiger|itjw|13|0|1|k|5|0|78|268|110|929|6|4|4|1fysw.1fyew.1fz0g.1fyqg|||79
-Samt-Selin|a0jv|24|2|4|4o|1|1|64|577|400|928|40|49|9|1fyfl.7c.1fmvk.1g554.1fmi8.3k.1fmhc.1g4sg.1fsag|||-232
-Schatten-Ben|edyp|30|1|5|29|4|0|116|314|171|928|23|21|5|9.1fyqg.1g4z4.1g57k.1fsa8|||-13
-Samt-Amira|91uh|69|4|3|1a|3|1|112|313|350|928|10|12|5|1g4vc.1g560.1g4x4.1fsfk.1fgqg|||-4
-Aoi Brandt|4va6|10|0|3|q|5|1|119|405|220|928|10|11|6|1fmug.d5.1g5a0.1fmnk.1fslc.1g4so|||-172
-Klingen-Yuto|1q50|12|0|0|o|4|0|80|370|90|928|10|12|6|1fsa0.1fsts.1fgeh.1fg4x.1fsjs.1fgfc|||-40
-Karpfen-Carla|le7n|35|5|2|s3|5|1|99|336|381|927|4|2|10|1g4t0.1fyxk.1fz2o.1fsdk.1fsts.1fmio.1fz4w.1fykw.1fgig.1fmkg|||-8
-Ingrid Lang|h559|42|1|3|by|3|1|124|317|271|927|8|7|5|1g4qp.1fgd4.1fyi0.1fmxc.1g4uo|||-63
-Sternen-Helga|g0co|48|1|5|5m|2|1|87|154|231|927|19|18|3|1fyh5.1ffy8.1fmk8|||73
-Runen-Ella|85hy|10|0|1|i|4|1|120|388|180|927|7|4|6|1g4o0.1fmvk.1fgk0.1g4kg.7c.1fyso|||-40
-Lady Rau|dx91|70|4|2|o|3|1|68|177|130|927|17|17|3|1fg0o.1fmk0.1g4ps|||66
-Wal-Arda|7w8a|9|0|5|i|4|0|57|138|140|927|7|3|3|1fmm8.5c.1fmug|||94
-Rosa Demir|3kls|21|1|1|69|2|1|46|254|270|927|9|10|4|1fz2o.7c.1fsw1.1k|||54
-Papier-Hina|jqn6|36|3|5|gt|0|1|37|104|501|926|5|2|8|1fg9k.1g57c.1fg9k.1fs9l.1fgfs.1fsoh.1fg3c.1g54o|||77
-Silber-Kurt|4gwf|44|5|2|ko|1|0|66|191|491|926|9|10|8|1g53k.1fg0o.1fgc0.cg.1fz68.a0.8g.1fyh5|||-5
-Rolf Inoue|3q6k|28|1|5|2u|0|0|76|240|251|926|21|23|4|1fz3k.1g4qo.1fg94.1fmk8|||30
-Tim der Nachtfalke|7ykw|58|3|3|fm|0|0|99|394|452|925|10|12|11|1g4so.1fsjs.1fyxk.1fynk.1fm5c.1g52g.1g4og.1fyow.1fydk.1g4qg|||-118
-Hugo der Kartenhai|b4yj|11|0|3|s|2|0|126|288|41|925|8|9|4|1g534.1fyts.3k.1fg00|||33
-Zwielicht-Merle|gx36|27|5|3|fd|2|1|124|487|391|925|10|12|13|1fyu8.1fsjt.1fg4w.1fmds.1fma8.1fz1s.1fsvt.1fmk0.8g.1fyfk.1fsa1.1fg9k.1ft1s|||-206
-Sternschnuppe|3e9r|36|1|2|59|0|1|36|215|180|925|16|15|4|1fygg.1fm74.1fgiw.1g4sw|||71
-Rost-Mila|fygf|23|2|1|5d|4|1|50|339|370|925|47|62|5|1fyjt.1fg4w.1fsog.7k.1fsgp|||-33
-Wolken-Selin|67r4|29|1|0|3z|2|1|37|284|210|925|14|20|5|1fyxs.1fmhl.1g56w.1fm7k.1fmx4|||-4
-Takumi der Schweiger|2okx|34|1|0|1n|4|0|136|493|161|925|29|36|7|1g514.1g4nt.1fg3c.1fsjc.1t.1g53k.1fm3k|||-115
-Luchs-Lotte|7ex5|50|1|5|66|4|1|47|199|220|925|6|7|3|7k.1fyso.4o|||127
-Noah der Träumer|d5e8|47|1|4|59|2|0|76|150|461|925|22|27|3|1fyh4.1fgdl.1fsl4.20|||85
-Carla die Klinge|64ja|27|1|2|qk|2|1|156|294|321|924|12|16|4|8w.1fg28.1fmw0.1fm8g.1fgaw|||-7
-Yuna die Letzte|hylx|32|2|2|2p|2|1|124|499|181|924|49|56|8|1fg40.cw.1fgi0.4w.1fgns.1fz0o.88.1fypc|||-191
-Tempel-Moritz|jr2a|45|1|0|5p|1|0|113|447|171|924|16|16|7|1fge8.1fsts.1g56g.1fyi8.ag.1fgk0.1fmds|||-139
-Theo der Bluffer|hbai|31|5|5|ks|4|0|94|252|432|924|9|7|9|1fgeg.1fmug.1fgnc.7c.1fgow.1g576.7k.1fsy1.dc.dc.1fgq9.1fgs0.1fgr5.d4|||-414
-Kometen-Mila|fi74|26|1|0|2p|4|1|43|97|240|923|27|26|2|1g4s8.1fz89|||63
-Ingrid Inoue|cx2t|30|5|2|3n4|0|1|55|210|401|923|5|4|9|1fsvk.68.1g4ko.dc.1fyj4.7c.3k.1fmuh.1fgrs.1fgs0|duell||-164
-Nebel-Ole|6gig|44|5|5|su|0|0|86|211|551|923|5|5|8|1fgco.1fmog.1ffy9.1g4o1.1fyso.a0.1fylt.1fgag|||51
-Ravi der Sammlerkönig|21sf|36|3|1|fz|5|0|42|89|511|923|9|9|7|bc.1fszt.1g4m0.1fyts.1fmio.1g4q8.1ft0x|||124
-Ben Haas|6bcx|62|4|0|1m|3|0|90|392|100|923|15|16|6|7l.1fm4w.1g4k0.1g4y0.1g4xc.1fg00|||-81
-Herbstlaub63|itvl|65|4|5|1a|1|1|118|295|110|922|21|26|4|1g4ww.1fs94.1fse8.1fs9k|||-21
-Zwielicht-Haruto|1vf5|26|1|2|3d|2|0|135|356|191|922|15|18|5|1fgig.1ft1s.ag.1g4t4.1fgkw|||-55
-Luis Ziegler|dlyc|12|0|1|j|2|0|47|219|90|922|6|3|4|3k.1fma0.b4.1fm54|||22
-Kirsch-Riku|9ux8|12|0|1|1a|2|0|110|292|340|921|5|3|5|1fmjc.1fms8.1fmp4.1g4wo.1fyls|||11
-Karussell86|gl7w|26|3|3|cw|1|0|107|384|452|921|15|14|11|1fyeo.1fynk.1g51c.1g57k.1fmjc.1fsgo.1fyfk.a0.1fssg.1fsvs|||-154
-Matteo Yamada|86yw|65|4|3|u|0|0|47|207|310|921|6|5|4|1fs8w.1fmxc.1fgls.1fm2g|||26
-Diego der Sammlerkönig|1fug|40|1|0|3x|0|0|103|208|271|921|11|16|3|1g540.1fgfc.1fm9c|||82
-Bruder Hein|6oz5|24|2|2|2h|2|0|87|368|270|921|73|102|5|b4.68.1fyfk.1ft0g.1fgg0|||-32
-Graf Inoue|67uv|35|1|0|5s|4|0|105|362|221|921|7|6|5|1fgah.1fym0.48.1fywg.4o|||-66
-Thea die Schlaflose|gpnh|11|0|3|14|1|1|130|358|341|920|4|2|5|1fmu8.1fgoo.1fmvk.20.5d|||-15
-Tim Fujita|5voc|26|2|1|32|5|0|98|468|340|920|56|69|7|1fm3c.1fm9c.1fm5c.1g574.1fgfs.1s.1fgj4|||-128
-Lotus-Kaito|976b|26|1|0|53|3|0|75|198|360|920|15|16|3|1k.1fyfm.1fshs|||18
-Haruto Hayashi|9reg|21|1|5|2y|3|0|47|53|220|919|13|14|2|1ffuw.1fyeo|||158
-Wolken-Bodo|c4fh|13|0|5|j|1|0|85|366|50|919|7|9|6|1fgkg.1fgoo.1fsa0.1fg4g.1fmg1.1fss0|||-74
-Renate Ishida|3hjp|49|1|4|5b|3|1|51|197|261|918|17|19|3|1fmkg.1fsy0.1fmi0|||42
-Hiroshi Marx|87y7|10|0|3|h|1|0|36|106|40|918|9|10|3|1fmhc.1fg3d.1fsso|||103
-Krähen-Emil|cclj|36|1|0|4g|4|0|127|346|301|917|24|37|5|1g4o0.68.1fsdk.1fsl4.1fmp4|||-51
-Sota der Fuchs|hm1t|12|0|3|h|0|0|117|222|70|917|8|9|4|1fg68.1ffzs.1ffxk.1s|||26
-Wal-Kaan|eg49|14|0|4|t|0|0|90|203|101|917|16|25|3|7d.1fmkw.1fz1k|||83
-Mondschein-Takumi|hwzb|36|2|5|2e|0|0|132|545|181|917|88|106|9|ag.1fsko.1fmi0.68.1g4mo.1fmhk.1fm8g.1fm14|||-187
-Leyla Otte|j16p|69|4|1|10|1|1|118|248|110|917|4|5|4|1fyo0.1fsm8.1g4og.1g4nt|||76
-Glocken-Kenji|dox3|43|1|5|25|4|0|97|265|161|917|15|18|4|1fz14.1fyf5.1fsxc.1fg8g|||25
-Ren der Letzte|drjj|12|0|3|b|5|0|79|220|60|917|6|8|4|1fykx.1fsts.1fse9.7c|||62
-Frost-Haruto|snr|28|1|4|69|5|0|40|197|280|916|18|23|3|1fsag.1fg9k.1fgmh|||72
-Lina Falk|add8|11|0|4|s|3|1|38|76|100|916|4|2|2|1g4zc.1fyt4|||187
-Prinzessin Arnold|rp8|10|0|1|m|0|1|148|296|351|916|5|2|5|4o.1fgdk.48.1g4k0.1fz1s|||-8
-Hugo Franke|22ev|30|2|0|1t|3|0|132|607|121|915|57|86|10|1fmiw.7c.1fmuo.1fz08.1ft28.b4.20.1g4o0.1fz60.68|||-273
-Yusuf Suzuki|7h2t|46|3|5|nn|3|0|48|96|531|915|5|3|7|1g4kw.1fgoo.1g56g.20.1g594.bc.68.cx.1fgs0.1fgpt.dc.d4.cq|||-303
-Ida die Rechnerin|e9wm|9|0|2|g|5|1|101|380|130|915|6|5|6|1fyh4.8w.1fmw0.1fm5l.1g554.2o|||-72
-Lotus-Edda|7hs|12|0|2|g|2|1|47|186|200|914|5|4|3|1fz6w.1fsjt.8g|||57
-Shin der Blender|je1k|35|2|3|30|3|0|62|476|160|914|21|24|7|1g4og.1fym0.1fynk.a0.88.1ft0o.1fz68|||-170
-Lady Sander|7mc5|52|1|1|79|4|1|152|511|461|914|5|9|8|1g57c.1fmew.1fg7k.1fgmw.1fsa8.1fs7k.1fg9s.1fyt4|||-84
-Echo3|jmja|33|3|4|tk|2|0|71|231|461|914|8|9|9|a0.1fg3d.1fm5k.1fz0g.ag.1fsp4.1g548.1g4sw.1fsr4|||-5
-Hina Ueda|h9mz|50|1|1|mr|2|1|146|466|361|914|10|8|7|1fz3k.1s.1fyh4.1fg7k.7c.1g4zl.1fgkw|||-142
-Goldzahn-Shin|4499|26|2|2|2n|4|0|57|362|260|913|32|41|6|1g4lk.1fg29.1fyfc.1ffw8.1fydk.1fgds|||-73
-Jakob Köhler|4qik|22|2|3|22|4|0|91|466|190|913|66|96|7|b4.1fstc.1fs7k.1fslc.w.1g535.1g57k|||-127
-Yuna Demir|k6p0|42|1|3|4e|2|1|57|268|351|913|12|13|4|1fg69.1g4rt.1fmnk.1fmo1|||9
-Gisela die Listige|80hl|26|1|0|24|0|1|35|275|220|913|35|47|4|1fml4.1fgco.1fsr4.1fg9l|||-1
-Neon-Fabio|2yvd|8|0|0|1i|1|0|40|163|330|912|4|4|3|1g53f.a0.1fmk8|||112
-Eisbecher93|fscw|23|1|5|1l|4|0|56|315|180|912|7|8|5|1fywg.48.1fs9l.5c.1fsl5|||-63
-Nebel-Noah|6pl6|35|3|3|e6|4|0|133|280|442|911|8|11|9|1fgdl.1g53c.1fymg.1fyj4.1g4oo.b4.1fyqg.1fz3l.1fgq0|||-83
-Sternen-Takumi|97ow|10|0|2|m|3|0|100|401|360|911|6|3|6|1fsw0.1fsns.1fgjc.1ffvc.8g.b4|||-73
-Amira die Mondkatze|3wc5|33|5|0|xv|0|1|43|105|541|911|4|6|8|1fsko.1fmp4.1fsvs.8g.1fsap.1fyk0.1fgig.1fgpu.1fgs0.1fgrt.1fgrc.d4.cx.d4|kimono||-330
-Karim der Bluffer|jhkv|20|1|1|7q|4|0|99|370|361|911|19|27|6|1fmjk.1fmug.1fmeg.1fgcp.1fyfc.3k|||-75
-Kaito Kuhn|irz7|9|0|3|k|3|0|43|289|50|910|9|9|5|2o.1fgeg.1fm40.1fmds.1fsjs|||2
-Paul Ritter|gvp2|67|4|1|1n|0|0|52|121|180|910|6|5|3|1g4nk.4o.7k|||116
-Papier-Horst|dsyu|12|0|2|9|0|0|110|432|50|910|6|7|7|1fg0h.1g4ko.1g535.1fmf4.1fysp.w.1fmt4|||-83
-Thea die Flinke|71hj|49|3|0|l2|1|1|35|153|601|909|11|10|8|1s.1fgjc.1fykz.1fyqo.1k.1fyj4.1g4o8.8g|||-47
-Konrad der Schweiger|dx5k|10|0|1|s|0|0|58|230|370|909|5|4|4|7c.1g4ow.1fyp7.48|||31
-Glut-Yuto|cuxb|58|3|4|g6|0|0|122|347|472|909|5|5|10|1fmhc.1fyqo.1ft28.1g4r4.8g.4p.1ft20.1fz34.1fg74.7m|||-149
-Sora der Kartenhai|2p42|26|1|2|5q|2|0|57|128|221|909|22|24|3|1fgco.1g51s.1fyeo|||81
-Donner-Emi|jl3o|30|3|5|kv|5|1|40|57|441|908|10|19|7|1fsp4.1fsiw.1fg8g.cw.1fs94.1fg08.1g4kw|||75
-Wolken-Rin|ambp|50|1|4|2z|0|1|83|177|251|908|9|13|3|a0.1fse8.1g57k|||80
-Fabio Peters|huw5|18|2|4|2x|4|0|125|708|370|908|69|89|12|2o.1fz5c.1fsw0.1fsjs.1g4ps.5c.1fmlk.1g4oo.1g4so.1fz6o|||-382
-Glut-Clara|bb37|30|1|0|hx|4|1|155|293|291|907|12|15|5|1fz4w.1g57c.1fz0o.1fgls.1fyt5.1fgrd.d5.1fgrc.dc.1fgq0.d5.1fgrs|||-458
-Lina Jung|e98t|13|0|5|f|3|1|111|353|360|907|5|4|5|1fg08.1fs7k.20.1g4vk.1fmq0|||-42
-Milan der Letzte|g89v|25|1|0|4v|2|0|94|319|201|907|14|22|5|1fmm8.1fmi1.1ffxk.1fsq8.1g4t4|||-41
-Daichi der Turm|kbjg|21|2|4|2l|3|0|85|619|260|906|47|73|10|1fygg.1fsjl.1fg0g.1fg0p.1g4pc.1fgi0.1ft0g.1g4o8.1fz3l.1fsjk|||-245
-Sternen-Merle|e1r3|14|0|5|e|1|1|48|171|180|906|5|7|3|1fspt.1g4yx.1fypc|||85
-Riku der Letzte|4fgq|28|2|3|2h|4|0|55|339|240|906|44|65|5|1fm8o.1fg2g.4o.1fma0.1fz2o.1s|||-62
-Glocken-Aylin|bffj|34|2|5|3v|5|1|159|778|321|906|40|60|13|1fg08.1fssg.1fsw0.1fm94.1g528.1g4xc.1fyls.1g4k0.1fg7d.1fslk.1fma0.ag.1g4z4|||-356
-Chiyo die Dornige|4edg|23|1|5|6o|5|1|71|199|240|906|7|11|3|1fgls.1fgbk.7k|||86
-Kaori Shimizu|1tir|9|0|2|q|4|1|73|237|50|906|6|10|4|1fgjd.1fgeg.1fmcw.1ffy8|||64
-Zoe die Träumerin|583e|25|1|0|38|1|1|44|48|200|906|10|12|2|1g4vk.b4|||132
-KnickInDerKarte|fl2d|9|0|1|i|3|1|36|87|50|905|4|5|2|1g554.1g4tc|||169
-Nachtbus33|1k6x|8|0|1|h|5|0|36|236|190|905|4|5|4|1ffy8.1fyfs.1fsug.1fmnk|||51
-Samt-Anton|3gnb|47|1|2|5a|0|0|44|237|280|905|6|7|4|1fyts.1fsio.8x.1ft0w|||54
-Prinzessin Conrad|bnti|11|0|0|h|5|1|61|113|80|905|10|11|3|1g540.1fgds.1fs7c|||102
-Ingrid die Mondkatze|9a55|63|4|3|2t|2|1|37|108|330|905|7|8|3|1fss0.1fmf4.1fz21|||60
-Doktor Brandt|3jbg|34|5|3|57u|3|0|105|451|711|904|6|4|12|1fyls.1fg28.1fgjc.8g.1fyp4.1g4kx.b4.1fz34.1k.1fgeo.1fsm8.1fml4.1fgrs|duell||-291
-Regen-Chiyo|kyof|9|0|4|e|3|1|159|387|51|904|6|4|6|ag.1fyiw.1fmjs.1fyo0.1g4yw.1fmbt|||-103
-Helga Petrov|dnl7|13|0|0|n|4|1|84|355|150|904|4|2|5|1fgeg.5c.1fz60.1fmw0.1fsd4|||-98
-Hanna die Eiskönigin|dxc7|29|2|4|5a|5|1|136|676|380|904|63|86|11|49.1fmk0.1g4qh.1fmo0.1g4ww.1fsig.1ffzs.9l.8h.1g4p5.1fg08|||-354
-Onkel Falk|k2mh|64|4|0|23|4|0|97|270|330|904|8|6|4|1fmkg.7c.1g4ps.1fm14|||-15
-Walter der Letzte|377o|44|1|1|44|2|0|43|315|380|904|8|11|5|1ffw8.1fg08.1fyew.1fyt4.1fgkw|||-12
-Bambus-Elif|t6r|10|0|1|h|1|1|108|242|140|904|3|2|4|1fmkg.2o.1fz6o.1fsps.cg|||22
-Kometen-Sören|5z5u|32|2|4|2f|5|0|35|353|120|903|45|74|5|1fg7l.1fg3c.1fyeo.1fs9k.1fm3k|||-74
-Zucker-Thea|augh|9|0|1|o|1|1|35|107|40|902|3|2|3|1ffxs.1g4y0.1fg7k|||149
-Drachenzungen-Nele|7qun|27|3|1|n4|2|1|84|149|761|902|4|3|8|1g4qh.1g54o.1fsn4.1g534.4o.1fg4w.1fmi8.d4.dc.1fgrk.d4.d4.1fgr5.1fgrc|jog||-366
-Ivo der Wanderer|ihse|21|1|2|3j|2|0|55|304|291|901|18|28|5|1fsa0.1fsmo.1fm5c.1k.1fg9k|||-54
-Haruto Krämer|2vxm|14|0|2|a|3|0|43|227|40|901|14|18|4|b4.1g4vd.20.1fmjc|||8
-Runen-Tilda|h9bp|32|1|1|4n|4|1|39|156|430|901|8|10|3|1fmm9.1g4v4.1fma0|||84
-Tim Hartmann|cyvy|9|0|1|d|0|0|45|222|180|900|12|14|4|48.1fmgg.1fsug.1g4k0|||-12
-Nora Mori|2giw|23|2|2|14|3|1|107|640|150|900|53|97|10|1fydk.1fs8w.1g568.1g4o8.1fslc.1fm34.1fmog.1fz0g|||-221
-Bambus-Emi|dxc0|48|1|2|35|5|1|156|502|291|900|19|21|8|3s.1g4qg.1fgmg.1g548.b4.7c.1fz14.1fga8|||-156
-Gräfin Adler|5iub|63|4|0|j|5|1|42|220|100|900|12|16|4|1fslc.1ffwx.1fg3c.1fyp4|||31
-Kapitänin Rossi|jtqf|33|1|2|4l|0|1|143|393|331|899|22|38|6|1fgi0.ag.1fz3l.a0.1fg95.5c.1ffzd|||-104
-Luchs-Aylin|j1ho|11|0|1|f|3|1|38|189|70|899|7|6|3|1fmfk.x.1fync|||62
-Konrad Otte|b8qr|12|0|4|b|3|0|35|186|100|899|7|10|3|1fmb5.1g4k0.1fst4|||60
-Mondkeks44|8tw7|8|0|0|r|2|0|89|244|50|899|8|11|4|1fm8o.1fsp4.1fsxc.1fmnk.1fggo|||12
-Theo Hoshino|f8i2|12|0|0|u|1|0|159|305|211|899|5|5|5|ag.1ffw8.1fyp5.1fsa0.1g534|||-25
-Sternen-Yuto|kyrh|32|1|5|6p|2|0|86|240|201|899|13|15|4|1g4sh.1fslk.1fsy0.1fsjc|||-9
-Baron Sander|4snr|69|4|4|1v|2|0|80|284|260|898|8|8|4|1fglc.1g4mw.1fsa9.1fym0|||-9
-Yuto Kessler|1j92|32|1|3|35|0|0|37|68|230|898|5|7|2|1fsa8.1fsrc|||162
-Amira die Stürmische|egh9|11|0|2|z|2|1|147|301|360|898|4|4|5|1g4qg.1g540.8h.1fg0o.1ffy0|||4
-Jakob der Sammlerkönig|5f9x|11|0|4|s|4|0|35|165|150|897|9|9|3|1fss0.1fsjs.1fsgo|||17
-Nele Ishida|9uwj|26|1|1|25|5|1|78|134|181|897|15|18|3|1ffzs.1g4uw.1fmdt|||32
-Moritz der Sture|8qi4|12|0|5|a|4|0|82|260|50|897|5|4|4|co.8g.1fssw.7k|||-16
-Neon-Oskar|ft4w|8|0|0|l|3|0|128|371|41|896|8|11|5|1fsns.1g4uo.1fm94.1fgdc.1fz14|||-53
-Nebel-Oskar|dkur|47|1|4|47|3|0|97|330|491|896|17|25|5|1fgk0.1fm4o.1ffyg.1fg3l.1fslc|||-76
-Takumi der Sture|aeq1|43|1|0|3s|2|0|80|159|161|894|11|11|3|1fgow.1fsdd.1fsgh|||67
-Luchs-Ravi|9gw9|12|0|2|c|2|0|64|103|60|894|4|4|2|1fg8g.1fywg|||135
-Horst Yilmaz|44dt|18|2|1|1i|1|0|74|461|170|894|24|36|7|1ffy8.1g4sg.1fg00.1fmvk.1g4kw.7c.1g540|||-149
-Meister Reuter|lc0w|23|2|0|3c|3|0|64|328|230|894|27|44|5|1g4sx.1fsdk.1fz0g.1fyt4.1fmq0|||-39
-Pixel-Uschi|l9fa|33|3|4|nl|3|1|37|110|690|894|9|14|8|80.1fgrk.1fmq0.1fyu8.1fyds.1fg14.1fst4.1fyep|||-2
-Silber-Zoe|dvyx|38|5|0|vr|4|1|38|136|480|894|5|6|8|1fsmp.1fyo0.1fmfs.1ft1t.1g4z4.1fsag.1ffvk.5c.1fgaw|street||17
-Theo der Sammlerkönig|1btw|10|0|0|v|5|0|60|195|100|894|5|5|3|7k.1fgnc.1fg40|||43
-Ivo Sakai|cvll|11|0|1|d|1|0|36|297|80|894|6|8|5|1fm88.1fmdk.1fg01.1fsjk.1fmvk|||-7
-Baron Böhm|h1sm|40|1|3|38|5|0|36|165|310|893|10|16|3|1fmb4.1g4ko.1fgds|||80
-Jule die Unbeugsame|vcv|33|3|5|q4|4|1|76|192|571|893|3|3|8|1fmk8.1fs94.1fsag.1fsr4.1g4xc.1k.1fma8.1g4pc|||-23
-Misaki Hayashi|gkib|11|0|4|9|0|1|42|138|90|893|5|6|3|1fmp4.1g4o8.1fm55|||61
-Graf Ishida|8cz|20|1|3|56|3|0|104|188|161|893|11|14|3|1fyi0.68.1g541|||27
-Klingen-Tim|e82|35|5|4|35p|2|0|117|407|432|892|7|16|11|20.8w.1fgi8.7k.1fsa2.1fml5.1g528.1fms8.1fgd5.1fz5c.1fyeg.1fgrt.1fgs0.1fgs0|anzug||-373
-Rätsel-Lina|dreg|14|0|3|j|1|1|132|371|260|892|20|35|5|1fsvs.1fm88.1fyts.1fm5k.1fsk0|||-49
-Klingen-Lotte|g8jy|12|0|1|t|5|1|113|436|51|892|3|2|7|4o.1ft0g.2o.1g540.1g4o8.1fsaw.1g4og.1fgfs|||-87
-Ella die Kartenhexe|3ps0|33|3|3|nn|5|1|49|127|701|891|5|3|8|1fsjs.1fmug.1g515.1fyxk.1fmdd.1fmds.ag.dc.1fgrk.d5.1fgrl.1fgrk.1fgqg.1fgrk|||-382
-Ravi der Nachtfalke|apbm|13|0|4|b|4|0|84|224|40|891|5|9|4|7c.1g4o8.1ffzs.bs|||41
-Koboldking|1cmb|22|1|0|3g|0|0|153|458|461|890|14|19|7|1fsq8.1fg28.1fgew.1fsaw.1fsps.1fynk.1fshk|||-176
-Regen-Kaori|jk1q|20|1|0|2z|5|1|147|296|161|890|26|44|5|1s.1g534.1g4mw.1g4og.1fmk8|||-51
-Clara Köhler|awra|12|0|1|t|0|1|47|146|60|890|3|2|3|1fsyg.9c.1ft1s|||104
-Meisterin Franke|9rgv|65|4|4|58|5|1|41|97|100|890|12|17|2|1fsjs.1fyh4|||104
-Falken-Sören|66dh|18|2|4|2m|4|0|91|399|130|890|67|118|6|1fm4o.1g4qh.1g4s8.1fg08.1g514.68|||-110
-Yuna die Furchtlose|cypn|25|1|4|61|5|1|36|55|400|890|11|20|2|1fmk8.1fmj4|||125
-Donner-Sora|kc2u|32|2|1|1y|4|0|141|693|141|889|52|73|11|1g4sg.1fgkw.1fmjs.1fz34.1g4pc.1fyq8.1fma0.1fz1l.1g4o0.68|||-328
-Sören der Wanderer|5t8|48|3|0|ci|1|0|47|69|531|889|6|9|7|1fm8o.21.1fm8o.1fg68.1fyq0.1fg3c.1fmj4|||60
-Carla Hein|swh|10|0|4|q|1|1|44|99|110|889|3|2|2|1fsd4.1s|||144
-Schatten-Walter|i3x8|28|1|4|43|3|0|35|118|200|889|9|13|3|ag.1fg5k.1fm40|||104
-Ivo Winter|9fv|14|0|0|l|5|0|77|322|120|889|11|17|5|1fsq9.1ffxs.68.1g53k.1fs9k|||-53
-Ella Silva|588l|13|0|3|9|5|1|44|158|110|889|6|7|3|1g4oi.1fs94.1fgns|||42
-Akira Jansen|j6fy|47|3|0|tm|1|0|142|511|532|889|10|12|13|1fgiw.9k.1fg4w.80.1fmcw.1g4kh.1fsyw.1fgls.1fg08.1fgi0.1fz3k|||-187
-Romy die Klinge|b5am|37|2|2|17|3|1|100|483|130|889|30|42|7|7k.1fsag.1fgdc.9c.1fgeg.1g4qo.1g4sg|||-180
-Meister Horn|5n2a|66|4|3|1q|3|0|35|213|220|889|7|8|4|1g4wp.1fsqg.1g53k.a0|||43
-Neon-Anton|5waf|39|1|0|nm|2|0|148|364|201|888|11|16|5|1g4uw.1ffw8.1fgew.7k.21|||-80
-Papierkrieger|brzr|9|0|5|r|1|1|139|360|141|888|5|8|5|1fslc.1fmjl.1fsip.1fm8g.4p|||-36
-Schwester Rau|1fid|23|2|4|1o|4|1|106|626|331|887|64|100|10|1fz4g.1fgjk.1g4xc.1g4uw.1fgc0.1fz0g.1fshl.ag.1fshk.1g52g.1fgq0|||-369
-Emi die Stürmische|ao2q|12|0|1|x|4|1|99|253|230|887|5|8|4|68.b4.1fg3c.1fszs|||23
-Emi die Träumerin|8w4j|13|0|0|n|5|1|111|243|60|886|5|3|4|1fgg0.1fg28.1fsq0.1fyso.1fgmg|||-9
-Drachenei|z7i|30|1|5|32|1|1|111|363|261|886|9|20|5|1fyqg.1fgjc.4w.1fyt5.1fz20.1fg34|||-45
-Tilda Hartmann|le6m|10|0|3|v|2|1|48|176|140|886|3|3|3|1fs8g.1fmug.1fmi0|||103
-Ella Jung|kgn9|30|1|5|5d|2|1|137|339|171|885|12|22|5|1g53c.1fyt4.1s.1fsfk.1fg60|||-49
-Rosa die Hüterin|4ic|14|0|1|s|3|1|139|348|191|885|10|19|5|1fgeo.7k.1fmfs.1g57l.1fyi0|||-67
-Doktor Ulrich|hxjx|22|2|2|2l|0|0|47|303|120|885|62|108|5|1g4p5.1g4kg.1fmds.1ffvs.1fyp4|||-43
-Elif Krämer|ci0z|20|1|2|5u|1|1|51|146|160|885|7|8|3|1fmdd.1ffxs.1g4zl|||44
-Moritz der Wanderer|2ur1|9|0|0|o|5|0|36|263|80|884|6|8|4|1g4kw.1g4kw.1fykw.1g4q8|||-9
-Zoe die Kartenhexe|ja8h|34|1|4|4s|5|1|49|188|450|884|6|7|3|1fsip.1g4tc.7c.1l|||16
-Nanami die Klinge|icdf|43|5|2|3ac|3|1|86|311|701|883|6|12|10|1fsq0.1fgfk.1g53k.1fmuj.1fg08.1fg75.1fmmg.1fg8h.1fgeg.d5.dc.1fgs0|||-247
-Meister Costa|ai7|45|3|0|k9|2|0|81|249|591|883|3|4|9|1ft0p.ag.1fyp5.7d.1g4ls.1g4sw.1fsqo.1g4vk|jog||-59
-Karussell|41qt|13|0|3|f|5|0|137|321|111|883|5|7|5|1fgeo.1fmio.1g4og.1fmfs.1fgig|||-50
-Moos-Karim|dkgc|9|0|2|l|4|0|127|236|350|883|7|10|4|1fm9c.3s.1fmqg.1fsk8|||37
-Schatten-Frieda|7m8p|41|1|5|77|1|1|66|267|320|883|10|18|4|a0.2w.1fmio.1fshk|||-8
-Nele die Flinke|gqj2|22|1|5|4u|2|1|41|256|160|882|22|37|4|1fg74.1fm4o.9c.1fz5k|||-35
-Schatten-Nora|hrut|39|1|4|3r|2|1|37|277|220|882|10|12|4|1fgco.1fms8.1fgkw.1fgkx.1fgaw|||-21
-Tempel-Kaito|5rbz|9|0|1|8|3|0|113|439|50|882|5|7|7|1fgft.1fgdc.1g58x.1ft1s.1fmw8.1fgfk.1fg68|||-190
-Jakob der Turm|3fgu|32|2|1|3d|2|0|55|473|400|881|17|30|7|1fmw0.1ffxs.1fsq0.a0.1fg9l.1g4qp.1fslk|||-173
-Regen-Daichi|hv18|13|0|1|w|5|0|36|210|170|881|7|4|4|1fmvs.1fmgg.1g52g.1fsag|||-29
-Sora der Unbeugsame|3jyc|30|5|4|f4|3|0|132|460|382|881|4|5|12|1ft40.1fmg0.2p.1fmdc.1fz4g.1fse9.1g4sg.1fyjc.1fm9s.1fz1k.1fmi1.1fg08|||-227
-Karim Jung|jyiu|50|1|0|54|1|0|83|268|370|880|15|24|4|1fyt5.1fs94.1fyq0.1fgi0|||-26
-Horst Dietz|7wqn|33|5|1|x6|0|0|35|245|531|880|3|4|9|1fsd4.1fymg.1fypc.1fszs.1fmj4.1g4og.1fyq0.1fgns.1fyu8.1fgkh|||-66
-Moos-Hana|e3yz|8|0|2|k|0|1|53|285|50|880|5|10|5|1g4sg.1fm88.4o.1fyj4.9c|||-15
-Samt-Luis|jglk|37|1|2|5t|3|0|81|193|311|880|9|16|3|1fsq8.1ft0o.1fg6o|||56
-Donner-Bernd|geqg|9|0|0|c|3|0|135|259|71|879|3|4|4|1fg8g.1fgj4.1fszs.1g4yx|||15
-Professor Franke|51hy|31|1|5|69|0|0|46|66|230|879|13|21|2|1g51s.1fszs.1ffy9|||109
-Silber-Makoto|eong|38|5|4|u9|0|0|117|310|382|879|3|4|10|9k.1g540.1g4y0.1fmk8.1fyso.40.1fgfk.1fyvd.7d.1fg9k.1fgmh.1fgqi.1fgpt.dc|||-272
-Akari Thiel|1xta|64|4|4|q|1|1|41|69|110|878|5|8|2|1fgfs.1fyww|||121
-Lina Sander|6i5k|8|0|0|n|4|1|96|332|260|878|5|6|5|1fm8p.7k.1fg4w.1fg7k.1fsvs|||-75
-Noah der Ruhelose|42uy|28|2|3|38|3|0|37|464|300|878|48|86|7|1fsf4.1fyqg.1g4ko.1ft1s.1fm3c.1fs7k.1g4td|||-142
-Fabio der Bluffer|j347|10|0|0|l|3|0|101|319|101|877|5|5|5|1fmvk.1fsy0.1fg74.1fmdk.20|||-77
-Runen-Hana|j9vo|18|1|0|61|0|1|78|184|181|877|13|25|3|1g540.1fsts.1fz80|||1
-Runen-Horst|2ysk|13|0|3|e|5|0|42|259|50|876|9|11|4|1fmj4.1fm5k.1g4q9.1fg28|||-33
-DeckDoktor|2cjv|27|2|4|2i|5|1|148|735|281|876|46|75|13|1fs94.9c.1g568.b4.1fg0g.20.1g59l.1g4mw.48.20.1fsjt.1fsm8|||-460
-Ben Böhm|5hrv|11|0|4|t|4|0|78|236|70|876|6|12|4|1fz5c.1fz6o.1fs7c.68|||-5
-Feuer-Marlene|i249|10|0|0|b|0|1|94|219|40|876|3|6|4|ag.40.1ffy8.7d|||56
-Fliegenpilz92|fbji|47|5|5|iy|2|1|39|191|471|876|2|3|8|1fg08.1fsk8.1g4uw.1fyxl.1fyfs.1g4pc.1fynk.1g57c|||9
-Chrom-Frieda|kv0|9|0|2|10|1|1|138|336|181|875|5|5|5|1ffuw.1fsig.ag.a0.1g4nk|||-54
-Jakob Suzuki|d25w|12|0|1|y|5|0|36|273|250|874|7|11|4|1g5a0.1fypd.1fz1s.1g4kx|||-72
-Jule die Spielerin|79qj|12|0|5|t|2|1|53|101|300|874|2|2|2|1fgq0.1fgmw|||118
-Konrad der Turm|6ulz|13|0|4|e|5|0|155|392|41|874|8|9|6|1fssg.1fmiw.1g568.1fgdk.1fm9s.a8.1ffxc|||-105
-Regen-Arda|1pvh|34|1|3|59|3|0|101|181|191|874|14|23|3|1fge8.1fm14.1fmk2|||18
-Arda der Träumer|l0n0|10|0|3|g|3|0|46|108|100|874|2|4|3|8g.1fsw0.1ffyh|||119
-Chiyo die Eiskönigin|1tbj|46|1|1|3j|4|1|43|78|190|873|5|9|2|1fsk0.1fsq8|||128
-Lotte die Flinke|3mg3|49|3|0|ng|2|1|61|160|701|873|9|15|8|68.1fgoo.1fsqo.1fgo0.1g4yw.1g53c.1fssp.1fs9k.1fgrs|street||-162
-Greta Horn|8ywu|13|0|3|g|3|1|39|105|310|873|3|4|3|1g4jt.1g4zk.1fgfc|||114
-Kranich-Kenji|1b7x|12|0|1|x|5|0|142|383|181|873|4|7|6|1fgdk.1g4k0.1fswo.1s.1fyfs.1fmcw|||-76
-Jakob Fuchs|dh39|12|0|1|o|4|0|107|447|80|872|2|6|7|1g4mw.1fssw.a8.1fms8.1fym0.1ft1c.1fz08|||-43
-Ritter Sakai|9if|11|0|0|i|4|0|54|70|70|872|4|6|2|1fmjs.8o|||129
-Ritter Otte|7bio|25|1|4|e3|1|0|147|392|161|872|11|17|6|1fsqo.1g52g.1g4nk.1g514.1fmj5.9c|||-159
-Makoto Mori|jp6g|13|0|4|8|4|0|131|381|81|872|8|12|6|1fz4g.1fz3k.1g536.1g568.1g4o0.1fss0|||-123
-Goldzahn-Takumi|8111|13|0|0|i|4|0|39|267|170|872|11|16|4|1g54o.1fz0g.1fylk.1fm40|||-12
-Tiger-Lina|4r6v|69|4|3|1w|2|1|71|329|100|871|10|19|5|1fmuo.1fmoh.1s.1fmj4.8w|||-45
-Matteo Jansen|3gaj|39|1|4|69|2|0|35|226|190|871|10|12|4|1g4xc.1fg7k.1g4kw.1fsd4|||-26
-Greta Fuchs|bl0y|8|0|0|t|2|1|89|243|161|871|6|7|4|1fs7k.1k.1fsug.1fsr4|||-52
-Pixel-Ella|ai9|28|1|5|b7|5|1|36|127|170|870|7|13|3|1fg94.1fyeg.48|||35
-Bruder Sommer|5dmv|26|1|1|7k|1|0|56|341|311|870|11|18|5|1fsw0.1fm54.1fmcw.1fsa8.48|||-113
-Papier-Konrad|8xiy|16|2|1|2p|0|0|35|423|120|870|26|48|7|1fg8g.1fmdd.1fgkg.68.1g5a8.4p.a0|||-240
-Kirsch-Edda|hzpn|9|0|2|k|3|1|119|345|281|870|7|11|5|1g4x4.1fmgg.1g4y0.1g4kw.1fslc|||-75
-Lotus-Shin|y3a|33|1|0|3u|0|0|47|78|210|869|15|19|2|1fg40.1fyq0|||81
-Wolken-Helga|f34t|12|0|0|e|5|1|106|365|90|869|6|14|5|1fs94.1fsa0.68.1g501.1fm3c|||-111
-Helga die Letzte|evv9|21|1|4|8l|3|1|87|249|491|869|27|50|4|1fg9k.8o.1fse8.1g4ns|||-10
-Glut-Karim|9uc|12|0|4|8|3|0|107|278|170|869|4|5|4|1fsdl.w.1fm40.1fstc|||-9
-Yuna Wolff|awyg|30|2|2|2f|2|1|35|483|190|869|46|85|8|1fmds.1fg9k.1fm2g.b4.1s.1fyew.1g4ko.1g4uw|||-208
-Renate die Dornige|kgp6|9|0|5|u|1|1|111|448|340|869|4|4|7|1s.1fydk.1fygg.1fslc.1g4k0.1fyvl.1g4sg|||-142
-Regen-Paul|dvwe|9|0|5|m|0|0|36|103|40|869|5|7|3|1g4vk.1fg3c.1fse8|||57
-Diego Franke|ijod|13|0|1|k|2|0|51|103|310|869|6|11|3|1fg4g.1fsio.1fsps|||90
-Chrom-Sakura|gczu|9|0|1|k|5|1|85|283|40|868|2|3|4|1fsxc.7k.7c.1fsll.1fga0|||9
-Schatten-Kaan|7pm1|11|0|1|16|1|0|64|266|280|868|4|6|4|1fz2p.1g528.1fyq8.1fgjk|||10
-Konrad Reuter|99io|72|4|3|1x|2|0|50|318|130|867|10|16|5|80.1fg40.80.1g57k.1g4sg|||-54
-RamenRächer|7jji|12|0|3|8|1|0|60|268|120|866|4|6|4|1g4xc.1fsr4.1s.4o|||-20
-Donner-Anton|c31t|63|4|0|1o|0|0|47|216|110|866|8|16|4|1fszs.1fz40.1fssg.1fmew|||24
-Lady Engel|duzp|21|2|5|3o|1|1|41|296|280|866|26|45|5|1fyls.1fgh4.1fsr4.1ft0g.1fyi0|||-65
-Finn Tanaka|efjt|31|2|5|2j|0|0|108|480|161|866|44|85|7|1fypk.1fg2g.1fmu8.1fma8.1g594.1fsr4.1k|||-246
-Selin Matsuda|7ms0|10|0|5|v|3|1|54|246|250|866|5|5|4|1fg7k.1fg28.1fmbk.b4|||-43
-Chrom-Shin|5x9y|13|0|5|a|3|0|80|262|60|866|3|6|4|1fgmw.1fm8o.b4.1g514|||-13
-Bruder Engel|f9wd|22|1|1|6c|4|0|144|339|171|865|20|43|5|1fsr5.1fmdk.1fz5c.1fsr4.4w|||-66
-Drachenzungen-Ingrid|i6ge|62|4|3|23|3|1|118|266|290|865|4|8|4|1fsjk.1fsi0.1fg74.1fg08|||-5
-Zoe die Listige|53oy|12|0|0|u|4|1|109|199|270|865|5|6|3|1fsw1.1fs8x.1fsdl|||10
-Matteo Ihde|6qgw|10|0|5|b|0|0|143|277|161|865|3|6|4|1fsfk.20.1g52g.1g4ko|||-19
-Samt-Lina|azp8|35|1|1|pn|1|1|48|187|500|865|14|23|3|1fz0g.1fgeg.7l.1fgaw|||12
-Sake-Elif|88f9|9|0|2|x|5|1|101|271|360|864|5|6|4|1g4vs.1fsns.1fgew.1g528|||-34
-Hugo Winter|47h|32|1|3|3e|2|0|62|347|160|863|11|26|5|1g4sw.1g568.1g4p4.1fyeg.1fyeo|||-81
-Mondschein-Clara|k2vo|12|0|5|i|2|1|76|133|190|863|6|11|3|1fsgo.1g4ss.20|||7
-Ren Yamada|6nc5|13|0|3|n|3|0|143|437|280|863|7|10|7|4o.1fgfs.1g4t4.1g540.8.1fmk8.1g568.1fgjd|||-198
-Tusche-Lina|ddz4|13|0|2|y|2|1|45|170|320|863|3|11|3|40.1fmjk.5c|||72
-Rost-Greta|jx6c|44|1|4|5s|5|1|71|121|261|863|4|8|3|1fyfs.1fsr4.1g4yw|||56
-Schwester Krämer|7e4b|51|1|2|4u|1|1|40|138|190|862|24|40|3|1fse9.1g57k.7l|||30
-Sora Nakano|cvob|8|0|3|10|0|0|121|233|311|862|5|10|4|1fyfs.1fmvs.20.co|||-36
-Zwielicht-Selin|5gaa|22|1|3|3j|4|1|103|378|401|862|15|30|6|1fyh4.1fm7k.7k.1fye1.ah.20|||-104
-Kenji Bauer|a023|47|1|5|31|1|0|48|77|211|861|19|33|2|1fmm8.a9|||85
-Paul der Sammlerkönig|69ep|10|0|1|n|5|0|86|382|130|861|1|4|6|1fmdk.9k.1fsgo.1fm95.1fz80.1fgk0|||-88
-Zucker-Shin|la9s|14|0|3|d|4|0|137|406|201|861|4|6|6|1fm3k.1fgjk.1g4ps.1fsiw.1fg74.8p|||-102
-Nora die Stürmische|jmod|25|1|3|4g|1|1|124|284|391|861|28|53|4|1fss0.68.1fyh4.1fsq8|||-67
-Schwester Kessler|cud|11|0|3|w|1|1|35|86|250|861|6|14|2|cg.9c|||49
-Kaito der Schweiger|iy0q|19|1|4|36|0|0|41|144|400|861|12|27|3|1fyvs.68.1fyew|||53
-Amira die Sternenfängerin|hfln|10|0|3|h|4|1|115|290|311|861|3|3|5|1g4og.8o.1fsvc.1fgls.1g4y8|||-26
-Nanami die Flinke|l1rt|13|0|2|d|0|1|40|184|180|860|8|11|3|1g528.1g56g.1g4rs|||-6
-Bruder Petrov|8ssm|12|0|4|d|0|0|114|361|380|860|6|9|5|1fgdk.1fms0.a0.1fsw1.1fgds|||-99
-Runen-Akari|fcbr|32|1|1|62|0|1|49|200|380|860|4|11|3|8g.1g514.1fz60|||23
-Kirsch-Carla|abs4|31|1|4|5e|2|1|120|341|211|859|13|20|5|1fz55.1fg40.1ffy8.1fmuh.1g56w|||-96
-Sternen-Milan|aib2|29|1|4|7r|3|0|38|238|410|859|16|25|4|1fg6o.1g4zl.1fm9s.1fm34|||-21
-Kaori die Furchtlose|kte3|8|0|5|d|4|1|104|347|40|858|3|5|5|1ffzs.1fgeg.1g4nk.1ft0w.1fm2o|||-76
-Jule die Letzte|lczi|11|0|1|w|0|1|56|73|200|858|6|11|2|1g4mw.1ffyg|||74
-Rätsel-Matteo|52z8|35|1|4|28|4|0|159|349|251|858|3|8|5|1fszs.1fg5k.1fmuo.2w.40|||-33
-Sakura die Rechnerin|kefw|30|1|5|25|1|1|52|300|200|857|8|18|5|1fgi0.b4.1g4sg.1ffy8.1g4ns|||-56
-Ritter Brandt|g47c|13|0|2|o|1|0|154|355|141|857|2|5|5|1s.1fmew.1g51c.80.1g4yw|||-49
-Glut-Sota|820z|19|1|0|5i|2|0|115|268|311|857|13|28|4|1fsqo.8p.1fsqo.1g4yw|||-74
-Horst Peters|heom|73|4|3|1l|5|0|37|278|240|856|7|14|4|1fgco.1g56g.1fmdl.1fyt4|||-59
-Akira der Schweiger|g7o9|33|5|0|3ti|2|0|81|224|711|856|2|7|9|1g4js.1fg14.1g54p.1fgco.1fz7s.1fgdc.d4.8g.dc.1fgrm.1fgrt|anzug||-305
-Kenji Graf|azlz|10|0|3|i|3|0|36|285|310|856|3|5|5|7c.1fmgg.1fm5l.1fz61.68|||-56
-Tiger-Frieda|chkl|35|1|0|4d|2|1|38|197|170|854|5|7|3|1fg68.1fs9l.a0|||-12
-TanteGlanz|2w58|32|1|1|50|5|1|156|364|182|854|10|25|5|1g57k.1fg0w.1fgeg.1fyls.1fmg0|||-80
-Renate Winter|3q9t|12|0|0|x|0|1|135|457|300|853|6|14|7|1g53l.1fsvs.1fg61.1g4k0.1fsig.1fg94.1fyep|||-172
-Jakob Jansen|3wsu|13|0|2|f|3|0|104|389|200|853|8|18|6|1ffvs.1fgjk.1fg01.1fsqg.1g4sg.1fmdk|||-120
-Doktor Hein|5tvz|27|1|1|3x|4|0|66|110|210|852|10|18|3|1fse9.1fymo.1fgn4|||60
-Ravi der Tausendsassa|4zqd|20|1|5|1w|2|0|38|33|320|852|10|20|2|1fs9k.1fsr4|||86
-Chrom-Ella|9eae|10|0|0|w|2|1|66|244|170|852|4|9|4|1fg4w.4o.1fmui.1g4k0|||-23
-Koi-Ivo|3jxu|12|0|5|b|0|0|47|247|320|851|3|6|4|1fmqo.1fyts.1fmu8.4o|||-24
-Wolken-Jonas|2r9b|30|5|2|kc|3|0|42|95|381|851|4|12|7|1g4vs.48.1fsb4.2w.a0.1fg8g.1fz5k|||56
-Elif Winter|ukh|64|4|4|24|2|1|96|243|101|851|6|11|4|1fgdc.1fsah.1g54o.1g4mw|||-37
-Makoto der Nachtfalke|ilij|31|2|5|34|0|0|65|382|150|851|41|92|6|1fm2g.1fyvs.1ft1s.1fsxc.1fsgg.1ft1c|||-107
-Glut-Edda|20fx|21|1|1|2z|2|1|152|340|181|851|20|41|5|8w.1g4mo.4w.1g4s8.1fynk|||-63
-Onkel Ishida|6ow1|41|1|4|37|2|0|43|316|160|850|5|10|5|1g4ko.1g528.9c.1fz54.1fz0w|||-77
-Baron Inoue|bkhi|67|4|0|2g|5|0|81|164|280|849|6|12|3|1fmo9.1fmlc.1fsjk.1fgkh|||7
-Bernd der Kartenhai|dwvn|8|0|1|t|1|0|47|274|80|849|2|6|4|1fsio.1fml4.1fm54.1fgk0|||-31
-Gisela Hein|6y79|67|4|4|2r|3|1|38|255|200|849|5|10|4|1fyqh.7d.1fslk.1g4zk|||-38
-Silber-Walter|5xjf|9|0|4|p|3|0|36|239|320|848|3|8|4|1fs7k.1fg4w.b4.1ft1s|||-9
-Frieda Berger|d0e9|26|2|0|38|1|1|138|590|241|848|46|88|9|1fg7c.1g4s9.1g4ps.1fz3k.1fyvs.8g.1g56w.1fmuo.1fsag|||-273
-Theo Demir|ei7d|8|0|5|b|5|0|127|282|81|848|1|3|4|1fm14.4o.7k.1g57c|||2
-Anton der Fuchs|59kf|26|1|5|7m|4|0|127|345|461|848|23|57|5|1fgk0.1fslk.1fysp.1fz1k.1fyls|||-91
-Bambus-Sakura|9r7j|36|2|3|2r|3|1|107|513|160|848|19|40|8|1fsw0.1fmb4.5c.1fsts.1fgew.4w.1fs8g.1fgew|||-219
-Falken-Yui|63n3|8|0|5|a|4|1|119|441|180|848|6|15|7|1g4qo.1g4rs.1fmjk.1g4x4.20.1fm2g.1fyj5|||-136
-Schatten-Nanami|86c0|8|0|0|r|3|1|37|53|160|848|5|9|2|1fmjk.1fmg0|||83
-Jule Berger|b5ks|9|0|4|f|5|1|125|326|41|847|5|10|5|1g4uo.1fmjc.1fsns.1fsog.1g4pc|||-127
-Kaori die Klinge|47zo|31|1|0|5z|4|1|136|257|171|846|15|26|4|1fg0o.1fywg.1fmdk.1fmbk|||-52
-Aylin Lorenz|6t8v|8|0|1|1b|4|1|83|249|280|845|5|14|4|1g4yo.1g4tc.1ft1s.1g4zl|||-10
-Holofieber|gpae|10|0|2|1c|0|0|38|49|360|845|2|2|2|8g.7k|||90
-Tilda die Eiskönigin|eehs|11|0|0|18|2|1|35|285|300|845|4|6|5|1fyyw.1fm5k.1fyls.1fg94.1fszs|||-103
-Emil Kobayashi|cimz|64|4|4|u|1|0|156|421|131|844|3|7|6|1g4pc.1fmcw.1g548.1fg2h.1fmkx.1g4ns|||-128
-Amira die Wölfin|aai2|29|1|1|51|1|1|35|284|330|844|6|15|5|1fmk1.1fsqh.1fg40.7l.1fg08|||-67
-Donner-Oskar|ke6c|13|0|1|v|1|0|145|417|161|843|9|17|6|1fgiw.5s.1ffux.1fs9d.1fm5c.7d|||-126
-Kaan Lorenz|6g1b|13|0|1|t|3|0|50|208|220|842|3|9|4|1fmq0.3s.1g4y0.5c|||-9
-Uschi Voss|gv4n|13|0|4|o|1|1|141|312|101|842|3|6|5|1fsdk.1fsgg.8g.1fmnk.1g568|||-74
-Tim der Eiserne|ywg|11|0|4|n|3|0|63|183|370|842|1|4|3|1g568.1fg9s.1fgeo|||66
-Horst Kimura|94e6|12|0|3|u|4|0|69|213|360|842|3|4|4|1fma0.1ft1s.1fyi8.1k|||-70
-Moritz der Eiserne|kqux|12|0|1|m|2|0|36|49|60|841|4|8|2|1fz14.1fslk|||86
-Zucker-Ella|15mo|8|0|2|h|5|1|60|333|180|841|1|5|5|1fs94.1fshn.48.1fz0o.1fg74|||-113
-Bruder Kobayashi|4s29|46|1|0|61|5|0|134|488|351|841|16|37|8|1g540.1fmjs.1fsqo.1fsvs.1fmx5.1fslc.3k.1fgeg|||-285
-Eisfaust-Tim|csuc|14|0|1|b|0|0|103|198|40|841|3|5|3|1s.1fywx.1g4ps|||2
-Rost-Paul|e52s|14|0|4|15|3|0|42|266|300|840|18|50|4|1fsf4.1fsts.1fgjs.68|||-20
-Feuer-Chiyo|csb4|13|0|3|a|0|1|57|222|70|840|3|7|4|1fypc.1g4z4.1fm54.1fs8w|||-34
-Zoe die Hüterin|9wjc|9|0|0|a|3|1|104|195|50|840|5|12|3|1s.1g56w.1g57c|||5
-Sternen-Clara|ayk9|9|0|5|a|5|1|59|168|40|839|2|3|3|8o.b4.1g54o|||22
-Samt-Fabio|aivz|68|4|5|1l|5|0|108|278|250|839|4|10|4|1fyqo.1ft20.1fg9k.1fgbl|||-46
-Lotus-Helga|ha5|45|1|2|4n|1|1|77|342|281|839|4|11|5|8.1fgd4.1fssg.b4.1fz34|||-97
-Horst Ueda|3pd4|50|1|0|6g|5|0|49|208|280|838|8|13|4|1g56g.1fmqg.1fgfl.1fm2o|||-46
-Selin die Leise|i8g7|11|0|4|h|1|1|40|239|110|838|2|4|4|7c.1fma4.1g4so.1fsio|||-66
-Arda der Bluffer|1l00|52|3|0|a8|4|0|67|277|601|838|7|19|9|1fyso.1g4ps.1fm74.1fsjt.1fsih.1fmvk.1fz0o.1fsdk|||-104
-Aylin die Hüterin|ceum|13|0|3|16|4|1|110|302|370|838|1|3|5|1fsg0.1fsmo.1g4qh.1fyeg.1fynk|||-46
-Meister Bauer|ktdm|30|1|1|5p|0|0|98|341|161|837|7|15|5|1fslc.a9.1fszs.1g4nt.1fync.1t|||-117
-Kaan der Letzte|hvj4|11|0|3|o|3|0|35|262|60|837|4|10|4|1fgkw.1fmnk.1fmkh.1fywg|||-47
-Sota Lorenz|2159|11|0|5|8|5|0|36|50|40|837|3|5|2|1fyh4.1ffuz|||72
-Drachenzungen-Haruto|5p0i|72|4|3|1g|5|0|65|315|180|837|10|23|5|1g528.7k.1fywg.1g554.1fm2g|||-95
-Aoi Horn|471k|11|0|2|z|1|1|123|376|300|837|5|9|6|1fsaw.1g4kw.1g548.1fgig.1fmvk.1fz3k|||-149
-Sternen-Jakob|l6re|9|0|3|t|1|0|79|139|140|836|6|13|3|1ffuw.1fg40.20|||25
-Oskar der Blender|d41c|10|0|2|r|2|0|48|230|40|836|5|14|4|1fm2g.1fsr4.1g4mx.1fml5.1fg7s|||-25
-Karpfen-Pia|gj73|19|1|0|7h|5|1|85|262|341|836|16|47|4|1fsht.1fg00.1fmmg.1fz0g|||-46
-Mondschein-Edda|fo6|46|5|3|vt|0|1|113|308|631|836|6|10|10|1fyp4.1g4ps.1fyu8.1fyo0.1fsl4.1fgnc.1fmi8.bc.1fgrl.1fgr5.1fgqa.d4.1fgrl.d4|leder||-541
-Frieda Matsuda|2q3p|12|0|0|l|3|1|50|90|50|835|2|6|2|1fmxs.1fyp5|||34
-Sake-Kaori|2crk|13|0|2|b|2|1|79|350|150|835|3|6|5|1fsld.1fyko.1g4pc.1fm9s.1fgkw|||-124
-Elif Seidel|35rb|71|4|0|1n|3|1|79|216|220|835|4|7|4|1g4sw.1fg74.1fmkg.5c|||-65
-Elif die Unbeugsame|1cwr|12|0|1|k|1|1|45|136|40|834|2|3|3|1fs8w.1fgew.1fgn5|||23
-Samt-Sakura|k7ni|9|0|3|k|2|1|66|209|240|834|3|7|4|1fyi0.1ft0o.1fma0.1fgco|||-43
-Anouk die Dornige|hwsj|10|0|4|n|2|1|57|224|50|834|2|5|4|1fyso.1g4so.bc.1g4zk|||-38
-Kurt der Kartenhai|59aw|11|0|1|t|5|0|38|117|70|833|4|9|3|1fyow.68.1fyp4|||35
-Malik Shimizu|br91|13|0|3|8|2|0|139|322|81|832|2|3|5|1fsq8.1g554.1fmu8.1g528.1g4qg|||-132
-Doktor Kuhn|64c5|32|3|2|wl|5|0|36|273|531|832|2|6|9|ag.1fgeg.1fg0o.21.1g4t5.1g514.1fyi9.1g4uo.1fyfs|||-125
-Kurt Horn|hov2|27|1|2|2p|4|0|41|111|190|831|6|16|3|1fg9k.3s.1fg0w|||59
-Schatten-Tilda|235g|9|0|0|s|4|1|43|186|340|831|4|8|3|1fz14.1fym0.1fsko|||-35
-Gräfin Ritter|5ql0|37|3|3|ld|0|1|37|126|441|830|3|11|8|1fmvk.1fyp4.1g4p4.7k.1fsnk.1fyeo.1fz5c.1fgd4|||-12
-Malik der Sammlerkönig|d8y8|8|0|0|r|5|0|50|70|150|830|3|6|2|1fmkg.1g4qg|||55
-Karim der Glücksritter|9v5j|14|0|4|s|5|0|151|337|191|830|11|28|5|1fgeh.1fz20.1fyvs.7k.1fyh4.1fgax|||-126
-Sora Lindner|ir3b|13|0|4|w|5|0|114|384|161|829|2|4|6|1fsb4.1fyqo.1g4so.1fym8.1fyk0.1fsns|||-160
-Blitz-Renate|j0t6|9|0|4|p|1|1|147|458|41|829|1|4|7|1g4m0.1fsa0.4w.1g588.1g4uo.9k.1fg00|||-189
-Milan der Schweiger|7dmp|11|0|0|d|5|0|41|265|50|827|2|3|4|1fmuo.1fz3l.1fsih.1g528|||-81
-Carla die Wölfin|1mey|19|2|4|37|2|1|159|646|201|827|28|66|11|1fyvs.1fg28.1fz2o.1fz20.be.1fz5c.1fsn4.1fm2g.1fg9k.1g4yw|||-374
-Levi Bauer|2w5p|11|0|5|o|3|0|138|513|141|827|4|13|8|1fz0g.1fz6o.7c.1s.1fgnd.1g4vk.1g540.1fz6h|||-326
-Anton Aoki|457y|10|0|4|u|4|0|83|168|230|827|4|12|3|1fyqa.1fyqw.1fsts|||22
-Fabio der Unbeugsame|4j9v|26|2|5|1a|4|0|150|588|151|827|52|145|9|1g4sw.4x.80.1fgqg.5c.1fsl4.1fstc.1g4qo.1fyxs|||-308
-Nanami Costa|7yjn|12|0|5|r|3|1|100|259|100|826|4|14|4|1fsa0.1fgi0.1fmuo.1fs7k|||-54
-Chrom-Haruto|khda|13|0|1|i|0|0|36|205|230|825|2|5|4|1fyqp.1fsq0.1g4mo.1g4ww|||-19
-Takumi der Eiserne|5z6b|8|0|3|m|0|0|152|473|91|825|2|11|7|bc.1g4ps.1fz0w.1g4m0.80.1g548.1g4k0|||-119
-Tiger-Kurt|1tay|70|4|4|1e|5|0|53|306|110|825|8|13|5|1fsw0.1g4m1.1ffy8.9k.1fsso.1fgag|||-155
-Arda der Fuchs|dqg3|10|0|2|u|3|0|49|267|310|824|4|6|4|9c.1g4y1.1fyew.1g548|||-121
-Kometen-Svea|45qn|12|0|1|u|3|1|67|174|270|823|4|11|3|7k.1fmew.1fg01|||8
-Goldzahn-Yuto|de3b|27|1|4|5a|5|0|42|198|160|823|5|11|3|5c.1fyo8.48|||-52
-Kenji der Letzte|7yts|8|0|1|p|5|0|63|265|130|822|3|10|4|1fyyw.1fypc.1fmhc.1fsvk|||-57
-Kranich-Paul|1qkn|48|1|2|77|0|0|66|238|450|822|7|17|4|1g4p4.9c.4o.1g4m1|||-56
-Theo Kuhn|hnyw|8|0|1|t|3|0|46|86|90|822|5|9|2|1fz40.1g4ow|||50
-Chrom-Rolf|6me1|9|0|5|j|4|0|69|344|110|822|3|10|5|1fgj4.3s.1fmjs.3k.1fssw|||-94
-Krähen-Rosa|4fb1|23|2|3|1k|0|1|41|436|420|821|37|96|7|1s.4o.1s.1fgeg.1fg08.1g568.1fg00|||-194
-Nanami die Rechnerin|dcla|9|0|2|d|2|1|40|264|60|821|2|6|4|a8.1fs7k.1g4ox.20|||-40
-Ingrid die Flinke|4sef|8|0|1|h|3|1|50|161|100|821|2|5|3|1fyvt.5c.68.bc|||-25
-Frost-Hanna|29nl|23|2|5|1b|4|1|124|710|131|819|24|62|12|1fslk.1fmnl.9c.bt.1fg88.1fslk.1fg61.1fg9k.1fmfl.1g54o|||-384
-Zoe die Mondkatze|7uu8|13|0|2|h|0|1|73|180|50|819|1|3|3|1fydk.4o.1fsxc|||-1
-Svea die Wölfin|hrvz|11|0|3|d|5|1|51|199|100|819|3|5|3|1fg0w.1fg28.1g4ps|||-57
-Sora Hoshino|1cak|57|3|3|vc|0|0|140|467|492|819|3|7|12|5s.1fg8g.68.1fg40.1ffy0.1fz34.1fsdc.1fgg0.1fyh4.1fyj4.1g4up|||-233
-Doktorin Novak|5oty|20|2|3|2t|5|1|40|312|340|818|27|78|5|1fydk.1g4og.3s.1fyj5.4o|||-94
-Jakob Lang|aoth|11|0|1|v|3|0|40|109|350|818|1|3|3|1fgdk.1fg3k.1fgls|||34
-Tusche-Horst|drop|11|0|5|k|1|0|70|132|140|818|4|11|3|1fmjk.1fsag.1fmso|||20
-Neon-Ella|ffm8|33|2|3|2s|1|1|38|263|230|817|19|49|4|1fsdk.1fstc.68.1g4ps|||-76
-Glocken-Yui|l5ja|13|0|3|q|2|1|128|334|251|817|2|8|5|8o.1k.1fm5c.1fsns.1g4kw|||-112
-Emil der Eiserne|jpb2|50|1|1|32|3|0|78|190|171|817|17|47|3|1g548.1fmhc.1g4m0|||-3
-Professor Otte|g297|49|3|4|sb|2|0|74|156|491|817|4|8|8|1fsyw.1fsld.1fgc0.1fz7k.1fg94.1fm2o.1fgqh.1g534|||-148
-Sota Ulrich|dd53|13|0|3|r|5|0|50|290|210|817|3|9|5|1fsmo.1g4t4.1fmds.7d.1fyxk.1fgkg|||-117
-Kirsch-Frieda|48je|11|0|4|g|0|1|149|275|151|816|1|4|4|a0.1fyei.bs.1g54p|||-85
-Prinzessin Novak|l7vb|33|2|3|4k|2|1|72|360|450|816|12|36|5|1fydk.1ffvc.1fmsp.5c.1g4nk|||-122
-Sakura Kaya|i77|51|1|4|2a|2|1|63|130|300|816|12|34|3|1fyxk.1g4pc.1g4o8|||-6
-Taschenlampe23|d2kj|12|0|2|f|2|0|38|247|50|816|3|8|4|1fsk0.1fsa8.8.1fmug|||-50
-Daichi Vogel|gbhz|26|1|1|3c|4|0|67|143|170|816|2|8|3|1fg68.1ft2w.1fm74|||4
-Kranich-Takumi|kj7q|10|0|3|15|1|0|37|236|290|815|2|11|4|1fsr5.1fyq0.1fsgg.7k|||-5
-Glut-Nora|ctvv|14|0|5|b|3|1|105|199|40|814|8|24|3|1g4mo.1g4kw.1g4pc|||-35
-Akira der Nachtfalke|eepg|30|1|5|3n|1|0|59|328|191|814|7|22|5|1s.1fgdk.1fgdc.1fymg.1fstd|||-116
-Kometen-Elif|jac1|10|0|5|t|0|1|77|238|90|813|2|6|4|1g4x4.1g56w.20.1g4lk|||-50
-Daichi Ritter|67y8|9|0|5|i|1|0|53|239|90|813|1|5|4|1fmf4.1fgns.1fm5s.4o|||-55
-Tusche-Bernd|5zaj|11|0|4|p|0|0|66|203|160|813|1|8|3|1fge8.1fg6o.x|||40
-Falken-Frieda|hvjy|9|0|4|r|2|1|53|104|110|812|2|5|2|1fmio.1fsm8.1fg7s|||14
-Samt-Romy|3cw9|8|0|0|x|1|1|93|394|260|811|2|5|6|1g4zk.1g4xc.1s.1k.5s.1fmdc|||-213
-Krähen-Ingrid|4pvc|11|0|3|j|2|1|44|147|280|811|3|10|3|1fsgo.1fz4w.1g4ns|||-11
-Frieda Thiel|frit|9|0|1|t|4|1|59|125|90|811|4|10|3|1ft0g.1g4ko.1fydk.1fgl4|||1
-Kranich-Yuto|bko3|13|0|2|c|4|0|40|257|110|811|2|8|4|4o.1fsb4.1g4uo.1fz4g|||-48
-Tante Demir|93iw|21|1|2|5t|5|1|79|168|411|810|9|25|3|1fstc.1fmkg.1fz14|||-19
-Lotus-Karim|i5n1|73|4|4|1c|4|0|41|215|250|810|4|11|4|1fs8g.1fyvs.1ft20.1fmgg|||-36
-Tiger-Walter|lcn9|45|1|4|7b|4|0|54|81|470|808|4|12|2|1fz14.1fmwh|||5
-Bruder Jung|17bb|61|4|1|1x|2|0|72|248|190|807|3|12|4|1g4zd.1g51c.1g57c.5c|||-68
-LordPommes|km0w|49|1|1|6l|2|1|54|86|290|806|9|36|2|1fgig.1ft1c.1fgpc|||49
-Drachenzungen-Noah|f1hc|25|1|3|8p|1|0|80|251|401|806|3|11|4|1fsko.1fz3l.4o.5c|||-103
-Nudelkaiser6|fevn|12|0|3|z|3|0|95|231|161|806|2|5|4|1fga8.1fg7l.1ffww.1fsdk|||-75
-Papier-Arda|ednw|64|4|0|2i|1|0|39|257|230|806|1|7|4|1fyh4.1fsqo.1fss0.1fz0w|||-74
-Edda Shimizu|8sp8|42|1|4|2s|4|1|158|302|161|806|7|18|5|1fm9s.1fmu0.1fgdt.7k.1fym8|||-131
-Walter der Kartenhai|6pg5|13|0|0|e|4|0|60|113|270|804|1|3|3|40.1fz6w.b4|||-52
-DieNummerEins|ffu0|12|0|3|s|5|0|51|269|270|804|7|20|4|1g4l4.1fsug.1fmlc.1g54o|||-89
-Tempel-Carla|gn23|11|0|5|d|2|1|50|180|290|804|1|5|3|1fyh4.1fmug.5s.1ffzs|||-43
-Frieda die Kartenhexe|hnl0|11|0|2|i|4|1|70|243|340|802|2|9|4|1ft0g.1g514.8g.1fmuo|||-55
-Pechvogel|1dt5|29|5|1|ui|2|1|38|36|481|801|0|4|7|1g58w.1fswo.1g4ko.1fg3c.1fyyw.1fgow.1fszs|||-4
-Rolf Engel|fpt0|10|0|3|p|1|0|142|347|61|800|1|4|5|b4.4o.1fm4p.1fymg.1ffvc.1ffy0|||-165
-Ravi Wendt|9yp3|48|1|4|6z|5|0|122|233|281|800|9|34|4|1g4o0.1k.9d.1fg74|||-89
-Bernd der Flüsterer|84x1|12|0|5|f|2|0|37|237|180|799|2|7|4|1fme0.1fgds.1g4vc.1fg5k|||-50
-Pfeffer-Yuna|1w8h|14|0|1|19|0|1|50|255|370|799|4|18|4|1fgk0.1g4ko.1fmkh.1ffy0|||-53
-Lina Hein|csev|10|0|2|c|3|1|150|431|141|799|2|16|6|1g4ns.1fgjk.7k.1fgjs.1fmkg.1ffy0|||-122
-Prinzessin Ernst|2fst|17|1|1|7r|0|1|36|105|320|798|8|31|3|1fm5t.1fyso.1fm2o|||30
-Sora der Sammlerkönig|emgh|45|1|5|fn|1|0|75|214|231|798|10|34|4|1fz40.1g540.1g4ps.1fz14|||-48
-Takumi der Unbeugsame|il1f|34|1|2|4j|3|0|35|175|400|798|9|29|3|1g4r4.1g4z4.1g4sw|||-41
-KnickInDerKarte59|h1mf|9|0|3|a|2|1|59|171|140|797|1|5|3|1g4ps.1g4xd.1fg0w|||-30
-Kaan der Ruhelose|82eo|22|2|3|12|2|0|123|437|121|796|10|30|7|1fz60.1fml4.1ffxk.1fgls.b5.1fgep.7k|||-259
-Akira Seidel|hbm9|9|0|1|q|0|0|50|178|60|796|2|7|3|1g4vc.1fmjc.1g4so|||-78
-Schwester Fuchs|d7ri|13|0|0|b|0|1|94|402|40|796|2|12|6|1fgkw.1fg0g.7c.1fgep.1fmvs.b4|||-156
-Henry der Leise|fxgl|38|2|0|2o|4|0|104|514|221|795|16|58|8|1fz20.1fgi0.1fmfl.1fsnt.1fs94.1fsq1.1fse8.ah|||-278
-Yuto der Wanderer|e1om|10|0|2|r|3|0|122|242|41|794|2|8|4|1fmi8.8o.1fyls.1fszt|||-96
-Moos-Uschi|16rx|34|5|4|oq|3|1|95|241|711|794|1|6|9|1g501.1fsxc.1fyxs.1g4ko.1g529.1g4uw.1g4sx.dd.1fgrt.1fgs1.d4.cp.1fgrc.1fgq0|||-554
-Wal-Hanna|imar|8|0|4|g|1|1|43|137|90|793|3|11|3|1fm3c.1fg8g.1g534|||-16
-Daichi der Nachtfalke|70te|13|0|0|o|4|0|53|168|60|792|2|5|3|1fmg0.8g.1g56w|||-90
-Runen-Selin|ec2n|30|2|5|3u|1|1|127|628|341|792|21|76|10|1g4kg.1fgs0.1fsag.1fmo8.1fsio.a0.1fse8.1fz20.1fm4p|||-416
-Romy Voss|k1q1|20|1|5|71|1|1|38|186|320|792|4|14|3|80.1fm4w.1fgdl|||-32
-Malik Ogawa|abqo|10|0|3|q|5|0|125|467|340|791|3|14|7|1fgdk.4o.1fz5c.1fsjs.1ffy8.1ft0p.1fg9k|||-232
-Ben der Sammlerkönig|1uc0|36|1|1|5z|3|0|40|108|400|791|16|51|3|1fma0.1fz1s.1fz14|||2
-Bodo Fujita|c5v1|19|2|0|11|1|0|100|501|170|790|8|33|8|1g4rs.1fsqo.1fz3k.1g4o0.1g58g.1fgds.1g4lt.1g554|||-316
-Falken-Henry|l7ha|42|1|3|3l|4|0|119|285|281|790|10|31|4|1fyfk.1fgd4.1fmbs.1fmcw|||-125
-Tante Kessler|4xf1|28|1|0|59|3|1|65|152|180|789|5|20|3|1g4oa.1fgag.1fyso|||-47
-Sake-Thea|3o22|29|1|2|5b|2|1|45|80|160|788|8|33|2|1fm9s.1fyo8|||43
-Paul Berger|7b8i|11|0|0|9|3|0|60|130|60|788|1|5|3|9c.1fyeo.1fga8|||-48
-Ivo der Träumer|5xn4|36|1|3|67|2|0|120|300|351|787|6|28|5|5s.b4.2w.1g568.1ffxk|||-111
-Fabio Sato|l285|69|4|2|16|2|0|108|325|100|787|6|25|5|7l.1fmjc.1g4og.1fgk0.7c|||-151
-Aoi Yamada|77fc|50|1|4|5u|0|1|40|144|180|786|6|20|3|1fmjk.4p.1fmds|||-42
-Hanna die Hüterin|d30k|13|0|5|8|0|1|147|440|151|784|1|11|7|1g4ps.1fg88.1fyfs.9.1fgns.1fmi0.1fmfs|||-176
-Samt-Walter|hk2b|48|1|4|8l|4|0|39|264|420|784|1|8|4|1fyvs.1fgjc.1fstc.b4|||-81
-Schwester Conrad|k8n2|71|4|0|2c|5|1|96|185|250|783|3|15|3|1fg0o.1fsqg.1fmdk|||-34
-Tilda Sato|h1yf|10|0|5|o|3|1|35|109|50|783|1|5|3|7c.1fyls.1fsvs|||-37
-Bambus-Rolf|dply|13|0|0|a|5|0|116|295|70|781|4|15|5|1fsig.1fma0.1fm94.1fsk8.1fz1k|||-131
-Ritter Kessler|gq0v|11|0|5|q|0|0|131|329|101|781|1|7|5|1fsts.2w.1g53c.1fmj4.1g4so|||-156
-Mondschein-Tilda|h3p7|10|0|2|j|1|1|147|295|41|777|1|6|5|1fsgg.7c.1g4yx.1fsl4.1fgjk|||-151
-Hana die Dornige|istg|32|1|5|7s|2|1|43|156|480|777|11|44|3|1fml5.1fg3k.68|||-19
-NullPunkt87|iebi|9|0|0|i|1|1|82|250|60|776|0|4|4|1fgex.a8.bc.1fgeo|||-102
-Regen-Kaan|fads|30|2|4|2f|1|0|141|737|151|775|44|173|13|1fg60.1fydt.1g4ko.ag.1fmjs.1fmkw.7l.1fstc.1g57k.1fg7k.1fyt4.1fmvs|||-444
-Luchs-Nele|c0pg|68|4|5|40|0|1|45|205|410|771|2|9|4|1fyu8.1fyyw.1g4rs.1fz14|||-124
-Taschenlampe|ftai|63|4|5|95|0|0|137|407|300|769|8|31|6|21.1fs8w.1fspk.1fmbk.1g58o.1g4ps|||-235
-Bodo der Fuchs|aasq|25|1|4|2r|4|0|40|284|190|769|5|25|5|1fsw0.1fmfs.1fm2g.80.1fyk0|||-105
-Kenji der Schweiger|degf|11|0|0|f|4|0|35|96|220|768|3|13|2|1fyew.5c|||-32
-Onkel Bauer|em0z|24|2|4|3d|4|0|87|527|130|768|14|59|8|1ffww.7d.1g560.1fgkw.3k.ag.1fs94.1g514|||-333
-Neon-Kenji|9ry3|13|0|0|i|1|0|102|237|190|767|2|13|4|1fgmw.1fm4o.1fmhc.a0|||-107
-Blitz-Ravi|f7dk|9|0|4|10|0|0|58|198|160|766|3|14|3|1fyeg.1g4t4.1fz1k|||-91
-Luchs-Bodo|9c3h|45|3|4|bg|4|0|54|119|511|766|3|20|8|1fyfs.1fyfs.1fywg.1fmg8.a0.1g4pc.1ft1s.1fg9k.80|||-75
-Regen-Luis|6tpy|28|3|5|ij|3|0|48|57|501|766|2|12|7|1fyts.1fmf4.5s.1ft0o.1fsgo.1fykw.1fmhc|||-84
-Ben Novak|iv49|11|0|5|1a|5|0|36|275|350|765|1|8|4|1g4zc.1g56g.1g4p4.1g4ns|||-135
-Leyla Köhler|51m0|10|0|5|c|4|1|47|177|160|765|0|5|3|1fslk.1fsxc.1g4so|||-82
-Matteo der Bluffer|afni|29|2|1|2h|1|0|68|441|180|764|26|102|7|69.7f.1g588.1fyxs.1g568.1g50w.1g4ns|||-281
-Pfeffer-Bodo|3pm4|9|0|0|g|4|0|153|452|51|763|1|6|7|1fgdc.1fgeo.1fyp4.1fypk.1fyjs.1fsog.1fmvs|||-298
-Tempel-Ivo|2pm|12|0|5|a|3|0|43|216|320|760|3|9|4|1fym8.1fmbt.1fyh4.1fm9c|||-125
-Amira die Träumerin|5v6j|12|0|0|c|5|1|50|164|90|760|1|7|3|1fglc.1fyxk.1fsqo|||-87
-Meisterin Inoue|5ttw|64|4|0|1f|5|1|116|282|110|760|3|12|4|1fg7k.1fmfs.1fyfk.68|||-161
-Frost-Ravi|ff5w|11|0|1|g|3|0|65|138|60|758|1|5|3|1fmio.1fsdk.1fm4o|||-131
-Ole Stark|fgag|48|1|3|4p|5|0|69|196|191|758|6|24|3|1fm2o.1fsq8.1fme0|||-72
-Emil Wendt|cpgb|48|1|2|41|2|0|40|246|170|758|5|32|4|1fm9c.1fm7k.1g4ps.7k|||-86
-Pfeffer-Kurt|h79e|8|0|0|p|5|0|54|126|40|757|2|15|3|a0.1fsq8.1fz5s|||-26
-Chrom-Helga|kltw|10|0|3|m|2|1|50|199|210|755|2|14|3|1fyxk.1fmcw.7c|||-78
-Kometen-Rolf|gxnr|9|0|0|p|1|0|37|98|140|753|1|10|2|4o.7c.1ffzs|||-46
-Karpfen-Daichi|7hpp|10|0|4|l|0|0|39|155|60|751|0|8|3|1fsyg.21.3t|||-14
-Schatten-Hugo|6a89|9|0|1|f|0|0|68|228|50|746|2|12|4|1fm2h.7c.68.7k|||-136
-Tusche-Pia|27aa|12|0|5|w|2|1|106|260|290|746|2|14|4|1fsgg.1ffvc.1fge8.8w|||-94
-Horst Lorenz|7yh3|29|1|2|3m|1|0|47|147|160|744|3|18|3|8g.1fz14.1fyxk|||-63
-Lotte Kessler|b13z|40|5|3|x4|0|1|37|98|460|739|0|7|7|1g568.1fmfs.1fgnt.1fmf4.b4.1g4x4.1fs95|||-107
-Ren Kessler|56ua|11|0|5|16|5|0|68|168|300|739|2|11|3|1ffux.1g540.1fsdk.1ffwp|||-87
-Moos-Finn|38g|11|0|1|f|3|0|46|226|40|736|2|10|4|1fmdk.1fsy0.1fg28.1g4oo|||-201
-Zucker-Henry|5mjd|38|1|4|45|4|0|52|167|360|735|3|27|3|1ffxs.1fysw.7k|||-34
-Aoi Fuchs|jcbh|11|0|3|b|3|1|102|198|160|733|1|9|3|1fyqo.ag.1g4sg|||-130
-Karpfen-Ella|19sq|11|0|3|x|5|1|117|402|291|733|3|19|6|1fsjl.1g4pc.1s.1fm94.1fsig.1fsq1|||-244
-Regen-Akira|fkn|13|0|1|y|0|0|55|308|240|732|1|10|5|1fgeh.1g54o.3s.1ffx4.1fs8x|||-178
-Misaki Lang|fh2n|9|0|4|b|5|1|106|191|140|730|0|8|3|1fsvs.1fsm8.1fyts|||-98
-Luchs-Sören|il3h|25|1|1|4v|1|0|52|178|440|728|3|18|3|1g4kw.1fmuo.1fyi0|||-115
-Sternen-Finn|l4g5|11|0|0|u|1|0|105|224|350|727|1|10|4|1fyjc.1fsih.20.1fsd4|||-133
-Ritter Krämer|d16z|10|0|4|i|4|0|36|239|50|725|1|9|4|1fyeo.1g4kw.1fmso.1fmjs|||-157
-Nanami Fujita|brky|21|2|2|x|3|1|82|420|120|722|12|74|6|1g4l4.1fstc.1fs94.1fse8.1g4og.1fgq8|||-282
-Kometen-Greta|eeta|34|2|0|38|4|1|47|284|310|719|37|193|5|1fz0o.1fym0.1fg0o.1fyqg.8g|||-182
-Luchs-Rosa|98va|30|3|2|o7|4|1|43|47|481|718|2|20|7|1fmg0.a8.1fz0o.9l.1g4ps.b5.cx.cq.1fgr4.1fgs0.cx.1fgs0.d5.d4|||-515
-Madame Seidel|8s0l|51|3|3|fg|0|1|52|93|611|717|3|17|7|1fz0g.1fgoo.1fsxd.1fmsp.1fmqo.1fm2o.1g4so|||-133
-Nudelkaiser|l5zx|26|1|3|8v|4|0|133|287|401|717|2|15|5|1fm74.68.1fmds.1fm14.1fg95|||-188
-Makoto der Wanderer|3jiv|12|0|4|o|0|0|77|233|260|715|3|22|4|1g4r4.1fmfs.1ffxs.1g4x4|||-162
-Meister Silva|a0h2|47|1|0|65|3|0|59|93|180|714|5|29|2|1fm34.1fygg|||-47
-PackRatte|ghs9|11|0|1|g|2|1|50|66|170|709|0|15|2|1g4up.9d|||-10
-Oskar Demir|geq|9|0|4|a|0|0|108|250|111|708|2|19|4|1g4ko.1fgag.1ffvc.1ffxs|||-174
-Chrom-Luis|6p9v|51|1|3|49|4|0|54|202|190|702|5|40|3|1fg4x.1fmrs.1s|||-116
-Luis der Sture|c5pn|27|1|5|3a|3|0|63|265|260|695|3|31|4|1fsa9.1g4x4.2o.80.1fgjc|||-142
-Frost-Zoe|7prq|12|0|3|k|2|1|43|239|40|687|2|20|4|1fz4g.1g4qg.1g4yw.1g57c|||-195
-Leyla Costa|6wc|12|0|2|x|0|1|104|198|200|687|0|12|3|1fg74.1fz14.1fsxc|||-178
-Samt-Kaito|60fv|30|2|4|2s|3|0|35|435|170|663|12|101|7|1fgk0.1g4kw.1fg0o.1fyt4.1fgoo.1fg5k.1fsd4|||-318`;
+const VZD=`Hokuto Ayase|k9lp|22|2|1|1t|5|0|67|535|120|1333|201|14|9|1fst4.1fmu8.1fsy0.1fymg.1g574.1fg40.1fmmo.1fync.1fyi0|||192
+Kohaku Shindo|3ens|36|2|2|1k|2|0|126|559|231|1278|144|16|9|1fyh4.1fsi0.1fmfs.1fgmw.7c.1fml4.a8.1g57k.1fm5l|||160
+Sena Tsukino|embi|36|2|0|1n|5|1|156|572|291|1278|112|11|9|1fz0g.1fyi8.1fz5c.1fgds.1fsl5.1fyts.48.1fm14.1fm9d|||95
+Seira Ozora|avbk|35|2|1|27|1|1|79|438|130|1271|132|19|7|1fsog.1g4kg.ag.1fm14.1fg95.1g4kg.1ffvk|||282
+Kanade Haneda|dbrg|23|2|1|3e|2|1|140|477|331|1246|211|23|7|1fsaw.1g4sp.1fsf4.1fgig.8w.1fgdc.1fs8w|||150
+Saburo Date|cv1u|34|1|0|5b|5|0|61|132|190|1239|29|2|3|1fsxc.7d.1g535|||472
+Kanata Toda|3ayl|17|2|1|36|3|0|142|483|161|1226|115|14|7|1fyfc.1fg7c.1fg0g.1g4og.1fz0o.1g56w.1fmxk|||94
+Akira Kashiwa|6jxv|23|2|5|1o|4|0|152|674|141|1219|81|9|11|b4.1fywh.1fsjs.1g4z4.1g528.1g528.1fsvs.1fs8y.4p.a0|||-8
+Chinatsu Kawasaki|fdgh|38|2|4|3c|2|1|150|738|181|1219|112|15|13|1fslk.1fmcx.1g4ko.1fsug.1fs9k.1g4s8.1fgnc.1g588.1fsq8.1fg9k.1fsl5.1g56x.1g528|||-144
+Yoshiro Kagemori|cgfg|29|5|0|1lh|0|0|43|58|571|1218|17|0|7|1g4wx.1fsdk.1fysw.1fmk0.1fyu8.d4.1fg14.1fgs0.1fgrl.ci.1fgrs.1fgqa|||94
+Kaito Hirose|4euj|18|2|1|2y|5|0|113|692|411|1197|159|30|11|1fz4g.1fgjk.1fyfd.1fm4w.1fyt4.1ft1d.1fgkx.1fz5s|||53
+Dr. Shiranui|12qn|35|2|4|2j|3|0|113|454|191|1192|116|20|7|1fg94.1g50w.1fz0h.b4.1fyfc.1fg7k.1fss0|||132
+Eiko Akizuki|db5t|16|2|1|2d|2|1|83|437|191|1187|55|9|7|7k.1fmvl.68.1fgps.1fydk.1g4sg.1fgjk|||157
+Yuna Iwasaki|5oez|19|2|5|2n|1|1|36|463|280|1179|144|28|7|1fssw.1fgjs.8g.1fyvs.1g534.1fsb4.1g56g|||145
+Mamoru Saito|5hy7|24|2|3|1c|0|0|77|544|210|1178|72|12|9|1fg4w.w.1g53k.1fge9.5c.1fgow.4o.1fg2g.1g4zl|||88
+Ren Mori|g4db|32|2|3|2c|5|0|116|695|191|1176|173|24|12|1fz14.1fmk0.1fyk9.1fsb4.1g59s.1fsf4.1fmog.68.1g4og.2p.1fg60.1s|||-117
+Kapitänin Kurosaki|4mmq|42|1|2|tf|2|1|64|194|401|1175|39|8|3|9k.1fg8h.4o.1fgrc.cx.1fgq9.1fgs0.1fgr4.ch.d4.cx.d4.1fgrm|kimono||-142
+Megumi Kitamura|l3gu|32|2|0|2p|0|1|160|559|161|1174|115|22|9|1fyi0.1fm54.9c.1fg40.8g.1fmbk.1fgah.1fmll.9c|||-21
+Chinatsu Aizawa|e8c4|24|2|1|1p|3|1|113|592|171|1169|59|10|9|1fs8w.1fgoo.1g4k0.1fz34.1fspt.48.1fg88.1fs7s.7k|||41
+Himari Fuwa|5gpp|52|1|0|4b|5|1|56|150|310|1168|21|2|3|1fmdc.1fmdc.1fsgo|||352
+Tsukasa Ayase|ceal|31|2|5|1i|3|0|41|325|230|1165|77|17|5|2o.1fsaw.9c.1g4k0.1fgnc|||203
+Ronin Riki|ius3|17|2|4|1n|3|0|42|466|280|1164|79|15|7|1fmu0.1fsvs.1fsa0.1fshs.cw.1fml4.1g4rs|||27
+Otome Ujie|1k8k|24|1|4|3o|0|1|134|499|281|1163|35|6|8|1fmdc.1fyfc.1fgrk.1fmb4.1fm7k.1k.1fsqo.9c|||-11
+Akira Sanada|dtzu|37|2|4|1k|4|0|38|424|120|1161|45|10|7|1fme0.48.7c.1g4z4.1fz20.49.1fsqo|||88
+Rento Fuwa|4k6r|26|2|0|2x|3|0|83|624|170|1161|166|43|10|9c.1fmdc.1fsps.1fmvs.1fglc.1g59c.1fsps.1fz14.1fmwo.20|||-131
+Emi Saionji|7b5p|35|1|5|2d|0|1|48|307|161|1159|46|10|5|1fgls.1fyfk.7k.1g500.1g4ns|||207
+Sayuri Sasaki|9ba7|31|2|3|6a|0|1|45|476|410|1155|47|10|7|1fyh4.1fg08.1fgm8.8o.1fykw.1ft1s.1fyuw|||112
+Seto Fukuda|3g9j|37|2|0|2t|0|0|117|612|171|1153|95|25|10|1fg3c.1k.ag.1g4lk.1fshk.1k.48.20.1fgkw.1fgo0|||-96
+Tsukiko Sasaki|j7sj|20|1|5|1q|1|1|118|294|171|1150|28|5|5|1g52g.1fgfs.1fg0o.1fm14.1g4yw|||195
+KarutaKid|9wt6|17|2|2|2d|1|1|85|596|140|1149|48|12|10|1fmqg.1fm9s.ag.1fyfs.1ffvk.20.1fsiw.1fmdl.1g4xc|||48
+Megumi Shibata|fcf0|28|2|3|1e|5|1|138|631|161|1147|176|53|10|1fyfs.1fgo0.7c.1fymo.1fgd4.1fstc.a8.1g540.1fstc|||-35
+Kiyomi Takizawa|hc9r|26|1|4|t6|2|1|156|513|182|1144|42|9|8|1fyyw.1fgeg.4x.1fgjt.1fgow.1g4sg.ag.1g4k0|||71
+Junpei Tachikawa|gkeh|8|0|4|d|5|0|114|427|120|1140|18|2|7|7l.1fse8.1fz4g.1fyfs.7c.1g580.1fsow|||154
+Yuka Kanzaki|ogs|29|5|5|un|3|1|82|243|631|1140|16|2|9|1fmf4.1fs94.1fshs.1fyi0.1fsug.1fmjc.1fz15.1fgrl.d6.1fgs0.1fgq1.1fgr5.1fgrk.1fgrs|jog||-168
+Nagato Senju|ij1f|14|0|4|n|0|0|38|217|380|1140|24|5|4|3k.1fsko.7d.1fsgh|||286
+Subaru Mikami|enn7|18|2|5|1l|5|0|61|338|190|1139|115|33|5|88.1s.1fmrs.1fml4.1fsr5|||197
+Eita Miyamoto|2d23|28|1|1|1x|3|0|80|269|350|1137|49|14|4|1fm8g.1g528.1fyt4.1g4lt|||242
+Prinzessin Yurika|90o0|20|2|5|2v|3|1|112|570|180|1137|103|29|9|1fypk.1fmg0.1fmjc.1fgns.4o.1fmio.cw.1fmeg.1fssg|||-52
+Fubuki Mizuno|ebw7|28|1|1|66|3|1|97|391|301|1136|23|4|6|1g4tc.1fyq1.1fsig.1fshk.1fsmd.1ft3s|||103
+Shiori Yokoyama|8776|23|2|0|28|1|1|84|576|181|1136|57|13|9|1fz14.1fmi0.1fst4.40.8g.68.1fm14.1g4yw.1fgfs|||-39
+Benjiro Uesugi|80bj|27|2|4|1y|2|0|114|527|310|1135|150|46|8|1g4so.8.4o.1fgew.1ft34.1fsvs.20.1fmds|||-10
+Seiji Harada|fu8e|34|2|3|2b|5|0|146|582|451|1135|89|26|9|1fym0.1fz60.4o.1fz7s.1fmdk.1ffxs.1fsfk.1fg3c.1ffy8|||-65
+Ronin Eiji|3rvr|21|2|4|1s|3|0|137|627|271|1135|79|23|10|20.1fm2g.a0.1fmlc.1fse8.1g4kq.1fs7k.3k.1fyfk.1fsd4|||-50
+Prinz Saburo|9j36|30|2|0|1z|5|0|139|586|131|1132|68|21|9|1fm9c.1s.1fgj4.1fg14.1fyfs.1fyqo.1g4qh.1fsps.1ffyg|||-16
+Yuzuki Fujimoto|3tuu|27|2|4|3b|4|1|120|552|201|1130|179|59|9|5c.1fmnk.1fyp4.1fyew.1fsw0.68.1fmhc.1fygg.1fsxc|||-6
+Shun Izumo|fix|21|1|2|2a|3|0|142|522|231|1128|32|9|8|1fsaw.1fglt.1g4tc.bs.1fmdk.4o.1fsl4.1fysw|||95
+Tsukasa Takeda|5evu|35|2|0|5c|4|0|48|287|390|1124|84|26|5|1fmf4.1fmjc.ag.1g4z4.1fyh4|||168
+Naoki Itagaki|dw0v|37|2|5|57|5|0|74|468|370|1123|133|40|7|1fmds.1fs9k.7c.1g4t4.1fmhc.1g4v5.1fmvs.1ffyh|||28
+Hotaru Yagami|7lt9|18|2|0|2x|4|1|37|255|120|1122|127|40|4|1fm8o.1fg40.1fsig.1ft0g|||212
+Fubuki Shirakawa|2nar|50|1|1|4i|2|1|114|383|181|1122|16|1|6|1fypk.1g534.1fm9s.1fz14.1fyvd.1fsi0|||140
+Niko Suzuki|75mh|44|1|1|82|5|1|140|329|301|1122|29|6|5|1fg2g.1fmxk.1fsao.1fyj5.1s|||166
+Honoka Shirakawa|kmh3|20|2|0|u|3|1|55|556|120|1121|65|19|9|1g4rt.1fsaw.1fma0.1fyxs.8.1fyk0.1ft34.1fsq8.1fywg|||12
+Mitsuki Suzuki|go6q|32|2|1|3t|5|1|144|668|221|1118|114|32|11|1fywy.1fgig.1fsps.1g59k.1g4o0.1g4op.1fsgg.1g4sw.1fmw8.4q.1ffzs|||-229
+Nobu Sagara|btwh|17|2|2|6n|5|0|145|658|441|1118|108|32|11|1fz5c.1fmug.1fmfs.1fmdk.1fshs.1fm9t.1fgls.1fyeo.1g4qg.1fsa0.1g4kw|||-118
+Yamato Shindo|87zm|24|2|5|49|4|0|149|572|271|1118|81|23|9|1g57k.1fma8.1fyxs.1fgco.1fmjc.1fsug.a0.1fg3c|||-24
+Airi Kato|hzfe|36|2|2|2s|5|1|41|468|170|1117|132|47|7|1fs8w.1fyvc.1fmds.1fgfk.1fypc.1fs7l.1fgkw|||61
+Kosei Yuasa|bmkw|24|2|1|1b|1|0|118|477|191|1116|112|42|7|1fz0o.1fz21.1fgag.1s.1fsa0.1fsjk.1g514|||0
+Airi Minamoto|2vbw|22|2|0|3b|4|1|160|679|371|1116|38|12|11|9c.1fmm8.1fgns.1g4kw.1g535.1g4vk.3k.b4.1fsvt.1fsjk.7k|||-120
+Kikyo Itagaki|dm71|16|2|3|42|5|1|103|590|201|1116|139|41|9|1fgns.1g57k.1fg94.b4.1ffvl.1g4uw.1fyvs.1fg28.1fgdk|||-69
+Haruki Sugimoto|hcen|38|5|0|i3|3|0|133|405|412|1115|32|10|11|1fm7k.1g4sw.4o.48.1fm5c.1g4pt.1g4y0.1fgs1.1fgpu.1fgrl.1fgr5.cq.d5.1fgs0|jog||-303
+Kanata Shirogane|bi9m|21|2|1|3d|4|0|37|505|160|1114|101|34|8|1fmxk.1fm4o.1ffvk.1g4uo.7k.1g4m0.3t.1k|||-24
+Eiko Saito|65e3|68|4|2|18|1|1|102|207|220|1112|32|8|3|a8.1fz8g.1fmm8|||219
+Kaede Sanada|7er5|20|2|1|32|2|1|83|561|180|1109|109|41|9|1g4xc.1fydk.9l.1ffzt.68.1fssw.1fmdk.1fynk.1fgds|||-4
+Sensei Noda|gh39|74|4|4|1h|2|0|135|467|161|1106|16|2|7|1fg9k.5c.1fyeo.1fmhc.1fsb4.68.1ft2w|||68
+Wataru Mori|bjvt|34|1|1|7y|1|0|78|287|371|1106|51|14|5|1fsig.1ffvs.1g4y8.7c.1g56w|||169
+Ronin Koji|dzf2|18|2|1|2h|3|0|143|499|181|1105|100|37|8|1fmu0.1fgh4.1g528.1fsg0.1fyk0.1fgfs.1fgoo.7c.1fgag|||-3
+Tsukiko Goda|hm7a|50|1|1|1r|3|1|145|385|241|1105|20|4|6|1g52h.3l.1fyxk.1g4zk.1fyko.1fsqo|||119
+Sho Ayase|e529|35|1|3|59|0|0|128|271|181|1103|30|8|4|1g57l.1g4js.1fgbl.1fm2h|||243
+Dr. Minamoto|1vo7|36|2|1|35|3|1|116|558|141|1102|119|38|9|1fmcw.1fz3c.1fyeo.a0.1ffxk.1fspk.1fs7s.3k.1g4z4|||-40
+Ryuji Kudo|crn|23|2|0|1r|1|0|155|772|301|1102|164|69|13|1fm8g.1ffxs.1fsnt.1fgdk.a8.1fyeo.1fmg0.9k.1fyj5.1fyi8.1fyp4.1fgpc|||-133
+Fuka Katagiri|4ghz|25|2|4|22|4|1|117|453|210|1100|88|29|7|1fmjk.1fg0h.1g4oo.1ft1s.1fg4g.1ffxk.1fydk|||40
+Chinatsu Kuroda|gh08|36|2|2|3u|4|1|86|586|191|1100|142|50|9|1fgjc.dc.1fmm8.1fm9s.1fm89.1fywg.1fm9s.bs.1fmo0|||-93
+Gen Amano|ci19|36|1|2|60|2|0|44|304|440|1100|33|7|5|1g4rs.1fsjc.1fsi8.1g56w.1fg28|||169
+Sensei Ebisawa|idml|67|4|2|1r|1|1|91|400|400|1100|27|10|6|1fsqh.68.1fshk.8g.1ft1s.1fgbc|||153
+Yayoi Arashiyama|ksgv|22|2|4|3o|5|1|68|411|230|1099|103|39|6|ag.1fmo0.1g4o0.1fsq8.1g4y1.1fyfl|||55
+Banri Nakamura|9n6f|32|3|2|ia|0|0|153|511|622|1099|20|5|13|1fssw.1fm7k.1ffzs.1fsa8.1fg4g.1fmjs.1g4tc.1fsjs.1s.1fz0o.1fz34.1g528|||3
+Nagato Higashi|8ilu|31|2|4|1s|0|0|128|695|231|1098|64|24|12|1fgfc.1fywx.b4.1fgkg.1g514.1fykp.1fgfk.8g.1fs8w.1fsjs.1g4uo.1g4xd|||-114
+Hinata Nishimura|ecuz|19|2|4|3e|0|0|71|547|130|1097|60|22|9|1fgmw.1fg9k.1fyeo.1fz5s.3k.1fg9t.1g4so.1ffx4.1fml4|||-16
+Ayaka Kinoshita|ciqh|21|1|2|3s|5|1|135|312|281|1097|19|4|5|1s.1fmjl.1fsag.1fmvs.1fsvs|||196
+Gen Iwasaki|5k9a|19|2|4|3z|5|0|98|612|460|1097|138|45|10|5c.1fm2o.1ffy8.7c.1fgag.3s.1g568.1g500.8i.1fyfs|||-142
+Yayoi Sugimoto|45h9|51|1|1|4l|5|1|146|526|251|1096|31|6|8|20.1fsog.1fm3k.1fsjk.1fmhc.1g4k0.1fymo.1fgh4|||2
+Masaru Takeda|f8ra|8|0|1|e|3|0|136|490|141|1096|21|6|8|1fmgg.1fz1k.1fyvs.1g4kw.1fm54.1g514.1fssg.1fmk8|||42
+Masaru Aoki|iz06|49|1|0|3p|0|0|142|307|171|1094|31|8|5|1fsvk.2o.1fm8o.1fsy0.1fymg|||146
+Sensei Kisaragi|iic2|69|4|3|1d|2|0|144|415|181|1093|42|16|6|1g540.1fmdc.1fsk0.1fmg8.1fyeo.4o|||108
+Ryo Enoki|8oii|23|2|0|28|1|0|108|482|140|1092|101|38|7|1fm40.1fz8g.1fmf4.1fmog.1fmeg.1fyew.1fg0o|||-32
+Toru Natsume|5btn|48|1|1|46|1|0|104|283|361|1092|44|12|4|1g4uo.1g4ko.2w.1g4o0|||168
+Izumi Saeki|45k9|33|2|3|17|4|1|159|516|151|1092|129|49|8|1fz0g.1fmmw.1fm4w.1fyp4.7k.1g534.5c.1fg8g.1fgfs|||-40
+Kaori Shirogane|agg2|29|2|3|2l|3|1|153|602|311|1092|63|25|10|1fm9s.1fm9s.21.1fm2o.1fmxk.1ft0o.1fsog.1g4t5.1fma1|||-94
+Natsuo Higashi|85vv|36|2|4|2b|1|0|151|554|131|1090|73|29|9|1fync.1fmjs.1fyh5.1g4o1.1fg00.68.5d.1fyuw.1g560|||-53
+Botan Tenno|sou|26|2|1|1g|2|1|51|537|130|1089|67|26|9|1fshs.ag.1fs8w.1fym8.1fyvs.1g4vk.1fsaw.1g4vk.1fsrd|||-48
+Hajime Kurokawa|91fw|43|1|0|4i|2|0|35|267|250|1089|27|9|4|1g4wo.1fgdl.1fyyw.1fypc|||208
+Kanata Endo|g5yk|20|1|4|89|0|0|38|39|310|1088|12|3|2|bs.1fgr4|||387
+Saki Hoshizora|ausx|47|1|5|2e|4|1|42|266|180|1088|25|7|4|1g4ko.a1.ag.5c|||187
+Kyo Ujie|2c6u|25|1|1|2b|3|0|126|426|291|1088|19|7|6|8w.1fstc.1fyu9.1fsr4.1g4rs.1fsf4|||149
+Chika Endo|hgld|36|2|5|2h|0|1|102|504|190|1087|92|35|8|1fyo0.1fyp4.1fg5k.1fms0.4o.1fmk9.1g4wo.1fmeh|||-6
+Tomoe Omori|2ojo|25|2|4|v|2|1|39|517|220|1087|110|47|8|1fsqo.1g4p4.1fyxk.9.1g4ps.20.1fyts.1g4q8|||2
+Seiji Hayashi|1l5h|23|2|1|4j|3|0|76|590|410|1085|50|22|9|1fmhk.1ffyg.1s.1fg08.1fmw9.1fz1k.1fmjc.1fgi0.1k|||-107
+Kagura Takeda|hwxt|22|2|5|1d|4|1|140|569|201|1085|167|64|9|1fsdk.1fysw.1g4zl.1g568.a0.1fg9k.1fylk.1fgns.1fg7l|||-43
+Dr. Sakuraba|8byj|51|1|0|39|0|0|135|471|161|1084|27|9|7|1g4yw.1k.a0.1g4qg.3l.1fz3k.20.1fgl4|||13
+Sakura Ishida|c2x1|21|2|2|2l|4|1|107|477|131|1084|27|9|7|1g4z4.1fg61.1fsm8.1k.1fgoo.1fsgo.1fynd|||5
+Ayumu Inoue|c0s4|34|2|0|1e|2|0|42|484|360|1083|82|37|8|1g4nk.b5.1ffvs.4o.1fypc.7c.1g4s9.1fmmg|||24
+Chika Ogami|aq9e|25|1|3|1z|5|1|103|385|171|1081|25|7|6|1g529.1g4so.1g4xc.1fmi0.1fmeg.1fssg|||101
+Lady Sugimoto|bgty|37|2|4|2c|0|1|43|505|120|1080|97|35|8|69.1fyi8.1fgih.1fsag.68.89.1fyfc.1fmex|||-35
+Minori Kuroda|9yt6|22|2|5|32|3|1|40|464|190|1079|89|38|7|1g554.1fm88.1fsts.1fgow.1ffzs.1g4qg.1fz1s|||30
+Kenshin Igarashi|7wlx|25|2|1|3g|3|0|86|413|230|1079|71|29|6|1fgix.1fmk9.1ffyg.1fmjc.1fyo0.8w|||20
+Kasumi Tsuchiya|h2wu|30|2|1|u|4|1|144|504|151|1079|127|54|8|1fym0.1fga9.1fyww.1g500.1g4l4.1g540.1g548.1fyls|||6
+Yuji Nagumo|k3an|33|1|0|5i|3|0|52|69|380|1078|30|9|2|1fypd.4o.1fgs0|||231
+Daichi Makino|hkuu|41|5|5|ka|3|0|85|259|421|1077|18|4|9|1g568.48.1fst4.1fsqo.1fg9l.1fg7k.1fgrk.1fgqp.9e.1fgrt.d4.cy.d6.1fgrc|jog||-293
+Reo Tachikawa|aipi|8|0|0|s|2|0|46|278|350|1077|8|1|4|1fyts.1fgdt.1g4o0.1fm54|||314
+Banri Sawada|i7tp|40|5|0|3aj|2|0|44|295|601|1076|14|2|10|1fsio.7k.4p.1fsdc.1fmew.1g4ps.1g4y8.1fmp4.1s.1fg8g.d4.1fgs0|smok||-1
+Eiko Inaba|exwz|35|2|5|1e|2|1|64|330|260|1076|61|27|5|1fm4o.1fgew.1fsps.1g4pc.9k|||101
+Azusa Saeki|bfqm|29|2|1|27|2|1|113|570|230|1076|156|68|9|1g4y0.ag.1g568.bs.1g4mw.1fsg0.1g4o0.1fmj5|||-52
+Itsuki Tanaka|6l2f|40|1|2|30|0|0|50|89|250|1075|21|5|2|1fg40.1fmgg|||306
+Junpei Tenno|8r3t|32|1|1|6y|3|0|114|297|441|1075|17|5|5|1fstc.1fyww.1fm2g.1fgi0.1fst4|||181
+Jiro Itagaki|akwm|19|2|0|1j|1|0|136|677|171|1075|66|24|11|1fstt.1fg4g.1fsio.b4.1fse8.1fss0.1fss0.bc.1g4zk.1g4sg.7c.1fgjd|||-171
+Riki Yamada|gxfj|32|1|1|3e|0|0|92|384|241|1074|33|16|6|1fg0o.7c.a0.1g568.1g53c.1g4v5|||135
+Kiko Kaguya|a5gv|51|1|0|8b|5|1|136|464|491|1073|18|6|7|1fsvc.1fg0g.9d.1k.1g4q8.1fync.1g4ow.1s|||70
+Fuka Yokoyama|ghjc|43|1|5|2b|0|1|89|271|191|1071|17|6|4|1ft0g.1fgn4.d4.1g4qg|||199
+Hibari Takizawa|h0oj|37|2|5|4m|3|1|146|748|431|1071|149|66|13|1g4xc.1fgps.1fmlc.1fyi1.1fsug.1fmwg.1g4sg.1fsxc.1fynd.1fm7k.1g500.1fmup.68|||-317
+Riki Tenno|hxa0|26|2|5|34|5|0|90|462|261|1070|115|50|7|1fgex.ag.1fsnl.1fyxk.1fs8w.1g56g.1fyso|||1
+Kanade Hino|dzg|25|1|5|3j|2|1|156|458|231|1070|25|10|7|1g4k0.1fyi8.1fmfs.1fyep.2w.1fm34.1fsxc.1fgcw|||63
+Sensei Asakura|jfd9|70|4|0|1d|1|0|147|453|141|1069|20|6|7|1fsg1.1fgls.1fg40.1fsvc.1fmo8.1fsr4.1fmxk|||36
+Hazuki Nakajima|4xte|47|3|3|uo|0|1|49|305|471|1068|16|3|10|1ft1s.1fmhc.1g4js.1g4td.1fs7s.4o.1s.1fsi8.5f.1fsw0|||94
+Chikara Shirakawa|1o6|25|2|0|2b|5|0|95|576|150|1066|97|50|9|1fsjk.1fshk.1fs7l.1g514.1fyqg.1g4ps.48.1g549|||-74
+Kosei Itagaki|a32k|47|5|5|l8|0|0|57|199|381|1065|17|5|8|1fsug.1fyts.4o.1g514.1fg74.1g4m1.1g4ns.1fgq9.d4.d6.d6.d5.1fgs1.cq|jog||-214
+Kiyoshi Endo|8nwl|26|2|5|14|4|0|86|615|300|1065|116|48|10|1fg28.1g4zc.1fmdc.1fsu8.1fsiw.1fsps.1fsn4.1fstc.1fg7k.1fgag|||-145
+Sensei Takizawa|4zw8|66|4|5|1o|4|1|106|372|310|1063|24|10|6|1fgft.1fz0p.ag.1fg00.1fyex.1fmo8.1fgq0|||45
+Haruki Kawaguchi|6ngl|17|1|0|5j|2|0|97|421|381|1062|31|12|6|1fm14.1fmf4.1g568.1fgd4.1fyow.8h|||36
+Ryusei Tsukino|bfmo|30|2|4|3y|4|0|97|628|380|1062|121|54|10|1fmjk.1g4zc.7c.1k.1ffw9.1fgco.2o.1g4so.1fmkg.1g4uo|||-138
+Lady Aoyama|glql|48|1|0|3e|5|1|134|340|161|1061|33|16|5|1l.1fsy0.1fse8.1g53c.1fyp4|||101
+Shinji Toda|ggft|51|1|2|6j|1|0|137|303|301|1061|23|9|5|1fss0.1fyfk.7k.4q.1fgls.d4|||71
+Chikara Iwasaki|l2vb|25|2|3|1o|5|0|141|563|331|1060|116|57|9|7c.1fmj5.1fg40.1ft1s.1g4qg.1fgmw.1fsl4.1fslk.1fmug|||-70
+Meisterin Kanzaki|yw0|40|3|1|jf|2|1|53|196|511|1060|14|3|8|68.cg.1fsgo.1g57c.7c.1fz41.1fyvs.9k|||152
+Sota Kujo|dkxv|30|2|1|3z|1|0|36|384|430|1059|66|28|6|1fst4.1fgiw.1fss0.1g4ux.1g4qo.1fz54|||29
+Toma Morita|5p2z|74|4|2|2k|1|0|130|360|211|1059|26|8|5|1fmjc.1fmnk.1g4mw.1fg0o.1ffzs|||58
+Rokuro Hanabusa|8d3f|33|1|1|6z|0|0|66|288|260|1058|27|10|5|1fg94.1ffyg.1fgeg.2w.1ffy9|||128
+Yukari Suzuki|adgc|48|1|5|4e|5|1|43|235|160|1058|19|7|4|1g4tc.1fsko.1fsao.1fyo0|||184
+Yuzu Izumo|65ik|25|2|5|1m|3|1|117|446|161|1058|74|35|7|1fsjk.1g4mo.3k.1g4xc.1fmjc.1ffww.8o|||11
+Sena Mori|f2m8|28|2|2|35|1|1|52|524|320|1057|130|65|8|1g574.4o.1k.1fg0g.bs.1fstd.1g4oq.1g4o0.49|||-93
+Masaru Shindo|dx4o|29|2|4|2n|3|0|36|363|390|1057|119|56|6|1g4uw.1fmnk.1g56w.1ffww.1fgdk.1fyh4|||46
+Michiru Ebisawa|5iit|41|1|5|5h|5|1|62|209|160|1057|18|5|4|1fm2g.2w.1fgnd.5s|||197
+Arisu Kawaguchi|fs88|29|2|0|1v|2|1|89|368|120|1056|74|33|6|1fs8x.1fsig.1g54o.1g4js.b4.1g56w|||61
+Uta Akizuki|hit6|36|1|4|5y|1|1|52|139|201|1055|29|13|3|1fmg0.1fgft.1fsfk|||234
+Subaru Okada|brid|35|1|4|6i|3|0|91|299|361|1055|25|12|5|1fypk.1fgo0.ag.1g53d.1g59k|||82
+Sensei Izumo|84zv|72|4|2|11|1|0|37|69|230|1055|17|7|2|1fgig.1fsd4|||312
+Raiki Asano|b190|35|2|4|26|4|0|94|386|460|1054|53|20|6|1fz0g.1fyew.1fyq8.1g568.1fmcw.1fyxt|||40
+Hajime Tsukishiro|5g17|43|5|4|5ax|5|0|36|58|391|1052|18|7|7|1fsaw.1fm2g.8g.1fsko.1fyq8.4o.4o.1fgrs.dc|smok||119
+Kagami Harada|ilxc|18|2|0|2s|2|0|98|488|350|1052|180|90|8|1fsps.1fml4.1fywh.20.1fm5k.1g4pc.1ft40.4o.a0|||-119
+Ginjiro Hirano|bsri|30|1|1|3b|1|0|140|375|171|1051|23|8|6|1fgkg.1fyf4.1fsyg.1fsi8.1s.1fyls|||88
+Himari Shirogane|jug6|41|3|2|93|1|1|139|400|711|1051|20|3|11|1ft1s.1fml4.1fgls.1fgkg.1ffy8.1fm7k.1fmug.1g4yo.1fz6g.1fgeo.1fgnc.1t|||-132
+Rika Aoki|5q8c|33|2|3|20|0|1|109|558|121|1049|134|67|9|1g57k.1fm2g.1fz14.1fshs.1fssg.1g4o8.1fz7c.1fssg.ag|||-144
+Kanata Fuwa|8nut|28|2|4|1p|5|0|106|463|160|1049|81|38|7|1g528.1fsig.1fse8.1g56g.co.1g57c.1fspt.1ffzc|||-68
+Tetsuo Yukimura|8b52|31|1|5|dx|5|0|102|374|321|1049|19|7|6|1fg00.1fyt5.1g54o.ag.1fsps.1fmf4.1fgs1.1fgrl.1fgrc.dc.1fgqa.1fgre.d5|||-358
+Sayuri Arashiyama|hmn0|27|1|3|3l|3|1|120|461|231|1048|32|11|7|1fsy0.1ft0o.1fsgo.1g4kx.3k.1g4z4.1fyk8.1ffxc|||-60
+Tomoya Sakuraba|cj0t|19|1|2|47|2|0|80|377|201|1048|39|19|6|1fgk0.1fgr4.1fmcw.1fyi1.1fsjk.4p|||7
+Raito Yokoyama|czel|24|2|1|2t|0|0|35|513|310|1048|77|39|8|b4.1fszt.1g4y1.1fm4o.b5.68.1g4o8.1fmo0|||-102
+Akane Yukimura|esj1|32|2|3|v|3|1|46|444|120|1048|99|45|7|1fz3c.1fsua.88.1s.1fm74.1fyew.1fgco|||11
+Jin Ogawa|7u5b|29|1|0|42|5|0|153|401|161|1048|11|1|6|1fmls.1fgk0.1fyeh.1g51c.1fgjs.1g514|||88
+Chika Fujita|h2nn|23|2|5|3q|0|1|100|600|350|1047|77|50|10|1fsk0.1fyfs.1fyjs.1fs7s.1ffxs.1g5a9.4o.1fg4w.7c.1g57l|||-127
+Dr. Izumo|8nrf|74|4|5|2b|2|1|42|267|330|1045|12|1|4|1fmf1.1fgj4.1fz1s.3s|||160
+Wataru Kato|5u1e|32|1|0|4n|4|0|67|241|411|1045|14|4|4|1g4wo.1fmg0.a0.1g4zc|||207
+Tatsuya Yuasa|2lpd|31|2|0|2p|3|0|86|551|250|1045|87|46|9|1fm5c.1fse8.49.1g4y0.1fsgg.20.1fypc.1fyk8.1fstc.1fgqo|||-144
+Rena Kurokawa|g6xk|27|2|5|2u|3|1|50|355|350|1044|104|62|5|1fm9c.1g4v5.1fsa0.1fgco.1fg74|||72
+Shigeru Haneda|fm68|35|2|5|2y|4|0|61|435|150|1044|97|54|7|1fmvs.8x.1g4mw.1fynl.1fm14.1fz54.1fslc|||23
+Hokuto Fujita|j4bh|25|2|1|24|5|0|94|481|230|1042|133|79|7|1fgeo.1ft48.1s.1ffy0.1fg0o.1fgg0.4w|||-52
+Ayame Arakaki|ag8i|18|2|4|1o|1|1|40|287|120|1042|61|33|5|1fs94.1g4tc.1fsdl.1g568.1g500|||81
+Dai Saionji|cxwq|29|1|0|5i|1|0|100|209|411|1042|17|7|4|1fym8.1fyex.1fz4g.1fsso|||204
+Fuma Kaguya|aszz|44|5|0|uk|4|0|37|256|420|1042|7|1|9|9c.1fsso.1g4ko.89.1fmuo.1fgls.1fsy0.1fsy0.cx.ch.1fgqq.d5.d4.d4|||-112
+Yuzu Fujimoto|lbwc|30|2|2|1i|3|1|80|578|120|1041|71|39|9|1g4kw.48.1fyvs.40.1fyh4.1g4yw.1fyv4.1fshk.a0|||-126
+Teruo Ishida|gwm6|17|2|3|3j|5|0|37|404|190|1041|61|35|6|1fmwg.8g.1fykw.1fyi1.1k.1g4l4.5k|||-33
+Koharu Ogawa|4wn1|33|5|5|1mj|1|1|51|141|401|1041|10|1|8|1fs7k.4p.7k.1fgns.ag.1fsdk.1fg5l.1fmw8.1fgrs.1fgqh.d6.cy|leder||-64
+Ruka Ozora|6cks|38|2|3|2z|2|1|94|412|350|1040|66|39|6|1fgdc.1fmu0.1fgj4.a8.1fgm8.1fmdk|||46
+Sensei Fujimoto|j3lw|72|4|0|1u|0|0|107|381|111|1040|26|10|6|1g568.1fyxs.1g4x4.9c.1fyfc.1g529|||38
+Masaru Tokugawa|7zkk|16|2|2|14|2|0|67|339|120|1039|85|52|5|cw.1fmmo.1fyo0.1fsrc.1fyu0|||59
+Junpei Ebisawa|gh4n|29|2|1|2t|1|0|80|347|300|1039|87|47|5|1fshk.8o.1fsgo.5c.1fstc|||20
+Satsuki Shindo|iykx|18|2|5|27|1|1|47|417|390|1039|49|25|6|1fsko.1g4up.1fyv4.1fg0o.1fyxk.1g4og|||10
+Takeo Hoshizora|cf2r|28|2|4|1d|4|0|159|776|181|1038|60|31|13|1g4s8.1fsb4.1fsso.1fg7l.1fyk0.3k.1ffww.3k.ah.7c.1fmdc.48|||-297
+Kenji Natsume|ekb2|21|2|2|41|4|0|89|411|440|1038|61|34|6|1fgk0.1g4yy.1g4l4.1fgoo.1fgoo.1fmo1|||-6
+Ukyo Shirakawa|aia|23|1|1|4q|2|0|107|243|241|1038|16|7|4|1g4sh.1fyh4.1ft2g.1g4oo|||136
+Fuma Nishimura|hami|30|2|2|12|5|0|137|616|161|1037|86|53|10|1fyxs.1fsjk.1fg74.1fslk.1fym0.1fmio.1fsqo.1fmu1.68.1ffy0|||-160
+Tamaki Otsuka|1zsr|33|2|2|1z|4|1|65|397|230|1037|47|27|6|1fgmw.1g4vk.1fymi.7k.1fmw0.1fm4p|||-33
+FoilHunter|kdyi|29|2|2|10|4|1|41|534|160|1037|156|82|9|1fmmg.1g57k.1g4og.ag.1fm14.1fgmw.48.1g59s|||-149
+Dr. Tokugawa|6n9j|37|2|1|24|1|0|83|401|240|1037|84|48|6|1g5a8.1ft1s.20.7c.1fm34.1fgew|||-30
+Dr. Ujie|i69k|35|2|2|2n|2|0|37|485|120|1036|25|14|8|1fyyw.1fmdk.1g58w.1ft1d.1fsdk.b5.1fz5s.1fym0|||-37
+Kirara Matsumoto|3gg1|40|1|4|rz|5|1|110|422|381|1036|22|10|6|1fshk.8w.1ffyg.1fgig.1fyso.1g4kw.d4.d5.d4.1fgs0.cx.1ffxm|||-330
+Yuna Rokudo|csle|32|1|1|7w|0|1|156|327|331|1036|39|21|5|1fmg0.20.1fm2g.1g4ns.1fmog.1ffxc|||95
+Sensei Hamasaki|7peq|66|4|4|1s|1|1|65|169|330|1035|16|9|3|1fsko.1g560.1fm35|||227
+Kazuki Sato|3r9m|51|1|5|25|0|0|39|218|200|1035|25|9|4|9c.1fmu0.b4.1fynk|||102
+Shota Takizawa|iz8w|23|2|2|4p|0|0|43|385|370|1034|51|27|6|8o.w.1fml4.1fyew.1fg40.1fsl4|||44
+Nobu Tokugawa|7wtv|24|2|0|1b|4|0|52|325|130|1034|58|36|5|1fmi8.1fmnk.1g4t5.1fmj4.1g588.1fgq0|||-15
+Tamaki Kamishiro|bxhe|40|1|5|2j|0|1|45|137|220|1033|32|17|3|8h.1fgcp.1g56w|||211
+Sensei Suzuki|dh8g|70|4|5|1i|1|1|126|230|120|1032|18|7|4|b4.1fye1.1fm4o.1fgs0|||95
+Airi Kurogane|9o43|46|1|3|52|1|1|128|463|171|1032|25|13|7|1fgfc.7k.1fyqo.1fylt.1fm5k.1g4pc.1g4ko|||-30
+Raiki Kawaguchi|2ayf|43|1|2|5w|4|0|118|298|181|1031|39|19|5|1g4pc.1g4vk.1fgrs.1fsip.1fmxt|||-66
+Kapitän Daimon|la5v|48|3|0|63|2|0|64|327|491|1031|13|6|10|1fstc.3s.1fmkg.1fymg.1fsps.1fga8.1ft3k.8g.1fyj4.1fsd4|||53
+Ronin Raito|f4bg|28|2|1|2x|2|0|150|546|151|1030|133|76|9|1fyv4.1fgmw.1fshk.1fslc.1fym0.4w.1fmdc.1fyow|||-108
+Satsuki Hojo|5g6d|37|2|5|4o|2|1|126|540|430|1030|41|23|9|1fs7k.1fypc.1ffvc.1fg4g.1fsiw.1fg6o.1fyvs.1ffxk.1g4sx.1fgmg|||-70
+Kapitänin Watanabe|e1tn|47|5|1|ov|4|1|128|289|562|1029|13|5|9|9c.1fsl4.1fsu8.40.1g4k0.1fmnk.1fyk0.1fmm8.48.1fgrs.1fgs0.1fgrl.1fgs1.d6|street||-257
+Ginjiro Mizuno|kaa|21|2|5|1g|1|0|41|316|120|1029|68|39|5|1fslk.1fsg0.1fypc.1fm5s.b4|||83
+RamenRider13|4igr|23|1|3|43|2|1|105|351|161|1028|17|6|5|1g54p.1fyww.1fgi0.1fs9k.1fm2g|||53
+Akira Matsumoto|331u|29|2|3|1s|4|0|37|434|120|1028|143|88|7|1ffww.1fsoh.1g57c.1fm34.1fg88.1fgk0.1ffy8.1fgjc|||-10
+Asahi Sakuraba|1wz4|47|1|1|29|5|0|144|473|181|1028|23|11|7|8g.1fsa0.1g4pc.1ft28.20.bc.1fyp4|||-84
+Akane Ikeda|j2pi|14|0|1|h|5|1|61|363|90|1027|17|8|5|1fyu8.1fshs.3k.1fma0.1fsqo|||15
+ByteRonin14|l0pu|27|2|4|3i|3|0|40|463|250|1027|95|54|7|1fz3k.1fs9k.1fmwo.1fmcw.1fmw0.1fgqo.ag|||-176
+Rin Takizawa|jwwo|39|1|4|1z|4|1|157|321|261|1027|16|7|5|ah.1fz1k.1g4sx.1fmwg.1fyi9.1fgmo|||51
+Otome Akizuki|e37r|42|5|0|1uk|4|1|155|478|422|1027|14|4|12|80.1fsgg.a1.1fsko.1fm4w.1fyfl.9c.1ft1c.1fgeo.1fym0.1fsqo.1fgrl.dc.1fgrl|jog||-275
+Fuma Hoshino|av4o|31|1|4|fa|1|0|35|146|500|1027|29|13|3|5c.1fyqo.1fmvk|||135
+Yoshiro Kobayashi|avic|18|2|5|4t|5|0|57|503|400|1025|79|57|8|1g54o.1fs9k.3k.1fmi0.1fz68.1fssg.1t.1g4nk|||-125
+Mamoru Kageyama|7azm|28|2|5|2p|0|0|37|514|150|1025|75|50|8|1fspk.1ffzs.1fgd4.4w.2o.1g4pc.1fm54.1fsgo.1fgd5|||-164
+Mitsuru Fuwa|1ihs|30|3|1|ii|2|0|111|384|462|1024|13|5|11|1g4pd.1fg0g.1fszv.1fz1k.7c.1g4xc.1g534.ch.1fgns.1fstc.1fgqw|||-80
+Kokoro Hino|jgu9|46|3|2|194|3|1|150|420|702|1024|13|6|11|1ft1s.1fsi8.1g568.1k.1g4mo.1fswp.1fslk.20.dc.dc.dc.cy.ch.1fgrm|||-340
+Sensei Kitamura|gmcb|70|4|0|k|3|1|139|437|131|1024|21|12|7|1fmw9.1fmdc.1fgow.1fgo0.1fsq9.b4.1g4xc|||-55
+Reo Hagiwara|5jrc|23|2|1|2l|0|0|83|446|180|1024|80|52|7|1fmnk.1fmf4.1fgdk.1fywg.1fym0.1fmdt.1fz0g|||-55
+Fubuki Ishikawa|hule|37|1|4|3l|2|1|47|247|270|1024|14|9|4|bc.1g4js.1fs7k.1fsi0|||208
+Rin Suzuki|ajh4|65|4|1|61|0|1|69|328|150|1023|18|10|5|1fmf4.1fmhc.1fsyw.b4.1g4td|||96
+Sensei Kimura|k62n|73|4|4|1i|3|1|122|350|210|1022|16|9|5|1fm2o.1fg6o.1fsq0.1fz68.1g568|||85
+Mirai Kazama|83gd|31|1|2|5k|1|1|36|237|320|1021|21|15|4|1fgbc.1fm7k.1g53k.8g|||187
+Toshiro Sato|3gd7|34|1|0|3c|0|0|159|497|201|1020|21|11|8|1fgd7.1g4wo.1fsg0.7c.1fsvs.1fmso.1fyk0.bs.1fgr4|||-89
+Ryota Shimizu|fu6x|28|1|4|7d|1|0|94|222|401|1020|25|15|4|1fgig.1fsa8.1g4sg.1ffxu|||118
+Kikyo Natsume|94hd|62|4|0|24|5|1|37|119|150|1020|28|15|3|1fz4w.1ft40.1fg0o|||155
+Kagami Kagemori|jn1e|35|2|1|56|2|0|141|550|380|1020|40|25|9|1fsa8.1fst4.1fgco.1fm14.1fygg.1fgig.1fyep.1fgag.1fmnl|||-149
+Chihiro Iwasaki|gdpf|21|2|4|3v|2|1|140|661|331|1020|51|36|11|1fsko.8w.1s.1fz5s.1fsvk.1fyvs.1fmvk.1fsqo.1fsr4.1g4oh|||-182
+Kohaku Nakamura|ii5u|44|1|4|1m|5|0|123|411|191|1019|50|36|6|1g56w.a0.1fmlc.21.1fyi8.1fyfd.9l|||-4
+Hotaru Ueda|404f|11|0|0|n|3|1|150|554|61|1019|21|12|9|1fsjk.4o.1g4y0.1fmuo.ag.1g4so.1fm9c.1fsig.1fg3c|||-122
+Wakana Tokugawa|xu4|48|5|1|x7|4|1|121|364|401|1019|14|5|10|1fz5s.1fyi8.1fml4.1g4js.40.1fs9c.1ffzt.1fg60.a0|||-8
+Wataru Kageyama|bnzy|47|1|5|39|2|0|138|502|281|1019|24|18|8|1fz34.1ffxk.1g4tc.4p.1fg6o.1fmwo.7d.1g4kg|||-55
+Marin Date|4f0m|50|1|4|2c|1|1|65|346|480|1018|22|13|5|1fmdc.1fmnk.1fsmo.1k.1fyo8|||51
+PaperTiger|joe|28|2|4|2z|0|0|68|348|240|1017|127|84|5|1fs8w.1fsvs.1fsvs.1fgkw.1fg60|||8
+Natsuo Yamamoto|fc0s|18|2|3|1r|5|0|36|464|130|1016|30|16|7|1g580.1g4x4.20.ag.1fyls.7k.1fg4w|||-78
+Tomoya Sato|cld5|25|1|1|6m|5|0|55|235|281|1016|34|24|4|1fsmo.cg.1g4mo.1fm4o|||98
+Manabu Tendo|bqko|32|2|3|20|3|0|67|316|300|1014|104|71|5|1fsvl.a0.1fm14.1ffy8.1g4o8|||54
+Wataru Yuasa|2pao|27|2|2|30|0|0|75|359|190|1014|24|16|5|1fg54.1fsg0.1g4tc.1g594.1fmcx|||48
+Sayuri Aizawa|hy4g|35|2|3|12|1|1|105|422|131|1013|32|22|6|1fmwo.7k.1g57k.1g56h.1fyeg.a0|||-61
+Sensei Tendo|8dxz|62|4|4|1q|0|0|58|117|240|1013|19|12|3|1fsag.1fm9s.1ft20|||236
+Maiko Ayase|16ex|12|0|1|a|2|1|96|410|100|1013|13|5|6|1fsa0.1fg40.1fmw8.1fswo.1fgbc.1fmuo|||3
+Yamato Goda|in06|22|1|0|78|4|0|149|347|321|1012|14|7|5|1fg74.1fyll.1fmi8.9k.b4.1fg7s|||91
+ShadowTako|2qlp|28|1|4|1v|0|0|39|278|160|1012|30|17|4|1fgex.3k.1fmkg.1g4oo|||50
+Botan Morita|8j1g|27|1|0|58|2|1|35|157|170|1011|12|5|3|1fgjs.1g56g.1fsr4|||211
+Jiro Takizawa|jlkb|16|2|2|1i|2|0|150|688|301|1011|49|35|11|1g4vc.1fg9t.1fg40.1fmkx.w.1fg9s.1fm5c.1fz3c.1g4y0.1fsko|||-176
+Niko Oda|84ib|24|2|4|2l|1|1|40|424|200|1010|47|30|7|1fms8.1g4o0.1fgm8.ai.1fgkh.1fz6x.3k|||-93
+Kapitän Kinoshita|2krq|48|5|3|nd|4|0|98|353|432|1010|12|5|10|1fmjc.1fg0p.1fmi0.20.1g560.1g4uo.1fyxk.1fsig.1fgrl.1fgr6.1fgqx.1fgs1.ch.1fgrs|leder||-322
+Misaki Maeda|3jdx|43|1|1|70|5|1|36|95|240|1010|8|4|2|1g4zk.48|||309
+Tsubaki Sakai|azuc|27|2|1|24|3|1|38|425|230|1010|32|22|7|1fstc.1s.w.9k.1fyxk.1fg5k.1g4q8|||20
+OniByte|9zvx|22|1|3|22|1|0|59|291|280|1009|13|8|5|1fsso.1fgq0.1g540.ag.1fgo0.1fga1|||65
+Junpei Haneda|h316|37|5|3|12f|3|0|88|277|581|1009|10|5|9|1g4qg.1g4zk.1g57c.1g53e.1fync.1fyqo.1fg7c.1fm4p.1g501.1fgrl.1fgr5.d5.1fgrd|jog||-171
+Tsubasa Shibata|c8xq|8|0|3|o|0|0|85|391|310|1009|11|5|6|1fgd4.1fmxk.1fg9k.1fmlk.1ft28.1fmio|||-22
+Raiki Orihara|5kow|39|1|5|2z|5|0|44|320|180|1009|25|17|5|1fydl.1fsfk.1fm9c.1fsts.5c|||68
+Yuna Ujie|cec0|27|2|2|27|4|1|61|388|230|1008|53|39|6|1g4sg.1fsvl.1fgag.1s.1fg7l.1fmex|||1
+Natsuo Sasaki|ijgr|31|2|3|1z|4|0|77|544|120|1008|130|97|9|1fgls.a8.1fszs.1g4sw.1g4xc.1fyqg.1g4zk.1g58g.1fmdk|||-152
+Hina Hirose|2xza|35|2|5|36|4|1|56|436|330|1008|51|32|7|1fyj4.1ffvk.1ffy0.1fg14.1fsoj.1g514.1fgrc|||-75
+Kagura Fujiwara|jzvs|27|5|5|l3|0|1|62|186|411|1007|10|5|8|3k.1ft0g.1g4uq.1fmgg.1fg7k.1g568.1fm9d.1fm34|||160
+Misaki Yokoyama|g0ny|9|0|1|n|3|1|148|426|51|1006|15|7|6|1fgk0.1fm2o.4p.1fmvs.b4.1fgc0|||14
+MidnightMiko|3fd9|33|1|2|3i|1|0|75|337|201|1006|32|24|5|1fm4o.1g4v5.1fz0o.1fgd4.1fz5c|||16
+Oji Yamamoto|gp19|47|5|4|hm|0|0|100|368|471|1006|16|8|11|1fyxk.1fmnk.1g4zk.1g4kw.1g541.1fgrt.1fgq9.d5.9e.1fgq9.d5.dc.1fgrs.d5|street||-450
+Fubuki Aoki|kptl|32|1|4|27|1|1|156|368|171|1006|27|19|5|1fsih.7k.1fg2g.1g4ls.1fgi0|||33
+Riki Tsuchiya|cx8e|40|1|4|2v|2|0|149|383|251|1006|23|14|6|1g57c.1fgds.1fgfc.7c.bc.1fmi9|||6
+Kohana Takizawa|2dnz|21|1|4|157|0|1|44|163|270|1005|18|11|3|1fsfk.1fgkw.1fgfs.5k.1fgqy.cy.1fgqp.1fgrl.1fgre|||-104
+Jiro Uchida|c4y6|14|0|2|l|5|0|113|443|320|1005|12|6|7|5s.5t.1fsnk.1fyls.1fmgh.1g4or.1g528|||31
+Hiro Kirishima|cqot|27|5|1|1hw|0|0|39|68|581|1005|13|6|7|1fsdd.1g540.b5.1fgk0.1fgk0.1g4o0.48.1fgs0.1fgs0.1fgs1.1fgqh.d5.dc.d5|anzug||-261
+Natsuki Kaguya|kup6|67|4|5|s|2|1|122|267|180|1005|13|6|4|1fsd4.1g557.1fynk.1fm7k|||122
+Harumi Kamiya|aiod|50|1|2|x2|2|1|58|80|360|1003|10|8|2|4o.1fsr5.1fgft.1fgrl.1fgrs.d5.cx.d4.1fgq1.1fgrc|||-121
+Sora Sugimoto|5ax1|25|1|1|2r|2|1|77|356|370|1003|25|13|5|1fymg.1fgeh.1fstc.1ffxk.1g4vk|||-16
+Dr. Amagi|6521|36|2|3|4w|5|1|80|372|360|1002|69|45|6|8g.1g4sw.1fsag.1fg8h.2w.1fz2o|||5
+Yui Ayase|6asq|18|1|5|8m|2|1|38|75|490|1001|11|6|2|8o.21|||287
+Dr. Amagiri|5p|71|4|3|1f|0|1|115|454|110|1001|10|4|7|1fmo1.1fm14.1k.1g4y8.1fym8.1g4kh.1fm4w|||16
+Sensei Okami|bdhr|70|4|3|1a|5|0|37|37|350|1001|8|1|2|4o.1fsao|||292
+Isao Suzuki|cydl|27|3|4|ry|4|0|103|217|442|1001|14|5|9|1s.1g528.1ft28.1fyvk.5c.2w.1fsvs.ag.1fgfd|||18
+Koji Hirose|1s8s|33|5|5|3zl|3|0|72|234|451|1000|15|12|9|1g568.1fyfc.1fmi8.1fg74.1g4qg.1fyu8.1fsts.1fga8.1fg94.1fgs1.1fgrm|leder||-63
+Raiki Hayakawa|e7ur|30|5|2|33b|3|0|150|417|432|1000|15|9|11|1g500.8g.1fyxl.1g4vs.1g4mw.1fz6w.88.1fg7c.1g4vl.1fsag.dd|duell||-147
+Fumio Kanda|2q21|35|2|3|3w|0|0|146|718|301|1000|81|62|12|1fywg.1fmfs.cg.b4.7k.1fgns.1fz4w.1g51c.1fm5c.1fgew.1fgq8.1fg9k.1ffwo|||-308
+Yoshino Kawaguchi|gt39|31|2|4|66|5|1|50|463|430|999|61|44|7|8g.4o.7c.1fm14.1fm3c.8g.1fz1t|||-47
+Hisashi Kawasaki|fkqx|35|2|5|27|5|0|98|502|140|999|79|61|8|1g528.1fyow.1k.1fmgh.1g4s8.1ft21.1fz0g.1g540|||-77
+Niko Yamamoto|gv51|26|2|5|3k|1|1|111|542|200|999|86|66|9|1g4vc.1fmds.1fsa0.1fm94.1ffvt.1g4p4.1g528.1fsa8.1fmf5|||-155
+Sango Date|9uho|25|2|5|2s|3|1|52|312|150|998|73|54|5|1g57c.7k.1fyll.1fsqo.7c|||28
+Meister Arakaki|j7wo|38|1|3|1j|2|0|40|226|180|997|27|18|4|1g54o.1fmjc.1fsdl.1g569.1fgr4|||29
+Shota Komatsu|6s13|33|5|4|gk|5|0|87|347|591|997|9|4|10|1fm4o.1fyyw.8h.1k.1fst4.1fgs1.1fgrs.1fg62.d4.1fgs1.1fgrl.cx.d5.1fgih|||-392
+Sensei Yamazaki|7jpp|70|4|1|13|1|0|154|478|121|996|11|4|7|1fmcw.1g4l4.1fmk0.1fmg9.1g588.1fmj4.1g57c|||-69
+Kenshin Suzuki|esdw|26|3|3|ha|3|0|35|148|750|995|22|9|8|1fsts.1s.8i.1g4og.cx.1fgow.1fgrt.dc.1fgr5.ci.1fgpu.1fgrk.cg.1fgpt|||-391
+Mahiro Ozora|hww2|43|1|1|38|1|1|60|197|270|995|26|17|3|1fyls.68.1fm3m|||124
+Riki Hayashi|z85|37|3|3|ql|2|0|96|404|472|995|15|11|11|1g4zk.1fs9c.1ffxk.1fgdc.1fmdk.1fgoo.1fyvt.1fgls.20.1g4xc|||-24
+Mika Nagumo|8t5g|32|5|1|2f5|4|1|138|491|382|994|10|8|13|1g4t4.1fmo0.1fslk.1ft0o.1fsvt.1fgdk.9d.1fg3c.dc.1fgrs.dd.1fgrs.dc.1fgrt|duell||-448
+Mayumi Uesugi|28j3|29|1|5|bc|0|1|71|337|161|993|31|23|5|1g528.1fmnk.1fsko.1fm5k.1ffxt.1ffy0|||15
+Shiro Saeki|eg6e|48|5|0|2en|4|0|137|308|422|993|6|1|10|5d.1fsa8.1fywg.1fm9s.1g4r4.1fg8g.1g4kx.1fssg.1fm7k.1fgrl.1fgrs.1fgrt|anzug||-114
+Yoshiro Kawasaki|l70n|29|1|2|31|3|0|46|308|190|993|9|3|5|1fyso.1g4vc.1fsm8.1fs8w.1fsso|||100
+Seira Mizuno|i36v|35|1|5|58|5|1|105|421|281|992|20|14|6|1fsjs.1fz88.1g4z4.1fsow.1fgjs.1fyxk|||-49
+Sensei Narukami|2wig|63|4|5|3i|0|0|94|198|100|992|10|5|3|1g56w.1g4t5.ah.1fgmg|||191
+Sota Saionji|epwg|26|2|4|1q|3|0|55|438|350|992|96|76|7|1fz14.1g4xc.1fmnk.1fmbs.1fsgo.1g500.1fm5k|||-83
+Oji Mori|5x7u|28|5|1|9fa|5|0|121|425|651|992|7|3|11|1fmrs.1fyep.9c.1fmnk.1fg68.ag.1fsqg.1fsgg.1g4qg.1g514.1fylt.dd||18|-26
+Emi Date|e3c2|41|1|0|72|2|1|36|175|260|992|8|5|3|1g4mw.1g4og.1fyyw|||224
+Mitsuru Hagiwara|9ifp|37|1|0|2x|2|0|37|97|300|991|25|19|2|8g.1fsow|||215
+Rin Miura|3ggn|37|2|0|1x|4|1|37|515|220|991|31|26|8|1fyyx.9k.1g500.4o.1fgfc.1fyh4.1fyls.1g4oi|||-118
+Hotaru Aizawa|g0ip|27|1|5|88|5|1|46|317|460|990|9|3|5|1fync.1fg0o.1fsjk.1fmkw.1fypk|||88
+Umeko Inaba|j22l|25|2|3|2v|2|1|88|381|120|990|35|28|6|4o.1fmf4.1g4o8.68.1fgg0.1fms0|||-1
+Hikari Ebisawa|kfux|44|1|1|5w|1|1|110|238|161|990|23|13|4|ag.1fgmw.1fmhc.1fyt4|||84
+Meister Kudo|8m4f|51|1|4|51|2|0|150|551|221|989|19|11|9|1fgcp.1fmgg.1fse8.1fm2o.1fgi0.1g4nk.1g4so.7c.1fmio|||-130
+Mayumi Kageyama|hfmd|31|5|3|xa|0|1|38|218|451|989|16|7|9|1fss0.1fypk.a1.a0.7k.1fs7k.1fyfl.1fync.1fgrk.1fgs0.cx.1fgrs.1fgs0.d4|||-347
+Subaru Toda|gvaf|23|2|4|2l|1|0|48|317|150|988|97|78|5|1fgls.69.1fg60.b4.1fgo0|||-9
+Azusa Ota|2jzf|33|2|1|4q|0|1|57|496|390|988|39|29|8|1fsrc.1g4js.1fg0o.1fyxs.1fg40.d4.1fyvs.1fm3k|||-127
+Hikari Nakano|i5x1|20|1|1|2j|5|1|118|272|161|988|16|10|4|1fz0g.1k.1g4p4.1g59k|||38
+Nozomi Miyamoto|iz84|41|5|1|oy|2|1|39|225|411|988|13|5|9|5c.1fstc.1fgi0.1fsso.1fsjk.1g4y0.ch.1fgrl.d4.1fgrt.ch.1fgr5.1ffvu.1fgr4|||-389
+Tsukiko Iida|50iq|26|5|1|68o|4|1|50|196|441|987|18|12|8|1g4vk.1fg94.1fz3l.1g4pc.1ffxs.1fmnk.1ft1s.5s.1fgrt|||-24
+Kaito Uchida|flga|28|2|5|3e|4|0|42|475|170|987|41|30|7|ag.1fsq0.b4.1fms8.ag.1fsiw.1fms8|||-46
+Tomoya Rokudo|dvm9|67|4|1|2t|2|0|115|449|360|987|15|11|7|1fgrk.1fz1k.1fsq8.1fsps.ag.1ffvs.2o.1ffxc|||-76
+Dai Tamura|5coj|23|2|2|5g|4|0|64|468|420|986|97|78|7|1g568.1fmiw.1fse8.1fyj5.1g57k.1fgag.1g57c|||-89
+Tsumugi Akizuki|ij8n|44|1|3|3b|1|1|112|466|311|985|17|14|7|1fmhc.1g56w.1fmdc.1fsdl.1fmi8.1fm5c.1fswo|||-58
+Sensei Tsuchiya|ciog|73|4|1|23|5|1|143|450|310|985|19|13|7|1fmjs.1fmg0.5s.1ffxs.7c.1fmuh.1g5a1|||-102
+Yuji Saionji|a6b0|8|0|1|j|5|0|143|462|41|984|14|8|7|1fgnt.1fsdk.1ffww.1fmk8.1ffvs.68.1fyi1|||-93
+Wataru Kurosaki|1rml|45|1|1|56|5|0|74|193|181|984|18|10|3|1g4sg.1fm3c.1fmbk|||141
+Sora Saionji|6cl5|45|1|5|6m|2|1|141|287|481|984|36|26|4|1fml4.1l.1g4oo.20|||18
+Sho Toda|9da3|36|2|2|11|3|0|65|317|120|984|46|34|5|1fg4w.1g4ko.1fsjk.1fg88.1g4kp|||31
+Mayumi Sawada|h3wt|17|2|0|42|0|1|127|642|341|983|38|28|10|1fsf4.4o.b5.1g4ko.1fslc.1fs9k.1fmi1.1fsw0.1fz09.1fsw0|||-207
+Hotaru Ichijo|iswd|34|5|4|km|4|1|91|351|391|983|8|7|10|1fz7s.1g534.1fs7s.1ffxk.1fyls.1fyjt.1fmi0.1fg60.1g4z4.1fyu8|||-25
+Izumi Hoshizora|4nz7|41|1|0|8j|5|1|117|399|401|983|19|14|6|1ffvs.a8.cg.1g4sw.3k.1fgls|||-65
+Noa Okami|cj6r|13|0|1|1a|5|1|54|129|350|982|9|5|3|1fgo1.1fg8g.8g|||209
+Yusei Akizuki|cayf|56|3|4|fq|1|0|35|236|471|982|7|1|9|20.1fgo0.1fsjk.1fgm8.1fz40.1fmlk.1fm4o.1fmp5|||74
+LuckyDaruma72|h5hj|23|2|1|37|2|1|61|437|220|982|76|68|7|1fse8.1fslk.7c.1fsvt.1g4ko.1s.1fgew|||-58
+Tatsuya Morita|17u3|28|5|1|m0|1|0|149|334|532|981|12|8|10|1fgox.1fsjk.1fymg.1ft0o.5c.1fz0p.1fg8h.1fg28.cx.1fgq1.1fgs0.cq.1fgs0.1fgrt|street||-364
+Fuka Kagemori|9q35|36|2|5|6r|3|1|39|256|450|981|36|29|4|b5.1g57c.1fmp4.1g58o|||26
+Kaede Saionji|6wl2|43|1|5|4m|1|1|35|294|270|980|17|12|5|1fsw0.1fg00.b4.1ft0w.d4|||22
+Yuna Imai|j4x|31|1|5|35|0|1|85|369|331|979|16|11|6|1fslc.1g529.1g4pc.1fsq8.1g57k.1k|||-25
+Banri Asakura|g5y1|30|1|1|7e|5|0|75|158|211|978|12|8|3|1fsl4.1fgco.1fz3k|||179
+Yuzuki Tanaka|fo1h|53|3|2|ii|0|1|118|377|442|978|7|3|11|1fyeo.1fmnk.21.1g4uw.1fsvt.1fm54.1g4uw.1fmm9.1fym1.1g554|||-23
+Ayaka Miura|dq51|33|5|2|lq|4|1|44|166|381|977|7|2|8|1fgns.1fgdd.1fz3l.1fmio.1fmu8.1fgqo.d4.d5.ci.cy.1fgqx.d4.cq.1fgs1|||-304
+Haruto Itagaki|d39d|36|2|1|1z|0|0|54|339|230|977|44|39|5|9k.1fgd4.1fmm8.1fyww.1g4tc|||25
+Meisterin Muto|cgwi|46|1|5|3y|5|1|87|281|341|977|20|17|4|1fz4w.1fmio.3k.1fgbk.1fggo|||81
+Fubuki Koyama|5wm8|47|3|3|g4|5|1|149|433|512|977|16|8|11|5c.1ffvs.1fs8w.2w.8h.1g534.1fgj4.1fssg.1fssg.1fgdk|||-117
+Kenji Higashi|fdoq|14|0|5|y|5|0|99|341|201|976|14|8|5|1fg40.1fmog.1fsb4.1fm2p.1fm4o|||27
+Renji Makino|b129|28|2|2|2j|2|0|88|410|120|976|83|72|6|1fsqo.1fm8o.1fmj5.1g4qg.1fm5c.1fm3k|||-76
+Suzume Hayashi|fbna|10|0|5|c|5|1|150|500|141|976|10|6|8|1fmkg.1fz0g.d4.1fmvn.9c.1fg7k.1fs9k.1fshk|||-159
+Umeko Tokugawa|g6jt|23|2|5|40|3|1|53|306|380|976|36|26|5|1g54o.1fm5c.1fsf5.1fm2g.1fm35|||42
+Benjiro Zaizen|et8m|21|1|4|24|5|0|125|437|181|976|17|13|7|8o.88.1fynk.9c.1fg0w.1fm7k.1fsm8|||-29
+Saburo Kurogane|5w2s|36|1|2|4f|4|0|130|306|411|976|21|15|5|ag.1g4yw.1fszt.1fmx4.1ffvc|||0
+Sensei Honda|c822|72|4|3|24|5|0|79|219|150|976|10|5|4|1fg09.68.20.1fmww|||92
+Asahi Yuasa|2gkd|61|4|3|1u|5|0|74|198|340|975|8|5|3|1fsxd.1g4qo.1fmvs|||207
+Ayame Matsumoto|hdc9|17|2|2|38|4|1|123|663|151|974|61|51|11|1g4k0.1fg0o.1g4y0.1fgkg.8g.1fmkg.1fstc.1fylk.1g4t4.1fsw0.1fywg|||-265
+Kiko Morita|l5n9|48|3|4|h4|0|1|63|355|661|974|10|6|10|1fyjc.1fyvk.a0.1fyvk.1g4ns.1fyts.1fm2g.9c.1s|||12
+Ryusei Goda|638r|44|1|4|2p|1|0|80|277|331|974|26|17|4|1fz20.1g4o0.1s.8p|||37
+Dr. Matsuda|asx9|51|1|0|2y|5|0|114|341|181|974|19|13|5|88.1fsjk.1s.1fsa0.1fg0g.1ffzt|||-12
+Yoshino Ebisawa|b3zd|22|2|1|28|3|1|42|294|180|973|87|67|5|1fg8g.9c.9d.1fyj4.1g4sw|||-21
+Ran Kuroda|hfqq|25|2|0|13|1|1|88|373|130|972|83|68|6|1g54o.1g54o.1fg14.1g4q8.1fsi0.1fyi8|||-27
+Ayame Sato|lb69|40|1|2|6h|1|1|82|333|340|972|11|7|5|1fsgg.1g4og.1fgop.1fyft.1fsyw|||71
+Kaito Oda|fxdp|24|1|0|3p|3|0|65|193|180|972|13|9|3|5d.1fsq0.68|||128
+Kota Mikazuki|bkzx|17|2|2|5n|5|0|88|449|370|972|89|76|7|80.1fsw0.1fsjt.1fgrc.1fsog.1fgig.1ft1s|||-142
+Manabu Nagumo|ivmv|21|1|5|6w|0|0|53|278|320|972|25|14|4|1fmp4.1g4k0.1fm9s.1g4ps|||14
+Rokuro Mochizuki|cyd5|19|2|3|z|5|0|51|494|200|972|16|16|8|1g4kw.1g4og.1g58o.20.1fyfc.1fge8.1g4nt.1fz54|||-82
+Sensei Tenno|er6y|69|4|3|15|1|0|44|247|370|972|15|11|4|1fg3k.3k.1fmgg.1fg8g|||93
+Taiga Nagumo|9zw8|27|2|2|1m|1|0|100|416|420|972|27|20|6|1fsog.1fsmp.1fsjk.1fz0w.1ffx4.1fgdc|||-16
+MochiMage|6wvr|33|1|2|3w|5|1|158|500|281|972|44|31|8|3k.1fs7k.4o.1fgh4.1fsig.1fz5c.1fszs.1fmw0.bc|||-179
+Lord Uchida|f87j|38|1|3|96|4|0|130|377|321|971|19|18|6|5c.1fmjl.1fgmw.1fgmw.1g4vk.1fyvs|||-31
+Katsuro Ichijo|j42h|23|1|2|8c|1|0|72|130|310|970|19|14|3|1fgfc.1fsug.1fsq8|||134
+Kirara Morita|5ygw|11|0|2|g|2|1|153|356|251|970|7|3|5|1fshs.68.1ft3c.1fshk.1g514|||15
+Hideo Hagiwara|3yux|38|1|4|53|2|0|37|96|440|969|27|19|2|1fg7k.1fmvs|||157
+Otome Nakamura|7jfr|48|1|2|42|5|1|92|284|171|969|17|9|4|1fsyg.1fsps.1fsa8.9c|||26
+Meister Ryuzaki|is7a|49|1|1|5t|1|0|61|111|360|969|13|7|3|1g500.1fz0g.7c|||141
+Airi Okami|4t4q|65|4|4|6d|5|1|143|492|161|969|9|5|8|1g4pc.1fmi0.1fgls.1fsjk.1fgig.4o.1fyfd.1g528|||-97
+Sango Inoue|18e1|44|1|2|7j|1|1|114|372|401|969|12|9|6|cg.1fyyx.8w.1fyi1.1fz5c.1fg3k|||-34
+Tsubasa Sugimoto|d88s|24|1|4|3d|0|0|143|491|411|968|17|11|8|1fgfc.b4.1g4l4.1g4xc.7c.1fydk.1fsdk.3k|||-115
+Ririka Muto|gmxc|41|1|4|52|3|1|38|94|240|968|18|11|2|1g594.1fyk8|||140
+Yukari Ozora|mpv|18|1|3|4y|3|1|69|268|161|968|39|33|4|1fgk0.2w.1fs7k.cg|||25
+Sota Ishikawa|dkxk|45|1|5|3m|4|0|58|301|390|968|23|17|5|1g4v4.1ffw8.1fg7k.1fsgo.1fyeg|||9
+Dr. Yanagi|dq3j|43|5|4|od|4|1|112|290|412|967|12|9|9|8w.1g4t4.1g4rt.1fgdk.1fssw.1fyqw.d4.1g4oo.1ft1s|||-13
+Tsukasa Kudo|43m7|48|1|0|7z|2|0|35|68|480|967|20|15|2|7c.1fmp4|||172
+Hajime Murakami|2pau|43|1|1|45|5|0|39|117|280|966|24|19|3|1k.1fyo0.1g52g|||97
+Shun Yamada|e8ul|37|5|3|v6|5|0|145|288|612|966|9|5|9|1fg74.1g4x5.1fg7c.1fsjs.1fz6h.1fmm8.1fsa8.1g4o1.1fm14|||9
+Ronin Ginjiro|4ght|30|1|3|2j|0|0|68|268|251|966|24|25|4|1fgkw.8o.w.ch|||63
+Ryota Kurokawa|72mk|57|3|3|df|2|0|58|144|481|966|9|4|8|5c.1g4ko.1fmg0.1fyyw.ag.20.1fyds.1fszt|||72
+Shiro Fujimoto|26qq|38|2|2|22|5|0|80|352|250|966|128|110|5|1g57c.1fg7k.1g57c.1fmk8.1fyfs|||-38
+Mika Maeda|cbb|48|5|5|mg|4|1|95|294|471|965|7|3|10|3k.1g4sw.1fg40.1fyqg.1fmmw.1g4mo.1fms8.1fmi0|||70
+Sayuri Tokugawa|krmi|46|1|0|2d|0|1|75|180|251|965|15|11|3|1g4ll.1fm5s.1ft0x|||156
+Kenta Tenno|f5lp|29|2|3|33|0|0|90|560|160|965|99|88|9|9.1g540.1g57c.1fmuo.1fyq8.1fmnk.1fg94.1g4ko.1g4t4|||-158
+Chinatsu Tanaka|enls|33|5|0|ih|4|1|38|282|630|964|10|5|10|1fg28.1ft0o.1fgrc.1ffzs.1g514.1fyt4.1fse8.1fmg0.7l.ch.dc.1fgs0.1fgs0.1fgs0|||-389
+Nozomi Hoshizora|12t2|14|0|1|m|3|1|110|267|80|964|18|14|4|1fsdk.1fmmw.9c.1fynk|||53
+Hotaru Kishida|3ds9|32|2|0|35|1|1|36|435|340|964|45|44|7|ag.7k.1fgco.1fm5c.1fmfs.1g4z4.bc|||-57
+Seto Orihara|kxcx|18|1|4|4u|3|0|130|484|371|964|31|31|7|1g4mo.1fgew.1g4t4.1fsjs.1fg9s.1fsu8.1fmi0|||-61
+Kosei Tachikawa|5eze|21|2|5|4h|2|0|52|404|240|964|43|36|6|1fgk0.1fyyw.1g56g.1fgeg.1fmj4.1g540|||-89
+Ichika Fukuda|5ros|18|1|1|3b|4|1|82|230|420|963|18|14|4|1g568.1fmf4.1fgdk.1fg00|||63
+Reika Saionji|8rnl|17|1|5|3k|0|1|152|527|291|963|32|25|8|1g4p4.1ft1s.1g4k0.1fm5k.1g4qg.1fmhd.1g569.1fz1k|||-137
+Mamoru Okada|607g|40|1|0|53|3|0|35|222|440|962|20|18|4|1g4sg.1g4mo.1g4t4.3k|||81
+Iroha Itagaki|bsd7|31|2|1|1h|5|1|118|634|151|962|60|57|10|1fsd4.20.7c.1g4nk.1fmxs.1g4zc.1g4vk.1g4zc.1fgls.1fsgo|||-292
+Meisterin Horikita|b371|38|1|1|3t|3|1|123|432|301|961|26|26|7|8g.1g4o0.1fsag.1ffxs.1g4t4.1g514.1fg95|||-57
+Kohaku Suzaki|g9gy|41|1|1|4u|0|0|93|410|241|961|16|13|6|1g4mq.1fsjc.1fyvs.1ft1c.1fmhc.1g57c|||-15
+Teruo Sato|el9e|42|1|3|2r|1|0|73|297|231|961|23|15|5|68.5d.1fyu1.1fywg.1fm88|||8
+Chihiro Hasegawa|5gwe|37|1|3|2v|5|1|128|486|241|960|10|9|7|8o.1fgfc.1fsf4.1fmg0.1fsxc.1fm7k.1ffy8|||-31
+Yoshiro Arakaki|a0ok|28|2|0|1a|0|0|120|501|141|960|91|77|8|1fm5c.9k.b4.1fz4x.1g57c.1fsvt.1fgeg.1fmuo|||-122
+Yui Orihara|7tmp|14|0|4|19|2|1|104|218|320|960|16|13|4|1ffvs.1fz0h.1fyfs.1fyqg|||71
+Prinz Hideo|75k4|28|2|1|3i|4|0|52|346|240|960|46|46|5|1fse8.7l.1g528.1g56w.7c|||-3
+Isao Yamazaki|4yos|30|2|4|3r|2|0|44|366|380|960|103|91|6|1g4zk.1fgi0.1fz5k.1fyxm.1fz3c.1fsvc|||-22
+Natsuo Ogawa|d8wm|12|0|2|q|3|0|159|511|191|960|9|5|8|1g51c.3k.1fyvk.1fsa8.48.1fsvk.1g4p4.b4|||-92
+Natsuo Suzuki|l90j|41|1|3|6r|2|0|78|272|380|959|12|12|4|1fmjs.1fg28.7k.1fz3k.1ffy8|||65
+Musashi Izumo|g9zv|44|1|1|5y|4|0|55|318|400|959|17|14|5|88.1g4ps.1fymg.1fz0g.ag|||31
+Lord Takeda|7uft|35|1|1|58|4|0|56|349|180|958|32|27|5|1fgls.1g514.1fmio.1fsns.1fync.80|||-21
+Toru Koyama|l88m|14|0|1|p|3|0|144|482|141|958|36|33|7|1fsq8.1fmug.1fmg0.1fgiw.4o.1fss0.1g4o8|||-113
+SilentShuriken|l2km|22|1|4|5u|1|0|43|284|230|958|10|8|5|1fshs.1ft1c.1fsr4.8g.1fs7k|||58
+Seira Kawaguchi|2eh|51|1|1|8m|4|1|45|180|430|958|11|9|3|1fz80.1fgls.1fgoo|||95
+Arata Hayashi|jbrs|10|0|0|9|1|0|83|330|80|958|11|11|5|8p.1fynk.20.1fsvs.1fsso|||46
+Yusei Suzaki|er3d|29|2|0|3q|1|0|79|419|270|957|42|37|6|1g4r4.1fsko.1g53k.1fml4.7c.1fm9s|||-93
+Ryo Kamishiro|848i|70|4|4|1q|0|0|94|408|130|957|8|5|6|4o.40.1g4kw.1fyxs.1g51s.1fslk|||18
+Ririka Yamamoto|fz98|12|0|3|a|4|1|101|363|110|956|10|6|5|1fgft.7k.1fz1s.8g.1fs7c|||9
+Ikki Ryuzaki|8ch3|68|4|4|15|1|0|84|235|100|956|7|3|4|1fz14.20.1fmm8.3s|||124
+Tatsuya Watanabe|dnwq|37|2|3|3n|3|0|35|404|270|956|125|125|6|9c.1fsjs.1fg88.1ft2w.1g4pc.20.1ffy1|||-121
+Meisterin Asano|rh|36|1|1|33|1|1|109|203|161|955|15|10|3|1fss0.1g4o0.b5|||73
+Rokuro Fujita|ezsh|16|2|4|49|5|0|67|556|370|954|112|105|9|1fsxc.1fmjk.1fsr5.1g528.1fsjk.1fyu8.1fyls.1ffyg.9c.1ffxd|||-232
+Miu Kawasaki|2a0l|47|3|4|v7|0|1|110|290|771|954|5|5|9|1fmvs.a0.1g4yo.ag.1g4o8.1fyxk.1fmjc.1fswo.1g4so|||92
+Tamaki Hayakawa|2kz6|45|3|0|83|2|1|118|464|582|953|7|4|12|1fz1k.1fs9c.1fg8h.1fsjk.1fyp4.1fz14.1fyvc.1fyqo.1s.1fshk.1fg94.1fg0p|||-135
+Hanako Arakaki|5ls7|38|5|5|ra|1|1|61|175|441|952|7|4|8|1fyew.bs.1ffxk.1fgnc.7c.1fysz.1fss0.1g4yw.1fgs2.1fgq1.d5.1fgqx.d5.dc|kimono||-303
+MatchaMonk|eywd|21|2|1|6h|2|1|39|455|450|952|36|35|7|1fmvk.1fs7s.1fmqo.1fslk.3s.1fstc.2w|||-57
+Sensei Yanagi|4nbh|63|4|4|11|3|0|135|457|131|952|7|1|7|1fgjk.1fs8g.1g4ps.1g4ls.9k.1g534.7k|||-68
+Suzume Raikiri|2mof|25|2|3|2h|2|1|63|448|170|951|80|82|7|1fg7k.1fykp.1fgmg.1fz14.1g4xc.1fyxk.1fsm8|||-76
+Hajime Mikazuki|2gp1|32|5|4|s2|3|0|51|295|411|951|10|7|10|3k.5s.1fm4w.9k.1fz3k.1fygg.1fgfs.1ffxk.1fgeo.1fma0|||-30
+Ruka Takahashi|e16f|25|2|3|22|0|1|66|486|200|951|74|75|8|1fmu8.1fsts.1fgoo.1fgmw.1fymo.1fm2o.1g4sg.1fyk1|||-126
+Maaya Yoshida|kaqm|27|1|2|4u|5|1|101|384|271|951|24|20|6|1g554.2o.7k.1fmjc.1g4y0.1fyh4|||-71
+Zenji Matsumoto|b8v7|44|5|2|nb|2|0|148|419|383|950|7|2|11|1fyxk.7f.1fg4g.1fm40.1fm9c.1g51s.1fsvs.1fmg1.1fgow.7l|jog||-60
+Noa Komatsu|7m27|21|1|5|15c|2|1|35|168|240|950|24|25|3|1s.9k.1fgew.1fgrd.1fgq1.1fgrs.cq.ch|||-148
+Sensei Arakaki|5wxl|70|4|2|o|3|1|86|287|110|950|6|4|4|1fm8o.w.1fgag.1ffy8|||105
+Zenji Tenno|1rip|20|2|4|2u|4|0|43|513|380|950|60|53|8|1fmkg.3s.ag.1fgn5.1g554.1s.1fmmw.8g|||-123
+Akito Kudo|50jf|10|0|2|c|2|0|132|469|260|950|12|9|7|1fyfs.1ffy8.1ffw8.1fmcw.1fmds.1fg00.1fsig|||-74
+Takeo Saito|3jfr|33|1|4|5d|0|0|154|365|381|950|13|12|5|8g.1fypc.bs.1fsa0.1g4zk|||-3
+Daiki Sato|a44p|56|3|0|pe|0|0|152|328|552|950|8|3|10|1s.1fsqg.1fmug.1ffxk.1fmmo.1fmhk.1fmvs.1fz15.1fyi0.1fgi2|||-60
+Kanata Mori|c2ag|31|2|1|3t|2|0|41|275|450|950|60|57|4|1fsa9.1ft0o.1g57d.1fgoo|||31
+Kirara Yuasa|1mso|41|1|0|2y|0|1|159|564|261|950|23|17|9|1fysw.1fg94.1g548.1fg3c.1fm14.1fypc.1g554.1fsa8.1fgeo.20|||-178
+Yuji Ujie|maa|10|0|2|x|0|0|89|409|200|950|5|1|6|1fyk8.1fmcw.1ft0w.1fma0.1fsw0.1fyts|||67
+NeoKitsune58|2d7g|17|1|1|2v|2|0|86|401|321|949|7|6|6|1fsq8.7c.1ft0o.1fsns.1fmg0.1g4k1|||22
+Chiyo Kanda|2sws|12|0|3|j|1|1|52|177|100|949|7|4|3|1fmu0.1fgft.1fypc|||122
+Shion Tsukino|l8ku|20|1|0|5p|1|1|149|274|371|949|6|5|4|b4.1fz3k.1fsjt.1fsq8.1fgs0|||61
+Meister Kishida|2s1k|42|3|5|k4|3|0|86|248|491|949|18|15|9|8g.1fsps.3k.1fz0o.b4.1ffxk.1fgep.d4.1fgs0.1fgq9.1fgs0.1fgs1.1fgqh.1fgs0|||-456
+Isao Aoyama|ctzy|27|1|2|3g|5|0|64|246|400|949|13|9|4|1fywg.8g.1fstc.1g4sx|||56
+Chiyo Suzaki|ko4w|28|2|2|2j|2|1|93|547|140|949|81|78|9|8g.bs.20.1g528.5c.1g4ls.1g4kw.1g4p4.1fywg|||-196
+Shin Ota|1k|16|2|5|13|5|0|105|625|280|949|140|155|10|1fm2g.1g4p4.1fm5k.1fz6g.1ft3c.3k.1g4pc.1g560.1fmdt.1fsjk|||-334
+Hajime Ayase|gwy9|37|2|5|2g|5|0|43|377|120|948|40|43|6|1fgkw.7c.8g.1fgds.1fm7k.1g4p4|||-32
+Reika Hatake|9qbx|74|4|0|1x|0|1|76|376|170|947|13|13|6|3k.a1.1fg7c.1g4p5.1fsxc.1fz0o|||-28
+Teruo Morita|ank1|26|5|1|36o|1|0|102|407|611|947|15|13|11|ag.1fz14.1fm40.1fsso.a0.1g4qg.1ft0g.1fmm8.1fg94.1fyqo.1fgl5.dc|||-191
+Yui Izumo|bqew|24|1|1|1s|4|1|103|387|191|947|22|23|6|1fsts.1fm3c.1g4tc.1g4ww.68.1fm9s|||-16
+LunarFox|imqg|29|2|1|14|4|1|84|369|130|946|58|59|6|1fsn4.1g57k.20.1fm5k.1fyew.1ft3c|||-69
+Rokuro Hagiwara|63s3|20|2|0|1l|5|0|104|470|160|946|78|77|7|1fsxc.1fskp.1fmjk.1g4z4.1ft0g.1fs95.a0|||-141
+Kapitänin Kanzaki|ej8v|39|1|2|4m|1|1|57|147|280|945|11|7|3|1g4vs.1fyxs.1ft0o|||128
+Meisterin Nishimura|gvig|36|1|4|6n|2|1|62|238|500|945|17|18|4|1g4ps.bs.1g4z5.1fm4o|||67
+Sensei Nagai|bbll|65|4|0|1r|1|1|126|350|381|944|17|19|5|1fypc.1fg15.1fmwg.68.1fgdk|||-20
+Seto Harada|h8gz|18|1|5|1x|4|0|94|164|171|944|31|32|3|1fspk.1k.1fypk|||79
+Yuma Aoki|fbx6|32|2|5|33|3|0|69|536|440|944|52|55|9|1g4l4.1fstc.1g59c.1fz0g.1fgls.1g57k.b4.1ft41.1fyls|||-251
+Riki Omori|l014|11|0|0|l|3|0|73|331|330|944|6|3|5|1g56g.1fsi8.4o.1fsdk.1fyft|||47
+Eiko Haneda|f8pp|20|1|0|5o|3|1|121|248|181|944|6|3|4|1fyxk.48.8g.1g534|||96
+Kasumi Shindo|jls|45|1|0|3i|3|1|47|83|161|944|16|15|2|1fm2o.1k|||154
+Kaori Tsukino|cvc2|39|1|5|3q|3|1|81|370|191|943|16|14|6|1fsyw.1g4rs.1fgbc.1fmug.bc.a0|||-1
+Yoshiro Koyama|a15c|18|2|0|1y|1|0|79|349|180|943|67|63|5|1fg88.1fz1k.1fm4o.1fymg.1fs8g|||-33
+Hikaru Iida|43b7|51|1|1|6c|3|0|116|321|461|942|21|24|5|1fyqo.1fyqg.1fshk.3k.1g574|||-29
+Kaito Komatsu|hzyh|42|1|4|5z|3|0|103|263|490|942|29|31|4|1fmug.1fgow.1fm5d.1fsso|||23
+Dr. Sasaki|emqk|41|1|1|3j|5|0|152|299|181|942|12|13|5|1g4ps.1fglc.1fmvk.1fslk.1fg74|||51
+Hiro Sasaki|jnsx|11|0|4|f|5|0|117|352|90|941|6|6|5|1fmds.1fsts.ag.1fgoo.1fszt|||68
+Eiji Omori|7hgg|10|0|1|o|3|0|86|182|330|941|7|5|3|1ffxs.1fsl4.1fsjs|||141
+Yamato Kobayashi|6nuq|10|0|0|b|2|0|60|266|240|940|6|3|4|1fm4o.1fz7k.1fz40.4o|||41
+Kanade Shindo|b210|29|5|3|2bl|4|1|64|240|381|940|5|3|9|1fmug.1fs7l.1g4zc.1fsr4.1fz21.1g568.1ffy8.1fydk.1fz15.1fgrs.dc|anzug||-73
+Hayato Mizuno|9vkv|9|0|1|o|0|0|37|107|90|939|7|6|3|1g4o8.21.4p|||183
+Kiyomi Saito|is7r|13|0|1|12|3|1|110|446|331|939|15|15|7|a0.1fyh5.1fmfk.4o.1fmnl.1fm5c.1fmvk|||-73
+Sensei Uchida|k7t3|67|4|1|2j|3|0|140|408|230|939|21|16|6|1g514.1fynk.1fsjc.1fmug.1fm14.1fm7k|||-70
+Sensei Yasuda|gtdu|68|4|5|17|1|1|51|267|130|939|16|16|4|1fgq8.1fyew.1fye0.1fmi1|||21
+OniByte84|g39f|17|2|1|1n|2|1|130|675|271|939|103|117|11|4w.1k.1ffvk.1g568.1fg08.1fm3k.1fyew.1fsm8.1fgi1.1fmvk|||-255
+Ryuji Rokudo|2ffj|29|2|1|44|5|0|60|527|410|938|56|62|8|1fms0.1g560.1t.1s.1g57k.1fsxc.1fgd4.1g54o|||-179
+Nozomi Saeki|ajsn|9|0|3|n|3|1|146|273|350|938|5|4|4|1fmp4.1g4ps.1ft3s.7k|||72
+Meister Ebisawa|a0tb|71|4|1|1m|0|0|37|205|100|938|10|12|4|1fmls.1g560.9c.1fgoo|||86
+Renji Hirose|bufo|16|2|3|41|0|0|113|436|271|938|68|64|7|8g.1g57c.1fgdl.1fz40.7k.1fgeg.1g4wp|||-90
+Seiji Arakaki|ibl4|35|1|1|4k|2|0|64|229|270|936|11|7|4|1g589.1g4z4.1g4kw.1g52g|||1
+Reo Tokugawa|555u|13|0|0|q|1|0|38|265|90|936|5|2|4|1fms0.1fsa8.1fsjk.dc|||58
+Ronin Mika|kp7|27|1|4|3l|5|1|68|161|240|936|14|11|3|1g4vs.1fszs.1g4zl|||108
+Azusa Tendo|emzx|42|3|3|hh|1|1|40|243|650|936|6|4|9|1g4pc.1g568.1g540.1g569.d5.1fgq9.1fgii.dc.d5.1fgrk.1fgrl.ch.d5.ch|||-404
+Sensei Zaizen|h08v|68|4|1|19|4|0|74|229|100|935|15|17|4|1fgdd.1g4sw.1g54o.1fsoh|||73
+Minori Matsumoto|1e5b|12|0|2|o|4|1|125|267|170|934|8|6|4|1fszs.1fmf4.1fsjs.1fg4w.1fg14|||40
+Subaru Kageyama|mwx|44|3|1|iw|2|0|109|425|471|934|5|1|11|1fmg0.1ft1c.1ft21.1fgds.1fgdk.1fg9l.1fs8w.1fz40.7k.8g|||-41
+Yoshino Iida|7ktk|30|1|2|5y|5|1|39|285|250|934|10|9|5|8.68.1ft0o.2w.7c|||51
+Prinzessin Sayuri|25wp|20|2|4|2h|5|1|128|473|201|933|49|54|7|1fyxk.1g4vs.1fsk8.4o.1fsio.1fg00.dd|||-162
+Akane Senju|cwp6|74|4|2|2k|4|1|38|57|200|933|12|12|2|b4.1fsm8|||181
+Yuzu Kurogane|jx7z|37|1|3|35|2|1|39|306|200|933|22|25|5|1fm78.1fgfd.1fmxt.1fyso.1g57k.5k|||-49
+Kokoro Omori|h5yp|35|1|5|u3|4|1|90|159|261|933|10|7|3|1fg14.1g514.1fmkg.cq.1fgrc.1fgqp.1fgpt.ch|||-136
+Mei Nagai|60aj|25|1|3|6d|1|1|46|158|161|933|8|7|3|1fm9t.1fyi8.1g4mw.1fgox|||109
+Kiyomi Kurosaki|csuu|20|2|3|1n|2|1|88|449|281|933|28|34|7|1ffw8.1fmuo.1ffx4.1fsog.1g4s8.1ffy8.1fg88|||-58
+Sayuri Okami|1qc8|20|1|5|4z|1|1|126|305|201|932|8|9|5|1g4ww.1fm2g.1g4og.1fsjc.1ft3k.1fgmp|||18
+Mitsuki Yasuda|d3lx|25|5|2|uv|0|1|85|146|551|932|5|0|8|1fymg.1fz3k.9d.1fsb4.1fmu8.1g4vk.1fz3k.1fs8w.1fgrl.1fgs0.1fgrk.ci.dc.dc|||-356
+Benjiro Tsukishiro|dnnj|12|0|2|a|0|0|91|400|40|932|7|6|6|1g4sg.1ft0w.1fsg0.1g4tc.1fsy0.1fm2g|||-16
+Himari Shirakawa|3vnn|41|5|4|1c6|5|1|134|402|661|932|6|5|11|1fyyw.1fyh4.1fstt.a9.1fm9c.1fmhc.1g554.cg.1fyqg.1fgrd.1fgrs.d6.d5.dd|anzug||-398
+Chikara Arashiyama|ixvf|65|4|4|1q|5|0|68|316|180|931|5|4|5|1fssg.d5.88.1fsk8.1fmkg|||50
+Fubuki Yukimura|d8h2|31|1|0|nl|2|1|48|188|400|931|9|6|3|1fm5e.1fml4.88.cx.d5.dc|||-84
+Ayame Himura|2zmm|25|1|2|3l|0|1|36|208|370|931|13|16|4|1fs8w.1fz3k.1g4y0.1fyfl|||74
+Akito Fujita|d7x3|23|1|1|2j|3|0|61|157|240|931|24|27|3|1fmxs.1fg94.1fz5c|||57
+Akira Makino|6t1o|9|0|5|h|3|0|52|188|280|930|7|8|3|1fgo0.1fz74.1fmk8|||71
+Otome Katagiri|jf49|67|4|5|1h|0|1|67|345|290|930|10|9|5|1s.1g4lk.1fgoo.1ft1s.1fmk8.1fgmg|||-20
+Kaede Aoyama|799i|10|0|5|n|4|1|70|151|170|930|6|6|3|1fsdk.1g54o.1fsi0|||175
+Toshiro Yoshida|6ifk|12|0|4|u|0|0|123|270|61|930|5|3|4|1fsig.1fsgo.1fz1s.1fsa0|||76
+Kiyoshi Hanabusa|hfby|23|1|5|3s|0|0|48|326|250|930|18|21|5|1fz14.1g58w.b4.1g4mw.1fg74|||-37
+Takeshi Yamada|kuud|13|0|4|12|3|0|75|133|320|930|9|8|3|8g.88.1fsox|||155
+Shota Tanaka|amp|29|5|4|6tw|3|0|118|250|451|929|6|4|9|1fssg.20.1g4l4.1fync.1fsns.1fm9s.1g56w.1s.1g4tc.dd.dc|||-120
+Kenji Kageyama|f9t3|19|1|0|5s|2|0|140|327|201|929|21|25|5|1fyq8.1s.8w.1g4qg.8h|||9
+Dr. Date|emsf|67|4|2|1o|4|1|128|365|260|929|22|21|5|1fsb4.1g4ow.1fsip.1fsjl.1fstc|||-26
+Iroha Watanabe|3xi3|13|0|4|8|1|1|109|314|40|929|8|8|5|1fz4w.1fg41.1fmk0.1fsdc.1fsu8|||35
+Shion Amagi|an5a|56|3|2|hc|3|1|45|218|441|929|4|4|9|8h.1fgmw.1g4sg.1fsy0.1fgmw.7c.1fmi0.1fz5c.3k|||79
+Nozomi Hirano|32dr|8|0|2|9|2|1|141|525|181|929|5|3|8|1fsio.1fs7c.1fsjl.69.80.1fgps.1fgns.1fgk1|||-102
+Kohaku Haneda|itjw|13|0|1|k|5|0|78|268|110|929|6|4|4|1fysw.1fyew.1fz0g.1fyqg|||79
+Kaori Enoki|a0jv|24|2|4|4o|1|1|64|577|400|928|40|49|9|1fyfl.7c.1fmvk.1g554.1fmi8.3k.1fmhc.1g4sg.1fsag|||-232
+Shin Enoki|edyp|30|1|5|29|4|0|116|314|171|928|23|21|5|9.1fyqg.1g4z4.1g57k.1fsa8|||-13
+Sensei Mikami|91uh|69|4|3|1a|3|1|112|313|350|928|10|12|5|1g4vc.1g560.1g4x4.1fsfk.1fgqg|||-4
+Urara Otsuka|4va6|10|0|3|q|5|1|119|405|220|928|10|11|6|1fmug.d5.1g5a0.1fmnk.1fslc.1g4so|||-172
+Oji Okada|1q50|12|0|0|o|4|0|80|370|90|928|10|12|6|1fsa0.1fsts.1fgeh.1fg4x.1fsjs.1fgfc|||-40
+Tomoe Hino|le7n|35|5|2|s3|5|1|99|336|381|927|4|2|10|1g4t0.1fyxk.1fz2o.1fsdk.1fsts.1fmio.1fz4w.1fykw.1fgig.1fmkg|||-8
+Sango Tenno|h559|42|1|3|by|3|1|124|317|271|927|8|7|5|1g4qp.1fgd4.1fyi0.1fmxc.1g4uo|||-63
+Maiko Amagi|g0co|48|1|5|5m|2|1|87|154|231|927|19|18|3|1fyh5.1ffy8.1fmk8|||73
+Momoka Yuasa|85hy|10|0|1|i|4|1|120|388|180|927|7|4|6|1g4o0.1fmvk.1fgk0.1g4kg.7c.1fyso|||-40
+Sensei Rokudo|dx91|70|4|2|o|3|1|68|177|130|927|17|17|3|1fg0o.1fmk0.1g4ps|||66
+Yasu Yuasa|7w8a|9|0|5|i|4|0|57|138|140|927|7|3|3|1fmm8.5c.1fmug|||94
+Ran Horikita|3kls|21|1|1|69|2|1|46|254|270|927|9|10|4|1fz2o.7c.1fsw1.1k|||54
+Chinatsu Kondo|jqn6|36|3|5|gt|0|1|37|104|501|926|5|2|8|1fg9k.1g57c.1fg9k.1fs9l.1fgfs.1fsoh.1fg3c.1g54o|||77
+Sho Kawaguchi|4gwf|44|5|2|ko|1|0|66|191|491|926|9|10|8|1g53k.1fg0o.1fgc0.cg.1fz68.a0.8g.1fyh5|||-5
+Shun Saionji|3q6k|28|1|5|2u|0|0|76|240|251|926|21|23|4|1fz3k.1g4qo.1fg94.1fmk8|||30
+Banri Daimon|7ykw|58|3|3|fm|0|0|99|394|452|925|10|12|11|1g4so.1fsjs.1fyxk.1fynk.1fm5c.1g52g.1g4og.1fyow.1fydk.1g4qg|||-118
+Ryo Mizuno|b4yj|11|0|3|s|2|0|126|288|41|925|8|9|4|1g534.1fyts.3k.1fg00|||33
+Akane Miura|gx36|27|5|3|fd|2|1|124|487|391|925|10|12|13|1fyu8.1fsjt.1fg4w.1fmds.1fma8.1fz1s.1fsvt.1fmk0.8g.1fyfk.1fsa1.1fg9k.1ft1s|||-206
+Meisterin Tanaka|3e9r|36|1|2|59|0|1|36|215|180|925|16|15|4|1fygg.1fm74.1fgiw.1g4sw|||71
+Yuzuki Takeda|fygf|23|2|1|5d|4|1|50|339|370|925|47|62|5|1fyjt.1fg4w.1fsog.7k.1fsgp|||-33
+Miyu Zaizen|67r4|29|1|0|3z|2|1|37|284|210|925|14|20|5|1fyxs.1fmhl.1g56w.1fm7k.1fmx4|||-4
+Nagato Hatake|2okx|34|1|0|1n|4|0|136|493|161|925|29|36|7|1g514.1g4nt.1fg3c.1fsjc.1t.1g53k.1fm3k|||-115
+Ichika Maeda|7ex5|50|1|5|66|4|1|47|199|220|925|6|7|3|7k.1fyso.4o|||127
+Nobu Amano|d5e8|47|1|4|59|2|0|76|150|461|925|22|27|3|1fyh4.1fgdl.1fsl4.20|||85
+Suzume Date|64ja|27|1|2|qk|2|1|156|294|321|924|12|16|4|8w.1fg28.1fmw0.1fm8g.1fgaw|||-7
+Tsukiko Tsuchiya|hylx|32|2|2|2p|2|1|124|499|181|924|49|56|8|1fg40.cw.1fgi0.4w.1fgns.1fz0o.88.1fypc|||-191
+Yusei Kujo|jr2a|45|1|0|5p|1|0|113|447|171|924|16|16|7|1fge8.1fsts.1g56g.1fyi8.ag.1fgk0.1fmds|||-139
+Toma Asano|hbai|31|5|5|ks|4|0|94|252|432|924|9|7|9|1fgeg.1fmug.1fgnc.7c.1fgow.1g576.7k.1fsy1.dc.dc.1fgq9.1fgs0.1fgr5.d4|||-414
+Eiko Arakaki|fi74|26|1|0|2p|4|1|43|97|240|923|27|26|2|1g4s8.1fz89|||63
+Rumi Goda|cx2t|30|5|2|3n4|0|1|55|210|401|923|5|4|9|1fsvk.68.1g4ko.dc.1fyj4.7c.3k.1fmuh.1fgrs.1fgs0|duell||-164
+Itsuki Matsumoto|6gig|44|5|5|su|0|0|86|211|551|923|5|5|8|1fgco.1fmog.1ffy9.1g4o1.1fyso.a0.1fylt.1fgag|||51
+Raito Shibata|21sf|36|3|1|fz|5|0|42|89|511|923|9|9|7|bc.1fszt.1g4m0.1fyts.1fmio.1g4q8.1ft0x|||124
+Sensei Sagara|6bcx|62|4|0|1m|3|0|90|392|100|923|15|16|6|7l.1fm4w.1g4k0.1g4y0.1g4xc.1fg00|||-81
+Dr. Takizawa|itvl|65|4|5|1a|1|1|118|295|110|922|21|26|4|1g4ww.1fs94.1fse8.1fs9k|||-21
+Toru Ueda|1vf5|26|1|2|3d|2|0|135|356|191|922|15|18|5|1fgig.1ft1s.ag.1g4t4.1fgkw|||-55
+Ayumu Nishida|dlyc|12|0|1|j|2|0|47|219|90|922|6|3|4|3k.1fma0.b4.1fm54|||22
+Hiro Tamura|9ux8|12|0|1|1a|2|0|110|292|340|921|5|3|5|1fmjc.1fms8.1fmp4.1g4wo.1fyls|||11
+Kazuki Ueda|gl7w|26|3|3|cw|1|0|107|384|452|921|15|14|11|1fyeo.1fynk.1g51c.1g57k.1fmjc.1fsgo.1fyfk.a0.1fssg.1fsvs|||-154
+Meister Higashi|86yw|65|4|3|u|0|0|47|207|310|921|6|5|4|1fs8w.1fmxc.1fgls.1fm2g|||26
+Toma Kisaragi|1fug|40|1|0|3x|0|0|103|208|271|921|11|16|3|1g540.1fgfc.1fm9c|||82
+Daichi Matsuda|6oz5|24|2|2|2h|2|0|87|368|270|921|73|102|5|b4.68.1fyfk.1ft0g.1fgg0|||-32
+Tomoya Chiba|67uv|35|1|0|5s|4|0|105|362|221|921|7|6|5|1fgah.1fym0.48.1fywg.4o|||-66
+Mitsuki Mikazuki|gpnh|11|0|3|14|1|1|130|358|341|920|4|2|5|1fmu8.1fgoo.1fmvk.20.5d|||-15
+Yuzuru Inaba|5voc|26|2|1|32|5|0|98|468|340|920|56|69|7|1fm3c.1fm9c.1fm5c.1g574.1fgfs.1s.1fgj4|||-128
+Seiji Morita|976b|26|1|0|53|3|0|75|198|360|920|15|16|3|1k.1fyfm.1fshs|||18
+Yuji Enoki|9reg|21|1|5|2y|3|0|47|53|220|919|13|14|2|1ffuw.1fyeo|||158
+Kazuki Asano|c4fh|13|0|5|j|1|0|85|366|50|919|7|9|6|1fgkg.1fgoo.1fsa0.1fg4g.1fmg1.1fss0|||-74
+Mahiro Sato|3hjp|49|1|4|5b|3|1|51|197|261|918|17|19|3|1fmkg.1fsy0.1fmi0|||42
+Sota Yamamoto|87y7|10|0|3|h|1|0|36|106|40|918|9|10|3|1fmhc.1fg3d.1fsso|||103
+Junpei Sugimoto|cclj|36|1|0|4g|4|0|127|346|301|917|24|37|5|1g4o0.68.1fsdk.1fsl4.1fmp4|||-51
+Yoshiro Tanaka|hm1t|12|0|3|h|0|0|117|222|70|917|8|9|4|1fg68.1ffzs.1ffxk.1s|||26
+Tsukasa Ota|eg49|14|0|4|t|0|0|90|203|101|917|16|25|3|7d.1fmkw.1fz1k|||83
+Tsukasa Sanada|hwzb|36|2|5|2e|0|0|132|545|181|917|88|106|9|ag.1fsko.1fmi0.68.1g4mo.1fmhk.1fm8g.1fm14|||-187
+Sensei Yamada|j16p|69|4|1|10|1|1|118|248|110|917|4|5|4|1fyo0.1fsm8.1g4og.1g4nt|||76
+Kosei Mikazuki|dox3|43|1|5|25|4|0|97|265|161|917|15|18|4|1fz14.1fyf5.1fsxc.1fg8g|||25
+Hisashi Kurosaki|drjj|12|0|3|b|5|0|79|220|60|917|6|8|4|1fykx.1fsts.1fse9.7c|||62
+Yasu Hino|snr|28|1|4|69|5|0|40|197|280|916|18|23|3|1fsag.1fg9k.1fgmh|||72
+Satsuki Nakajima|add8|11|0|4|s|3|1|38|76|100|916|4|2|2|1g4zc.1fyt4|||187
+Ichika Shindo|rp8|10|0|1|m|0|1|148|296|351|916|5|2|5|4o.1fgdk.48.1g4k0.1fz1s|||-8
+ManaMochi72|22ev|30|2|0|1t|3|0|132|607|121|915|57|86|10|1fmiw.7c.1fmuo.1fz08.1ft28.b4.20.1g4o0.1fz60.68|||-273
+Haruki Fujita|7h2t|46|3|5|nn|3|0|48|96|531|915|5|3|7|1g4kw.1fgoo.1g56g.20.1g594.bc.68.cx.1fgs0.1fgpt.dc.d4.cq|||-303
+Reika Kishida|e9wm|9|0|2|g|5|1|101|380|130|915|6|5|6|1fyh4.8w.1fmw0.1fm5l.1g554.2o|||-72
+Airi Asano|7hs|12|0|2|g|2|1|47|186|200|914|5|4|3|1fz6w.1fsjt.8g|||57
+Eiji Daimon|je1k|35|2|3|30|3|0|62|476|160|914|21|24|7|1g4og.1fym0.1fynk.a0.88.1ft0o.1fz68|||-170
+Yukino Akizuki|7mc5|52|1|1|79|4|1|152|511|461|914|5|9|8|1g57c.1fmew.1fg7k.1fgmw.1fsa8.1fs7k.1fg9s.1fyt4|||-84
+Hokuto Yoshida|jmja|33|3|4|tk|2|0|71|231|461|914|8|9|9|a0.1fg3d.1fm5k.1fz0g.ag.1fsp4.1g548.1g4sw.1fsr4|||-5
+Tamaki Rokudo|h9mz|50|1|1|mr|2|1|146|466|361|914|10|8|7|1fz3k.1s.1fyh4.1fg7k.7c.1g4zl.1fgkw|||-142
+Hiroshi Hasegawa|4499|26|2|2|2n|4|0|57|362|260|913|32|41|6|1g4lk.1fg29.1fyfc.1ffw8.1fydk.1fgds|||-73
+Ren Katagiri|4qik|22|2|3|22|4|0|91|466|190|913|66|96|7|b4.1fstc.1fs7k.1fslc.w.1g535.1g57k|||-127
+Ran Mizuno|k6p0|42|1|3|4e|2|1|57|268|351|913|12|13|4|1fg69.1g4rt.1fmnk.1fmo1|||9
+Hanako Matsumoto|80hl|26|1|0|24|0|1|35|275|220|913|35|47|4|1fml4.1fgco.1fsr4.1fg9l|||-1
+Mamoru Hino|2yvd|8|0|0|1i|1|0|40|163|330|912|4|4|3|1g53f.a0.1fmk8|||112
+Shiro Fujita|fscw|23|1|5|1l|4|0|56|315|180|912|7|8|5|1fywg.48.1fs9l.5c.1fsl5|||-63
+Kyo Kawaguchi|6pl6|35|3|3|e6|4|0|133|280|442|911|8|11|9|1fgdl.1g53c.1fymg.1fyj4.1g4oo.b4.1fyqg.1fz3l.1fgq0|||-83
+Tenma Senju|97ow|10|0|2|m|3|0|100|401|360|911|6|3|6|1fsw0.1fsns.1fgjc.1ffvc.8g.b4|||-73
+Rena Tanaka|3wc5|33|5|0|xv|0|1|43|105|541|911|4|6|8|1fsko.1fmp4.1fsvs.8g.1fsap.1fyk0.1fgig.1fgpu.1fgs0.1fgrt.1fgrc.d4.cx.d4|kimono||-330
+Mitsuru Inoue|jhkv|20|1|1|7q|4|0|99|370|361|911|19|27|6|1fmjk.1fmug.1fmeg.1fgcp.1fyfc.3k|||-75
+Mitsuru Mikami|irz7|9|0|3|k|3|0|43|289|50|910|9|9|5|2o.1fgeg.1fm40.1fmds.1fsjs|||2
+Sensei Arashiyama|gvp2|67|4|1|1n|0|0|52|121|180|910|6|5|3|1g4nk.4o.7k|||116
+Yuji Watanabe|dsyu|12|0|2|9|0|0|110|432|50|910|6|7|7|1fg0h.1g4ko.1g535.1fmf4.1fysp.w.1fmt4|||-83
+Dr. Okami|71hj|49|3|0|l2|1|1|35|153|601|909|11|10|8|1s.1fgjc.1fykz.1fyqo.1k.1fyj4.1g4o8.8g|||-47
+Manabu Noda|dx5k|10|0|1|s|0|0|58|230|370|909|5|4|4|7c.1g4ow.1fyp7.48|||31
+Kagami Kinoshita|cuxb|58|3|4|g6|0|0|122|347|472|909|5|5|10|1fmhc.1fyqo.1ft28.1g4r4.8g.4p.1ft20.1fz34.1fg74.7m|||-149
+Yasu Hoshino|2p42|26|1|2|5q|2|0|57|128|221|909|22|24|3|1fgco.1g51s.1fyeo|||81
+Midori Komatsu|jl3o|30|3|5|kv|5|1|40|57|441|908|10|19|7|1fsp4.1fsiw.1fg8g.cw.1fs94.1fg08.1g4kw|||75
+Ichika Himura|ambp|50|1|4|2z|0|1|83|177|251|908|9|13|3|a0.1fse8.1g57k|||80
+Raiki Oda|huw5|18|2|4|2x|4|0|125|708|370|908|69|89|12|2o.1fz5c.1fsw0.1fsjs.1g4ps.5c.1fmlk.1g4oo.1g4so.1fz6o|||-382
+Himari Fujiwara|bb37|30|1|0|hx|4|1|155|293|291|907|12|15|5|1fz4w.1g57c.1fz0o.1fgls.1fyt5.1fgrd.d5.1fgrc.dc.1fgq0.d5.1fgrs|||-458
+Maaya Hatake|e98t|13|0|5|f|3|1|111|353|360|907|5|4|5|1fg08.1fs7k.20.1g4vk.1fmq0|||-42
+Seiji Inoue|g89v|25|1|0|4v|2|0|94|319|201|907|14|22|5|1fmm8.1fmi1.1ffxk.1fsq8.1g4t4|||-41
+Hiro Enoki|kbjg|21|2|4|2l|3|0|85|619|260|906|47|73|10|1fygg.1fsjl.1fg0g.1fg0p.1g4pc.1fgi0.1ft0g.1g4o8.1fz3l.1fsjk|||-245
+Fuka Itagaki|e1r3|14|0|5|e|1|1|48|171|180|906|5|7|3|1fspt.1g4yx.1fypc|||85
+Shota Inaba|4fgq|28|2|3|2h|4|0|55|339|240|906|44|65|5|1fm8o.1fg2g.4o.1fma0.1fz2o.1s|||-62
+Kaede Nakano|bffj|34|2|5|3v|5|1|159|778|321|906|40|60|13|1fg08.1fssg.1fsw0.1fm94.1g528.1g4xc.1fyls.1g4k0.1fg7d.1fslk.1fma0.ag.1g4z4|||-356
+Kirara Okada|4edg|23|1|5|6o|5|1|71|199|240|906|7|11|3|1fgls.1fgbk.7k|||86
+Chinatsu Kurokawa|1tir|9|0|2|q|4|1|73|237|50|906|6|10|4|1fgjd.1fgeg.1fmcw.1ffy8|||64
+Ichika Ikeda|583e|25|1|0|38|1|1|44|48|200|906|10|12|2|1g4vk.b4|||132
+Mei Yamazaki|fl2d|9|0|1|i|3|1|36|87|50|905|4|5|2|1g554.1g4tc|||169
+Tetsuo Sato|1k6x|8|0|1|h|5|0|36|236|190|905|4|5|4|1ffy8.1fyfs.1fsug.1fmnk|||51
+Ren Kondo|3gnb|47|1|2|5a|0|0|44|237|280|905|6|7|4|1fyts.1fsio.8x.1ft0w|||54
+Miu Asano|bnti|11|0|0|h|5|1|61|113|80|905|10|11|3|1g540.1fgds.1fs7c|||102
+Sensei Himura|9a55|63|4|3|2t|2|1|37|108|330|905|7|8|3|1fss0.1fmf4.1fz21|||60
+Oji Narukami|3jbg|34|5|3|57u|3|0|105|451|711|904|6|4|12|1fyls.1fg28.1fgjc.8g.1fyp4.1g4kx.b4.1fz34.1k.1fgeo.1fsm8.1fml4.1fgrs|duell||-291
+Sango Miyamoto|kyof|9|0|4|e|3|1|159|387|51|904|6|4|6|ag.1fyiw.1fmjs.1fyo0.1g4yw.1fmbt|||-103
+Yuzuki Kishida|dnl7|13|0|0|n|4|1|84|355|150|904|4|2|5|1fgeg.5c.1fz60.1fmw0.1fsd4|||-98
+Rumi Tsukino|dxc7|29|2|4|5a|5|1|136|676|380|904|63|86|11|49.1fmk0.1g4qh.1fmo0.1g4ww.1fsig.1ffzs.9l.8h.1g4p5.1fg08|||-354
+Sensei Shimizu|k2mh|64|4|0|23|4|0|97|270|330|904|8|6|4|1fmkg.7c.1g4ps.1fm14|||-15
+Renji Kitamura|377o|44|1|1|44|2|0|43|315|380|904|8|11|5|1ffw8.1fg08.1fyew.1fyt4.1fgkw|||-12
+Yuna Maeda|t6r|10|0|1|h|1|1|108|242|140|904|3|2|4|1fmkg.2o.1fz6o.1fsps.cg|||22
+Toma Tojo|5z5u|32|2|4|2f|5|0|35|353|120|903|45|74|5|1fg7l.1fg3c.1fyeo.1fs9k.1fm3k|||-74
+Kanade Yagyu|augh|9|0|1|o|1|1|35|107|40|902|3|2|3|1ffxs.1g4y0.1fg7k|||149
+Yukari Koyama|7qun|27|3|1|n4|2|1|84|149|761|902|4|3|8|1g4qh.1g54o.1fsn4.1g534.4o.1fg4w.1fmi8.d4.dc.1fgrk.d4.d4.1fgr5.1fgrc|jog||-366
+Hiroshi Narukami|ihse|21|1|2|3j|2|0|55|304|291|901|18|28|5|1fsa0.1fsmo.1fm5c.1k.1fg9k|||-54
+Subaru Kurogane|2vxm|14|0|2|a|3|0|43|227|40|901|14|18|4|b4.1g4vd.20.1fmjc|||8
+Akari Tokugawa|h9bp|32|1|1|4n|4|1|39|156|430|901|8|10|3|1fmm9.1g4v4.1fma0|||84
+Tsubasa Yamada|cyvy|9|0|1|d|0|0|45|222|180|900|12|14|4|48.1fmgg.1fsug.1g4k0|||-12
+Harumi Miura|2giw|23|2|2|14|3|1|107|640|150|900|53|97|10|1fydk.1fs8w.1g568.1g4o8.1fslc.1fm34.1fmog.1fz0g|||-221
+Chihiro Zaizen|dxc0|48|1|2|35|5|1|156|502|291|900|19|21|8|3s.1g4qg.1fgmg.1g548.b4.7c.1fz14.1fga8|||-156
+Sensei Ikeda|5iub|63|4|0|j|5|1|42|220|100|900|12|16|4|1fslc.1ffwx.1fg3c.1fyp4|||31
+Seira Omori|jtqf|33|1|2|4l|0|1|143|393|331|899|22|38|6|1fgi0.ag.1fz3l.a0.1fg95.5c.1ffzd|||-104
+Fuyumi Imai|j1ho|11|0|1|f|3|1|38|189|70|899|7|6|3|1fmfk.x.1fync|||62
+Makoto Yasuda|b8qr|12|0|4|b|3|0|35|186|100|899|7|10|3|1fmb5.1g4k0.1fst4|||60
+Arata Hagiwara|8tw7|8|0|0|r|2|0|89|244|50|899|8|11|4|1fm8o.1fsp4.1fsxc.1fmnk.1fggo|||12
+Tatsuya Miyamoto|f8i2|12|0|0|u|1|0|159|305|211|899|5|5|5|ag.1ffw8.1fyp5.1fsa0.1g534|||-25
+Junpei Hirano|kyrh|32|1|5|6p|2|0|86|240|201|899|13|15|4|1g4sh.1fslk.1fsy0.1fsjc|||-9
+Sensei Sasaki|4snr|69|4|4|1v|2|0|80|284|260|898|8|8|4|1fglc.1g4mw.1fsa9.1fym0|||-9
+Jiro Ujie|1j92|32|1|3|35|0|0|37|68|230|898|5|7|2|1fsa8.1fsrc|||162
+Kiko Sakuraba|egh9|11|0|2|z|2|1|147|301|360|898|4|4|5|1g4qg.1g540.8h.1fg0o.1ffy0|||4
+Shota Rokudo|5f9x|11|0|4|s|4|0|35|165|150|897|9|9|3|1fss0.1fsjs.1fsgo|||17
+Sango Amano|9uwj|26|1|1|25|5|1|78|134|181|897|15|18|3|1ffzs.1g4uw.1fmdt|||32
+Koji Mochizuki|8qi4|12|0|5|a|4|0|82|260|50|897|5|4|4|co.8g.1fssw.7k|||-16
+Ryuji Saionji|ft4w|8|0|0|l|3|0|128|371|41|896|8|11|5|1fsns.1g4uo.1fm94.1fgdc.1fz14|||-53
+Kapitän Nishida|dkur|47|1|4|47|3|0|97|330|491|896|17|25|5|1fgk0.1fm4o.1ffyg.1fg3l.1fslc|||-76
+Naoki Ayase|aeq1|43|1|0|3s|2|0|80|159|161|894|11|11|3|1fgow.1fsdd.1fsgh|||67
+Rento Horikita|9gw9|12|0|2|c|2|0|64|103|60|894|4|4|2|1fg8g.1fywg|||135
+Hayato Sakamoto|44dt|18|2|1|1i|1|0|74|461|170|894|24|36|7|1ffy8.1g4sg.1fg00.1fmvk.1g4kw.7c.1g540|||-149
+Ginjiro Ikeda|lc0w|23|2|0|3c|3|0|64|328|230|894|27|44|5|1g4sx.1fsdk.1fz0g.1fyt4.1fmq0|||-39
+UdonKing90|l9fa|33|3|4|nl|3|1|37|110|690|894|9|14|8|80.1fgrk.1fmq0.1fyu8.1fyds.1fg14.1fst4.1fyep|||-2
+Chinatsu Tokugawa|dvyx|38|5|0|vr|4|1|38|136|480|894|5|6|8|1fsmp.1fyo0.1fmfs.1ft1t.1g4z4.1fsag.1ffvk.5c.1fgaw|street||17
+Ginjiro Omori|1btw|10|0|0|v|5|0|60|195|100|894|5|5|3|7k.1fgnc.1fg40|||43
+Yuzuru Miyamoto|cvll|11|0|1|d|1|0|36|297|80|894|6|8|5|1fm88.1fmdk.1fg01.1fsjk.1fmvk|||-7
+Tsubasa Goda|h1sm|40|1|3|38|5|0|36|165|310|893|10|16|3|1fmb4.1g4ko.1fgds|||80
+Tamaki Chiba|vcv|33|3|5|q4|4|1|76|192|571|893|3|3|8|1fmk8.1fs94.1fsag.1fsr4.1g4xc.1k.1fma8.1g4pc|||-23
+Airi Sagara|gkib|11|0|4|9|0|1|42|138|90|893|5|6|3|1fmp4.1g4o8.1fm55|||61
+Ronin Masaru|8cz|20|1|3|56|3|0|104|188|161|893|11|14|3|1fyi0.68.1g541|||27
+Toma Hayakawa|e82|35|5|4|35p|2|0|117|407|432|892|7|16|11|20.8w.1fgi8.7k.1fsa2.1fml5.1g528.1fms8.1fgd5.1fz5c.1fyeg.1fgrt.1fgs0.1fgs0|anzug||-373
+Chika Amano|dreg|14|0|3|j|1|1|132|371|260|892|20|35|5|1fsvs.1fm88.1fyts.1fm5k.1fsk0|||-49
+Rika Shirakawa|g8jy|12|0|1|t|5|1|113|436|51|892|3|2|7|4o.1ft0g.2o.1g540.1g4o8.1fsaw.1g4og.1fgfs|||-87
+Tsumugi Hanabusa|3ps0|33|3|3|nn|5|1|49|127|701|891|5|3|8|1fsjs.1fmug.1g515.1fyxk.1fmdd.1fmds.ag.dc.1fgrk.d5.1fgrl.1fgrk.1fgqg.1fgrk|||-382
+Minato Hojo|apbm|13|0|4|b|4|0|84|224|40|891|5|9|4|7c.1g4o8.1ffzs.bs|||41
+Sota Kishida|1cmb|22|1|0|3g|0|0|153|458|461|890|14|19|7|1fsq8.1fg28.1fgew.1fsaw.1fsps.1fynk.1fshk|||-176
+Marin Inaba|jk1q|20|1|0|2z|5|1|147|296|161|890|26|44|5|1s.1g534.1g4mw.1g4og.1fmk8|||-51
+Ichika Amagi|awra|12|0|1|t|0|1|47|146|60|890|3|2|3|1fsyg.9c.1ft1s|||104
+Kokoro Inaba|9rgv|65|4|4|58|5|1|41|97|100|890|12|17|2|1fsjs.1fyh4|||104
+Akito Sato|66dh|18|2|4|2m|4|0|91|399|130|890|67|118|6|1fm4o.1g4qh.1g4s8.1fg08.1g514.68|||-110
+Uta Endo|cypn|25|1|4|61|5|1|36|55|400|890|11|20|2|1fmk8.1fmj4|||125
+Shigeru Ujie|kc2u|32|2|1|1y|4|0|141|693|141|889|52|73|11|1g4sg.1fgkw.1fmjs.1fz34.1g4pc.1fyq8.1fma0.1fz1l.1g4o0.68|||-328
+Hiro Sawada|5t8|48|3|0|ci|1|0|47|69|531|889|6|9|7|1fm8o.21.1fm8o.1fg68.1fyq0.1fg3c.1fmj4|||60
+Shiori Yamada|swh|10|0|4|q|1|1|44|99|110|889|3|2|2|1fsd4.1s|||144
+Shigeru Fuwa|i3x8|28|1|4|43|3|0|35|118|200|889|9|13|3|ag.1fg5k.1fm40|||104
+Kyo Ishikawa|9fv|14|0|0|l|5|0|77|322|120|889|11|17|5|1fsq9.1ffxs.68.1g53k.1fs9k|||-53
+Reika Tamura|588l|13|0|3|9|5|1|44|158|110|889|6|7|3|1g4oi.1fs94.1fgns|||42
+Lord Itagaki|j6fy|47|3|0|tm|1|0|142|511|532|889|10|12|13|1fgiw.9k.1fg4w.80.1fmcw.1g4kh.1fsyw.1fgls.1fg08.1fgi0.1fz3k|||-187
+Aoi Sato|b5am|37|2|2|17|3|1|100|483|130|889|30|42|7|7k.1fsag.1fgdc.9c.1fgeg.1g4qo.1g4sg|||-180
+Meister Aoyama|5n2a|66|4|3|1q|3|0|35|213|220|889|7|8|4|1g4wp.1fsqg.1g53k.a0|||43
+Shota Endo|5waf|39|1|0|nm|2|0|148|364|201|888|11|16|5|1g4uw.1ffw8.1fgew.7k.21|||-80
+Yurika Takeda|brzr|9|0|5|r|1|1|139|360|141|888|5|8|5|1fslc.1fmjl.1fsip.1fm8g.4p|||-36
+Tomoe Ikeda|1fid|23|2|4|1o|4|1|106|626|331|887|64|100|10|1fz4g.1fgjk.1g4xc.1g4uw.1fgc0.1fz0g.1fshl.ag.1fshk.1g52g.1fgq0|||-369
+Satsuki Akizuki|ao2q|12|0|1|x|4|1|99|253|230|887|5|8|4|68.b4.1fg3c.1fszs|||23
+Urara Yokoyama|8w4j|13|0|0|n|5|1|111|243|60|886|5|3|4|1fgg0.1fg28.1fsq0.1fyso.1fgmg|||-9
+GhostDeck|z7i|30|1|5|32|1|1|111|363|261|886|9|20|5|1fyqg.1fgjc.4w.1fyt5.1fz20.1fg34|||-45
+Kaede Amagi|le6m|10|0|3|v|2|1|48|176|140|886|3|3|3|1fs8g.1fmug.1fmi0|||103
+Eiko Fukuda|kgn9|30|1|5|5d|2|1|137|339|171|885|12|22|5|1g53c.1fyt4.1s.1fsfk.1fg60|||-49
+Rika Sagara|4ic|14|0|1|s|3|1|139|348|191|885|10|19|5|1fgeo.7k.1fmfs.1g57l.1fyi0|||-67
+Fuma Nakano|hxjx|22|2|2|2l|0|0|47|303|120|885|62|108|5|1g4p5.1g4kg.1fmds.1ffvs.1fyp4|||-43
+Kaori Kobayashi|ci0z|20|1|2|5u|1|1|51|146|160|885|7|8|3|1fmdd.1ffxs.1g4zl|||44
+Kaito Haneda|2ur1|9|0|0|o|5|0|36|263|80|884|6|8|4|1g4kw.1g4kw.1fykw.1g4q8|||-9
+Niko Morita|ja8h|34|1|4|4s|5|1|49|188|450|884|6|7|3|1fsip.1g4tc.7c.1l|||16
+Tsubaki Nakajima|icdf|43|5|2|3ac|3|1|86|311|701|883|6|12|10|1fsq0.1fgfk.1g53k.1fmuj.1fg08.1fg75.1fmmg.1fg8h.1fgeg.d5.dc.1fgs0|||-247
+Kohaku Orihara|ai7|45|3|0|k9|2|0|81|249|591|883|3|4|9|1ft0p.ag.1fyp5.7d.1g4ls.1g4sw.1fsqo.1g4vk|jog||-59
+Daiki Yanagi|41qt|13|0|3|f|5|0|137|321|111|883|5|7|5|1fgeo.1fmio.1g4og.1fmfs.1fgig|||-50
+Manabu Fujimoto|dkgc|9|0|2|l|4|0|127|236|350|883|7|10|4|1fm9c.3s.1fmqg.1fsk8|||37
+Meisterin Mori|7m8p|41|1|5|77|1|1|66|267|320|883|10|18|4|a0.2w.1fmio.1fshk|||-8
+Miyu Tanaka|gqj2|22|1|5|4u|2|1|41|256|160|882|22|37|4|1fg74.1fm4o.9c.1fz5k|||-35
+Reika Asakura|hrut|39|1|4|3r|2|1|37|277|220|882|10|12|4|1fgco.1fms8.1fgkw.1fgkx.1fgaw|||-21
+Katsuro Ogami|5rbz|9|0|1|8|3|0|113|439|50|882|5|7|7|1fgft.1fgdc.1g58x.1ft1s.1fmw8.1fgfk.1fg68|||-190
+Raito Okami|3fgu|32|2|1|3d|2|0|55|473|400|881|17|30|7|1fmw0.1ffxs.1fsq0.a0.1fg9l.1g4qp.1fslk|||-173
+Joe Endo|hv18|13|0|1|w|5|0|36|210|170|881|7|4|4|1fmvs.1fmgg.1g52g.1fsag|||-29
+Kenji Hanabusa|3jyc|30|5|4|f4|3|0|132|460|382|881|4|5|12|1ft40.1fmg0.2p.1fmdc.1fz4g.1fse9.1g4sg.1fyjc.1fm9s.1fz1k.1fmi1.1fg08|||-227
+Tetsuo Inaba|jyiu|50|1|0|54|1|0|83|268|370|880|15|24|4|1fyt5.1fs94.1fyq0.1fgi0|||-26
+Manabu Kujo|7wqn|33|5|1|x6|0|0|35|245|531|880|3|4|9|1fsd4.1fymg.1fypc.1fszs.1fmj4.1g4og.1fyq0.1fgns.1fyu8.1fgkh|||-66
+Azusa Fuwa|e3yz|8|0|2|k|0|1|53|285|50|880|5|10|5|1g4sg.1fm88.4o.1fyj4.9c|||-15
+Ukyo Igarashi|jglk|37|1|2|5t|3|0|81|193|311|880|9|16|3|1fsq8.1ft0o.1fg6o|||56
+Ren Ikeda|geqg|9|0|0|c|3|0|135|259|71|879|3|4|4|1fg8g.1fgj4.1fszs.1g4yx|||15
+Shun Orihara|51hy|31|1|5|69|0|0|46|66|230|879|13|21|2|1g51s.1fszs.1ffy9|||109
+Dr. Shirakawa|eong|38|5|4|u9|0|0|117|310|382|879|3|4|10|9k.1g540.1g4y0.1fmk8.1fyso.40.1fgfk.1fyvd.7d.1fg9k.1fgmh.1fgqi.1fgpt.dc|||-272
+Meisterin Shindo|1xta|64|4|4|q|1|1|41|69|110|878|5|8|2|1fgfs.1fyww|||121
+Kotoha Imai|6i5k|8|0|0|n|4|1|96|332|260|878|5|6|5|1fm8p.7k.1fg4w.1fg7k.1fsvs|||-75
+Hayato Hamasaki|42uy|28|2|3|38|3|0|37|464|300|878|48|86|7|1fsf4.1fyqg.1g4ko.1ft1s.1fm3c.1fs7k.1g4td|||-142
+Fuma Endo|j347|10|0|0|l|3|0|101|319|101|877|5|5|5|1fmvk.1fsy0.1fg74.1fmdk.20|||-77
+Kaori Saeki|j9vo|18|1|0|61|0|1|78|184|181|877|13|25|3|1g540.1fsts.1fz80|||1
+Ren Hino|2ysk|13|0|3|e|5|0|42|259|50|876|9|11|4|1fmj4.1fm5k.1g4q9.1fg28|||-33
+Shiori Uesugi|2cjv|27|2|4|2i|5|1|148|735|281|876|46|75|13|1fs94.9c.1g568.b4.1fg0g.20.1g59l.1g4mw.48.20.1fsjt.1fsm8|||-460
+Naoki Shirogane|5hrv|11|0|4|t|4|0|78|236|70|876|6|12|4|1fz5c.1fz6o.1fs7c.68|||-5
+Maaya Toda|i249|10|0|0|b|0|1|94|219|40|876|3|6|4|ag.40.1ffy8.7d|||56
+Shion Arashiyama|fbji|47|5|5|iy|2|1|39|191|471|876|2|3|8|1fg08.1fsk8.1g4uw.1fyxl.1fyfs.1g4pc.1fynk.1g57c|||9
+Misaki Kanzaki|kv0|9|0|2|10|1|1|138|336|181|875|5|5|5|1ffuw.1fsig.ag.a0.1g4nk|||-54
+Fumio Igarashi|d25w|12|0|1|y|5|0|36|273|250|874|7|11|4|1g5a0.1fypd.1fz1s.1g4kx|||-72
+Kiyomi Suzaki|79qj|12|0|5|t|2|1|53|101|300|874|2|2|2|1fgq0.1fgmw|||118
+Yoshiro Shiranui|6ulz|13|0|4|e|5|0|155|392|41|874|8|9|6|1fssg.1fmiw.1g568.1fgdk.1fm9s.a8.1ffxc|||-105
+Dai Tsukino|1pvh|34|1|3|59|3|0|101|181|191|874|14|23|3|1fge8.1fm14.1fmk2|||18
+Yuma Kawasaki|l0n0|10|0|3|g|3|0|46|108|100|874|2|4|3|8g.1fsw0.1ffyh|||119
+Ayaka Kondo|1tbj|46|1|1|3j|4|1|43|78|190|873|5|9|2|1fsk0.1fsq8|||128
+Ayame Hagiwara|3mg3|49|3|0|ng|2|1|61|160|701|873|9|15|8|68.1fgoo.1fsqo.1fgo0.1g4yw.1g53c.1fssp.1fs9k.1fgrs|street||-162
+Hazuki Kujo|8ywu|13|0|3|g|3|1|39|105|310|873|3|4|3|1g4jt.1g4zk.1fgfc|||114
+Zenji Enoki|1b7x|12|0|1|x|5|0|142|383|181|873|4|7|6|1fgdk.1g4k0.1fswo.1s.1fyfs.1fmcw|||-76
+Wataru Sasaki|dh39|12|0|1|o|4|0|107|447|80|872|2|6|7|1g4mw.1fssw.a8.1fms8.1fym0.1ft1c.1fz08|||-43
+Saburo Koyama|9if|11|0|0|i|4|0|54|70|70|872|4|6|2|1fmjs.8o|||129
+Eiji Arashiyama|7bio|25|1|4|e3|1|0|147|392|161|872|11|17|6|1fsqo.1g52g.1g4nk.1g514.1fmj5.9c|||-159
+Raiki Tokugawa|jp6g|13|0|4|8|4|0|131|381|81|872|8|12|6|1fz4g.1fz3k.1g536.1g568.1g4o0.1fss0|||-123
+Teruo Koyama|8111|13|0|0|i|4|0|39|267|170|872|11|16|4|1g54o.1fz0g.1fylk.1fm40|||-12
+Sensei Hasegawa|4r6v|69|4|3|1w|2|1|71|329|100|871|10|19|5|1fmuo.1fmoh.1s.1fmj4.8w|||-45
+Ryota Honda|3gaj|39|1|4|69|2|0|35|226|190|871|10|12|4|1g4xc.1fg7k.1g4kw.1fsd4|||-26
+Maaya Kimura|bl0y|8|0|0|t|2|1|89|243|161|871|6|7|4|1fs7k.1k.1fsug.1fsr4|||-52
+Yayoi Kimura|ai9|28|1|5|b7|5|1|36|127|170|870|7|13|3|1fg94.1fyeg.48|||35
+Seto Sanada|5dmv|26|1|1|7k|1|0|56|341|311|870|11|18|5|1fsw0.1fm54.1fmcw.1fsa8.48|||-113
+Shigeru Kirishima|8xiy|16|2|1|2p|0|0|35|423|120|870|26|48|7|1fg8g.1fmdd.1fgkg.68.1g5a8.4p.a0|||-240
+Uta Sanada|hzpn|9|0|2|k|3|1|119|345|281|870|7|11|5|1g4x4.1fmgg.1g4y0.1g4kw.1fslc|||-75
+Jin Hanabusa|y3a|33|1|0|3u|0|0|47|78|210|869|15|19|2|1fg40.1fyq0|||81
+Ichika Miyamoto|f34t|12|0|0|e|5|1|106|365|90|869|6|14|5|1fs94.1fsa0.68.1g501.1fm3c|||-111
+Tamaki Hagiwara|evv9|21|1|4|8l|3|1|87|249|491|869|27|50|4|1fg9k.8o.1fse8.1g4ns|||-10
+Toshiro Hamasaki|9uc|12|0|4|8|3|0|107|278|170|869|4|5|4|1fsdl.w.1fm40.1fstc|||-9
+Mika Fujimoto|awyg|30|2|2|2f|2|1|35|483|190|869|46|85|8|1fmds.1fg9k.1fm2g.b4.1s.1fyew.1g4ko.1g4uw|||-208
+Sakura Tsukishiro|kgp6|9|0|5|u|1|1|111|448|340|869|4|4|7|1s.1fydk.1fygg.1fslc.1g4k0.1fyvl.1g4sg|||-142
+Takumi Nakajima|dvwe|9|0|5|m|0|0|36|103|40|869|5|7|3|1g4vk.1fg3c.1fse8|||57
+Teruo Asakura|ijod|13|0|1|k|2|0|51|103|310|869|6|11|3|1fg4g.1fsio.1fsps|||90
+Mirai Takizawa|gczu|9|0|1|k|5|1|85|283|40|868|2|3|4|1fsxc.7k.7c.1fsll.1fga0|||9
+Shigeru Ogawa|7pm1|11|0|1|16|1|0|64|266|280|868|4|6|4|1fz2p.1g528.1fyq8.1fgjk|||10
+Jiro Hoshizora|99io|72|4|3|1x|2|0|50|318|130|867|10|16|5|80.1fg40.80.1g57k.1g4sg|||-54
+Riki Minamoto|7jji|12|0|3|8|1|0|60|268|120|866|4|6|4|1g4xc.1fsr4.1s.4o|||-20
+Sensei Hagiwara|c31t|63|4|0|1o|0|0|47|216|110|866|8|16|4|1fszs.1fz40.1fssg.1fmew|||24
+Wakana Suzaki|duzp|21|2|5|3o|1|1|41|296|280|866|26|45|5|1fyls.1fgh4.1fsr4.1ft0g.1fyi0|||-65
+Wataru Amagi|efjt|31|2|5|2j|0|0|108|480|161|866|44|85|7|1fypk.1fg2g.1fmu8.1fma8.1g594.1fsr4.1k|||-246
+Koharu Honda|7ms0|10|0|5|v|3|1|54|246|250|866|5|5|4|1fg7k.1fg28.1fmbk.b4|||-43
+Kenshin Yuasa|5x9y|13|0|5|a|3|0|80|262|60|866|3|6|4|1fgmw.1fm8o.b4.1g514|||-13
+Hiro Hatake|f9wd|22|1|1|6c|4|0|144|339|171|865|20|43|5|1fsr5.1fmdk.1fz5c.1fsr4.4w|||-66
+Meisterin Ueda|i6ge|62|4|3|23|3|1|118|266|290|865|4|8|4|1fsjk.1fsi0.1fg74.1fg08|||-5
+Misaki Tachikawa|53oy|12|0|0|u|4|1|109|199|270|865|5|6|3|1fsw1.1fs8x.1fsdl|||10
+Leo Tokugawa|6qgw|10|0|5|b|0|0|143|277|161|865|3|6|4|1fsfk.20.1g52g.1g4ko|||-19
+Sakura Kashiwa|azp8|35|1|1|pn|1|1|48|187|500|865|14|23|3|1fz0g.1fgeg.7l.1fgaw|||12
+Mirai Ayase|88f9|9|0|2|x|5|1|101|271|360|864|5|6|4|1g4vs.1fsns.1fgew.1g528|||-34
+Kenta Sagara|47h|32|1|3|3e|2|0|62|347|160|863|11|26|5|1g4sw.1g568.1g4p4.1fyeg.1fyeo|||-81
+Megumi Ikeda|k2vo|12|0|5|i|2|1|76|133|190|863|6|11|3|1fsgo.1g4ss.20|||7
+Tetsuo Yasuda|6nc5|13|0|3|n|3|0|143|437|280|863|7|10|7|4o.1fgfs.1g4t4.1g540.8.1fmk8.1g568.1fgjd|||-198
+Izumi Date|ddz4|13|0|2|y|2|1|45|170|320|863|3|11|3|40.1fmjk.5c|||72
+Suzuka Aoyama|jx6c|44|1|4|5s|5|1|71|121|261|863|4|8|3|1fyfs.1fsr4.1g4yw|||56
+Shion Tokugawa|7e4b|51|1|2|4u|1|1|40|138|190|862|24|40|3|1fse9.1g57k.7l|||30
+Souta Okada|cvob|8|0|3|10|0|0|121|233|311|862|5|10|4|1fyfs.1fmvs.20.co|||-36
+Ayame Tanaka|5gaa|22|1|3|3j|4|1|103|378|401|862|15|30|6|1fyh4.1fm7k.7k.1fye1.ah.20|||-104
+Chikara Ujie|a023|47|1|5|31|1|0|48|77|211|861|19|33|2|1fmm8.a9|||85
+Nobu Kashiwa|69ep|10|0|1|n|5|0|86|382|130|861|1|4|6|1fmdk.9k.1fsgo.1fm95.1fz80.1fgk0|||-88
+Minato Sakamoto|la9s|14|0|3|d|4|0|137|406|201|861|4|6|6|1fm3k.1fgjk.1g4ps.1fsiw.1fg74.8p|||-102
+Mahiro Tsukino|jmod|25|1|3|4g|1|1|124|284|391|861|28|53|4|1fss0.68.1fyh4.1fsq8|||-67
+Akane Nakano|cud|11|0|3|w|1|1|35|86|250|861|6|14|2|cg.9c|||49
+Yuma Haneda|iy0q|19|1|4|36|0|0|41|144|400|861|12|27|3|1fyvs.68.1fyew|||53
+Mika Harada|hfln|10|0|3|h|4|1|115|290|311|861|3|3|5|1g4og.8o.1fsvc.1fgls.1g4y8|||-26
+Shizuna Makino|l1rt|13|0|2|d|0|1|40|184|180|860|8|11|3|1g528.1g56g.1g4rs|||-6
+Tetsuo Yanagi|8ssm|12|0|4|d|0|0|114|361|380|860|6|9|5|1fgdk.1fms0.a0.1fsw1.1fgds|||-99
+Harumi Nakamura|fcbr|32|1|1|62|0|1|49|200|380|860|4|11|3|8g.1g514.1fz60|||23
+Tsumugi Kobayashi|abs4|31|1|4|5e|2|1|120|341|211|859|13|20|5|1fz55.1fg40.1ffy8.1fmuh.1g56w|||-96
+Shota Narukami|aib2|29|1|4|7r|3|0|38|238|410|859|16|25|4|1fg6o.1g4zl.1fm9s.1fm34|||-21
+Kiyomi Kato|kte3|8|0|5|d|4|1|104|347|40|858|3|5|5|1ffzs.1fgeg.1g4nk.1ft0w.1fm2o|||-76
+Suzuka Shirakawa|lczi|11|0|1|w|0|1|56|73|200|858|6|11|2|1g4mw.1ffyg|||74
+Ryo Inoue|52z8|35|1|4|28|4|0|159|349|251|858|3|8|5|1fszs.1fg5k.1fmuo.2w.40|||-33
+Kaede Higashi|kefw|30|1|5|25|1|1|52|300|200|857|8|18|5|1fgi0.b4.1g4sg.1ffy8.1g4ns|||-56
+Taiga Katagiri|g47c|13|0|2|o|1|0|154|355|141|857|2|5|5|1s.1fmew.1g51c.80.1g4yw|||-49
+Daichi Sawada|820z|19|1|0|5i|2|0|115|268|311|857|13|28|4|1fsqo.8p.1fsqo.1g4yw|||-74
+Naoki Shiranui|heom|73|4|3|1l|5|0|37|278|240|856|7|14|4|1fgco.1g56g.1fmdl.1fyt4|||-59
+Naruki Sasaki|g7o9|33|5|0|3ti|2|0|81|224|711|856|2|7|9|1g4js.1fg14.1g54p.1fgco.1fz7s.1fgdc.d4.8g.dc.1fgrm.1fgrt|anzug||-305
+Tatsuya Kitamura|azlz|10|0|3|i|3|0|36|285|310|856|3|5|5|7c.1fmgg.1fm5l.1fz61.68|||-56
+Ruka Himura|chkl|35|1|0|4d|2|1|38|197|170|854|5|7|3|1fg68.1fs9l.a0|||-12
+Yuka Yagyu|2w58|32|1|1|50|5|1|156|364|182|854|10|25|5|1g57k.1fg0w.1fgeg.1fyls.1fmg0|||-80
+Chihiro Hayakawa|3q9t|12|0|0|x|0|1|135|457|300|853|6|14|7|1g53l.1fsvs.1fg61.1g4k0.1fsig.1fg94.1fyep|||-172
+Dai Ozora|3wsu|13|0|2|f|3|0|104|389|200|853|8|18|6|1ffvs.1fgjk.1fg01.1fsqg.1g4sg.1fmdk|||-120
+Toshiro Yagami|5tvz|27|1|1|3x|4|0|66|110|210|852|10|18|3|1fse9.1fymo.1fgn4|||60
+Dai Ayase|4zqd|20|1|5|1w|2|0|38|33|320|852|10|20|2|1fs9k.1fsr4|||86
+Rumi Morita|9eae|10|0|0|w|2|1|66|244|170|852|4|9|4|1fg4w.4o.1fmui.1g4k0|||-23
+Fumio Goda|3jxu|12|0|5|b|0|0|47|247|320|851|3|6|4|1fmqo.1fyts.1fmu8.4o|||-24
+Arata Fukuda|2r9b|30|5|2|kc|3|0|42|95|381|851|4|12|7|1g4vs.48.1fsb4.2w.a0.1fg8g.1fz5k|||56
+Sensei Hoshizora|ukh|64|4|4|24|2|1|96|243|101|851|6|11|4|1fgdc.1fsah.1g54o.1g4mw|||-37
+Yuma Saionji|ilij|31|2|5|34|0|0|65|382|150|851|41|92|6|1fm2g.1fyvs.1ft1s.1fsxc.1fsgg.1ft1c|||-107
+TofuTitan|20fx|21|1|1|2z|2|1|152|340|181|851|20|41|5|8w.1g4mo.4w.1g4s8.1fynk|||-63
+Rento Kawasaki|6ow1|41|1|4|37|2|0|43|316|160|850|5|10|5|1g4ko.1g528.9c.1fz54.1fz0w|||-77
+Sensei Kirishima|bkhi|67|4|0|2g|5|0|81|164|280|849|6|12|3|1fmo9.1fmlc.1fsjk.1fgkh|||7
+Hideo Horikita|dwvn|8|0|1|t|1|0|47|274|80|849|2|6|4|1fsio.1fml4.1fm54.1fgk0|||-31
+Minori Imai|6y79|67|4|4|2r|3|1|38|255|200|849|5|10|4|1fyqh.7d.1fslk.1g4zk|||-38
+Naruki Kamiya|5xjf|9|0|4|p|3|0|36|239|320|848|3|8|4|1fs7k.1fg4w.b4.1ft1s|||-9
+Kiyomi Harada|d0e9|26|2|0|38|1|1|138|590|241|848|46|88|9|1fg7c.1g4s9.1g4ps.1fz3k.1fyvs.8g.1g56w.1fmuo.1fsag|||-273
+Ren Kimura|ei7d|8|0|5|b|5|0|127|282|81|848|1|3|4|1fm14.4o.7k.1g57c|||2
+Asahi Ebisawa|59kf|26|1|5|7m|4|0|127|345|461|848|23|57|5|1fgk0.1fslk.1fysp.1fz1k.1fyls|||-91
+Kotoha Sawada|9r7j|36|2|3|2r|3|1|107|513|160|848|19|40|8|1fsw0.1fmb4.5c.1fsts.1fgew.4w.1fs8g.1fgew|||-219
+Chinatsu Shirakawa|63n3|8|0|5|a|4|1|119|441|180|848|6|15|7|1g4qo.1g4rs.1fmjk.1g4x4.20.1fm2g.1fyj5|||-136
+Kaede Shibata|86c0|8|0|0|r|3|1|37|53|160|848|5|9|2|1fmjk.1fmg0|||83
+Izumi Tojo|b5ks|9|0|4|f|5|1|125|326|41|847|5|10|5|1g4uo.1fmjc.1fsns.1fsog.1g4pc|||-127
+Shizuna Kurokawa|47zo|31|1|0|5z|4|1|136|257|171|846|15|26|4|1fg0o.1fywg.1fmdk.1fmbk|||-52
+Rena Narukami|6t8v|8|0|1|1b|4|1|83|249|280|845|5|14|4|1g4yo.1g4tc.1ft1s.1g4zl|||-10
+Toma Narukami|gpae|10|0|2|1c|0|0|38|49|360|845|2|2|2|8g.7k|||90
+Kirara Tamura|eehs|11|0|0|18|2|1|35|285|300|845|4|6|5|1fyyw.1fm5k.1fyls.1fg94.1fszs|||-103
+Sensei Watanabe|cimz|64|4|4|u|1|0|156|421|131|844|3|7|6|1g4pc.1fmcw.1g548.1fg2h.1fmkx.1g4ns|||-128
+Ayaka Kawaguchi|aai2|29|1|1|51|1|1|35|284|330|844|6|15|5|1fmk1.1fsqh.1fg40.7l.1fg08|||-67
+Yoshiro Fukuda|ke6c|13|0|1|v|1|0|145|417|161|843|9|17|6|1fgiw.5s.1ffux.1fs9d.1fm5c.7d|||-126
+Kaito Maeda|6g1b|13|0|1|t|3|0|50|208|220|842|3|9|4|1fmq0.3s.1g4y0.5c|||-9
+Ruka Ueda|gv4n|13|0|4|o|1|1|141|312|101|842|3|6|5|1fsdk.1fsgg.8g.1fmnk.1g568|||-74
+Ryusei Yasuda|ywg|11|0|4|n|3|0|63|183|370|842|1|4|3|1g568.1fg9s.1fgeo|||66
+Nagato Rokudo|94e6|12|0|3|u|4|0|69|213|360|842|3|4|4|1fma0.1ft1s.1fyi8.1k|||-70
+Jin Arashiyama|kqux|12|0|1|m|2|0|36|49|60|841|4|8|2|1fz14.1fslk|||86
+Tomoe Tokugawa|15mo|8|0|2|h|5|1|60|333|180|841|1|5|5|1fs94.1fshn.48.1fz0o.1fg74|||-113
+Itsuki Ishikawa|4s29|46|1|0|61|5|0|134|488|351|841|16|37|8|1g540.1fmjs.1fsqo.1fsvs.1fmx5.1fslc.3k.1fgeg|||-285
+Saburo Ichijo|csuc|14|0|1|b|0|0|103|198|40|841|3|5|3|1s.1fywx.1g4ps|||2
+Haruto Mizuno|e52s|14|0|4|15|3|0|42|266|300|840|18|50|4|1fsf4.1fsts.1fgjs.68|||-20
+Yukari Uchida|csb4|13|0|3|a|0|1|57|222|70|840|3|7|4|1fypc.1g4z4.1fm54.1fs8w|||-34
+Iroha Yasuda|9wjc|9|0|0|a|3|1|104|195|50|840|5|12|3|1s.1g56w.1g57c|||5
+Emi Yamada|ayk9|9|0|5|a|5|1|59|168|40|839|2|3|3|8o.b4.1g54o|||22
+Sensei Kamiya|aivz|68|4|5|1l|5|0|108|278|250|839|4|10|4|1fyqo.1ft20.1fg9k.1fgbl|||-46
+Azusa Tokugawa|ha5|45|1|2|4n|1|1|77|342|281|839|4|11|5|8.1fgd4.1fssg.b4.1fz34|||-97
+Isao Yanagi|3pd4|50|1|0|6g|5|0|49|208|280|838|8|13|4|1g56g.1fmqg.1fgfl.1fm2o|||-46
+Natsumi Nakajima|i8g7|11|0|4|h|1|1|40|239|110|838|2|4|4|7c.1fma4.1g4so.1fsio|||-66
+Daiki Takahashi|1l00|52|3|0|a8|4|0|67|277|601|838|7|19|9|1fyso.1g4ps.1fm74.1fsjt.1fsih.1fmvk.1fz0o.1fsdk|||-104
+Asuka Fujiwara|ceum|13|0|3|16|4|1|110|302|370|838|1|3|5|1fsg0.1fsmo.1g4qh.1fyeg.1fynk|||-46
+Manabu Kageyama|ktdm|30|1|1|5p|0|0|98|341|161|837|7|15|5|1fslc.a9.1fszs.1g4nt.1fync.1t|||-117
+Nobu Minamoto|hvj4|11|0|3|o|3|0|35|262|60|837|4|10|4|1fgkw.1fmnk.1fmkh.1fywg|||-47
+Rento Hirano|2159|11|0|5|8|5|0|36|50|40|837|3|5|2|1fyh4.1ffuz|||72
+Sensei Mochizuki|5p0i|72|4|3|1g|5|0|65|315|180|837|10|23|5|1g528.7k.1fywg.1g554.1fm2g|||-95
+Kiyomi Kishida|471k|11|0|2|z|1|1|123|376|300|837|5|9|6|1fsaw.1g4kw.1g548.1fgig.1fmvk.1fz3k|||-149
+Kaito Horikita|l6re|9|0|3|t|1|0|79|139|140|836|6|13|3|1ffuw.1fg40.20|||25
+Joe Kawaguchi|d41c|10|0|2|r|2|0|48|230|40|836|5|14|4|1fm2g.1fsr4.1g4mx.1fml5.1fg7s|||-25
+Minori Horikita|gj73|19|1|0|7h|5|1|85|262|341|836|16|47|4|1fsht.1fg00.1fmmg.1fz0g|||-46
+Asami Ikeda|fo6|46|5|3|vt|0|1|113|308|631|836|6|10|10|1fyp4.1g4ps.1fyu8.1fyo0.1fsl4.1fgnc.1fmi8.bc.1fgrl.1fgr5.1fgqa.d4.1fgrl.d4|leder||-541
+Wakana Ikeda|2q3p|12|0|0|l|3|1|50|90|50|835|2|6|2|1fmxs.1fyp5|||34
+Kirara Katagiri|2crk|13|0|2|b|2|1|79|350|150|835|3|6|5|1fsld.1fyko.1g4pc.1fm9s.1fgkw|||-124
+Sensei Saionji|35rb|71|4|0|1n|3|1|79|216|220|835|4|7|4|1g4sw.1fg74.1fmkg.5c|||-65
+Eri Aoyama|1cwr|12|0|1|k|1|1|45|136|40|834|2|3|3|1fs8w.1fgew.1fgn5|||23
+Yuna Arakaki|k7ni|9|0|3|k|2|1|66|209|240|834|3|7|4|1fyi0.1ft0o.1fma0.1fgco|||-43
+Momoka Hirose|hwsj|10|0|4|n|2|1|57|224|50|834|2|5|4|1fyso.1g4so.bc.1g4zk|||-38
+Junpei Kageyama|59aw|11|0|1|t|5|0|38|117|70|833|4|9|3|1fyow.68.1fyp4|||35
+Arata Tanaka|br91|13|0|3|8|2|0|139|322|81|832|2|3|5|1fsq8.1g554.1fmu8.1g528.1g4qg|||-132
+Hayato Kageyama|64c5|32|3|2|wl|5|0|36|273|531|832|2|6|9|ag.1fgeg.1fg0o.21.1g4t5.1g514.1fyi9.1g4uo.1fyfs|||-125
+Subaru Nagai|hov2|27|1|2|2p|4|0|41|111|190|831|6|16|3|1fg9k.3s.1fg0w|||59
+Tomoe Takahashi|235g|9|0|0|s|4|1|43|186|340|831|4|8|3|1fz14.1fym0.1fsko|||-35
+Sayuri Nishida|5ql0|37|3|3|ld|0|1|37|126|441|830|3|11|8|1fmvk.1fyp4.1g4p4.7k.1fsnk.1fyeo.1fz5c.1fgd4|||-12
+Koji Akizuki|d8y8|8|0|0|r|5|0|50|70|150|830|3|6|2|1fmkg.1g4qg|||55
+Eita Kujo|9v5j|14|0|4|s|5|0|151|337|191|830|11|28|5|1fgeh.1fz20.1fyvs.7k.1fyh4.1fgax|||-126
+Eita Hayashi|ir3b|13|0|4|w|5|0|114|384|161|829|2|4|6|1fsb4.1fyqo.1g4so.1fym8.1fyk0.1fsns|||-160
+Kiyomi Koyama|j0t6|9|0|4|p|1|1|147|458|41|829|1|4|7|1g4m0.1fsa0.4w.1g588.1g4uo.9k.1fg00|||-189
+Jin Kanzaki|7dmp|11|0|0|d|5|0|41|265|50|827|2|3|4|1fmuo.1fz3l.1fsih.1g528|||-81
+Airi Inoue|1mey|19|2|4|37|2|1|159|646|201|827|28|66|11|1fyvs.1fg28.1fz2o.1fz20.be.1fz5c.1fsn4.1fm2g.1fg9k.1g4yw|||-374
+Manabu Mikami|2w5p|11|0|5|o|3|0|138|513|141|827|4|13|8|1fz0g.1fz6o.7c.1s.1fgnd.1g4vk.1g540.1fz6h|||-326
+Hisashi Izumo|457y|10|0|4|u|4|0|83|168|230|827|4|12|3|1fyqa.1fyqw.1fsts|||22
+Natsuo Yokoyama|4j9v|26|2|5|1a|4|0|150|588|151|827|52|145|9|1g4sw.4x.80.1fgqg.5c.1fsl4.1fstc.1g4qo.1fyxs|||-308
+Arisu Yagyu|7yjn|12|0|5|r|3|1|100|259|100|826|4|14|4|1fsa0.1fgi0.1fmuo.1fs7k|||-54
+Yoshiro Otsuka|khda|13|0|1|i|0|0|36|205|230|825|2|5|4|1fyqp.1fsq0.1g4mo.1g4ww|||-19
+Isao Asano|5z6b|8|0|3|m|0|0|152|473|91|825|2|11|7|bc.1g4ps.1fz0w.1g4m0.80.1g548.1g4k0|||-119
+Kenji Fujiwara|1tay|70|4|4|1e|5|0|53|306|110|825|8|13|5|1fsw0.1g4m1.1ffy8.9k.1fsso.1fgag|||-155
+Kenta Kitamura|dqg3|10|0|2|u|3|0|49|267|310|824|4|6|4|9c.1g4y1.1fyew.1g548|||-121
+Momoka Mikazuki|45qn|12|0|1|u|3|1|67|174|270|823|4|11|3|7k.1fmew.1fg01|||8
+Hideo Kirishima|de3b|27|1|4|5a|5|0|42|198|160|823|5|11|3|5c.1fyo8.48|||-52
+Kyo Tsuchiya|7yts|8|0|1|p|5|0|63|265|130|822|3|10|4|1fyyw.1fypc.1fmhc.1fsvk|||-57
+Leo Date|1qkn|48|1|2|77|0|0|66|238|450|822|7|17|4|1g4p4.9c.4o.1g4m1|||-56
+Junpei Aoyama|hnyw|8|0|1|t|3|0|46|86|90|822|5|9|2|1fz40.1g4ow|||50
+Haruto Sanada|6me1|9|0|5|j|4|0|69|344|110|822|3|10|5|1fgj4.3s.1fmjs.3k.1fssw|||-94
+Nagomi Kondo|4fb1|23|2|3|1k|0|1|41|436|420|821|37|96|7|1s.4o.1s.1fgeg.1fg08.1g568.1fg00|||-194
+Ichika Fujimoto|dcla|9|0|2|d|2|1|40|264|60|821|2|6|4|a8.1fs7k.1g4ox.20|||-40
+Yoshino Ota|4sef|8|0|1|h|3|1|50|161|100|821|2|5|3|1fyvt.5c.68.bc|||-25
+Tsukiko Murakami|29nl|23|2|5|1b|4|1|124|710|131|819|24|62|12|1fslk.1fmnl.9c.bt.1fg88.1fslk.1fg61.1fg9k.1fmfl.1g54o|||-384
+Sena Izumo|7uu8|13|0|2|h|0|1|73|180|50|819|1|3|3|1fydk.4o.1fsxc|||-1
+Seira Akizuki|hrvz|11|0|3|d|5|1|51|199|100|819|3|5|3|1fg0w.1fg28.1g4ps|||-57
+Eiji Nishida|1cak|57|3|3|vc|0|0|140|467|492|819|3|7|12|5s.1fg8g.68.1fg40.1ffy0.1fz34.1fsdc.1fgg0.1fyh4.1fyj4.1g4up|||-233
+Chihiro Ebisawa|5oty|20|2|3|2t|5|1|40|312|340|818|27|78|5|1fydk.1g4og.3s.1fyj5.4o|||-94
+Eiji Kazama|aoth|11|0|1|v|3|0|40|109|350|818|1|3|3|1fgdk.1fg3k.1fgls|||34
+Yuto Toda|drop|11|0|5|k|1|0|70|132|140|818|4|11|3|1fmjk.1fsag.1fmso|||20
+Rin Tendo|ffm8|33|2|3|2s|1|1|38|263|230|817|19|49|4|1fsdk.1fstc.68.1g4ps|||-76
+Hotaru Shibata|l5ja|13|0|3|q|2|1|128|334|251|817|2|8|5|8o.1k.1fm5c.1fsns.1g4kw|||-112
+Musashi Mochizuki|jpb2|50|1|1|32|3|0|78|190|171|817|17|47|3|1g548.1fmhc.1g4m0|||-3
+Kapitän Murakami|g297|49|3|4|sb|2|0|74|156|491|817|4|8|8|1fsyw.1fsld.1fgc0.1fz7k.1fg94.1fm2o.1fgqh.1g534|||-148
+Teruo Kurokawa|dd53|13|0|3|r|5|0|50|290|210|817|3|9|5|1fsmo.1g4t4.1fmds.7d.1fyxk.1fgkg|||-117
+Mitsuki Inaba|48je|11|0|4|g|0|1|149|275|151|816|1|4|4|a0.1fyei.bs.1g54p|||-85
+Kiko Tojo|l7vb|33|2|3|4k|2|1|72|360|450|816|12|36|5|1fydk.1ffvc.1fmsp.5c.1g4nk|||-122
+Ayaka Sato|i77|51|1|4|2a|2|1|63|130|300|816|12|34|3|1fyxk.1g4pc.1g4o8|||-6
+Tsubasa Fujimoto|d2kj|12|0|2|f|2|0|38|247|50|816|3|8|4|1fsk0.1fsa8.8.1fmug|||-50
+Shiro Fukuda|gbhz|26|1|1|3c|4|0|67|143|170|816|2|8|3|1fg68.1ft2w.1fm74|||4
+Junpei Sakamoto|kj7q|10|0|3|15|1|0|37|236|290|815|2|11|4|1fsr5.1fyq0.1fsgg.7k|||-5
+Sango Itagaki|ctvv|14|0|5|b|3|1|105|199|40|814|8|24|3|1g4mo.1g4kw.1g4pc|||-35
+TurboTanuki|eepg|30|1|5|3n|1|0|59|328|191|814|7|22|5|1s.1fgdk.1fgdc.1fymg.1fstd|||-116
+Ran Nishimura|jac1|10|0|5|t|0|1|77|238|90|813|2|6|4|1g4x4.1g56w.20.1g4lk|||-50
+Kyo Kinoshita|67y8|9|0|5|i|1|0|53|239|90|813|1|5|4|1fmf4.1fgns.1fm5s.4o|||-55
+Nagato Kujo|5zaj|11|0|4|p|0|0|66|203|160|813|1|8|3|1fge8.1fg6o.x|||40
+Asami Omori|hvjy|9|0|4|r|2|1|53|104|110|812|2|5|2|1fmio.1fsm8.1fg7s|||14
+Sora Narukami|3cw9|8|0|0|x|1|1|93|394|260|811|2|5|6|1g4zk.1g4xc.1s.1k.5s.1fmdc|||-213
+Ayame Sakuraba|4pvc|11|0|3|j|2|1|44|147|280|811|3|10|3|1fsgo.1fz4w.1g4ns|||-11
+Yukari Kurogane|frit|9|0|1|t|4|1|59|125|90|811|4|10|3|1ft0g.1g4ko.1fydk.1fgl4|||1
+Shun Matsumoto|bko3|13|0|2|c|4|0|40|257|110|811|2|8|4|4o.1fsb4.1g4uo.1fz4g|||-48
+Mei Oda|93iw|21|1|2|5t|5|1|79|168|411|810|9|25|3|1fstc.1fmkg.1fz14|||-19
+Sensei Daimon|i5n1|73|4|4|1c|4|0|41|215|250|810|4|11|4|1fs8g.1fyvs.1ft20.1fmgg|||-36
+Manabu Otsuka|lcn9|45|1|4|7b|4|0|54|81|470|808|4|12|2|1fz14.1fmwh|||5
+Sensei Kanzaki|17bb|61|4|1|1x|2|0|72|248|190|807|3|12|4|1g4zd.1g51c.1g57c.5c|||-68
+Mayumi Yokoyama|km0w|49|1|1|6l|2|1|54|86|290|806|9|36|2|1fgig.1ft1c.1fgpc|||49
+Kaito Kanzaki|f1hc|25|1|3|8p|1|0|80|251|401|806|3|11|4|1fsko.1fz3l.4o.5c|||-103
+Tetsuo Kitamura|fevn|12|0|3|z|3|0|95|231|161|806|2|5|4|1fga8.1fg7l.1ffww.1fsdk|||-75
+Sensei Orihara|ednw|64|4|0|2i|1|0|39|257|230|806|1|7|4|1fyh4.1fsqo.1fss0.1fz0w|||-74
+Miyu Okada|8sp8|42|1|4|2s|4|1|158|302|161|806|7|18|5|1fm9s.1fmu0.1fgdt.7k.1fym8|||-131
+Shigeru Otsuka|6pg5|13|0|0|e|4|0|60|113|270|804|1|3|3|40.1fz6w.b4|||-52
+Daizo Yamamoto|ffu0|12|0|3|s|5|0|51|269|270|804|7|20|4|1g4l4.1fsug.1fmlc.1g54o|||-89
+Minori Kanda|gn23|11|0|5|d|2|1|50|180|290|804|1|5|3|1fyh4.1fmug.5s.1ffzs|||-43
+Mirai Harada|hnl0|11|0|2|i|4|1|70|243|340|802|2|9|4|1ft0g.1g514.8g.1fmuo|||-55
+Minori Ayase|1dt5|29|5|1|ui|2|1|38|36|481|801|0|4|7|1g58w.1fswo.1g4ko.1fg3c.1fyyw.1fgow.1fszs|||-4
+Jiro Saionji|fpt0|10|0|3|p|1|0|142|347|61|800|1|4|5|b4.4o.1fm4p.1fymg.1ffvc.1ffy0|||-165
+Hajime Nishida|9yp3|48|1|4|6z|5|0|122|233|281|800|9|34|4|1g4o0.1k.9d.1fg74|||-89
+Haruto Higashi|84x1|12|0|5|f|2|0|37|237|180|799|2|7|4|1fme0.1fgds.1g4vc.1fg5k|||-50
+Kirara Ichijo|1w8h|14|0|1|19|0|1|50|255|370|799|4|18|4|1fgk0.1g4ko.1fmkh.1ffy0|||-53
+Yuka Saito|csev|10|0|2|c|3|1|150|431|141|799|2|16|6|1g4ns.1fgjk.7k.1fgjs.1fmkg.1ffy0|||-122
+Uta Kurogane|2fst|17|1|1|7r|0|1|36|105|320|798|8|31|3|1fm5t.1fyso.1fm2o|||30
+Shun Nakamura|emgh|45|1|5|fn|1|0|75|214|231|798|10|34|4|1fz40.1g540.1g4ps.1fz14|||-48
+HoloSenpai|il1f|34|1|2|4j|3|0|35|175|400|798|9|29|3|1g4r4.1g4z4.1g4sw|||-41
+Megumi Kujo|h1mf|9|0|3|a|2|1|59|171|140|797|1|5|3|1g4ps.1g4xd.1fg0w|||-30
+Ryusei Kanda|82eo|22|2|3|12|2|0|123|437|121|796|10|30|7|1fz60.1fml4.1ffxk.1fgls.b5.1fgep.7k|||-259
+Kenji Fukuda|hbm9|9|0|1|q|0|0|50|178|60|796|2|7|3|1g4vc.1fmjc.1g4so|||-78
+Yoshino Fuwa|d7ri|13|0|0|b|0|1|94|402|40|796|2|12|6|1fgkw.1fg0g.7c.1fgep.1fmvs.b4|||-156
+Seto Suzaki|fxgl|38|2|0|2o|4|0|104|514|221|795|16|58|8|1fz20.1fgi0.1fmfl.1fsnt.1fs94.1fsq1.1fse8.ah|||-278
+Hinata Kato|e1om|10|0|2|r|3|0|122|242|41|794|2|8|4|1fmi8.8o.1fyls.1fszt|||-96
+Ichika Shibata|16rx|34|5|4|oq|3|1|95|241|711|794|1|6|9|1g501.1fsxc.1fyxs.1g4ko.1g529.1g4uw.1g4sx.dd.1fgrt.1fgs1.d4.cp.1fgrc.1fgq0|||-554
+Akane Matsuda|imar|8|0|4|g|1|1|43|137|90|793|3|11|3|1fm3c.1fg8g.1g534|||-16
+Akira Natsume|70te|13|0|0|o|4|0|53|168|60|792|2|5|3|1fmg0.8g.1g56w|||-90
+Natsuki Horikita|ec2n|30|2|5|3u|1|1|127|628|341|792|21|76|10|1g4kg.1fgs0.1fsag.1fmo8.1fsio.a0.1fse8.1fz20.1fm4p|||-416
+Prinzessin Rin|k1q1|20|1|5|71|1|1|38|186|320|792|4|14|3|80.1fm4w.1fgdl|||-32
+Hisashi Sakamoto|abqo|10|0|3|q|5|0|125|467|340|791|3|14|7|1fgdk.4o.1fz5c.1fsjs.1ffy8.1ft0p.1fg9k|||-232
+Fumio Hamasaki|1uc0|36|1|1|5z|3|0|40|108|400|791|16|51|3|1fma0.1fz1s.1fz14|||2
+TofuTitan40|c5v1|19|2|0|11|1|0|100|501|170|790|8|33|8|1g4rs.1fsqo.1fz3k.1g4o0.1g58g.1fgds.1g4lt.1g554|||-316
+Shin Minamoto|l7ha|42|1|3|3l|4|0|119|285|281|790|10|31|4|1fyfk.1fgd4.1fmbs.1fmcw|||-125
+NekoNova84|4xf1|28|1|0|59|3|1|65|152|180|789|5|20|3|1g4oa.1fgag.1fyso|||-47
+Seira Tsuchiya|3o22|29|1|2|5b|2|1|45|80|160|788|8|33|2|1fm9s.1fyo8|||43
+Daichi Saito|7b8i|11|0|0|9|3|0|60|130|60|788|1|5|3|9c.1fyeo.1fga8|||-48
+Tsubasa Asano|5xn4|36|1|3|67|2|0|120|300|351|787|6|28|5|5s.b4.2w.1g568.1ffxk|||-111
+Sensei Kujo|l285|69|4|2|16|2|0|108|325|100|787|6|25|5|7l.1fmjc.1g4og.1fgk0.7c|||-151
+Seira Natsume|77fc|50|1|4|5u|0|1|40|144|180|786|6|20|3|1fmjk.4p.1fmds|||-42
+Rin Ujie|d30k|13|0|5|8|0|1|147|440|151|784|1|11|7|1g4ps.1fg88.1fyfs.9.1fgns.1fmi0.1fmfs|||-176
+Subaru Sanada|hk2b|48|1|4|8l|4|0|39|264|420|784|1|8|4|1fyvs.1fgjc.1fstc.b4|||-81
+Asami Nakajima|k8n2|71|4|0|2c|5|1|96|185|250|783|3|15|3|1fg0o.1fsqg.1fmdk|||-34
+Suzuka Ota|h1yf|10|0|5|o|3|1|35|109|50|783|1|5|3|7c.1fyls.1fsvs|||-37
+Leo Kurosaki|dply|13|0|0|a|5|0|116|295|70|781|4|15|5|1fsig.1fma0.1fm94.1fsk8.1fz1k|||-131
+Akito Sanada|gq0v|11|0|5|q|0|0|131|329|101|781|1|7|5|1fsts.2w.1g53c.1fmj4.1g4so|||-156
+Kaori Hasegawa|h3p7|10|0|2|j|1|1|147|295|41|777|1|6|5|1fsgg.7c.1g4yx.1fsl4.1fgjk|||-151
+Nagomi Otsuka|istg|32|1|5|7s|2|1|43|156|480|777|11|44|3|1fml5.1fg3k.68|||-19
+Misaki Ota|iebi|9|0|0|i|1|1|82|250|60|776|0|4|4|1fgex.a8.bc.1fgeo|||-102
+Manabu Yamazaki|fads|30|2|4|2f|1|0|141|737|151|775|44|173|13|1fg60.1fydt.1g4ko.ag.1fmjs.1fmkw.7l.1fstc.1g57k.1fg7k.1fyt4.1fmvs|||-444
+Tsubaki Yuasa|c0pg|68|4|5|40|0|1|45|205|410|771|2|9|4|1fyu8.1fyyw.1g4rs.1fz14|||-124
+Hikaru Murakami|ftai|63|4|5|95|0|0|137|407|300|769|8|31|6|21.1fs8w.1fspk.1fmbk.1g58o.1g4ps|||-235
+Tetsuo Izumo|aasq|25|1|4|2r|4|0|40|284|190|769|5|25|5|1fsw0.1fmfs.1fm2g.80.1fyk0|||-105
+Kohaku Takeda|degf|11|0|0|f|4|0|35|96|220|768|3|13|2|1fyew.5c|||-32
+Takeo Chiba|em0z|24|2|4|3d|4|0|87|527|130|768|14|59|8|1ffww.7d.1g560.1fgkw.3k.ag.1fs94.1g514|||-333
+Ikki Omori|9ry3|13|0|0|i|1|0|102|237|190|767|2|13|4|1fgmw.1fm4o.1fmhc.a0|||-107
+Raiki Shindo|f7dk|9|0|4|10|0|0|58|198|160|766|3|14|3|1fyeg.1g4t4.1fz1k|||-91
+Sho Mizuno|9c3h|45|3|4|bg|4|0|54|119|511|766|3|20|8|1fyfs.1fyfs.1fywg.1fmg8.a0.1g4pc.1ft1s.1fg9k.80|||-75
+Haruki Fujimoto|6tpy|28|3|5|ij|3|0|48|57|501|766|2|12|7|1fyts.1fmf4.5s.1ft0o.1fsgo.1fykw.1fmhc|||-84
+Hideo Sakuraba|iv49|11|0|5|1a|5|0|36|275|350|765|1|8|4|1g4zc.1g56g.1g4p4.1g4ns|||-135
+Michiru Sasaki|51m0|10|0|5|c|4|1|47|177|160|765|0|5|3|1fslk.1fsxc.1g4so|||-82
+Shinji Murakami|afni|29|2|1|2h|1|0|68|441|180|764|26|102|7|69.7f.1g588.1fyxs.1g568.1g50w.1g4ns|||-281
+Masaru Sanada|3pm4|9|0|0|g|4|0|153|452|51|763|1|6|7|1fgdc.1fgeo.1fyp4.1fypk.1fyjs.1fsog.1fmvs|||-298
+Taiga Horikita|2pm|12|0|5|a|3|0|43|216|320|760|3|9|4|1fym8.1fmbt.1fyh4.1fm9c|||-125
+Uta Kaguya|5v6j|12|0|0|c|5|1|50|164|90|760|1|7|3|1fglc.1fyxk.1fsqo|||-87
+Uta Hanabusa|5ttw|64|4|0|1f|5|1|116|282|110|760|3|12|4|1fg7k.1fmfs.1fyfk.68|||-161
+Mamoru Kanda|ff5w|11|0|1|g|3|0|65|138|60|758|1|5|3|1fmio.1fsdk.1fm4o|||-131
+Kohaku Tamura|fgag|48|1|3|4p|5|0|69|196|191|758|6|24|3|1fm2o.1fsq8.1fme0|||-72
+Riki Senju|cpgb|48|1|2|41|2|0|40|246|170|758|5|32|4|1fm9c.1fm7k.1g4ps.7k|||-86
+Ginjiro Kawasaki|h79e|8|0|0|p|5|0|54|126|40|757|2|15|3|a0.1fsq8.1fz5s|||-26
+Sango Yuasa|kltw|10|0|3|m|2|1|50|199|210|755|2|14|3|1fyxk.1fmcw.7c|||-78
+Eiji Raikiri|gxnr|9|0|0|p|1|0|37|98|140|753|1|10|2|4o.7c.1ffzs|||-46
+Junpei Tendo|7hpp|10|0|4|l|0|0|39|155|60|751|0|8|3|1fsyg.21.3t|||-14
+Rokuro Toda|6a89|9|0|1|f|0|0|68|228|50|746|2|12|4|1fm2h.7c.68.7k|||-136
+Hazuki Amagi|27aa|12|0|5|w|2|1|106|260|290|746|2|14|4|1fsgg.1ffvc.1fge8.8w|||-94
+Manabu Kagemori|7yh3|29|1|2|3m|1|0|47|147|160|744|3|18|3|8g.1fz14.1fyxk|||-63
+Fubuki Takizawa|b13z|40|5|3|x4|0|1|37|98|460|739|0|7|7|1g568.1fmfs.1fgnt.1fmf4.b4.1g4x4.1fs95|||-107
+Daichi Uesugi|56ua|11|0|5|16|5|0|68|168|300|739|2|11|3|1ffux.1g540.1fsdk.1ffwp|||-87
+Hikaru Kitamura|38g|11|0|1|f|3|0|46|226|40|736|2|10|4|1fmdk.1fsy0.1fg28.1g4oo|||-201
+Takumi Daimon|5mjd|38|1|4|45|4|0|52|167|360|735|3|27|3|1ffxs.1fysw.7k|||-34
+Suzuka Hoshino|jcbh|11|0|3|b|3|1|102|198|160|733|1|9|3|1fyqo.ag.1g4sg|||-130
+Yurika Rokudo|19sq|11|0|3|x|5|1|117|402|291|733|3|19|6|1fsjl.1g4pc.1s.1fm94.1fsig.1fsq1|||-244
+Jiro Sagara|fkn|13|0|1|y|0|0|55|308|240|732|1|10|5|1fgeh.1g54o.3s.1ffx4.1fs8x|||-178
+Moeka Tendo|fh2n|9|0|4|b|5|1|106|191|140|730|0|8|3|1fsvs.1fsm8.1fyts|||-98
+Daizo Uesugi|il3h|25|1|1|4v|1|0|52|178|440|728|3|18|3|1g4kw.1fmuo.1fyi0|||-115
+Hiro Ikeda|l4g5|11|0|0|u|1|0|105|224|350|727|1|10|4|1fyjc.1fsih.20.1fsd4|||-133
+Musashi Makino|d16z|10|0|4|i|4|0|36|239|50|725|1|9|4|1fyeo.1g4kw.1fmso.1fmjs|||-157
+Hina Ayase|brky|21|2|2|x|3|1|82|420|120|722|12|74|6|1g4l4.1fstc.1fs94.1fse8.1g4og.1fgq8|||-282
+Fuyumi Yamada|eeta|34|2|0|38|4|1|47|284|310|719|37|193|5|1fz0o.1fym0.1fg0o.1fyqg.8g|||-182
+Rena Igarashi|98va|30|3|2|o7|4|1|43|47|481|718|2|20|7|1fmg0.a8.1fz0o.9l.1g4ps.b5.cx.cq.1fgr4.1fgs0.cx.1fgs0.d5.d4|||-515
+Rin Kazama|8s0l|51|3|3|fg|0|1|52|93|611|717|3|17|7|1fz0g.1fgoo.1fsxd.1fmsp.1fmqo.1fm2o.1g4so|||-133
+Ryo Asano|l5zx|26|1|3|8v|4|0|133|287|401|717|2|15|5|1fm74.68.1fmds.1fm14.1fg95|||-188
+Oji Yamazaki|3jiv|12|0|4|o|0|0|77|233|260|715|3|22|4|1g4r4.1fmfs.1ffxs.1g4x4|||-162
+Rento Tsukino|a0h2|47|1|0|65|3|0|59|93|180|714|5|29|2|1fm34.1fygg|||-47
+Chika Kimura|ghs9|11|0|1|g|2|1|50|66|170|709|0|15|2|1g4up.9d|||-10
+Mitsuru Kirishima|geq|9|0|4|a|0|0|108|250|111|708|2|19|4|1g4ko.1fgag.1ffvc.1ffxs|||-174
+Haruto Kisaragi|6p9v|51|1|3|49|4|0|54|202|190|702|5|40|3|1fg4x.1fmrs.1s|||-116
+Tsubasa Hayakawa|c5pn|27|1|5|3a|3|0|63|265|260|695|3|31|4|1fsa9.1g4x4.2o.80.1fgjc|||-142
+Misaki Sato|7prq|12|0|3|k|2|1|43|239|40|687|2|20|4|1fz4g.1g4qg.1g4yw.1g57c|||-195
+Momoka Inoue|6wc|12|0|2|x|0|1|104|198|200|687|0|12|3|1fg74.1fz14.1fsxc|||-178
+Makoto Yokoyama|60fv|30|2|4|2s|3|0|35|435|170|663|12|101|7|1fgk0.1g4kw.1fg0o.1fyt4.1fgoo.1fg5k.1fsd4|||-318`;
 
 ;
 /* vorzeit.js */
@@ -10696,6 +10706,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.5.7','30. Dezember 2026',['Eigene Decks lassen sich wieder in Ruhe bauen: Ein Deck, an dem du noch arbeitest, füllt niemand mehr heimlich auf. Bis es fertig ist, spielt nebenher dein letztes fertiges Deck.','Alle Menschen in der Stadt haben neue Namen. Der Laden von Karten-Kalle heißt jetzt Karuta, und manche tragen einen Titel, zum Beispiel Sensei Genzo.']],
 ['0.5.6','29. Dezember 2026',['Mythara hat jetzt einen Untertitel: „Threads of the Gods“, die Fäden der Götter. Er steht in Gold zwischen zwei roten Nähten auf dem Startbildschirm.']],
 ['0.5.5','29. Dezember 2026',['Das Spiel heißt jetzt einfach Mythara.','Neuer Startbildschirm: Er bleibt stehen, bis du auf „Fortsetzen“ tippst, und zeigt deine Spielzeit. Bis dahin vergeht im Spiel keine Zeit.','Neues Symbol fürs Handy: dein Bild mit den drei Göttern und goldenem Schriftzug.']],
 ['0.5.4','29. Dezember 2026',['Neuer Ladebildschirm mit deinem eigenen Bild: die drei Götter, drei Halbgötter und der Wanderer. Die Sonne und der Strudel leuchten ruhig dazu.']],
@@ -10843,15 +10854,15 @@ window.addEventListener('error',e=>fehM('Seite',e.error||e.message));window.addE
 function preisZeig(id,v,t,s,nach){const da=page;beep('jackpot');dlg(`<div class="prz"><small>${t}</small><h1>${esc(card(id).n)}</h1><div class="big" id="tilt"><div><canvas data-c="${id},${v}" data-big="1"></canvas><div class="fo"></div><div class="gl"></div></div></div><p><b class="gold">${esc([RAR[card(id).r]?.n,VAR[v]?.n].filter(Boolean).join(' '))}</b>, Marktwert <b class="pos">${eur(val(id,v))}</b></p>${s?`<p>${s}</p>`:''}<p><small>Du findest sie unter Ordner, Meine Karten.</small></p><div class="btns"><button class="go" data-pz="ansehen">Karte ansehen</button><button class="alt" data-pz="vitrine">In die Vitrine</button><button class="alt" data-pz="ok">Weiter</button></div></div>`);const D=$('dlg');D.classList.add('pzd');D.pz={id,v,nach};hyd(D);tilt();return da}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-pz]');if(!b)return;const q=$('dlg')?.pz;if(!q)return;kl('klick',.6);const x=b.dataset.pz;closeDlg();if(x==='ansehen')return showCard(q.id,q.v);if(x==='vitrine'){const L=S.vt=vtL();if(!L.some(y=>y.id===q.id&&y.v===q.v&&!y.g)){if(L.length>=vtMax())L.sort((a,c)=>vtW(c)-vtW(a)).pop();L.push({id:q.id,v:q.v})}save();say('Liegt jetzt in deiner Vitrine');page='laden';tab.laden='vitrine';return render(1)}q.nach?q.nach():render(1)});
 
-/* ===== Krongold: Best of 3 um die Karte ===== */
+/* ===== Kinjo: Best of 3 um die Karte ===== */
 kgLos=function(op,a){const z=kgS();if(!kgHat(a.x)){z.a=null;return say('Die Karte hast du nicht mehr')}closeDlg();a.s=a.s||[0,0];if(a.an==null)a.an=Math.random()<.5?0:1;a.b=Math.max(a.b,S.d+1);save(true);const o=dtrOp({op});o.anf=a.an;let aus=null;
- watch(o,w=>{ueb();a.s[w===0?0:1]++;a.an=w===0?1:0;if(a.s[0]<2&&a.s[1]<2)return`Es steht ${a.s[0]} zu ${a.s[1]}. ${w===0?'Krongold beginnt':'Du beginnst'} das nächste Spiel.`;const g=a.s[0]>1;aus=g;z.a=null;z.nx=S.d+ri(24,40);if(g){z.w++;S.st.duel++;prog('duel');xp(25);S.ruf+=20;add(a.p.id,a.p.v);news(`Du schlägst Magnus Krongold ${a.s[0]} zu ${a.s[1]} und nimmst ihm ${kn(card(a.p.id))} ab!`,1);return`${a.s[0]} zu ${a.s[1]}. ${esc(card(a.p.id).n)} gehört jetzt dir!`}z.l++;kgWeg(a.x);z.L=(z.L||[]).concat([[a.x.id,a.x.v,a.x.g]]).slice(-12);news(`Krongold gewinnt ${kn(card(a.x.id))} von dir.`,-1);return`${a.s[0]} zu ${a.s[1]}. Krongold nimmt ${esc(kn(card(a.x.id)))} mit. Beim nächsten Mal holst du sie dir zurück.`},`Duell um eine Karte, Spiel ${a.s[0]+a.s[1]+1}`);
- if(DV)DV.kg_={nach:()=>aus==null?kgStand(op,a):aus?preisZeig(a.p.id,a.p.v,'Von Magnus Krongold gewonnen','Deine eigene Karte behältst du natürlich auch.'):render(1)}};
-function kgStand(op,a){const n=a.s[0]+a.s[1]+1;dlg(`${X_}<h2>Krongold, Spiel ${n}</h2><div class="tup"><span>${fkH(S.me)}<b>Du</b></span><em>${a.s[0]} : ${a.s[1]}</em><span>${figH(CHAR.krongold.P)}<b>Krongold</b></span></div><p>${a.an===0?'Du beginnst, weil du das letzte Spiel verloren hast.':'Krongold beginnt, weil du das letzte Spiel gewonnen hast.'} Wer zuerst zwei Siege hat, bekommt die Karte.</p><div class="btns"><button class="go" data-kgw="1">Spiel ${n} beginnen</button><button class="alt" data-x="cl">Kurze Pause</button></div><p><small>Er wartet an der Theke auf dich.</small></p>`);hyd($('dlg'))}
+ watch(o,w=>{ueb();a.s[w===0?0:1]++;a.an=w===0?1:0;if(a.s[0]<2&&a.s[1]<2)return`Es steht ${a.s[0]} zu ${a.s[1]}. ${w===0?'Kinjo beginnt':'Du beginnst'} das nächste Spiel.`;const g=a.s[0]>1;aus=g;z.a=null;z.nx=S.d+ri(24,40);if(g){z.w++;S.st.duel++;prog('duel');xp(25);S.ruf+=20;add(a.p.id,a.p.v);news(`Du schlägst Masamune Kinjo ${a.s[0]} zu ${a.s[1]} und nimmst ihm ${kn(card(a.p.id))} ab!`,1);return`${a.s[0]} zu ${a.s[1]}. ${esc(card(a.p.id).n)} gehört jetzt dir!`}z.l++;kgWeg(a.x);z.L=(z.L||[]).concat([[a.x.id,a.x.v,a.x.g]]).slice(-12);news(`Kinjo gewinnt ${kn(card(a.x.id))} von dir.`,-1);return`${a.s[0]} zu ${a.s[1]}. Kinjo nimmt ${esc(kn(card(a.x.id)))} mit. Beim nächsten Mal holst du sie dir zurück.`},`Duell um eine Karte, Spiel ${a.s[0]+a.s[1]+1}`);
+ if(DV)DV.kg_={nach:()=>aus==null?kgStand(op,a):aus?preisZeig(a.p.id,a.p.v,'Von Masamune Kinjo gewonnen','Deine eigene Karte behältst du natürlich auch.'):render(1)}};
+function kgStand(op,a){const n=a.s[0]+a.s[1]+1;dlg(`${X_}<h2>Kinjo, Spiel ${n}</h2><div class="tup"><span>${fkH(S.me)}<b>Du</b></span><em>${a.s[0]} : ${a.s[1]}</em><span>${figH(CHAR.krongold.P)}<b>Kinjo</b></span></div><p>${a.an===0?'Du beginnst, weil du das letzte Spiel verloren hast.':'Kinjo beginnt, weil du das letzte Spiel gewonnen hast.'} Wer zuerst zwei Siege hat, bekommt die Karte.</p><div class="btns"><button class="go" data-kgw="1">Spiel ${n} beginnen</button><button class="alt" data-x="cl">Kurze Pause</button></div><p><small>Er wartet an der Theke auf dich.</small></p>`);hyd($('dlg'))}
 document.addEventListener('click',e=>{if(!e.target.closest?.('[data-kgw]'))return;const a=kgS().a;closeDlg();if(a)kgLos(kgFest(),a)});
 {const t0=kgTu;kgTu=function(t){const a=kgS().a;if(a?.s&&a.s[0]+a.s[1]>0){if(t==='duell')return kgStand(kgFest(),a);if(t==='verk'||t==='nein')return say('Das Duell läuft schon. Spielt es zu Ende')}return t0(t)}}
 /* Für alle, denen der Gewinn aus einem hängengebliebenen Duell fehlt */
-{const s0=start_;start_=function(){s0();try{const z=S?.kg;if(z&&!z.nach_){z.nach_=1;if(!z.a&&z.n>0&&!z.w&&!z.l&&z.nx>S.d&&S.d>99&&S.d<130&&card(60)?.n?.startsWith('Äonis')&&cnt(60,0)>0&&!cnt(60,1)){add(60,1);z.w=1;news('Magnus Krongold gibt dir die gewonnene Karte: Äonis, der Sternengeborene Glanz.',1);save(true);const zeig=()=>{if($('dlg')||$('du')||OP||$('dia'))return setTimeout(zeig,1500);preisZeig(60,1,'Von Magnus Krongold gewonnen','Beim Duell ist die Gutschrift verloren gegangen. Hier ist deine Karte.')};setTimeout(zeig,3500)}}}catch(e){fehM('Nachtrag',e)}}}
+{const s0=start_;start_=function(){s0();try{const z=S?.kg;if(z&&!z.nach_){z.nach_=1;if(!z.a&&z.n>0&&!z.w&&!z.l&&z.nx>S.d&&S.d>99&&S.d<130&&card(60)?.n?.startsWith('Äonis')&&cnt(60,0)>0&&!cnt(60,1)){add(60,1);z.w=1;news('Masamune Kinjo gibt dir die gewonnene Karte: Äonis, der Sternengeborene Glanz.',1);save(true);const zeig=()=>{if($('dlg')||$('du')||OP||$('dia'))return setTimeout(zeig,1500);preisZeig(60,1,'Von Masamune Kinjo gewonnen','Beim Duell ist die Gutschrift verloren gegangen. Hier ist deine Karte.')};setTimeout(zeig,3500)}}}catch(e){fehM('Nachtrag',e)}}}
 {const st=document.createElement('style');st.textContent=`.fbz{font-size:13px;line-height:1.25;padding:8px 10px;border-radius:9px;background:#0a020588;word-break:break-word;margin:5px 0}.prz{text-align:center}.prz>small{letter-spacing:.04em;color:#ffd98a}.prz h1{margin:2px 0 8px}.prz .big{margin:4px auto 10px;max-width:250px}.pzd{background:radial-gradient(70% 46% at 50% 38%,#8a5a14cc,#120308f2 75%)!important}`;document.head.append(st)}
 
 const sHash=t=>{let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return h>>>1};
@@ -11158,7 +11169,7 @@ function bhFegen(){if(!bhN()||!S.pop)return 0;let n=0;const offen=$('dlg')?DL:nu
 function bhSetz(n){S.bh=n;delete S.lxs;const w=bhFegen();save();say(n?`${n===1?'Deine letzte Karte bleibt':`Deine letzten ${n} Karten bleiben`} immer da${w?`. ${w===1?'Eine Anfrage':w+' Anfragen'} abgelehnt`:''}`:'Es darf wieder nach allen Karten gefragt werden')}
 const bhSatz=()=>{const n=bhN();return n?`${n===1?'Die letzte Karte':`Die letzten ${n} Karten`} von jeder Sorte bleibt immer bei dir`.replace(n>1?'bleibt':'§','bleiben'):'Leute dürfen auch nach deiner letzten Karte fragen'};
 /* Seite „Karten“ in den Einstellungen */
-const bhEinst=wahl=>`<h3>Letzte Karten behalten</h3><p class="eih">So viele behältst du von jeder Karte immer.</p>${wahl(['Aus','Letzte','Letzte 2','Letzte 3'],bhN(),'bh',' style="--n:4"')}<ul class="hl" style="margin-top:14px"><li>Niemand fragt danach, im Laden nicht und in der Stadt nicht.</li><li>Anfragen, die schon warten, werden abgelehnt.</li><li>Die Automatik verkauft sie nie.</li><li>Willst du selbst eine verkaufen, fragt das Spiel vorher nach.</li></ul><p class="eih">Jede Ausführung zählt für sich: Dein einziger Rubin bleibt, auch wenn du fünf normale hast. Nur Krongold darf dich weiter um eine Karte herausfordern.</p>`;
+const bhEinst=wahl=>`<h3>Letzte Karten behalten</h3><p class="eih">So viele behältst du von jeder Karte immer.</p>${wahl(['Aus','Letzte','Letzte 2','Letzte 3'],bhN(),'bh',' style="--n:4"')}<ul class="hl" style="margin-top:14px"><li>Niemand fragt danach, im Laden nicht und in der Stadt nicht.</li><li>Anfragen, die schon warten, werden abgelehnt.</li><li>Die Automatik verkauft sie nie.</li><li>Willst du selbst eine verkaufen, fragt das Spiel vorher nach.</li></ul><p class="eih">Jede Ausführung zählt für sich: Dein einziger Rubin bleibt, auch wenn du fünf normale hast. Nur Kinjo darf dich weiter um eine Karte herausfordern.</p>`;
 
 ;
 /* wartezeit.js */
@@ -11493,7 +11504,7 @@ const freiNaechst=()=>{const l=S.le;if(!l||l.all||LZ.lehre.inG())return null;con
 const freiName=e=>LZ.lehre.bereiche[e.k]?.[0]||{aufgaben:'Aufgaben und kleine Belohnungen','laden:auto':'Automatik',zettel:'Zettel an der Theke','laden:werk':'Lebenswerk',versand:'Versand in alle Welt',tausch:'Freunde helfen im Laden','laden:info':'Zahlen deines Ladens','ordner:ziele':'Ziele für deine Sammlung','decks:mehr':'Wissen über Decks','spiel:meister':'Die acht Kartenmeister',akte:'Die Geschichte geht weiter'}[e.k]||'etwas Neues';
 /* Ab dem sechsten Bereich liegt mindestens eine Spielminute zwischen zwei Neuheiten. So kommt nicht alles auf einmal, und niemand merkt ein Warten */
 const freiEng=()=>{const l=S.le,n=l?.log?.length||0;return n>5&&(S.sec||0)-(l.t||0)<(n<14?25:45)};
-function freiZeile(knopf=1){const e=freiNaechst();if(!e||frOk(e)&&freiEng())return'';const kenn='';/* „Alles sofort öffnen“ steht nur noch in der Hilfe */if(frOk(e))return`<button class="fnx jz" id="fnx" data-frj="1"><span>Neu für dich: <b>${esc(freiName(e))}</b><small>${esc((CHAR[e.wer]||CHAR.hana).n.replace(/ (Morishita|Falkenberg|Bärwald)$/,''))} zeigt es dir. Tippe hier</small></span><i>›</i></button>${knopf?kenn:''}`;const[f,z]=e.n||[],a=f?Math.min(z,f()):0,offen=!e.n||a<z||!e.b;return`<${knopf?`button data-frg="${e.wo||''}"`:'div'} class="fnx" id="fnx"><span>Als Nächstes: <b>${esc(freiName(e))}</b><small>${esc(e.tun||'')}${f&&z>1&&a<z&&offen?`, ${num(a)} von ${num(z)}`:''}</small></span>${knopf?'<i>›</i>':''}</${knopf?'button':'div'}>${knopf?kenn:''}`}
+function freiZeile(knopf=1){const e=freiNaechst();if(!e||frOk(e)&&freiEng())return'';const kenn='';/* „Alles sofort öffnen“ steht nur noch in der Hilfe */if(frOk(e))return`<button class="fnx jz" id="fnx" data-frj="1"><span>Neu für dich: <b>${esc(freiName(e))}</b><small>${esc((CHAR[e.wer]||CHAR.hana).n.replace(/ (Morishita|Takamori|Kumasaki)$/,''))} zeigt es dir. Tippe hier</small></span><i>›</i></button>${knopf?kenn:''}`;const[f,z]=e.n||[],a=f?Math.min(z,f()):0,offen=!e.n||a<z||!e.b;return`<${knopf?`button data-frg="${e.wo||''}"`:'div'} class="fnx" id="fnx"><span>Als Nächstes: <b>${esc(freiName(e))}</b><small>${esc(e.tun||'')}${f&&z>1&&a<z&&offen?`, ${num(a)} von ${num(z)}`:''}</small></span>${knopf?'<i>›</i>':''}</${knopf?'button':'div'}>${knopf?kenn:''}`}
 /* ===== Eine Person sagt Bescheid ===== */
 let FRP=null,FRV=0,frBz=0,frOrt='',frLast=0,frAuf=performance.now(),frVor=0;
 /* Niemand muss warten: Was verdient ist, lässt sich sofort antippen. Wer nicht tippt, bekommt es nach kurzer ruhiger Spielzeit von selbst gezeigt */
@@ -11703,7 +11714,7 @@ let A8Z=0;/* gerade läuft ein Abend im Hintergrund */
 /* Offene Partien spielt dein Deck nach 8 Uhr zu Ende, eine nach der anderen */
 function a8Rest(T,so){A8Z=1;const st=()=>{try{for(let i=0;i<(so?99:1);i++){const A=a8Rech(T);if(A.pl||T.fe){A8Z=0;T.no=[];if(S.hz)S.hz=S.hz.filter(x=>x.a!=='abend');frMerk({a:'abend',m:T.t});if(!over()&&(page==='spiel'||page==='laden'))render();return}a8Aus(T)}}catch(e){A8Z=0;T.fe=1;console.error('Abendturnier',e);return}setTimeout(st,24)};st()}
 /* Ein Abend ohne dich, oder nur mit deinem Deck */
-function a8Stadt(q,so){A8Z=1;const me=q.me&&deckOK()&&S.deck.length>19?1:0;a8Bau(q.t,me,T=>{const Q=a8S();A8Z=0;Q.q=null;if(!T)return;T.b=me;if(me){Q.T=T;return a8Rest(T,so)}a8Ende(T,a8Rech(T));save()},so)}
+function a8Stadt(q,so){A8Z=1;const me=q.me&&dkSpielbar()?1:0;a8Bau(q.t,me,T=>{const Q=a8S();A8Z=0;Q.q=null;if(!T)return;T.b=me;if(me){Q.T=T;return a8Rest(T,so)}a8Ende(T,a8Rech(T));save()},so)}
 function a8Tick(so){if(!S||S.intro||!S.ab8||A8Z||S.pop?.length<400)return;const Q=S.ab8,t=KT(),zu=$('dlg')||$('du')||$('op')||RUECK?.a8&&page==='decks';if(zu)return;/* Das Duell ist eben zu Ende, gleich geht das Fenster wieder auf */if(A8A){A8A=0;return}if(Q.T&&!Q.T.fe&&Q.T.t<t)return a8Rest(Q.T,so);if(Q.q&&Q.q.t<t)a8Stadt(Q.q,so)}
 setInterval(()=>{try{if(!document.hidden)a8Tick()}catch(e){console.error('Abendturnier',e)}},1500);
 /* Um 8 Uhr endet der Abend. Mehrere verpasste Tage: nur der letzte wird ausgetragen */
@@ -13220,6 +13231,17 @@ function hdZug(el){let z=null;const o=OP;el.style.touchAction='none';el.addEvent
 document.head.insertAdjacentHTML('beforeend',`<style>#ob .prs{bottom:2px}.pmw{display:flex;justify-content:center;gap:10px;margin:0;padding:10px 0 9px;background:#2a0a18}.pmw button{flex:none;width:52px;padding:0;border:0;background:none;border-radius:5px;opacity:.62;transition:opacity .15s,transform .15s}.pmw button.an{opacity:1;transform:translateY(-3px);box-shadow:0 0 0 2px #ffd98a,0 6px 14px #0009}.pmw canvas{width:100%;display:block;border-radius:3px}.stp.hd{width:min(76vw,340px,54vh)}.stp.hd canvas{transform-origin:50% 112%}.fl.vf>div{transition:none!important}</style>`);
 
 ;
+/* namenalt.js */
+/* ---------- Alte Spielstände auf die neuen Namen umstellen (29. Dezember 2026). Erzeugt aus werk/namen/karte.py. Läuft einmal je Spielstand, neue Spiele brauchen es nicht ---------- */
+'use strict';
+const NAMALT='Riku Falkenberg=Riku Takamori;Opa Genzo=Sensei Genzo;Bruno Bärwald=Goro Kumasaki;Yuki Nachtschatten=Yuki Tsukikage;Raban Nachtschatten=Karasu Tsukikage;Mortimer Foliant=Reiji Makimura;Magnus Krongold=Masamune Kinjo;Kapitänin Korall=Kapitänin Sango;Flora Dornbusch=Ibara Hanazono;Baron Basalt=Baron Genbu;Lysandra Tagwacht=Lysandra Asahina;Dr. Viktor Zahnrad=Dr. Gaku Haguruma;Dr. Zahnrad=Dr. Haguruma;Stella Kometa=Stella Hoshikawa;Kaya Sturmfeder=Kaya Hayate;Kiro Aschenherz=Kiro Haibara;Morea Nachtglas=Morea Yozora;Null und Eins=Rei und Ichi;Tadashi Winterlicht=Tadashi Fuyuki;Severin Grabenau=Shigure Hakamori;Nanami Tiefenlicht=Nanami Fukami;Ishimaru Steinwart=Ishimaru Iwakura;Haru Zweiklang=Haru Hibiki;Fumi Sandkorn=Fumi Sunagawa;Enju Nebelkraut=Enju Kirisame;Ansgar Rußfeder=Susumu Kurobane;Vesper Kohl=Yoru Sumida;Thea Grimm=Tae Kurumi;Frau Tilgner=Frau Kesumi;Rosa Quittung=Momo Uketori;Brandmeister Ohle=Brandmeister Homura;Hafenmeisterin Ebba Lot=Hafenmeisterin Nagisa Minato;Botin Sylt=Botin Hina;Ambros Tusch=Sumio Kurozumi;Archivar Staub=Archivar Hokori;Fiete Carstens=Futa Hamada;Hiltrud Kessel=Hisako Kamata;Frau Kessel=Frau Kamata;Udo Kranich=Keiji Tsurumi;Cornelius Pfau=Kenzo Kujaku;Herr Pfau=Herr Kujaku;Silvia Amrein=Shizuka Amamiya;Pauline Achterberg=Riko Kagurazaka;Tilda Rehm=Tsugumi Reizei;Gottlieb Sauerbier=Gonpei Suda;Herr Sauerbier=Herr Suda;Jascha Winkelmann=Jun Hayama;Konrad Hallstein=Kentaro Raiden;Herr Hallstein=Herr Raiden;Mareike Lund=Nami Urashima;Ljuba Marenko=Ruri Madoka;Valentin Morgenroth=Haruma Akebono;Bartek Zielinski=Daigo Kitami;Dr. Balthasar Quint=Dr. Goichi Kazuno;Dr. Quint=Dr. Kazuno;Herr Quint=Herr Kazuno;Nela und Nika Sander=Nene und Nana Sunaoka;Nela Sander=Nene Sunaoka;Effi Rosenthal=Etsuko Hanamori;Smilla Frost=Yukina Himuro;Walburga Adam=Wakako Adachi;Frau Adam=Frau Adachi;Frau Ohlsen=Frau Oshima;Herr Petersen=Herr Hirata;Frau Amsel=Frau Kotori;Jorinde Amsel=Chitose Kotori;Doktor Zahnrad=Doktor Haguruma;J. Amsel=J. Kotori;Herr Vesper=Herr Kurehara;Herrn Vesper=Herrn Kurehara;Herr Zöller=Herr Zeniya;Gerüst-Schorsch=Polier Shogo;Hehler Moritz=Hehler Mosuke;Adele Winter=Ayako Fuyuno;Frau Winter=Frau Fuyuno;Jonte Reuter=Joji Arai;Enno Thiessen=Enji Isobe;Selma Ihde=Setsuna Ide;Ruben Falk=Rui Takao;Henrike Voss=Hinako Kiritani;Oskar Lindqvist=Osamu Tachibana;Dr. Iphigenie Marr=Dr. Izumi Hoshimiya;Dr. Marr=Dr. Hoshimiya;Tomte Brandt=Tomo Umeda;Vater Anselm=Vater Ansho;Anselm Lücke=Arata Sukima;Herr Lücke=Herr Sukima;Ada Kuhn=Aiko Kunimi;Notarin Kuhn=Notarin Kunimi;Milan Novak=Minoru Nozaki;Konsulin Rothenfels=Konsulin Akaiwa;Sunniva Halvorsen=Sumika Harukaze;Benedikt Aschmoor=Bunta Haijima;Jette Kallweit=Juri Kanzaki;Ottilie Grau=Otoha Haiba;Kim Seidel=Kimi Sendo;Dr. Constanze Lenz=Dr. Kotone Renjo;Gräfin Ottilie von Rabenau=Gräfin Otome Karasuma;Gräfin Ottilie=Gräfin Otome;Valentin von Rabenau=Kagetora Karasuma;Konsul Theodor Achterberg=Konsul Tadamasa Kagurazaka;Frederike Achterberg=Fumika Kagurazaka;Baron Leopold Finster=Baron Ryoan Kurayami;Baron Finster=Baron Kurayami;Doktor Silvan Moor=Doktor Shiran Numata;Doktor Moor=Doktor Numata;Juno Kastell=Junko Shirosaki;Ilse und Ivo Quast=Ise und Iori Fudeno;Aurel Hollenstein=Arashi Kuroiwa;Leonie Grau=Reona Haiba;Ilse Korn=Ine Mugita;Thore Hagen=Toru Hayase;Amalia Brandt=Amane Umeda;Jorun Falk=Jo Takao;Marlis Grau=Mariko Haiba;Juno Rabe=Chizuru Karasuno;Leopold Falk=Ryoma Takao;Vera Stahl=Beni Hagane;Jarek Thorn=Jaku Togashi;Ossian Krähe=Oboro Karasawa;Isolde Grau=Isuzu Haiba;Tim Tütensuppe=Taro Tonkotsu;Benzin-Bea=Nitro-Natsu;Matrose Knut=Matrose Kaito;Makrelen-Marta=Sabako;Der stille Pål=Der stille Haku;Moos-Egon=Eiji Kokemori;Lotte Löwenzahn=Tanpopo Hino;Efeu-Zwilling Ada=Efeu-Zwilling Aya;Dr. Distel=Dr. Azami;Ticket-Tamara=Ticket-Tamaki;Kiesel-Karim=Rocky Ganta;Bollwerk Ben=Big Benkei;Hannya-Heinz=Hannya-Hanzo;Laternen-Lin=Lin Akari;Lupen-Leopold=Lupen-Ryoji;Glitzer-Gina=Kira-Kira Gina;Robo-Rolf=Robo-Ryu;Schrauben-Sina=Neji-Nao;Ölkannen-Olga=Oil-Okiku;Adalbert Hammerschlag=Tsuchiro Kanazuchi;Dr. Mika Lupenrein=Dr. Mika Tomei;Pinzetten-Paul=Pin Hosoi;Schwester Klarsicht=Schwester Sumire;Theodor Tintenfass=Tadao Sumitani;Tausch-Toni=Torio Kaeda;Frau Libelle=Frau Tombo;Donner-Dirk=Raizo Kaminari;Kisten-Kati=Kuri Hakoda;Schreiber Pfennig=Schreiber Monme;Konstanze Ganz=Kotoko Zen;Frau Ganz=Frau Zen;Herr Falz=Herr Orime;Fräulein Soll=Fräulein Chobo;Herr Feierabend=Herr Owari;Dorothea Punktum=Toko Maru;Marga Stein=Maki Iwase;Kalle=Banzo;Bruno=Goro;Bärwald=Kumasaki;Falkenberg=Takamori;Raban=Karasu;Foliant=Makimura;Krongold=Kinjo;Magnus=Masamune;Brandt=Umeda;Korall=Sango;Flora=Ibara;Dornbusch=Hanazono;Egon=Eiji;Ansgar=Susumu;Severin=Shigure;Fiete=Futa;Silvia=Shizuka;Amrein=Amamiya;Pauline=Riko;Achterberg=Kagurazaka;Tilda=Tsugumi;Jascha=Jun;Konrad=Kentaro;Mareike=Nami;Ljuba=Ruri;Valentin=Haruma;Bartek=Daigo;Marek=Masato;Nela=Nene;Nika=Nana;Effi=Etsuko;Smilla=Yukina;Erwin=Eiichi;Wilhelm=Waichi;Frieda=Fujiko;Hedwig=Hedori;Lotte=Yotsuba;Anton=Akio;Norbert=Noboru;Stefan=Satoru;Jannik=Jinta;Ute=Umi;Ohlsen=Oshima;Petersen=Hirata;Adele=Ayako;Jonte=Joji;Enno=Enji;Selma=Setsuna;Ruben=Rui;Henrike=Hinako;Oskar=Osamu;Tomte=Tomo;Rothenfels=Akaiwa;Halvorsen=Harukaze;Aschmoor=Haijima;Rabenau=Karasuma;Stanzi=Suzu;Tamara=Tamaki;Marit=Mizuho;Marta=Sabako;Dorothea=Toko;Herbert=Heihachi;Karten-Kalle=Karuta;Karuta-Kalle=Karuta;Nerdhöhle=Akibako;Zum Goldenen Pack=Kinpaku;Spielzeug Brandt=Omochabako;Rosa Quittung=Momo Uketori';
+function namUm(){if(!S||S.nv)return;if(S.intro||!S.pop?.length){S.nv=1;return}const Q=new Map(),A=(a,b)=>{const w=a.match(/^[^\s\-.]+/)?.[0]||a;let L=Q.get(w);if(!L)Q.set(w,L=[]);L.push([a,b])},V=new Set(FN),N=new Set(NN),neu=n=>{const p=n.split(' ');return p.length===2&&V.has(p[0])&&N.has(p[1])};
+ for(const a of S.pop)if(neu(a.n))NSET.add(a.n);for(const a of S.pop)if(a.n&&!neu(a.n)){const n=neuN(a.f,ageA(a));A(a.n,n)}for(const z of NAMALT.split(';'))A(...z.split('='));for(const L of Q.values())L.sort((x,y)=>y[0].length-x[0].length);
+ /* Was du selbst benannt hast, bleibt, wie es ist */const nm=S.nm,oc=S.oc,sn=S.sn,me=S.me,B=/[\wÄÖÜäöüßåø]/,t=sJson(),R=/[A-ZÄÖÜ][\wÄÖÜäöüßåø]*/g;let o='',i=0,m;while(m=R.exec(t)){const L=Q.get(m[0])||(m[0].endsWith('s')?Q.get(m[0].slice(0,-1)):null);if(!L||m.index&&B.test(t[m.index-1]))continue;for(const[a,b]of L)if(t.startsWith(a,m.index)){const e=m.index+a.length,c=t[e]||'';if(B.test(c)&&!(c==='s'&&!B.test(t[e+1]||'')))continue;o+=t.slice(i,m.index)+b;i=e;R.lastIndex=e;break}}
+ const s=JSON.parse(o+t.slice(i));s.nm=nm;s.oc=oc;if(sn!==undefined)s.sn=sn;if(me!==undefined)s.me=me;s.nv=1;S=s;NSET.clear();for(const a of S.pop)NSET.add(a.n)}
+{const i0=init_;init_=function(...a){try{namUm()}catch(e){console.error('Namen',e)}return i0.apply(this,a)}}
+
+;
 /* lehre.js */
 /* ---------- Die Lehrzeit: Hana erklärt den Anfang, jede Seite stellt sich beim ersten Besuch vor, das Fragezeichen hilft überall ---------- */
 /* S.le: s Schritt der Einführung, o offene Bereiche, g schon erklärte Bereiche, b erledigte Kleinigkeiten, t Spielzeit der letzten Freigabe, all alles offen. Wann was aufgeht, steht in frei.js */
@@ -13237,7 +13259,7 @@ const B={
 'stadt':['Stadt','Dein Viertel zum Herumlaufen.',['Zieh am goldenen Knopf, um zu laufen.','Unter „Karte“ tippst du einen Ort an und läufst von selbst hin.','In anderen Läden kannst du kaufen und tauschen.']],
 'laden:ausbau':['Ausbau','Hier wächst dein Laden.',['Oben steht der nächste große Umbau mit seinem Preis.','Darunter kleine Verbesserungen wie Werbung oder Licht.','Ein größerer Laden hat mehr Regal und mehr Kunden.']],
 'markt':['Markt','Hier verkaufen dir andere Sammler ihre Karten.',['Unter „Fehlt mir noch“ siehst du nur Karten, die du nicht hast.','Eilverkäufe sind billiger als normal, aber schnell weg.','Wird eine Karte nicht verkauft, sinkt ihr Preis.']],
-'spiel':['Kampagne','Eine Geschichte mit Duellen, Stufe für Stufe.',['Tippe auf die leuchtende Stufe.','Opa Genzo erklärt dir im ersten Duell die Regeln.','Jeder Sieg bringt Packs und manchmal einen neuen Freund.']],
+'spiel':['Kampagne','Eine Geschichte mit Duellen, Stufe für Stufe.',['Tippe auf die leuchtende Stufe.','Sensei Genzo erklärt dir im ersten Duell die Regeln.','Jeder Sieg bringt Packs und manchmal einen neuen Freund.']],
 'spiel:duell':['Duell','Spiele gegen andere aus der Stadt und steig in der Liga auf.',['Such dir einen Gegner aus, „Leicht“ ist gut für den Anfang.','Dein Deck spielt von allein. Mit „Selbst spielen“ unter dem Feld übernimmst du.','Du kannst so oft spielen, wie du willst. Jedes Spiel zählt für die Rangliste.']],
 'spiel:aben':['Abenteuer','Drei deiner Karten kämpfen sich von selbst durch die Wildnis.',['Stell dein stärkstes Team auf, der Rest läuft allein.','Es geht auch weiter, wenn du woanders bist.','Dafür gibt es Splitter und manchmal neue Karten.']],
 'markt:splitter':['Splitter','Splitter verdienst du nur durchs Spielen. Hier gibst du sie aus.',['Unter „Wunschkarte“ siehst du, was jede Karte wert und wie stark sie ist.','In der Garderobe gibt es Kleidung. Eleganz und Lässigkeit wirken bei deinen Kunden.','Ausgegebene Splitter erhöhen deine VIP-Stufe. Am Packglück ändern sie nichts.']],
