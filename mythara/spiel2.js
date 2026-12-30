@@ -9239,7 +9239,7 @@ for(const[k]of CARDC)if(k<9e6)CARDC.delete(k);KRC.clear();
 const rzTit=(D,a)=>{if(Math.random()>.6||D.some(id=>card(id)?.opf>2))return D;const T=[];for(const m of relSets().slice(0,16))if(isBig(m)||m===0)for(const[id,z]of rzPlan(m))if(z[0]>2&&lim(id)>0)T.push(card(id));if(!T.length)return D;const E={};for(const id of D)E[card(id).el]=(E[card(id).el]||0)+1;const t=T.reduce((x,y)=>{const w=c=>(c.th===a?20:0)+(E[c.el]||0)+rng(c.id+S.d)()*3;return w(y)>w(x)?y:x});let j=-1,w=-1;D.forEach((id,i)=>{const c=card(id);if(c.plan==='relikt')return;const q=(c.opf?20:0)+c.cost;if(q>w){w=q;j=i}});if(j>=0)D[j]=t.id;return D};
 {const b0=mBau;mBau=function(a,zu){return rzTit(b0(a,zu),a)}}
 /* Was ein Wesen gerade wert ist, um das schwächste Opfer zu finden */
-const rzWert=(s,u)=>Math.max(0,atkOf(s,u))+Math.max(0,u.h)+(u.sh?2:0)+(u.kw.opf||0)*6+(u.kw.boss?2:0)-(u.kw.rache||0)*.5-(u.fr?1:0);
+const rzWert=(s,u)=>Math.max(0,atkOf(s,u))+Math.max(0,u.h)+(u.sh?2:0)+(u.kw.opf||0)*6+(u.kw.boss?2:0)-(u.kw.rache||0)*.5-(u.fr?1:0)-(u.kw.vgh&&s.geg?.tr.length?5:0)/* Vorhut: geht gern voraus, wenn drüben etwas verdeckt liegt */;
 /* Zauber und Fallen, die zu Riesen passen: Das Schutzamulett deckt jetzt zwei Wesen, die Fallgrube nennt die Titanen beim Namen */
 {const alt6=SPT[6],n6='Zwei deiner Wesen bekommen +200 und einen Schild.',n11='Verdeckt legen. Ruft der Gegner ein Wesen ab 1000 Angriff, fällt es in die Grube. Titanen und Ritualwesen nicht.',n29='Verdeckt legen. Ruft der Gegner ein Wesen mit Opfern oder ab 6 Energie oder wirkt Magie ab 4 Energie, verfällt sie.';SPT[6]=n6;SPT[11]=n11;
  const s0=stats;stats=function(c,R){s0(c,R);if(c.plan!=='relikt')return;if(c.k===6)c.alt={...c,txt:[alt6]};else if(c.k===29)c.txt=[n29]}}
@@ -10719,6 +10719,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.5.12','31. Dezember 2026',['Drei neue Karten gegen Fallen, ab Samstag, 2. Januar, in Geisterlaternen: Kagemori geht voraus, wird geopfert, und die erste Falle zerbricht am gerufenen Wesen. Der Nagel der schwarzen Stunde zerbricht eine verdeckte Karte. Der geliehene Schatten lässt die nächste Falle verpuffen.','Geisterlaternen hat damit 154 Karten.']],
 ['0.5.11','31. Dezember 2026',['Duell besser lesbar: Fängt ein Schild den Treffer, steht dort blau „Schild“ statt rotem Schaden. Heilung zeigt genau, was ankommt. Beim Angriff steht jetzt „Kampf“.','Fallen nennen ihre genaue Grenze, zum Beispiel: Trifft Wesen ab 800 Angriff.']],
 ['0.5.10','30. Dezember 2026',['Fairness: Die Seelenkarte kommt im Duell nicht mehr von selbst auf die Hand und wird nicht mehr stärker, bei dir und bei keinem Gegner. Sie bleibt deine Lieblingskarte und dein Trumpf.','Karten tun, was draufsteht: Quellen wirken genau vier Züge, Eldorin und Sahmira stärken jetzt wirklich, die Waage nennt ihre echte Obergrenze.','Neun Kleinigkeiten beim Tippen behoben, vor allem im Duell, beim Opfern, beim Deckbau und an der Garderobe.']],
 ['0.5.9','30. Dezember 2026',['Opfern geht wieder: Beim Antippen der Wesen brach die Auswahl ab. Riesen, Rituale und Halbgötter kommen jetzt sicher aufs Feld.','Liga nach Punkten: Auf jedem Gegner steht, was ein Sieg bringt und eine Niederlage kostet. Viel Schwächere bringen nichts.','Abendturnier: Auch ab den letzten 64 gewinnt, wer zwei Spiele gewinnt.','Im Duell steht jetzt, warum ein Wesen stärker wird. Antippen zeigt die ganze Rechnung.','Karten frisch aus dem Pack sind makellos und bekommen nie weniger als eine 9. Der Werkstoff ist weg.','Kunden kaufen Booster nach dem, was drin ist. Der Grund steht beim Bestellen. Gut spielbare Karten sind mehr wert.','Bei der Kleidung und den Gästen steht jetzt genau, was sie bringen und wann sie kommen.','Bewertungen lassen sich nicht mehr mit Splittern abkürzen. Statistik: selbst gespielte Duelle zählen extra, dazu deine Chance im Turnier.']],
@@ -12798,7 +12799,7 @@ document.addEventListener('click',e=>{const h=$('hgr'),t=e.target;if(!h||!DV||t.
    S.goet {n:[1 je genähtem Gott], h:{Nummer:1} schon gemeldete Halbgötter} */
 'use strict';
 /* Stellschrauben, gemessen mit pruef/gott_mess.js. fr: Anteil der Werte, die der Atem vom Gefressenen bekommt. we, wo: jede wievielte eigene Runde die Welle kommt, wo der Rest. eb: Energie, die Ebbe nimmt. nx: gerade Geopferte weckt niemand. sf: Atem, Welle und Glut wirken schon beim Rufen. vs: so viel mehr Gewinn je Opfer verlangt die Automatik bei Halbgöttern */
-const GTK={fr:1,we:2,wo:1,eb:1,nx:0,sf:1,vs:4};
+/* fb: Schutz der Halbgötter vor Fallen. 0 keiner, 1 Fallenbrecher (die erste Falle zerbricht an ihm), 2 nur beim Rufen */const GTK={fr:1,we:2,wo:1,eb:1,nx:0,sf:1,vs:4,fb:0};
 /* ===== 1. Mächte ===== */
 Object.assign(KW,{
 gwk:n=>n>1?'Greift sofort an. Weckt beim Rufen vier deiner Gefallenen auf, auch die eben geopferten.':'Weckt beim Rufen dein stärkstes gefallenes Wesen auf.',
@@ -12840,9 +12841,9 @@ const GTC=[
 [2,5,12,13,{gnb:1},'geist',1200,'Wer hineinging, fand nicht einmal sich selbst.'],
 [2,4,16,18,{gti:1},'krake',1000,'Dort unten hat kein Wort je etwas bewirkt.']];
 {const s0=setOf;setOf=function(m){if(m!==GTX)return s0(m);if(SETC.has(m))return SETC.get(m);const s={m,main:false,k:93,n:'Die Götter',jp:'神々',code:'GT',cnt:18,el:'glut',q:1,c1:'#12060a',c2:'#ffb060',c3:'#050205',era:2,sym:5,pack:1,yr:1,mo:0,w:['glut','hain','flut'],nam:1,dz:1};s.L=GTC.map(([o,co,a,h,kw,pl,,lo],i)=>{const W=gtWer(GTX*100+i+1);return{n:W.h==null?W.G.N:W.G.H[W.h][1],el:W.G.el,pl,st:3,r:6,lo,rn:W.h==null?'Gott':'Halbgott',gt:W.g+1,fx_:[co,a,h,{...kw}]}});SETC.set(m,s);return s}}
-{const s0=stats;stats=function(c,R){if(!c.gt||c.m!==GTX)return s0(c,R);const[o,co,a,h,kw]=GTC[c.num-1],G=o>2;c.opf=o;c.cost=co;c.atk=a;c.hp=h;c.kw=G?{opf:o,unb:1,...kw}:{opf:o,...kw};c.pop=1;
+{const s0=stats;stats=function(c,R){if(!c.gt||c.m!==GTX)return s0(c,R);const[o,co,a,h,kw]=GTC[c.num-1],G=o>2;c.opf=o;c.cost=co;c.atk=a;c.hp=h;c.kw=G?{opf:o,unb:1,...kw}:{opf:o,...kw,...(GTK.fb===1?{fbr:1}:{})};c.pop=1;
  c.gtx=G?c.num===3?'Zauber und Fallen des Gegners wirken nicht mehr':Object.keys(kw).map(k=>KW[k](kw[k],c)).join(' '):'';
- c.txt=[G?'Opfere drei Wesen, ziehe zwei Karten. Beim Rufen unantastbar.':KW.opf(o),...(c.num===3?['Zauber und Fallen des Gegners wirken nicht, solange er liegt. '+KW.gwl()]:Object.keys(kw).filter(k=>k!=='eile').map(k=>(GTT[k]||KW[k])(kw[k],c)))]}}
+ c.txt=[G?'Opfere drei Wesen, ziehe zwei Karten. Beim Rufen unantastbar.':KW.opf(o),...(c.num===3?['Zauber und Fallen des Gegners wirken nicht, solange er liegt. '+KW.gwl()]:Object.keys(kw).filter(k=>k!=='eile').map(k=>(GTT[k]||KW[k])(kw[k],c))),...(G||!GTK.fb?[]:[GTK.fb>1?'Beim Rufen zerbricht die erste Falle an ihm.':'Die erste Falle zerbricht an ihm.'])]}}
 {const l0=lim;lim=function(id){return istGT(id)?Math.min(1,l0(id)):l0(id)}}
 /* Wert im Deck, für alle Automatiken. Gemessen */
 Object.assign(KRGW.k,{gwk:[5,5],gfi:[5,5],ggl:[7,7],gwa:[7,7],gsl:[4,4],geo:[12,12],geb:[4,4],gst:[10,10],gnb:[12,12],gti:[3,3],gwl:[14,14],gfr:[22,22]});
@@ -12911,6 +12912,35 @@ SETC.delete(GTX);
 .gth{grid-column:1/-1;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px}.gth button{padding:0;background:none;min-height:60px;display:block;text-align:center}.gth canvas,.gth i{display:block;width:100%;aspect-ratio:300/420;border-radius:6px}.gth i{display:grid;place-items:center;font:900 26px 'Alegreya SC',Georgia,serif;color:#6b4650;background:linear-gradient(160deg,#1c0b12,#0a0407);box-shadow:inset 0 0 0 1px #4a141c}.gth small{display:block;margin-top:4px;font-size:13px;letter-spacing:-.25px;line-height:1.1;color:#a58f88}.gth .da small{color:#ffe9c8}
 .gtb{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:12px 0;padding:13px 15px;min-height:60px;text-align:left;border-radius:14px;color:#ffe9c8;background:radial-gradient(120% 160% at 100% 50%,#4a0f1a,#16070d 60%);box-shadow:inset 0 0 0 1px #a3202e66}.gtb b{display:block;font:900 22px 'Alegreya SC',Georgia,serif}.gtb small{font-size:13px;color:#d8b8a8}.gtb em{display:flex;gap:3px;align-items:center;flex:none}.gtb i{width:4px;height:18px;border-radius:2px;background:#5a1a24;transform:rotate(24deg)}.gtb i.an{background:#ff2a3c;box-shadow:0 0 7px #ff3a4c}.gtb u{width:6px}
 #gto{position:fixed;inset:0;z-index:46;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;background:radial-gradient(90% 60% at 50% 42%,color-mix(in srgb,var(--g) 16%,#060207),#040104 75%);text-align:center;animation:gtein .8s ease both}@keyframes gtein{from{opacity:0}}#gto .gtk{width:min(68vw,300px,46vh);transition:box-shadow 1.2s}#gto .gtv{position:absolute;inset:0;opacity:0;transition:opacity 1.4s}#gto p{min-height:1.4em;margin:0;font-size:19px;color:#ffd9c8}#gto h1,#gto .btns{opacity:0;transition:opacity 1.2s;pointer-events:none}#gto h1{margin:0;color:var(--g)}#gto .gtn{transition:opacity 1.2s}#gto .gtn.zu>path{stroke:#ff2a3c;stroke-width:4;opacity:1;filter:drop-shadow(0 0 12px #ff3a4c);transition:all 1s}#gto.da .gtv,#gto.da h1,#gto.da .btns{opacity:1;pointer-events:auto}#gto.da .gtn{opacity:0}#gto.da .gtk{box-shadow:0 0 70px var(--g)}#gto .btns{width:min(80vw,320px)}`;document.head.append(st)}
+
+;
+/* geleit.js */
+/* ---------- Schutz vor Fallen: drei Karten, die große Wesen heil aufs Feld bringen ----------
+   Von Ramon freigegeben (31. Dezember 2026). Sie stehen als letzte drei Karten in Geisterlaternen (2. Januar). SZT.an=0 schaltet sie ab. Bilder: werk/schutz
+   Kagemori (Wesen, Macht vgh „Vorhut“): Wird er geopfert, zerbricht die erste Falle am gerufenen Wesen. duell.js: me.gel, gel. riesen.js: rzWert nimmt ihn als Opfer zuerst
+   42 Nagel der schwarzen Stunde (Zauber): zerbricht eine zufällige Falle des Gegners, sonst ein verdecktes Wesen. duell.js: gzE
+   34 Der geliehene Schatten (Falle): Die nächste Falle des Gegners oder sein nächster Zauber gegen deine Wesen verpufft. duell.js: zieh, NS, nsE. Nur einmal im Deck, sonst leiden Fallendecks zu sehr
+   Dieselbe Wirkung ohne neue Karten: GTK.fb in gottregel.js */
+'use strict';
+/* Stellschrauben, gemessen mit pruef/geleit_mess.js. nz, sz: so viele Karten ziehen Nagel und Schatten. nv: Der Nagel trifft auch verdeckte Wesen. sw: Wert für den Computer, den Schatten ohne Eile zu legen */
+const SZT={an:1,nz:1,nv:1,sz:1,sw:2};
+/* Zauber, die gegnerische Wesen treffen */const SZZ=new Set([1,3,7,18,20,21,23]);
+KW.vgh=()=>'Vorhut: Wird er geopfert, zerbricht die erste Falle am gerufenen Wesen.';KWN.vgh='Vorhut';KWW.vgh=1;KRGW.k.vgh=[2,2];KRWN.vgh='geht großen Wesen voraus und fängt die Falle';VSK.vgh=.5;
+const SZKA=[
+{n:'Kagemori, der Vorausgeht',el:'schatten',pl:'ritter',st:2,r:2,bi:148,fx_:[1,2,2,{vgh:1}],lo:'Er geht zuerst hinein. Mehr hat ihm nie jemand aufgetragen.'},
+{k:42,co:1,n:'Nagel der schwarzen Stunde',el:'fels',pl:'relikt',st:3,r:2,bi:149,tx:'Eine verdeckte Karte des Gegners zerbricht, Fallen zuerst. Ziehe eine Karte.',lo:'Nachts um zwei schlägt jemand einen Nagel ins Holz. Am Morgen ist woanders etwas zerbrochen.'},
+{k:34,co:1,n:'Der geliehene Schatten',el:'schatten',pl:'relikt',st:3,r:4,bi:150,tx:'Verdeckt legen. Die nächste Falle des Gegners oder sein nächster Zauber gegen deine Wesen verpufft. Danach ziehst du eine Karte.',lo:'Siebenmal stachen sie zu. Getroffen haben sie nur seinen Schatten.'}];
+for(const x of SZKA)if(x.k){SPC[x.k]=x.co;SPT[x.k]=x.tx;KRGW.z[x.k]=[6,5]}
+const GELM=3020;let GELN=152;
+{const s0=setOf;setOf=function(m){const s=s0(m);if(m===GELM&&SZT.an&&!s.szk&&!RZB&&s.rik){s.szk=1;GELN=s.L.length+1;for(const{co,tx,...x}of SZKA)s.L.push(x);s.cnt=s.L.length}return s}}
+const SZI=i=>{setOf(GELM);return GELM*100+GELN+i};
+/* Computer und Automatik: Liegt drüben etwas verdeckt und kann danach noch ein großes Wesen kommen, geht der Schutz voran. Die stumme Fassung für die Kartenmeister nimmt dieselbe Rechnung als Vorschlag */
+const szRang=(C,me,op)=>{let n=0;for(const q of C)if((q.c.k===34||q.c.k===42)&&q.c.plan==='relikt'){n=1;break}if(!n)return;
+ const fa=op.tr.length,vd=SZT.nv?op.f.filter(u=>u.vd).length:0,mx=C.reduce((a,q)=>Math.max(a,q.w),0),Z=C.filter(q=>q.c.plan!=='relikt'&&q.ev<0&&!q.nb&&q.w>0&&(q.c.opf||q.c.atk>4)&&!q.c.kw.unb&&!q.c.kw.fbr);
+ for(let i=C.length-1;i>=0;i--){const q=C[i],k=q.c.k;if(q.c.plan!=='relikt'||k!==34&&k!==42)continue;const ziel=fa&&Z.some(z=>z.co+q.co<=me.en&&!z.ov?.some(o=>o.kw.vgh));
+  if(k===34){if(q.w>0)q.w=ziel?mx+1:SZT.sw;continue}
+  /* Der Nagel lohnt, sobald etwas verdeckt liegt. Sonst nur als Kartentausch, wenn die Hand leer wird und kein großes Wesen auf ihn wartet */
+  q.w=ziel?mx+1.5:fa||vd?(fa?3.6:4.2):me.hand.length<4&&me.deck.length&&!me.hand.some(x=>{const c=card(x.id);return c.plan!=='relikt'&&(c.opf||c.atk>4)})?.5:0;if(q.w<=0&&!me.man)C.splice(i,1)}};
 
 ;
 /* schwung.js */
