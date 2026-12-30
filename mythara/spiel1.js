@@ -1986,7 +1986,7 @@ const KWT={schar:(n,t)=>`Schar: +${n*PT} Angriff für jedes andere Wesen aus ${t
 const KWN={eile:'Eile',wacht:'Wächter',flug:'Flug',gift:'Gift',schild:'Schild',doppel:'Doppelschlag',heil:'Heilen',funke:'Schuss',welle:'Welle',zieh:'Ziehen',rache:'Rache',boss:'Anführer',schar:'Schar',sucht:'Suchen',ruft:'Rufen',segen:'Stärken',wieder:'Rückkehr',opfer:'Opfer',saug:'Lebensraub',bann:'Bannen',klon:'Doppelgänger',bund:'Bund'};
 /* Was eine Fähigkeit wert ist. Danach werden Karten und Decks bewertet */
 const KWW={eile:1,wacht:.6,flug:.8,gift:1.3,schild:1.3,doppel:1.8,heil:1,funke:.9,welle:1.6,zieh:1.3,rache:.6,boss:1.5,schar:1.7,sucht:1.3,ruft:1.9,segen:2.4,wieder:1.8,opfer:2.2,saug:1.2,bann:1.4,klon:2.2,bund:1.6};
-for(const q in KWT)KW[q]=(n,c)=>q==='wieder'&&!c?.th?'Ruf: Eines deiner besiegten Wesen kehrt zurück.':KWT[q](n,thOf(c?.th)?.n||'deinem Thema');
+for(const q in KWT)KW[q]=(n,c)=>q==='wieder'&&!c?.th?'Ruf: Eines deiner besiegten Wesen kehrt zurück.':q==='segen'&&!c?.th&&EL[c?.el]?`Ruf: Andere ${EL[c.el].n}-Wesen: +${n*PT} Angriff und Leben.`:KWT[q](n,thOf(c?.th)?.n||'deinem Thema');
 const PL2=['raubtier','golem','vogel','schlange','kaefer','geist','ritter','blob','krake','pflanze','auge','magier'];
 /* Eigene Karte aus der Liste in ein Set einsetzen. alt: das Alternativbild derselben Figur */
 const thK=(t,i,alt,r)=>{const k=t.karten[i],o={n:alt?altn(k,t.i*3+i):k.n,el:k.el,pl:k.pl,st:3,r:r??k.r,th:t.k,uk:t.i*8+i,ua:alt?1:0,lo:k.lore};let[co,a,h,w]=[k.cost,k.atk,k.hp,{...k.kw}];
