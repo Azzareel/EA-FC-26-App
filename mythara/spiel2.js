@@ -734,14 +734,28 @@ async function weltLaden(cv,fort,daten,mehr){const g=cv.getContext('webgl2',{ant
   w.stadtMal=(was,da)=>{g.bindVertexArray(S.va);for(const k of was?[was]:[1,2]){let a=-1,e=0;for(const q of L){const s=k===1?q.a0:q.c0,n=k===1?q.n1:q.n-q.n1;if(!n)continue;if(!da(q)){/* über Durchsichtiges nie hinwegmalen, sonst steht es doch wieder da */if(was===1&&q.v&&a>=0){g.drawElements(g.TRIANGLES,e-a,g.UNSIGNED_INT,a*4);a=-1}continue}if(a>=0&&s-e>(k===1?9000:2400)){g.drawElements(g.TRIANGLES,e-a,g.UNSIGNED_INT,a*4);a=-1}if(a<0)a=s;e=s+n}if(a>=0)g.drawElements(g.TRIANGLES,e-a,g.UNSIGNED_INT,a*4)}}}fort(.7);w.lvT={};w.lvP={};w.ex=[];for(let k=0;k<SD.extra.length;k++)w.ex[k]=await teil(SD.extra[k],await infl(SD.extra[k].z),0,10,2);w.laden=l=>w.lvP[l]||(w.lvP[l]=(async()=>{try{return w.lvT[l]=await teil(SD.laden[l],await infl(SD.laden[l].z),0,10,2)}catch(e){delete w.lvP[l];throw e}})());
  fort(.85);
  /* Schattenkarten */
- const sm=(s)=>{const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texStorage2D(g.TEXTURE_2D,1,g.DEPTH_COMPONENT16,s,s);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_COMPARE_MODE,g.COMPARE_REF_TO_TEXTURE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);const f=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,f);g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.TEXTURE_2D,t,0);g.drawBuffers([g.NONE]);return{t,f,s}};/* Schatten aus: winzige leere Karten, nichts wird hineingemalt */w.schat=()=>{for(const q of[w.sm,w.sd])if(q){g.deleteFramebuffer(q.f);g.deleteTexture(q.t)}w.sha=gfx('schatten');w.smq=grafik();w.sm=sm(w.sha?Math.min(smG(w.smq),g.getParameter(g.MAX_TEXTURE_SIZE)):16);w.sd=sm(w.sha?1024:16)};w.schat();
+ const sm=(s)=>{const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texStorage2D(g.TEXTURE_2D,1,g.DEPTH_COMPONENT16,s,s);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_COMPARE_MODE,g.COMPARE_REF_TO_TEXTURE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);const f=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,f);g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.TEXTURE_2D,t,0);g.drawBuffers([g.NONE]);return{t,f,s}};/* Schatten aus: winzige leere Karten, nichts wird hineingemalt */w.schatFrei=()=>{
+  for(const q of[w.sm,w.sd])if(q){g.deleteFramebuffer(q.f);g.deleteTexture(q.t)}
+  w.sm=w.sd=null;
+ };
+ w.schat=()=>{
+  w.schatFrei();w.sha=gfx('schatten');w.smq=grafik();
+  // Beim unsichtbaren Vorladen brauchen die Programme nur gültige Platzhalter.
+  w.klein=handy()&&!cv.isConnected;
+  const an=w.sha&&!w.klein;
+  w.sm=sm(an?Math.min(smG(w.smq),g.getParameter(g.MAX_TEXTURE_SIZE)):16);
+  w.sd=sm(an?1024:16);
+ };
+ if(!handy())w.schat();
  w.SM=mul4(ortho(-92,92,-62,74,-160,160),look(SUNV,[0,0,0],[0,1,0]));
  /* Schilder: eigener Name und eigene Karten kommen in die fertigen Bildtafeln */
  const neu=(t,x,y,b,h,f)=>{/* nur der geänderte Streifen wandert auf die Grafikkarte */const c=document.createElement('canvas');c.width=b;c.height=h;const q=c.getContext('2d');q.translate(-x,-y);f(q);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.texSubImage2D(g.TEXTURE_2D,0,x,y,g.RGBA,g.UNSIGNED_BYTE,c);g.generateMipmap(g.TEXTURE_2D);c.width=c.height=1};
  w.schild=async f=>{if(f){w.sgE=1;return neu(w.sg,100,8,824,64,f)}if(!w.sgE)return;w.sgE=0;/* kein eigener Name: das alte Schild wieder aufhängen */const i=await bm(TD2);if(!w.sgE)neu(w.sg,100,8,824,64,q=>q.drawImage(i,0,0));i.close?.()};w.karten=f=>neu(w.kt,0,0,2048,682,f);
  /* Zielpuffer */
  /* frei(): gibt die großen Zielpuffer zurück, sobald die Stadt nicht zu sehen ist. groesse() legt sie von allein wieder an */w.frei=()=>{if(!w.W)return;w.W=w.H=0;for(const k of['fb','fr','f1','f2','f3','f4','rf'])if(w[k]){g.deleteFramebuffer(w[k].f);for(const r of w[k].r||[])g.deleteRenderbuffer(r);if(w[k].t)g.deleteTexture(w[k].t);if(w[k].d)g.deleteTexture(w[k].d);w[k]=null}};
- w.groesse=(W,H)=>{if(w.W===W&&w.H===H)return;w.frei();w.W=W;w.H=H;const s=Math.min(grafik()?4:2,g.getParameter(g.MAX_SAMPLES)),f=g.createFramebuffer(),c=g.createRenderbuffer(),d=g.createRenderbuffer();g.bindFramebuffer(g.FRAMEBUFFER,f);g.bindRenderbuffer(g.RENDERBUFFER,c);g.renderbufferStorageMultisample(g.RENDERBUFFER,s,g.RGBA8,W,H);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.RENDERBUFFER,c);g.bindRenderbuffer(g.RENDERBUFFER,d);g.renderbufferStorageMultisample(g.RENDERBUFFER,s,g.DEPTH_COMPONENT24,W,H);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,d);w.fb={f,r:[c,d],s};const tx=(a,b)=>{const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texStorage2D(g.TEXTURE_2D,1,g.RGBA8,a,b);for(const[p,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,p,v);const q=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,q);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,t,0);return{f:q,t,w:a,h:b}};w.fr=tx(W,H);{/* die Tiefe wird mit aufgehoben, daraus zieht das letzte Programm die schwarzen Linien */const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texStorage2D(g.TEXTURE_2D,1,g.DEPTH_COMPONENT24,W,H);for(const[p,v]of[[g.TEXTURE_MIN_FILTER,g.NEAREST],[g.TEXTURE_MAG_FILTER,g.NEAREST],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,p,v);g.bindFramebuffer(g.FRAMEBUFFER,w.fr.f);g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.TEXTURE_2D,t,0);w.fr.d=t}const a=Math.max(2,W>>2),b=Math.max(2,H>>2);w.f1=tx(a,b);w.f2=tx(a,b);w.f3=tx(a>>2||1,b>>2||1);w.f4=tx(a>>2||1,b>>2||1);w.rf=tx(Math.max(8,W>>1),Math.max(8,H>>1));{const d=g.createRenderbuffer();g.bindRenderbuffer(g.RENDERBUFFER,d);g.renderbufferStorage(g.RENDERBUFFER,g.DEPTH_COMPONENT24,w.rf.w,w.rf.h);g.bindFramebuffer(g.FRAMEBUFFER,w.rf.f);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,d);w.rf.r=[d]}};
+ w.groesse=(W,H)=>{
+  if(!w.sm||w.klein&&cv.isConnected){w.schat();if(T3?.w===w)T3.sd=1}
+  if(w.W===W&&w.H===H)return;w.frei();w.W=W;w.H=H;const s=Math.min(grafik()?4:2,g.getParameter(g.MAX_SAMPLES)),f=g.createFramebuffer(),c=g.createRenderbuffer(),d=g.createRenderbuffer();g.bindFramebuffer(g.FRAMEBUFFER,f);g.bindRenderbuffer(g.RENDERBUFFER,c);g.renderbufferStorageMultisample(g.RENDERBUFFER,s,g.RGBA8,W,H);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.RENDERBUFFER,c);g.bindRenderbuffer(g.RENDERBUFFER,d);g.renderbufferStorageMultisample(g.RENDERBUFFER,s,g.DEPTH_COMPONENT24,W,H);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,d);w.fb={f,r:[c,d],s};const tx=(a,b)=>{const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texStorage2D(g.TEXTURE_2D,1,g.RGBA8,a,b);for(const[p,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,p,v);const q=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,q);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,t,0);return{f:q,t,w:a,h:b}};w.fr=tx(W,H);{/* die Tiefe wird mit aufgehoben, daraus zieht das letzte Programm die schwarzen Linien */const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texStorage2D(g.TEXTURE_2D,1,g.DEPTH_COMPONENT24,W,H);for(const[p,v]of[[g.TEXTURE_MIN_FILTER,g.NEAREST],[g.TEXTURE_MAG_FILTER,g.NEAREST],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,p,v);g.bindFramebuffer(g.FRAMEBUFFER,w.fr.f);g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.TEXTURE_2D,t,0);w.fr.d=t}const a=Math.max(2,W>>2),b=Math.max(2,H>>2);w.f1=tx(a,b);w.f2=tx(a,b);w.f3=tx(a>>2||1,b>>2||1);w.f4=tx(a>>2||1,b>>2||1);w.rf=tx(Math.max(8,W>>1),Math.max(8,H>>1));{const d=g.createRenderbuffer();g.bindRenderbuffer(g.RENDERBUFFER,d);g.renderbufferStorage(g.RENDERBUFFER,g.DEPTH_COMPONENT24,w.rf.w,w.rf.h);g.bindFramebuffer(g.FRAMEBUFFER,w.rf.f);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,d);w.rf.r=[d]}};
  w.leer=g.createVertexArray();await pgF();fort(1);return w}
 /* Tageslicht: h 0..1 = 9 bis 19 Uhr */
 function tagLicht(h){const mxv=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t),s=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},ab=s(.62,.86,h),na=s(.78,1,h);let sun=mxv([2.5,2.06,1.52],[2.9,1.35,.55],ab);sun=mxv(sun,[.10,.13,.26],na);let kD=mxv([1.0,1.0,1.02],[.80,.62,.62],ab);kD=mxv(kD,[.10,.13,.26],na);const nt=Math.max(s(.70,.95,h));return{sunC:sun,kD,kN:[nt*.62,nt*.60,nt*.62],fogC:mxv(mxv([.66,.76,.90],[.95,.62,.45],ab),[.055,.065,.14],na),skyT:mxv(mxv([.09,.30,.86],[.20,.24,.55],ab),[.010,.016,.055],na),skyH:mxv(mxv([.56,.78,1.06],[1.15,.62,.36],ab),[.07,.07,.17],na),nacht:nt}}
@@ -1267,7 +1281,14 @@ PG.stadt=()=>`<div id="st3"></div>`;
 let bRe=0,bSe='';document.fonts?.ready.then(()=>setTimeout(()=>bRe=1,600));
 const bKey=e=>{let k='';for(const q in e.dataset)if(q!=='ok')k+=q+'='+e.dataset[q]+';';const p=e.parentNode;return k+(e.getAttribute('style')||'')+'|'+p.className+'|'+(p.parentNode?.className||'')};
 const _ren0=render,_ren=function(top){const m=$('m'),s=page+'/'+tab[page]+'/'+(page==='ordner'?BO:'')+(typeof rT==='string'?rT:''),A=new Map();if(bRe&&s===bSe)for(const e of m.querySelectorAll('canvas[data-ok]'))if(e._da){const k=bKey(e),L=A.get(k);L?L.push(e):A.set(k,[e])}bSe=s;_ren0(top);if(!A.size)return;const y=m.scrollTop;for(const e of m.querySelectorAll('canvas[data-ok]')){const o=A.get(bKey(e))?.shift();if(o){e.replaceWith(o);if(o.closest('.seiten'))o._sio=0;else if(!o.dataset.h)continue;DQ.push(o)}}if(!dqR&&DQ.length){dqR=true;requestAnimationFrame(dq)}if(m.scrollTop!==y)m.scrollTop=y};
-render=function(top){const s=page==='stadt',m=$('m');document.body.classList.toggle('stadt',s);if(s&&$('st3')){/* Kopf und Leiste auffrischen, Welt stehen lassen */const st=$('st3'),k=PG.stadt;PG.stadt=()=>'';st.remove();_ren(top);PG.stadt=k;m.append(st);if(T3&&!IN3&&EXK.some(k=>upL(k)>0&&!T3.xs[k])){closeDlg();exNeu()}hud3();return}_ren(top);if(s)welt()};
+render=function(top){const s=page==='stadt',m=$('m');// bindScene malt die Kasse schon im selben Aufruf. Vorher ist die letzte
+ // Möglichkeit, die großen Stadtflächen ohne Überschneidung zurückzugeben.
+ if(!s&&$('st3')&&handy()){
+  stadtFrei(true);
+  if(IN3?.pn){rbFrei();IN3.pb=null}
+  gzPause();
+ }
+ document.body.classList.toggle('stadt',s);if(s&&$('st3')){/* Kopf und Leiste auffrischen, Welt stehen lassen */const st=$('st3'),k=PG.stadt;PG.stadt=()=>'';st.remove();_ren(top);PG.stadt=k;m.append(st);if(T3&&!IN3&&EXK.some(k=>upL(k)>0&&!T3.xs[k])){closeDlg();exNeu()}hud3();return}_ren(top);if(s)welt()};
 const JO=`<div id="lb3"></div><div id="hu3"><button id="zi3" data-x="karte3" aria-label="Karte"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M12 1a8 8 0 0 0-8 8c0 5.500 8 14 8 14s8-8.500 8-14a8 8 0 0 0-8-8zm0 5a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/></svg><span>Karte</span></button><div id="fu3"></div></div><div id="mi3"></div><div id="jo3"><i></i></div><canvas id="mz3" width="220" height="220" data-x="karte3" role="button" aria-label="Karte öffnen"></canvas><div id="ks3">Tippe an, wohin du willst.</div><div id="ak3"></div>`;
 function welt(){const h=$('st3');if(T3err){h.innerHTML=`<div class="wrap"><h2>Die 3D-Stadt läuft hier nicht</h2><p style="margin:8px 0 14px">Dein Gerät stellt gerade kein WebGL 2 bereit. Alle Orte erreichst du trotzdem:</p>${zieleH(1)}</div>`;return}
  if(!C3){C3=document.createElement('canvas');C3.id='c3';C3.setAttribute('aria-label','Die Stadt. Ziehen zum Umsehen, tippen zum Hinlaufen.')}
@@ -1321,12 +1342,16 @@ let L3=0,hT3=0,ruT=0;/* ruT: letzte Berührung. Wer länger nur zuschaut, bekomm
 for(const e of['pointerdown','pointermove','keydown'])addEventListener(e,()=>{ruT=performance.now()},{passive:true,capture:true});
 const deckel=()=>$('op')||$('du')||$('ab')||$('flx')||$('dia')||$('fus');
 /* Ist die Stadt eine Weile nicht zu sehen oder die App im Hintergrund, geht ihr Bildspeicher zurück ans Gerät */
-function stadtFrei(){
+function stadtFrei(wechsel=false){
  const w=T3?.w;
  if(!w)return;
  w.frei();
  // Nur eine unsichtbare Leinwand verkleinern. Bei einem Dialog bleibt das letzte Bild stehen.
- if(handy()&&(!w.cv.isConnected||IN3?.pn||T3.halt)&&w.cv.width>16)w.cv.width=w.cv.height=16;
+ if(handy()&&(wechsel||!w.cv.isConnected||IN3?.pn||T3.halt)){
+  w.schatFrei();T3.sd=1;
+  if(w.cv.width>16||w.cv.height>16)w.cv.width=w.cv.height=16;
+  if(!w.g.isContextLost())w.g.flush();
+ }
 }
 function stadtFormat(W,H,vorrat=false){
  const dp=Math.min(devicePixelRatio||1,3),px=vorrat&&handy()?32768:GQ().px;
@@ -8246,7 +8271,11 @@ addEventListener('load',()=>{const n0=newCust;newCust=function(...a){const l=CU.
 /* Räume sind gemalte Bilder mit echter Tiefe (raumneu.js). Die Menschen darin werden hier in einem eigenen kleinen Zeichenfeld gerechnet, jeder in seiner Zelle und in der Perspektive des Raums, und dann an ihren Platz zwischen den Möbeln gestempelt */
 'use strict';
 const GR3={Z:null,c:null,at:0,m:new Map(),w:0,h:0};
-function gr3Welt(){if(GR3.Z)return GR3.Z;const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true,depth:true});if(!g)throw'kein Zeichenfeld für Räume';c.addEventListener('webglcontextlost',e=>{e.preventDefault();GR3.Z=null;GR3.m.clear()});GR3.c=c;return GR3.Z=g3Welt(g,1)}
+function gr3Welt(){if(GR3.Z)return GR3.Z;const c=document.createElement('canvas');c.width=c.height=16;// Auf hochauflösenden Handys wird schon mit mehreren Bildpunkten pro
+ // CSS-Punkt gezeichnet. Zusätzliche Mehrfachabtastung vervielfacht hier auch
+ // den Tiefenpuffer für die ganze Ladenfläche.
+ const mehrfach=!(handy()&&(devicePixelRatio||1)>=2.5);
+ const g=c.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:mehrfach,depth:true});if(!g)throw'kein Zeichenfeld für Räume';c.addEventListener('webglcontextlost',e=>{e.preventDefault();GR3.Z=null;GR3.m.clear()});GR3.c=c;return GR3.Z=g3Welt(g,1)}
 /* Eine Weile niemand zu zeichnen: der große Bildspeicher geht zurück, die kleinen Netze bleiben, damit es beim nächsten Mal sofort losgeht */
 function gr3Frei(){if(!GR3.Z||GR3.c.width<=16||performance.now()-GR3.at<2e4)return;GR3.m.clear();GR3.c.width=GR3.c.height=16;if(GR3.s)GR3.s.width=GR3.s.height=16}
 /* Alle Leute dieses Bildes hochladen und das Programm einrichten */
@@ -11028,6 +11057,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.8.6','31. Dezember 2026',['Beim Betreten des Ladens gibt das Handy zuerst die Stadtgrafik und ihre Schatten frei. Das gilt auch beim Wechsel über die untere Leiste.','Die Bilder hinter der Ladentür werden erst nach dem Schließen des Vorhangs nacheinander entpackt. Auf sehr hoch auflösenden Handys braucht die Darstellung der Figuren im Laden weniger Speicher.']],
 ['0.8.5','31. Dezember 2026',['Beim Vorladen und beim Wechsel zwischen Laden und Stadt braucht Mythara auf dem Handy weniger Grafikspeicher.','Nach einer längeren Pause werden Raumbilder bei Bedarf neu geladen.']],
 ['0.8.4','31. Dezember 2026',['Beim Start ist wieder dein eigenes Bild mit den drei Göttern zu sehen.']],
 ['0.8.3','31. Dezember 2026',['Hanazaka im Mondlicht. Die Laternen werfen warme Lichtflecken auf den Schnee. Im Laden beleuchten die Lampen die Theke und deine Figur.','Die Kamera rückt im Hochformat näher an deine Figur heran. Unter Einstellungen → Grafik kannst du die nahe Kamera ausschalten oder das Mondgewand mit silbernem Haar und rotem Umhang anprobieren. Deine Kleidung und ihre Werte bleiben erhalten.','Deine Figur bremst beim Wenden ab und hält beim Loslassen schneller an. Im Laden kannst du kleine Schritte genauer steuern.','Zwei neue Illustrationen begrüßen dich beim Spielstart und vor dem Öffnen deines Ladens.']],
@@ -12622,10 +12652,31 @@ async function ilWarm(o,neu){const I=IN3;if(!I?.pn||!PN)return;
  }finally{IL.an=0;if(IN3===I&&PN){PN.x=IL.x0;PN.frei=0;if(zeig){(S.ilg=S.ilg||{})[k]=1;document.body.classList.add('ilf');const d=Math.abs(IL.x0-IL.x1);if(d<=.8)ilAb();else{IL.an=2;IL.t=-.42;/* so lange liegt noch der Vorhang darüber */IL.T=cl(d/2.7,1.5,4.6);I.nx=Math.max(I.nx||0,IL.T+1.5)}}}}}
 /* Wer tippt oder losläuft, ist sofort da */
 function ilAb(){document.body.classList.remove('ilf');if(IL.an!==2)return;IL.an=0;if(PN){PN.frei=0;PN.v=PN.vx=0}}
-hinein=function(o,neu){if(!T3||T3.rein)return;T3.rein=1;ziel=null;beep('tuer');/* schon laden, während sich der Vorhang schließt */try{const k=raumK(o);if(gzAn(k))gzRaum(gzN_(k))}catch{}vorhang(ortN(o),async()=>{try{const k=raumK(o),E=RO.get(k)||await raumBau(k);/* hinter dem Vorhang muss draußen niemand mehr zeichnen */T3.halt=1;
- // Gezeichnete Räume haben eine eigene Leinwand. Die Straße ist bereits verdeckt.
- if(E.pn){if(handy())stadtFrei();await pnLad(k)}
- T3.halt=0;if(page!=='stadt')return;if(IN3)rausSofort();raumSetz(o,E,neu);await ilWarm(o,neu);/* kam kein einziges Bild zustande, dann eben der alte Raum */if(GZK.a&&IN3&&!IN3.bild&&page==='stadt'){GZTOT.set(GZK.a.b,performance.now());await pnLad(k);rausSofort();raumSetz(o,E,neu);await ilWarm(o,neu)}}catch(e){IL.an=0;T3.halt=0;console.error('Raum',e);T3.rein=0;betrittAlt(o)}finally{if(T3)T3.rein=T3.halt=0}})};
+hinein=function(o,neu){
+ if(!T3||T3.rein)return;
+ const welt=T3,da=()=>welt===T3&&page==='stadt';
+ welt.rein=1;ziel=null;beep('tuer');
+ // Vor der Tür auf dem Handy nur gepackte Bilder holen.
+ try{const k=raumK(o);if(gzAn(k)){if(handy())gzVor(k);else gzRaum(gzN_(k))}}catch{}
+ vorhang(ortN(o),async()=>{try{
+  if(!da())return;
+  const k=raumK(o),E=RO.get(k)||await raumBau(k);
+  if(!da())return;
+  welt.halt=1;
+  if(E.pn){
+   if(handy()){
+    // Hinter dem geschlossenen Vorhang erst die Straße abgeben. Ein Bild
+    // verstreichen lassen, bevor das Entpacken den nächsten Speicher belegt.
+    stadtFrei(true);await ilRaf();await ilRaf();
+    if(!da())return;
+   }
+   await pnLad(k);
+  }
+  welt.halt=0;if(!da())return;if(IN3)rausSofort();raumSetz(o,E,neu);await ilWarm(o,neu);/* kam kein einziges Bild zustande, dann eben der alte Raum */if(GZK.a&&IN3&&!IN3.bild&&page==='stadt'){GZTOT.set(GZK.a.b,performance.now());await pnLad(k);if(!da())return;rausSofort();raumSetz(o,E,neu);await ilWarm(o,neu)}
+ }catch(e){if(!da())return;IL.an=0;welt.halt=0;console.error('Raum',e);welt.rein=0;betrittAlt(o)}
+ finally{welt.rein=welt.halt=0}
+ });
+};
 /* ---- Kamera: folgt weich und ohne Sprung in der Geschwindigkeit, schaut etwas voraus ---- */
 function ilKam(dt){if(GZK.a){if(IL.an===2)ilAb();pnZx=null;PN.x=P3.x;PN.v=PN.vx=0;PN.frei=0;return}const p=P3,[a,b]=ilRand(),st=ST3.jx||ST3.jy;pnZx=null;
  if(st&&IL.an===2)ilAb();if(IL.an===1){PN.x=cl(IL.x0,a,b);return}
@@ -12735,9 +12786,40 @@ const gzWeg=r=>{const g=r.g;if(g&&!g.isContextLost())for(const k in r.T)g.delete
 /* Zeigbar, sobald eine Zeichnung da ist. Fehlt die Tiefe oder braucht sie zu lange, geht es ohne sie: Dann stehen alle einfach vor dem Bild */
 const gzDa=r=>!!(r&&(r.T.n||r.T.t)&&(r.T.d||r.X.d||performance.now()-r.t0>1800)),gzTot=r=>!!r&&!r.T.n&&!r.T.t&&r.X.n&&r.X.t;
 /* Raum holen: gibt sofort zurück, was es gibt, und lädt den Rest */
-function gzRaum(b){let g;try{g=gr3Welt().g}catch{return null}const jz=performance.now();let r=GZRA.get(b);if(!r||r.g!==g){r={b,g,T:{},X:{},L:new Map(),t0:jz};GZRA.set(b,r);for(const q of[...GZRA.values()])if(q!==r&&q.b!==GZK.a?.b&&!q.L.size)gzWeg(q)}r.at=jz;
- /* fehlt die passende Tageszeit, tut es die andere */const Q=gzBilder(b);if(!r.T.n&&!r.T.t&&Q.every(([k])=>k==='d'||r.X[k]))for(const k of['n','t'])if(!r.X[k])Q.push([k,`w/${b}${k}.webp`]);
- for(const[k,p]of Q)if(!r.T[k]&&!r.X[k]&&!r.L.has(k))r.L.set(k,(async()=>{for(let n=0;n<3;n++)try{const i=await gzEntp(p,k==='d');if(r.g===g&&GZRA.get(b)===r&&!g.isContextLost())r.T[k]=gzHoch(g,i,k==='d');i.close?.();return}catch(e){if(e.weg||n>1){r.X[k]=1;console.warn('Raumbild fehlt',p);return}await new Promise(q=>setTimeout(q,300*(n+1)**2))}})().finally(()=>r.L.delete(k)));return r}
+function gzRaum(b){
+ // Die Warteschleife hinter der Tür darf nach einem Reiterwechsel keine
+ // gelöschten Texturen erneut anfordern. Der Eintritt fängt den Abbruch ab.
+ if(handy()&&T3?.rein&&T3.halt&&page!=='stadt')throw new window.DOMException('Raum verlassen','AbortError');
+ let g;try{g=gr3Welt().g}catch{return null}const jz=performance.now();let r=GZRA.get(b);if(!r||r.g!==g){r={b,g,T:{},X:{},L:new Map(),t0:jz};GZRA.set(b,r);for(const q of[...GZRA.values()])if(q!==r&&q.b!==GZK.a?.b&&!q.L.size)gzWeg(q)}r.at=jz;
+ /* fehlt die passende Tageszeit, tut es die andere */const Q=gzBilder(b);
+ if(handy()&&Q.length===3&&Q[2][0]==='d'){
+  // Das erste vollständige Bild braucht die Tiefe vor der zweiten Tageszeit.
+  if(rnN()<.5)[Q[0],Q[1]]=[Q[1],Q[0]];
+  [Q[1],Q[2]]=[Q[2],Q[1]];
+ }
+ if(!r.T.n&&!r.T.t&&Q.every(([k])=>k==='d'||r.X[k]))for(const k of['n','t'])if(!r.X[k])Q.push([k,`w/${b}${k}.webp`]);
+ for(const[k,p]of Q)if(!r.T[k]&&!r.X[k]&&!r.L.has(k)){
+  const laden=async()=>{
+   for(let n=0;n<3;n++){
+    if(GZRA.get(b)!==r||g.isContextLost())return;
+    let i;
+    try{
+     i=await gzEntp(p,k==='d');
+     if(GZRA.get(b)===r&&!g.isContextLost())r.T[k]=gzHoch(g,i,k==='d');
+     return;
+    }catch(e){
+     if(e.weg||n>1){r.X[k]=1;console.warn('Raumbild fehlt',p);return}
+     await new Promise(q=>setTimeout(q,300*(n+1)**2));
+    }finally{if(i){if(i.close)i.close();else i.removeAttribute('src')}}
+   }
+  };
+  // Dämmerung kann zwei Zeichnungen plus Tiefe benötigen. Auf dem Handy
+  // liegen die drei entpackten Kopien nie gleichzeitig vor dem Upload bereit.
+  const auftrag=handy()?(r.folge=(r.folge||Promise.resolve()).then(laden,laden)):laden();
+  r.L.set(k,auftrag.finally(()=>r.L.delete(k)));
+ }
+ return r;
+}
 /* Ersatz für eine fehlende Tiefe: überall ganz hinten */
 const gzFern=g=>{if(GZB.fe)return GZB.fe;const t=GZB.fe=g.createTexture();g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,t);RB.t=null;g.texImage2D(g.TEXTURE_2D,0,g.RGBA,1,1,0,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));for(const k of[g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,k,g.NEAREST);return t};
 /* ===== Kleine Bilder der Ware =====
@@ -12781,10 +12863,10 @@ function gzWareMal(g,I,VP,lp){const G=GZK.a,L=I.gzl;if(!L)return;const u=GZB.k.u
 /* Alle zweieinhalb Sekunden nachsehen, ob sich die Ware geändert hat */
 setInterval(()=>{const I=IN3;if(!I?.pb?.gz||!GZK.a||document.hidden||page!=='stadt')return;I.gzs=null;if(IL.an||IL.ru<.3)return;try{gzRaeum(I,GZK.a)}catch(e){console.error('Ware',e)}},2500);
 /* ===== Vorher bereitlegen =====
-   Sobald die Stadt steht und es kurz ruhig ist: die Bilder deines Ladens gepackt holen, seine Ware klein malen, die Zeichenprogramme übersetzen. Steht man vor einer Tür, wird der Raum dahinter schon entpackt */
+   Sobald die Stadt steht und es kurz ruhig ist: die Bilder deines Ladens gepackt holen, seine Ware klein malen, die Zeichenprogramme übersetzen. Vor einer Tür bleiben die Bilder auf dem Handy bis zum Eintritt gepackt */
 let gzVt=0,gzVk='';const gzVor=k=>{if(gzAn(k))for(const[,p]of gzBilder(gzN_(k)))gzBlob(p).catch(()=>{})};
 setInterval(()=>{if(!S||S.intro||document.hidden)return;const jz=performance.now();for(const r of[...GZRA.values()])if(jz-r.at>(IN3&&GZK.a?.b===r.b?15e4:GZHALT())&&!r.L.size)gzWeg(r);
- if(!T3||page!=='stadt'||IN3||T3.rein||over()){gzVt=0;return}try{const o=nah?.o;if(o&&!o.i3&&(o.k==='ich'||o.k)&&gzAn(raumK(o)))gzRaum(gzN_(raumK(o)));if(!flRuhig()){gzVt=0;return}if(++gzVt<(handy()?12:3))return;const k='ich'+S.lvl;if(!gzAn(k))return;const s=k+gzSigK()+gzSigP()+rnN();if(s===gzVk)return;gzVor(k);const Z=gr3Welt(),G=gzPlan(k),W=gzWare(G,{k:'ich'});if(!Z.g.isContextLost()){if(GZB.g!==Z.g)gzNeu(Z.g);if(RB.g!==Z.g)rbNeu(Z.g)}gzVorn(new Set(gzPlatz(G,W)));gzVk=s;laHol(alsP(S.me))}catch(e){console.error('Laden vorbereiten',e)}},700);
+ if(!T3||page!=='stadt'||IN3||T3.rein||over()){gzVt=0;return}try{const o=nah?.o;if(o&&!o.i3&&o.k&&gzAn(raumK(o))){if(handy())gzVor(raumK(o));else gzRaum(gzN_(raumK(o)))}if(!flRuhig()){gzVt=0;return}if(++gzVt<(handy()?12:3))return;const k='ich'+S.lvl;if(!gzAn(k))return;const s=k+gzSigK()+gzSigP()+rnN();if(s===gzVk)return;gzVor(k);const Z=gr3Welt(),G=gzPlan(k),W=gzWare(G,{k:'ich'});if(!Z.g.isContextLost()){if(GZB.g!==Z.g)gzNeu(Z.g);if(RB.g!==Z.g)rbNeu(Z.g)}gzVorn(new Set(gzPlatz(G,W)));gzVk=s;laHol(alsP(S.me))}catch(e){console.error('Laden vorbereiten',e)}},700);
 /* Licht für Leute: Lampen des Raums, am Tag kommt mehr durchs Fenster */
 function gzLicht(){const n=ezNa(),m=(a,b)=>a+(b-a)*n;return{n,L:GZK.a.li,k:1,am:[m(.78,.42),m(.80,.42),m(.84,.55)],lw:[m(.38,.95),m(.34,.74),m(.28,.50)]}}
 /* Viereck im Raum: vier Ecken [x,y,z], t Bild */
@@ -12835,12 +12917,19 @@ function gzTipp(x,y){const I=IN3,G=GZK.a;let b=null,bz=1e9;for(const n of[...T3.
   if(GZB.k_===innen)GZB.k_=null;
   if(!handy()||!innen.pn)return r;
   if(raum)gzWeg(raum);
-  const a=GZA;
-  if(a.t&&!a.g.isContextLost())a.g.deleteTexture(a.t);
-  a.g=a.t=null;a.n=0;a.L.clear();
-  for(const e of GZM.values())e.e=-1;
+  gzStapelFrei();
   return r;
  };
+}
+function gzStapelFrei(){
+ const a=GZA;
+ if(a.t&&!a.g.isContextLost())a.g.deleteTexture(a.t);
+ a.g=a.t=null;a.n=0;a.L.clear();GZB.k_=null;
+ for(const e of GZM.values())e.e=-1;
+}
+function gzPause(){
+ for(const raum of [...GZRA.values()])gzWeg(raum);
+ gzStapelFrei();
 }
 
 ;
