@@ -4,23 +4,56 @@
 const IMG=new Map(),PEND=new Map();let MISS=null,wkT=0;
 /* Wesen und Landschaften liegen zu mehreren in großen Bögen. Ein Bogen wird geladen, abseits des Bildaufbaus entpackt, zerschnitten und nach kurzer Zeit wieder freigegeben. Behalten werden nur die Stücke, die wirklich gebraucht werden */
 const BOG=new Map(),BGQ=[],SCHL=new Set();let BGl=0;
-function bogen(u){let b=BOG.get(u);const weg=()=>{BOG.delete(u);if(b.i){b.i.onload=b.i.onerror=null;b.i.src=''}};if(b){if(b.i){clearTimeout(b.t);b.t=setTimeout(b.weg,2500)}return b.p}b={i:null,weg};b.p=new Promise((ja,nein)=>BGQ.push({u,b,ja,nein,n:0}));BOG.set(u,b);bogL();return b.p}
-function bogL(){while(BGl<3&&BGQ.length){const q=BGQ.shift(),i=new Image(),frei=()=>{BGl--;bogL()};BGl++;i.onload=async()=>{try{await i.decode?.()}catch{}q.b.i=i;q.ja(i);q.b.t=setTimeout(q.b.weg,2500);frei()};i.onerror=()=>{if(q.n++<2)setTimeout(()=>{BGQ.push(q);bogL()},700*q.n);else{BOG.delete(q.u);q.nein()}frei()};i.src=q.u+(q.n?'?'+q.n:'')}}
+/* Ein ganzer Bildbogen kann entpackt mehr als 9 MB belegen. Auf Mobilgeräten
+   nur die beiden zuletzt benutzten behalten, erst nach dem Ausschneiden freigeben. */
+function bogMerken(u,b){
+ clearTimeout(b.t);
+ BOG.delete(u);BOG.set(u,b);
+ b.t=setTimeout(b.weg,handy()?500:2500);
+}
+function bogKuerzen(){
+ let frei=2;
+ for(const b of [...BOG.values()].reverse())if(b.i&&frei--<=0)b.weg();
+}
+function bogen(u){
+ let b=BOG.get(u);
+ if(b){if(b.i)bogMerken(u,b);return b.p}
+ b={i:null,weg(){
+  if(BOG.get(u)!==b)return;
+  clearTimeout(b.t);BOG.delete(u);
+  if(b.i){b.i.onload=b.i.onerror=null;b.i.removeAttribute('src');b.i=null}
+ }};
+ b.p=new Promise((ja,nein)=>BGQ.push({u,b,ja,nein,n:0}));
+ BOG.set(u,b);bogL();return b.p;
+}
+function bogL(){
+ while(BGl<(handy()?2:3)&&BGQ.length){
+  const q=BGQ.shift(),i=new Image(),frei=()=>{BGl--;bogL()};BGl++;
+  i.onload=async()=>{
+   try{await i.decode?.()}catch{}
+   q.b.i=i;bogMerken(q.u,q.b);q.ja(i);
+   if(handy())setTimeout(bogKuerzen,0);
+   frei();
+  };
+  i.onerror=()=>{if(q.n++<2)setTimeout(()=>{BGQ.push(q);bogL()},700*q.n);else{BOG.delete(q.u);q.nein()}frei()};
+  i.src=q.u+(q.n?'?'+q.n:'');
+ }
+}
 const STK=/^(?:(bg?)\/([a-z]+)(\d+)\.webp|((?:m\/|f\/|e\/u)[^#]+)#(\d+),(\d))$/,schn=(i,x,y,w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(i,x,y,w,h,0,0,w,h);return c};
 function im(p){let e=IMG.get(p);if(e){if(e.ok){IMG.delete(p);IMG.set(p,e);return e.i}if(!e.bad&&MISS)MISS.push(p);return null}
  const s=STK.exec(p);e={i:null,r:null,ok:false,bad:false,n:0};IMG.set(p,e);if(MISS)MISS.push(p);putz();
- if(s){bogen(s[1]?`${s[1]}/${s[2]}${+s[3]>>2}.webp`:s[4]).then(i=>{if(s[1]){const k=+s[3]&3;e.i=schn(i,(k&1)*640,(k>>1)*896,640,896)}else if(s[4][0]==='f'){const k=i.height/9;e.i=schn(i,0,+s[5]*k+1,i.width,k-2)}else{const k=+s[5],n=+s[6],h=n===1?384:768/n;e.i=schn(i,k%n*640,Math.floor(k/n)*768,640,768);if(i.width>n*640)e.r=schn(i,n*640,k*h,320,h)}e.ok=true;wake()},()=>{e.bad=true;if(s[4])SCHL.add(s[4]);wake()});return null}
- const i=e.i=new Image(),da=()=>{e.ok=true;wake()};i.onload=()=>{i.decode?i.decode().then(da,da):da()};i.onerror=()=>{if(e.n++<2)setTimeout(()=>{i.src=p+'?'+e.n},700*e.n);else{e.bad=true;wake()}};i.src=window.FPK?.[p]||p;return null}
+ if(s){bogen(s[1]?`${s[1]}/${s[2]}${+s[3]>>2}.webp`:s[4]).then(i=>{if(s[1]){const k=+s[3]&3;e.i=schn(i,(k&1)*640,(k>>1)*896,640,896)}else if(s[4][0]==='f'){const k=i.height/9;e.i=schn(i,0,+s[5]*k+1,i.width,k-2)}else{const k=+s[5],n=+s[6],h=n===1?384:768/n;e.i=schn(i,k%n*640,Math.floor(k/n)*768,640,768);if(i.width>n*640)e.r=schn(i,n*640,k*h,320,h)}e.ok=true;putz();wake()},()=>{e.bad=true;if(s[4])SCHL.add(s[4]);wake()});return null}
+ const i=e.i=new Image(),da=()=>{e.ok=true;putz();wake()};i.onload=()=>{i.decode?i.decode().then(da,da):da()};i.onerror=()=>{if(e.n++<2)setTimeout(()=>{i.src=p+'?'+e.n},700*e.n);else{e.bad=true;wake()}};i.src=window.FPK?.[p]||p;return null}
 /* Bild für etwas, das gerade auf dem Schirm steht: Es bleibt sechs Sekunden nach dem letzten Bedarf sicher im Speicher */
 function imH(p){const i=im(p),e=IMG.get(p);if(e)e.halt=performance.now()+6e3;return i}
 /* Aufräumen nach Speicher, nicht nach Anzahl: am längsten Unbenutztes geht zuerst */
 const bMB=e=>e.ok?(e.i.width*e.i.height+(e.r?e.r.width*e.r.height:0))*4e-6:0;let ptT=0;
-function putz(eng){if(eng===1){clearTimeout(ptT);ptT=0}if(!ptT)ptT=setTimeout(()=>{ptT=0;let s=0;for(const e of IMG.values())s+=bMB(e);const gr=eng===1?30:handy()?78:280;if(s<gr)return;const jz=performance.now(),W=new Set();for(const L of PEND.values())for(const q of L)W.add(q);for(const[k,e]of IMG){if(s<gr*.8)break;if(!e.ok||W.has(k)||/^f?x\//.test(k)||eng!==1&&e.halt>jz)continue;s-=bMB(e);IMG.delete(k);if(e.i.getContext)e.i.width=e.i.height=0;if(e.r)e.r.width=e.r.height=0}},eng===1?0:400)}
+function putz(eng){if(eng===1){clearTimeout(ptT);ptT=0}if(!ptT)ptT=setTimeout(()=>{ptT=0;let s=0;for(const e of IMG.values())s+=bMB(e);const knapp=eng===1&&document.hidden,gr=knapp?30:handy()?(page==='stadt'?44:78):280;if(s<gr)return;const jz=performance.now(),W=new Set();for(const L of PEND.values())for(const q of L)W.add(q);for(const[k,e]of IMG){if(s<gr*.8)break;if(!e.ok||W.has(k)||/^f?x\//.test(k)||!knapp&&e.halt>jz)continue;s-=bMB(e);IMG.delete(k);if(e.i.getContext)e.i.width=e.i.height=0;if(e.r)e.r.width=e.r.height=0}},eng===1?0:400)}
 /* Im Hintergrund so wenig Speicher wie möglich halten, damit das iPhone das Spiel nicht beendet */
 document.addEventListener('visibilitychange',()=>{if(document.hidden){putz(1);for(const M of[CBG,SIM,FXC,TNT])M.clear()}});
-/* iPhones geben Leinwände erst spät frei, wenn sie aus der Seite verschwinden. Beim Öffnen vieler Packs sammelten sich so Hunderte Megabyte. Wegwerf-Leinwände werden deshalb kurz nach dem Entfernen von Hand geleert. Dauerhafte (3D, Laden) tragen kein data-Merkmal und bleiben unberührt */
+/* iPhones geben Leinwände erst spät frei, wenn sie aus der Seite verschwinden. Beim Öffnen vieler Packs sammelten sich so Hunderte Megabyte. Wegwerf-Leinwände werden deshalb kurz nach dem Entfernen von Hand geleert. Die wiederverwendbaren 3D-Leinwände bleiben unberührt */
 const leerC=c=>{if(!c.isConnected&&c.width)c.width=c.height=0},spaet=L=>L.length&&setTimeout(()=>L.forEach(leerC),1600);
-new MutationObserver(M=>{const L=[];for(const m of M)for(const n of m.removedNodes){if(n.nodeType!==1)continue;const op=n.id==='op'||m.target.closest?.('#op'),f=c=>{if(!c.classList.contains('glc')&&(op||c._weg||Object.keys(c.dataset).length))L.push(c)};if(n.tagName==='CANVAS')f(n);else if(n.firstElementChild)for(const c of n.getElementsByTagName('canvas'))f(c)}spaet(L)}).observe(document.documentElement,{childList:true,subtree:true});
+new MutationObserver(M=>{const L=[];for(const m of M)for(const n of m.removedNodes){if(n.nodeType!==1)continue;const op=n.id==='op'||m.target.closest?.('#op'),f=c=>{if(c.id==='sc'&&handy()&&!c.isConnected){L.push(c);laPlatz();return}if(!c.classList.contains('glc')&&(op||c._weg||Object.keys(c.dataset).length))L.push(c)};if(n.tagName==='CANVAS')f(n);else if(n.firstElementChild)for(const c of n.getElementsByTagName('canvas'))f(c)}spaet(L)}).observe(document.documentElement,{childList:true,subtree:true});
 /* Zwischenspeicher auf dem Handy halb so groß; was herausfällt, gibt seinen Speicher gleich zurück */
 const cMax=n=>handy()?Math.max(4,Math.ceil(n*.5)):n,rausC=(M,k)=>{const c=M.get(k);M.delete(k);const q=c?.i||c;if(q?.getContext)setTimeout(()=>{if(!q.isConnected)q.width=q.height=0},4000)};
 const isBad=p=>IMG.get(p)?.bad||SCHL.has(p);
@@ -478,7 +511,11 @@ const handy=()=>/iPhone|iPad|Android|Mobile/i.test(navigator.userAgent)||navigat
 /* Selbsttätige Sparstufe: AQ.s 0 = volle Güte. Jede Stufe nimmt der Reihe nach etwas Auflösung und ein paar Passanten weg, ab Stufe 6 auch die Spiegelungen.
    Sie gilt nur für diese Sitzung und geht von allein wieder zurück, sobald das Gerät Luft hat */
 const prachtStufen=[[1,1],[1,.85],[.92,.74],[.84,.64],[.76,.55],[.70,.47],[.64,.4],[.59,.32],[.55,.25]];
-const bildStufe=()=>grafik()===3?prachtStufen[AQ.s]:AQS[AQ.s];
+/* Ultra behält beim Spielen die volle Auflösung. Falls die Zeitmessung auf dem
+   Handy drosselt, entlastet schon die erste Stufe auch die großen Bildpuffer. */
+const prachtMobil=prachtStufen.slice();
+prachtMobil[1]=[.96,prachtStufen[1][1]];
+const bildStufe=()=>grafik()===3?(handy()?prachtMobil:prachtStufen)[AQ.s]:AQS[AQ.s];
 const AQS=[[1,1],[.9,1],[.82,.85],[.74,.7],[.67,.6],[.6,.5],[.7,.45],[.62,.35],[.55,.25]],AQ={s:0,T:16.7,W:[],G:[],js:0,bad:0,gut:0,war:6,vor:0,nix:0,hoch:0};
 /* Wie lange rechnet die Grafikkarte wirklich an einem Bild? Nur gemessen, wenn es gerade stockt */
 function gpuMess(g){const s=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0),t=performance.now(),A=AQ;if(!s)return;g.flush();const p=()=>{if(g.isContextLost())return;const d=performance.now()-t;if(d>120||g.getSyncParameter(s,g.SYNC_STATUS)===g.SIGNALED){g.deleteSync(s);A.G.push(d)}else setTimeout(p,1)};setTimeout(p,1)}
@@ -673,7 +710,9 @@ precision highp float;precision highp sampler2DArray;in vec2 uv;flat in int m;un
 const FVL=`#version 300 es
 precision highp float;precision highp sampler2DArray;in vec3 P,N;flat in int m;in vec2 uv;uniform vec3 cam;uniform vec4 cw;uniform float ch,inr;uniform sampler2D FT;uniform sampler2DArray TB;float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}void main(){if(P.y>.035&&(P.x<cw.x||P.x>cw.y||P.z<cw.z||P.z>cw.w)||P.y>ch)discard;float q=distance(P,cam);if(P.y>1.75&&q<3.4&&h1(gl_FragCoord.xy*.37)>smoothstep(1.6,3.4,q))discard;if((m==21||m==18||m==8)&&dot(N,P-cam)>0.)discard;if(m==21&&texture(FT,uv).a<.5)discard;if(m==11&&texture(TB,vec3(uv.x,1.-uv.y,11.)).r<.42)discard;}`;
 let W3=null,TD2='';
-async function weltLaden(cv,fort,daten,mehr){const g=cv.getContext('webgl2',{antialias:false,alpha:false,powerPreference:'high-performance'});if(!g)throw'kein WebGL2';const w={g,cv,pr:{}};
+/* Die Stadt hat eigene Tiefenpuffer für Welt, Spiegelungen und Konturen.
+   Auf die eigentliche Leinwand kommt nur das fertige, flache Bild. */
+async function weltLaden(cv,fort,daten,mehr){const g=cv.getContext('webgl2',{antialias:false,alpha:false,depth:false,powerPreference:'high-performance'});if(!g)throw'kein WebGL2';const w={g,cv,pr:{}};
  /* Programme erst alle anstoßen und ganz am Ende abfragen: so übersetzt die Grafik sie nebenher, während die Stoffe laden */
  const PR=[],pg=(k,v,f)=>{const mk=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);return x},p=g.createProgram(),a=mk(g.VERTEX_SHADER,v),b=mk(g.FRAGMENT_SHADER,f);g.attachShader(p,a);g.attachShader(p,b);g.linkProgram(p);PR.push([k,p,a,b])},pgF=async()=>{const x=g.getExtension('KHR_parallel_shader_compile');for(const[k,p,a,b]of PR){if(x)for(let i=0;i<500&&!g.getProgramParameter(p,x.COMPLETION_STATUS_KHR);i++)await new Promise(r=>setTimeout(r,12));else await luft();if(!g.getProgramParameter(p,g.LINK_STATUS))throw k+': '+(g.getShaderInfoLog(a)||'')+(g.getShaderInfoLog(b)||'')+(g.getProgramInfoLog(p)||'');g.deleteShader(a);g.deleteShader(b);const u={},n=g.getProgramParameter(p,g.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=g.getActiveUniform(p,i).name.replace('[0]','');u[a]=g.getUniformLocation(p,a)}w.pr[k]={p,u}}};
  fort(.05);const GR=grafik(),kl=(f,d)=>f.replace('#version 300 es','#version 300 es\n#define SPR '+(GR>1?5:3)+'\n#define SGR (1.3/float(textureSize(SH,0).x))'+(d?'\n#define AUS':''));pg('st',VS_,kl(FS_));pg('sa',VS_,kl(FS_,1));pg('vl',VS_,FVL);pg('ps',VP_,kl(FP_));pg('hi',VQ,kl(FHI));pg('bl',VQ,FBL);pg('fi',VQ,FFI);pg('sh',VS_,FSL);pg('sp',VP_,FSH);pg('im',VI,kl(FI));for(const[k,v,f]of mehr||[])pg(k,v,f);await daten;fort(.1);
@@ -702,7 +741,7 @@ async function weltLaden(cv,fort,daten,mehr){const g=cv.getContext('webgl2',{ant
  w.schild=async f=>{if(f){w.sgE=1;return neu(w.sg,100,8,824,64,f)}if(!w.sgE)return;w.sgE=0;/* kein eigener Name: das alte Schild wieder aufhängen */const i=await bm(TD2);if(!w.sgE)neu(w.sg,100,8,824,64,q=>q.drawImage(i,0,0));i.close?.()};w.karten=f=>neu(w.kt,0,0,2048,682,f);
  /* Zielpuffer */
  /* frei(): gibt die großen Zielpuffer zurück, sobald die Stadt nicht zu sehen ist. groesse() legt sie von allein wieder an */w.frei=()=>{if(!w.W)return;w.W=w.H=0;for(const k of['fb','fr','f1','f2','f3','f4','rf'])if(w[k]){g.deleteFramebuffer(w[k].f);for(const r of w[k].r||[])g.deleteRenderbuffer(r);if(w[k].t)g.deleteTexture(w[k].t);if(w[k].d)g.deleteTexture(w[k].d);w[k]=null}};
- w.groesse=(W,H)=>{if(w.W===W&&w.H===H)return;w.frei();w.W=W;w.H=H;const s=Math.min(grafik()?4:2,g.getParameter(g.MAX_SAMPLES)),f=g.createFramebuffer(),c=g.createRenderbuffer(),d=g.createRenderbuffer();g.bindFramebuffer(g.FRAMEBUFFER,f);g.bindRenderbuffer(g.RENDERBUFFER,c);g.renderbufferStorageMultisample(g.RENDERBUFFER,s,g.RGBA8,W,H);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.RENDERBUFFER,c);g.bindRenderbuffer(g.RENDERBUFFER,d);g.renderbufferStorageMultisample(g.RENDERBUFFER,s,g.DEPTH_COMPONENT24,W,H);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,d);w.fb={f,r:[c,d]};const tx=(a,b)=>{const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texStorage2D(g.TEXTURE_2D,1,g.RGBA8,a,b);for(const[p,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,p,v);const q=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,q);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,t,0);return{f:q,t,w:a,h:b}};w.fr=tx(W,H);{/* die Tiefe wird mit aufgehoben, daraus zieht das letzte Programm die schwarzen Linien */const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texStorage2D(g.TEXTURE_2D,1,g.DEPTH_COMPONENT24,W,H);for(const[p,v]of[[g.TEXTURE_MIN_FILTER,g.NEAREST],[g.TEXTURE_MAG_FILTER,g.NEAREST],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,p,v);g.bindFramebuffer(g.FRAMEBUFFER,w.fr.f);g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.TEXTURE_2D,t,0);w.fr.d=t}const a=Math.max(2,W>>2),b=Math.max(2,H>>2);w.f1=tx(a,b);w.f2=tx(a,b);w.f3=tx(a>>2||1,b>>2||1);w.f4=tx(a>>2||1,b>>2||1);w.rf=tx(Math.max(8,W>>1),Math.max(8,H>>1));{const d=g.createRenderbuffer();g.bindRenderbuffer(g.RENDERBUFFER,d);g.renderbufferStorage(g.RENDERBUFFER,g.DEPTH_COMPONENT24,w.rf.w,w.rf.h);g.bindFramebuffer(g.FRAMEBUFFER,w.rf.f);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,d);w.rf.r=[d]}};
+ w.groesse=(W,H)=>{if(w.W===W&&w.H===H)return;w.frei();w.W=W;w.H=H;const s=Math.min(grafik()?4:2,g.getParameter(g.MAX_SAMPLES)),f=g.createFramebuffer(),c=g.createRenderbuffer(),d=g.createRenderbuffer();g.bindFramebuffer(g.FRAMEBUFFER,f);g.bindRenderbuffer(g.RENDERBUFFER,c);g.renderbufferStorageMultisample(g.RENDERBUFFER,s,g.RGBA8,W,H);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.RENDERBUFFER,c);g.bindRenderbuffer(g.RENDERBUFFER,d);g.renderbufferStorageMultisample(g.RENDERBUFFER,s,g.DEPTH_COMPONENT24,W,H);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,d);w.fb={f,r:[c,d],s};const tx=(a,b)=>{const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texStorage2D(g.TEXTURE_2D,1,g.RGBA8,a,b);for(const[p,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,p,v);const q=g.createFramebuffer();g.bindFramebuffer(g.FRAMEBUFFER,q);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,g.TEXTURE_2D,t,0);return{f:q,t,w:a,h:b}};w.fr=tx(W,H);{/* die Tiefe wird mit aufgehoben, daraus zieht das letzte Programm die schwarzen Linien */const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.texStorage2D(g.TEXTURE_2D,1,g.DEPTH_COMPONENT24,W,H);for(const[p,v]of[[g.TEXTURE_MIN_FILTER,g.NEAREST],[g.TEXTURE_MAG_FILTER,g.NEAREST],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(g.TEXTURE_2D,p,v);g.bindFramebuffer(g.FRAMEBUFFER,w.fr.f);g.framebufferTexture2D(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.TEXTURE_2D,t,0);w.fr.d=t}const a=Math.max(2,W>>2),b=Math.max(2,H>>2);w.f1=tx(a,b);w.f2=tx(a,b);w.f3=tx(a>>2||1,b>>2||1);w.f4=tx(a>>2||1,b>>2||1);w.rf=tx(Math.max(8,W>>1),Math.max(8,H>>1));{const d=g.createRenderbuffer();g.bindRenderbuffer(g.RENDERBUFFER,d);g.renderbufferStorage(g.RENDERBUFFER,g.DEPTH_COMPONENT24,w.rf.w,w.rf.h);g.bindFramebuffer(g.FRAMEBUFFER,w.rf.f);g.framebufferRenderbuffer(g.FRAMEBUFFER,g.DEPTH_ATTACHMENT,g.RENDERBUFFER,d);w.rf.r=[d]}};
  w.leer=g.createVertexArray();await pgF();fort(1);return w}
 /* Tageslicht: h 0..1 = 9 bis 19 Uhr */
 function tagLicht(h){const mxv=(a,b,t)=>a.map((x,i)=>x+(b[i]-x)*t),s=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)},ab=s(.62,.86,h),na=s(.78,1,h);let sun=mxv([2.5,2.06,1.52],[2.9,1.35,.55],ab);sun=mxv(sun,[.10,.13,.26],na);let kD=mxv([1.0,1.0,1.02],[.80,.62,.62],ab);kD=mxv(kD,[.10,.13,.26],na);const nt=Math.max(s(.70,.95,h));return{sunC:sun,kD,kN:[nt*.62,nt*.60,nt*.62],fogC:mxv(mxv([.66,.76,.90],[.95,.62,.45],ab),[.055,.065,.14],na),skyT:mxv(mxv([.09,.30,.86],[.20,.24,.55],ab),[.010,.016,.055],na),skyH:mxv(mxv([.56,.78,1.06],[1.15,.62,.36],ab),[.07,.07,.17],na),nacht:nt}}
@@ -1282,11 +1321,31 @@ let L3=0,hT3=0,ruT=0;/* ruT: letzte Berührung. Wer länger nur zuschaut, bekomm
 for(const e of['pointerdown','pointermove','keydown'])addEventListener(e,()=>{ruT=performance.now()},{passive:true,capture:true});
 const deckel=()=>$('op')||$('du')||$('ab')||$('flx')||$('dia')||$('fus');
 /* Ist die Stadt eine Weile nicht zu sehen oder die App im Hintergrund, geht ihr Bildspeicher zurück ans Gerät */
-let frT=0;const stadtRuht=s=>{clearTimeout(frT);frT=setTimeout(()=>{if(T3&&(!L3||document.hidden||deckel())){T3.w.frei();sfAuf(1)}},s)};
+function stadtFrei(){
+ const w=T3?.w;
+ if(!w)return;
+ w.frei();
+ // Nur eine unsichtbare Leinwand verkleinern. Bei einem Dialog bleibt das letzte Bild stehen.
+ if(handy()&&(!w.cv.isConnected||IN3?.pn||T3.halt)&&w.cv.width>16)w.cv.width=w.cv.height=16;
+}
+function stadtFormat(W,H,vorrat=false){
+ const dp=Math.min(devicePixelRatio||1,3),px=vorrat&&handy()?32768:GQ().px;
+ T3.rs=Math.min(1,Math.sqrt(px/(W*H*dp*dp)))*bildStufe()[0];
+ const w=Math.max(64,Math.round(W*dp*T3.rs/8)*8),h=Math.max(64,Math.round(H*dp*T3.rs/8)*8);
+ if(w===C3.width&&h===C3.height)return;
+ // Erst Altes freigeben. Beim Drehen nie kurz die lange Seite in beide Richtungen anlegen.
+ T3.w.frei();
+ if(C3.height>h)C3.height=h;
+ if(C3.width!==w)C3.width=w;
+ if(C3.height!==h)C3.height=h;
+}
+let frT=0;const stadtRuht=s=>{clearTimeout(frT);frT=setTimeout(()=>{if(T3&&(!L3||document.hidden||deckel())){stadtFrei();sfAuf(1)}},handy()?Math.min(s,4000):s)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&T3){T3.w.frei();sfAuf(1)}});
-function lauf3(){if(L3)return;L3=1;clearTimeout(frT);let la=performance.now(),zu=0;T3.lv??=S.lvl;T3.sn3=S.nm;hud3();ruT=la;AQ.W.length=0;const f=n=>{if(page!=='stadt'||!C3.isConnected){L3=0;stadtRuht(12000);return}requestAnimationFrame(f);if(document.hidden||T3.halt){la=n;return}if(deckel()){if(!zu){zu=1;stadtRuht(12000)}la=n;AQ.W.length=0;return}zu=0;
+function lauf3(){if(L3||!T3||!C3)return;const welt=T3,cv=C3;L3=1;clearTimeout(frT);let la=performance.now(),zu=0;T3.lv??=S.lvl;T3.sn3=S.nm;hud3();ruT=la;AQ.W.length=0;const f=n=>{if(welt!==T3||cv!==C3)return;if(page!=='stadt'||!cv.isConnected){L3=0;stadtRuht(12000);return}requestAnimationFrame(f);if(document.hidden||T3.halt){la=n;return}if(deckel()){if(!zu){zu=1;stadtRuht(12000)}la=n;AQ.W.length=0;return}zu=0;
  const raw=n-la,ruhig=!!$('dlg')||n-ruT>25000&&!ziel&&!T3.bau&&!T3.km&&!T3.rk.length&&P3.fly<=0&&!(ST3.jx||ST3.jy);/* Sparsam: halbe Bildrate */const hb=!gfx('q');if((ruhig||hb)&&raw<29)return;la=n;const dt=spielDelta(raw);if(!dt)return;if(P3.fly>0)P3.fly-=dt*.42;const W=C3.clientWidth,H=C3.clientHeight;if(!W||!H)return;const t0=performance.now();if(ruhig||IN3?.pn)AQ.W.length=0;else aqBild(hb?raw/2:raw);
- const dp=Math.min(devicePixelRatio||1,3);T3.rs=Math.min(1,Math.sqrt(GQ().px/(W*H*dp*dp)))*bildStufe()[0];const w=Math.max(64,Math.round(W*dp*T3.rs/8)*8),h=Math.max(64,Math.round(H*dp*T3.rs/8)*8);if(C3.width!==w||C3.height!==h){C3.width=w;C3.height=h}schritt(dt);if(IN3){if(!T3.ur){T3.ur=1;raumU()}bildR(w,h)}else{T3.ur=0;bild3(w,h);mini3(n)}flZeichnung(n,IN3?'Raum':'Stadt');if(!IN3?.pn&&AQ.bad&&AQ.G.length<12)gpuMess(T3.w.g);schild3();if(!IN3?.pn)AQ.js+=(performance.now()-t0-AQ.js)*.1;if((hT3+=dt)>1.5){hT3=0;const k=T3.nk;hud3();T3.nk=k}};requestAnimationFrame(f)}
+ if(!IN3?.pn)stadtFormat(W,H);
+ const w=C3.width,h=C3.height;
+ schritt(dt);if(IN3){if(!T3.ur){T3.ur=1;raumU()}bildR(w,h)}else{T3.ur=0;bild3(w,h);mini3(n)}flZeichnung(n,IN3?'Raum':'Stadt');if(!IN3?.pn&&AQ.bad&&AQ.G.length<12)gpuMess(T3.w.g);schild3();if(!IN3?.pn)AQ.js+=(performance.now()-t0-AQ.js)*.1;if((hT3+=dt)>1.5){hT3=0;const k=T3.nk;hud3();T3.nk=k}};requestAnimationFrame(f)}
 
 /* Jemanden ansehen: wer ist das und wohin will er */
 function leutKarte(n){steck(n.a.n);const p=document.querySelector('#dlg .stk p');if(p)p.insertAdjacentHTML('beforeend',`<br><span class="pos">${n.st==='steh'?'Tauscht sich gerade aus':`Unterwegs: ${esc(ortN(n.zi))}`}</span>`)}
@@ -10969,6 +11028,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.8.5','31. Dezember 2026',['Beim Vorladen und beim Wechsel zwischen Laden und Stadt braucht Mythara auf dem Handy weniger Grafikspeicher.','Nach einer längeren Pause werden Raumbilder bei Bedarf neu geladen.']],
 ['0.8.4','31. Dezember 2026',['Beim Start ist wieder dein eigenes Bild mit den drei Göttern zu sehen.']],
 ['0.8.3','31. Dezember 2026',['Hanazaka im Mondlicht. Die Laternen werfen warme Lichtflecken auf den Schnee. Im Laden beleuchten die Lampen die Theke und deine Figur.','Die Kamera rückt im Hochformat näher an deine Figur heran. Unter Einstellungen → Grafik kannst du die nahe Kamera ausschalten oder das Mondgewand mit silbernem Haar und rotem Umhang anprobieren. Deine Kleidung und ihre Werte bleiben erhalten.','Deine Figur bremst beim Wenden ab und hält beim Loslassen schneller an. Im Laden kannst du kleine Schritte genauer steuern.','Zwei neue Illustrationen begrüßen dich beim Spielstart und vor dem Öffnen deines Ladens.']],
 ['0.8.2','31. Dezember 2026',['Deine Meldung mit Video: An der Kasse im Reiter „Laden“ verschwand der Hintergrund etwa zweimal je Sekunde. Das Bild flog immer wieder aus dem Speicher des Handys und wurde neu geladen. Jetzt bleibt alles stehen, was du gerade siehst.','Fehlt einmal ein Raumbild, öffnet der Laden trotzdem, statt zu warten.']],
@@ -12521,6 +12581,27 @@ function laWeg(){const c=GR3.c;if(c?.id==='lag'){c.remove();c.id='';c.width=c.he
 /* Leute der Nebenräume: ihre Kleider liegen schon bereit, bevor man hinübergeht */
 function laHol(P){const z=G3.Z;try{if(GR3.Z?.bereit){G3.Z=GR3.Z;g3Hol(P)}}catch{}finally{G3.Z=z}return 1}
 
+/* Das Register wurde verlassen. Der aktuelle Hintergrund bleibt für den Rückweg
+   erhalten. Mit einer neuen, bereits sichtbaren Kasse dürfen wir nichts machen. */
+function laPlatz(){
+ if(page==='laden'||$('sc'))return;
+ const v=brAn()?Math.min(S.br?.v||0,brN()-1):0;
+ [SBA,RBV[1],RBV[2]].forEach((a,i)=>{
+  if(i===v||!a.c)return;
+  leerC(a.c);Object.assign(a,{c:null,k:'',gr:0,m:null,w:0});
+ });
+ if(!LAG.sc?.isConnected){
+  LAG.L.length=0;LAG.b=LAG.sc=null;
+  if(LAG.c)leerC(LAG.c);
+  LAG.dr=0;
+ }
+ if(GR3.c?.id==='lag'&&!GR3.c.isConnected){
+  laWeg();
+  if(!IN3)rbFrei();
+ }
+ if(page==='stadt')putz();
+}
+
 ;
 /* innenlauf.js */
 /* ---------- Innenräume: ruhige Fahrt beim ersten Besuch, danach selbst laufen mit dem Daumen ----------
@@ -12541,7 +12622,10 @@ async function ilWarm(o,neu){const I=IN3;if(!I?.pn||!PN)return;
  }finally{IL.an=0;if(IN3===I&&PN){PN.x=IL.x0;PN.frei=0;if(zeig){(S.ilg=S.ilg||{})[k]=1;document.body.classList.add('ilf');const d=Math.abs(IL.x0-IL.x1);if(d<=.8)ilAb();else{IL.an=2;IL.t=-.42;/* so lange liegt noch der Vorhang darüber */IL.T=cl(d/2.7,1.5,4.6);I.nx=Math.max(I.nx||0,IL.T+1.5)}}}}}
 /* Wer tippt oder losläuft, ist sofort da */
 function ilAb(){document.body.classList.remove('ilf');if(IL.an!==2)return;IL.an=0;if(PN){PN.frei=0;PN.v=PN.vx=0}}
-hinein=function(o,neu){if(!T3||T3.rein)return;T3.rein=1;ziel=null;beep('tuer');/* schon laden, während sich der Vorhang schließt */try{const k=raumK(o);if(gzAn(k))gzRaum(gzN_(k))}catch{}vorhang(ortN(o),async()=>{try{const k=raumK(o),E=RO.get(k)||await raumBau(k);/* hinter dem Vorhang muss draußen niemand mehr zeichnen */T3.halt=1;if(E.pn)await pnLad(k);T3.halt=0;if(page!=='stadt')return;if(IN3)rausSofort();raumSetz(o,E,neu);await ilWarm(o,neu);/* kam kein einziges Bild zustande, dann eben der alte Raum */if(GZK.a&&IN3&&!IN3.bild&&page==='stadt'){GZTOT.set(GZK.a.b,performance.now());await pnLad(k);rausSofort();raumSetz(o,E,neu);await ilWarm(o,neu)}}catch(e){IL.an=0;T3.halt=0;console.error('Raum',e);T3.rein=0;betrittAlt(o)}finally{if(T3)T3.rein=T3.halt=0}})};
+hinein=function(o,neu){if(!T3||T3.rein)return;T3.rein=1;ziel=null;beep('tuer');/* schon laden, während sich der Vorhang schließt */try{const k=raumK(o);if(gzAn(k))gzRaum(gzN_(k))}catch{}vorhang(ortN(o),async()=>{try{const k=raumK(o),E=RO.get(k)||await raumBau(k);/* hinter dem Vorhang muss draußen niemand mehr zeichnen */T3.halt=1;
+ // Gezeichnete Räume haben eine eigene Leinwand. Die Straße ist bereits verdeckt.
+ if(E.pn){if(handy())stadtFrei();await pnLad(k)}
+ T3.halt=0;if(page!=='stadt')return;if(IN3)rausSofort();raumSetz(o,E,neu);await ilWarm(o,neu);/* kam kein einziges Bild zustande, dann eben der alte Raum */if(GZK.a&&IN3&&!IN3.bild&&page==='stadt'){GZTOT.set(GZK.a.b,performance.now());await pnLad(k);rausSofort();raumSetz(o,E,neu);await ilWarm(o,neu)}}catch(e){IL.an=0;T3.halt=0;console.error('Raum',e);T3.rein=0;betrittAlt(o)}finally{if(T3)T3.rein=T3.halt=0}})};
 /* ---- Kamera: folgt weich und ohne Sprung in der Geschwindigkeit, schaut etwas voraus ---- */
 function ilKam(dt){if(GZK.a){if(IL.an===2)ilAb();pnZx=null;PN.x=P3.x;PN.v=PN.vx=0;PN.frei=0;return}const p=P3,[a,b]=ilRand(),st=ST3.jx||ST3.jy;pnZx=null;
  if(st&&IL.an===2)ilAb();if(IL.an===1){PN.x=cl(IL.x0,a,b);return}
@@ -12639,7 +12723,7 @@ function gzWare(G=GZK.a,o=IN3.o,nurP){const ich=o.k==='ich',P=[],K=[],V=[],L=[];
 /* ===== Raumbilder: Zeichnung Tag, Nacht und Tiefe =====
    Sie gehen am allgemeinen Bilderspeicher vorbei. Der wirft auf dem Handy bei Platzmangel gerade die größten Bilder zuerst hinaus, und dann musste der ganze Raum immer wieder neu geholt werden.
    Gepackt sind sie klein und liegen schon bereit, bevor man eintritt. Entpackt wird abseits, danach leben sie nur noch im Grafikspeicher. Der letzte Raum bleibt kurz liegen, falls man gleich zurückkommt */
-const GZRA=new Map(),GZNZ=new Map(),GZHALT=6e4;
+const GZRA=new Map(),GZNZ=new Map(),GZHALT=()=>handy()?15e3:6e4;
 /* Fehlt eine Datei wirklich, steht das in e.weg: dann lohnt kein neuer Versuch. Manche Server schicken statt einer fehlenden Datei eine Webseite */
 const gzFehl=p=>Object.assign(Error('Raumbild fehlt: '+p),{weg:1});
 function gzBlob(p){let q=GZNZ.get(p);if(!q){q=fetch(window.FPK?.[p]||p).then(r=>{if(r.status>399&&r.status<500)throw gzFehl(p);if(!r.ok)throw Error(p);return r.blob()}).then(b=>{if(/html/.test(b.type)||!b.size)throw gzFehl(p);return b});GZNZ.set(p,q);q.catch(()=>GZNZ.delete(p));while(GZNZ.size>9)GZNZ.delete(GZNZ.keys().next().value)}return q}
@@ -12699,14 +12783,14 @@ setInterval(()=>{const I=IN3;if(!I?.pb?.gz||!GZK.a||document.hidden||page!=='sta
 /* ===== Vorher bereitlegen =====
    Sobald die Stadt steht und es kurz ruhig ist: die Bilder deines Ladens gepackt holen, seine Ware klein malen, die Zeichenprogramme übersetzen. Steht man vor einer Tür, wird der Raum dahinter schon entpackt */
 let gzVt=0,gzVk='';const gzVor=k=>{if(gzAn(k))for(const[,p]of gzBilder(gzN_(k)))gzBlob(p).catch(()=>{})};
-setInterval(()=>{if(!S||S.intro||document.hidden)return;const jz=performance.now();for(const r of[...GZRA.values()])if(jz-r.at>(IN3&&GZK.a?.b===r.b?15e4:GZHALT)&&!r.L.size)gzWeg(r);
- if(!T3||page!=='stadt'||IN3||T3.rein||over())return;try{const o=nah?.o;if(o&&!o.i3&&(o.k==='ich'||o.k)&&gzAn(raumK(o)))gzRaum(gzN_(raumK(o)));if(!flRuhig()){gzVt=0;return}if(++gzVt<3)return;const k='ich'+S.lvl;if(!gzAn(k))return;const s=k+gzSigK()+gzSigP()+rnN();if(s===gzVk)return;gzVor(k);const Z=gr3Welt(),G=gzPlan(k),W=gzWare(G,{k:'ich'});if(!Z.g.isContextLost()){if(GZB.g!==Z.g)gzNeu(Z.g);if(RB.g!==Z.g)rbNeu(Z.g)}gzVorn(new Set(gzPlatz(G,W)));gzVk=s;laHol(alsP(S.me))}catch(e){console.error('Laden vorbereiten',e)}},700);
+setInterval(()=>{if(!S||S.intro||document.hidden)return;const jz=performance.now();for(const r of[...GZRA.values()])if(jz-r.at>(IN3&&GZK.a?.b===r.b?15e4:GZHALT())&&!r.L.size)gzWeg(r);
+ if(!T3||page!=='stadt'||IN3||T3.rein||over()){gzVt=0;return}try{const o=nah?.o;if(o&&!o.i3&&(o.k==='ich'||o.k)&&gzAn(raumK(o)))gzRaum(gzN_(raumK(o)));if(!flRuhig()){gzVt=0;return}if(++gzVt<(handy()?12:3))return;const k='ich'+S.lvl;if(!gzAn(k))return;const s=k+gzSigK()+gzSigP()+rnN();if(s===gzVk)return;gzVor(k);const Z=gr3Welt(),G=gzPlan(k),W=gzWare(G,{k:'ich'});if(!Z.g.isContextLost()){if(GZB.g!==Z.g)gzNeu(Z.g);if(RB.g!==Z.g)rbNeu(Z.g)}gzVorn(new Set(gzPlatz(G,W)));gzVk=s;laHol(alsP(S.me))}catch(e){console.error('Laden vorbereiten',e)}},700);
 /* Licht für Leute: Lampen des Raums, am Tag kommt mehr durchs Fenster */
 function gzLicht(){const n=ezNa(),m=(a,b)=>a+(b-a)*n;return{n,L:GZK.a.li,k:1,am:[m(.78,.42),m(.80,.42),m(.84,.55)],lw:[m(.38,.95),m(.34,.74),m(.28,.50)]}}
 /* Viereck im Raum: vier Ecken [x,y,z], t Bild */
 function gzEck(D,o,P,U){for(const i of[0,1,2,0,2,3]){D[o++]=P[i][0];D[o++]=P[i][1];D[o++]=P[i][2];D[o++]=U[i][0];D[o++]=U[i][1]}return o}
 const GZU=[[0,1],[1,1],[1,0],[0,0]],GZS=[[-1,-1],[1,-1],[1,1],[-1,1]];
-function gzBild(W,H,D,alle){const I=IN3,G=GZK.a,B=I.pb;if(RB.aus||!G3.an||!B?.gz)return 0;const Z=gr3Welt(),g=Z.g;if(g.isContextLost())return 0;G3.Z=Z;if(!g3Klar(Z))return 0;if(RB.g!==g&&!rbNeu(g))return 0;if(GZB.g!==g)gzNeu(g);const Ra=B.R;if(Ra.g!==g){I.pb=null;return 0}if(!gzDa(Ra))return 0;Ra.at=performance.now();
+function gzBild(W,H,D,alle){const I=IN3,G=GZK.a,B=I.pb;if(RB.aus||!G3.an||!B?.gz)return 0;const Z=gr3Welt(),g=Z.g;if(g.isContextLost())return 0;G3.Z=Z;if(!g3Klar(Z))return 0;if(RB.g!==g&&!rbNeu(g))return 0;if(GZB.g!==g)gzNeu(g);const Ra=B.R;if(Ra.g!==g||GZRA.get(Ra.b)!==Ra){I.pb=null;return 0}if(!gzDa(Ra))return 0;Ra.at=performance.now();
  const c=GR3.c,w=Math.round(W*D),h=Math.round(H*D),p=P3,t=T3.t;if(c.width!==w||c.height!==h){c.width=w;c.height=h}if(c.id!=='pn3g'){$('pn3g')?.remove();c.id='pn3g'}const o3=$('pn3');if(o3&&o3.previousSibling!==c)o3.before(c);GR3.at=RB.at=performance.now();RB.fz++;RB.offen=0;GR3.offen=0;
  for(let i=alle?12:1;i>0&&Z.Q.length;){const M=Z.Q.shift();if(!Z.buf.has(M)){g3Hoch(M);i--}}
  const VP=gzVP(),eye=gzAuge(),li=gzLicht(),n=ezNa(),m=gzMass();
@@ -12737,6 +12821,27 @@ function gzTipp(x,y){const I=IN3,G=GZK.a;let b=null,bz=1e9;for(const n of[...T3.
 /* ===== Schilder: Alles ist auf einen Blick zu sehen, und unten stehen die Plätze. Die Schilder zeigen sich klein, solange man sich umschaut, und machen dann das Bild frei ===== */
 {const s0=schild3;schild3=function(){s0();const L=$('lb3'),I=IN3,an=!!(GZK.a&&I?.pn);if(L)L.classList.toggle('gzs',an);if(!an)return;if(!IL.an&&!I.gz0)I.gz0=performance.now();const da=!I.gz0||performance.now()-I.gz0<6500;L.classList.toggle('gzw',!da);/* sind die Schilder weg, gibt es nichts zu rücken */if(!da&&performance.now()-I.gz0>7300)return;for(const e of L._m?.values()||[]){if(!e._u?.o)continue;const t=/translate\((-?[\d.]+)px,\s*(-?[\d.]+)px\)/.exec(e.style.transform);if(!t)continue;/* Breite messen kostet eine ganze Seitenberechnung, also nur einmal je Schild */if(!e._gzb||e._gzt!==e.textContent){e._gzt=e.textContent;e._gzb=(e.offsetWidth||90)/2+7}const b=e._gzb;e.style.transform=`translate(-50%,-100%) translate(${cl(+t[1],b,PNW-b).toFixed(1)}px,${t[2]}px)`}}}
 {const st=document.createElement('style');st.textContent='body.pn #lb3.gzs .sc3.in3{padding:2px 9px 3px;border-radius:6px;transition:opacity .7s}body.pn #lb3.gzs .sc3.in3 b{font-size:13.5px}#lb3.gzs.gzw .sc3.in3{opacity:0!important;pointer-events:none}';document.head.append(st)}
+
+/* Der Ausgang aus dem begehbaren Laden wechselt kein Register. Vor dem
+   nächsten Straßenbild nur die Texturen dieses Raums abgeben. Die gepackten
+   Bilder und vorberechneten Karten bleiben zum Wiederbetreten verfügbar. */
+{
+ const hinaus=rausSofort;
+ rausSofort=function(){
+  const innen=IN3,raum=innen?.pb?.R;
+  const r=hinaus();
+  if(!innen||IN3)return r;
+  if(IL.I===innen)IL.I=null;
+  if(GZB.k_===innen)GZB.k_=null;
+  if(!handy()||!innen.pn)return r;
+  if(raum)gzWeg(raum);
+  const a=GZA;
+  if(a.t&&!a.g.isContextLost())a.g.deleteTexture(a.t);
+  a.g=a.t=null;a.n=0;a.L.clear();
+  for(const e of GZM.values())e.e=-1;
+  return r;
+ };
+}
 
 ;
 /* strasse.js */
@@ -12961,7 +13066,7 @@ const flLage=()=>OP?'Packs öffnen':DV&&$('du')?'Duell':page==='stadt'?!T3?'Stad
 /* Eigene Arbeit: alles, was das Spiel in einem Bild selbst rechnet. Nur bei eingeschalteter Messung wird mitgezählt */
 function flMes(){if(FLM.an)return;FLM.an=1;const r=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=f=>r(t=>{const a=performance.now();try{f(t)}finally{if(FLM.an)FLM.j+=performance.now()-a}});let la=0,h=0;const f=n=>{if(!S?.mes){$('flm')?.remove();FLM.an=0;window.requestAnimationFrame=r;return}r(f);if(document.hidden){la=0;return}const d=n-la,j=FLM.j;FLM.j=0;const w=la;la=n;if(!w||d>4000)return;const k=flLage(),A=FLM.L[k]||(FLM.L[k]={n:0,t:0,m:0,j:0,jm:0,l:0});A.n++;A.t+=d;A.j+=j;if(d>A.m)A.m=d;if(j>A.jm)A.jm=j;if(d>50)A.l++;FLM.R.push([n,d,j]);while(FLM.R.length&&FLM.R[0][0]<n-1e4)FLM.R.shift();if(n-h>600){h=n;flMz()}};r(f)}
 /* Speicher, geschätzt aus allem, was das Spiel selbst angelegt hat */
-function flSp(){const c=q=>q&&q.width>1?q.width*q.height*4e-6:0,M=L=>{let s=0;for(const x of L)for(const q of x.values())s+=c(q?.i||q);return s},w=T3?.w,b=M([CIM,CBG,PKC,SIM,FGST,FGS,FGG].filter(x=>x?.values));let i=0,e=0,g=0;for(const x of IMG.values())i+=bMB(x);for(const q of document.getElementsByTagName('canvas'))e+=c(q);for(const q of RB.T.values())g+=(q.mb||0);return{i,b,e,g,s:w?56+(w.sm?.s||0)**2*4e-6+(w.fb?.w||C3?.width||0)*(w.fb?.h||C3?.height||0)*3e-5+45:0}}
+function flSp(){const c=q=>q&&q.width>1?q.width*q.height*4e-6:0,M=L=>{let s=0;for(const x of L)for(const q of x.values())s+=c(q?.i||q);return s},w=T3?.w,b=M([CIM,CBG,PKC,SIM,FGST,FGS,FGG].filter(x=>x?.values));let i=0,e=0,g=0;for(const x of IMG.values())i+=bMB(x);for(const q of document.getElementsByTagName('canvas'))e+=c(q);for(const q of RB.T.values())g+=(q.mb||0);return{i,b,e,g,s:w?56+((w.sm?.s||0)**2+(w.sd?.s||0)**2)*2e-6+(w.fb?w.W*w.H*(8*w.fb.s+10.53)*1e-6:0)+45:0}}
 const flGrk=()=>{if(FLM.gk!=null)return FLM.gk;let s='';try{const g=(GR3.Z||T3?.w)?.g,e=g?.getExtension('WEBGL_debug_renderer_info');if(!g)return'';s=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)}catch{}return FLM.gk=String(s).replace(/ANGLE \(|\)$/g,'').slice(0,34)};
 const flFps=()=>{const R=FLM.R;if(R.length<2)return[0,0,0,0];let t=0,m=0,j=0,jm=0;for(const[,d,q]of R){t+=d;j+=q;if(d>m)m=d;if(q>jm)jm=q}return[Math.round(R.length/t*1e3),Math.round(m),j/R.length,Math.round(jm)]};
 const flBild=()=>{const c=page==='stadt'?IN3?GR3.c:C3:page==='laden'?$('sc'):null;return c?`${c.width}×${c.height}`:''};
@@ -12971,7 +13076,9 @@ function flmH(zeile){const an=!!S.mes,L=Object.entries(FLM.L).filter(x=>x[1].n>2
 document.addEventListener('click',e=>{if(!e.target.closest?.('[data-flm]')||!S)return;S.mes=S.mes?0:1;if(!S.mes)delete S.mes;else{FLM.L={};FLM.R=[];bildZeiten.length=0;flMes()}kl('klick',.6);save();einst('bild');const b=$('eib');if(b)b.scrollTop=b.scrollHeight});
 addEventListener('load',()=>{const f=()=>{if(!S)return setTimeout(f,200);if($('m')?.children.length)FLM.st=FLM.st||performance.now();else return setTimeout(f,50);if(S.mes)flMes()};f()});
 /* Was sonst im allerersten Bild der Stadt auf einmal käme, geschieht noch unter dem Ladebild: Laufkarte rechnen, einmal unsichtbar zeichnen, damit alle Grafikprogramme fertig sind */
-const flWarm=async()=>{const s=[()=>{if(KF.C!==T3.C||!KF.G)kmFeld()},()=>{T3.dt=.016;T3.li=tagLicht(T3.h);T3.nt=T3.li.nacht;const da=C3.isConnected&&C3.clientWidth>9,w=da?C3.clientWidth:innerWidth,h=da?C3.clientHeight:innerHeight-120;{/* gleich in der Größe, die lauf3 gleich nimmt, sonst wird alles noch einmal angelegt */const dp=Math.min(devicePixelRatio||1,3),k=dp*Math.min(1,Math.sqrt(GQ().px/(w*h*dp*dp)))*bildStufe()[0];C3.width=Math.max(64,Math.round(w*k/8)*8);C3.height=Math.max(64,Math.round(h*k/8)*8)}bild3(C3.width,C3.height);T3.sd=1;KS.neu=1}];for(const f of s){for(let i=0;i<60&&page!=='stadt'&&!flRuhig();i++)await new Promise(r=>setTimeout(r,250));await luft();if(!T3||IN3)return;try{f()}catch(e){console.error('Stadt vorwärmen',e)}}if(page!=='stadt')T3.w.frei()};
+const flWarm=async()=>{const s=[()=>{if(KF.C!==T3.C||!KF.G)kmFeld()},()=>{T3.dt=.016;T3.li=tagLicht(T3.h);T3.nt=T3.li.nacht;const da=C3.isConnected&&C3.clientWidth>9,w=da?C3.clientWidth:innerWidth,h=da?C3.clientHeight:innerHeight-120;/* Unsichtbar nur die Programme anwärmen, beim direkten Einstieg in voller Größe zeichnen. */
+ stadtFormat(w,Math.max(h,1),!da);
+ bild3(C3.width,C3.height);T3.sd=1;KS.neu=1}];for(const f of s){for(let i=0;i<60&&page!=='stadt'&&!flRuhig();i++)await new Promise(r=>setTimeout(r,250));await luft();if(!T3||IN3)return;try{f()}catch(e){console.error('Stadt vorwärmen',e)}}if(page!=='stadt')stadtFrei()};
 {const s0=stadtStart;stadtStart=async function(...a){const t=performance.now(),r=await s0.apply(this,a);await flWarm();FLM.sb=performance.now()-t;return r}}
 {const st=document.createElement('style');st.textContent=`#flm{position:fixed;left:6px;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:70;pointer-events:none;padding:4px 7px;border-radius:7px;font:600 11px/1.3 ui-monospace,Menlo,monospace;color:#d8ffe9;background:#000a}#flm b{font-size:13px;color:#7affd6}.flt{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 8px}.flt th,.flt td{text-align:right;padding:4px 3px;border-bottom:1px solid #ffffff1c}.flt th:first-child,.flt td:first-child{text-align:left}.flt th{color:var(--dim);font-weight:600}`;document.head.append(st)}
 
