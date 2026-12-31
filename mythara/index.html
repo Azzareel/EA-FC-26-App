@@ -303,36 +303,11 @@ input[type=text]{border:1px solid #c98f3c88;background:#12030a}
 .nz{background:var(--gold);color:#3a1c02;text-decoration:none;border-radius:5px;padding:0 5px;margin-right:2px}
 /* Leuchtende Wesen und Ziele: muss nach .fe .sl canvas stehen */
 .fe .sl.kann canvas{box-shadow:0 0 0 3px var(--mint),0 0 18px var(--mint)}.fe .sl.an canvas,.fe .an canvas{box-shadow:0 0 0 4px var(--mint),0 0 28px var(--mint)}.geg .fe .sl.an canvas{box-shadow:0 0 0 4px #ff7a63,0 0 28px #ff7a63}.fe .sl.zl canvas{filter:none;box-shadow:0 0 0 4px #ffd36b,0 0 22px #ffb03a}
-/* Hanazaka | Titelszene und Theke */
-#lade:not(.anl) {
- background:linear-gradient(180deg,#06122c1c,transparent 30%,transparent 68%,#090d24a8 83%,#0b0b1bd9),#0b1021 url(i/hanazaka.webp) center center/cover no-repeat;
- padding:0 12px max(3.2vh,env(safe-area-inset-bottom,0px));
-}
-#lade:not(.anl)::before,#lade:not(.anl)::after {display:none}
-#lade:not(.anl) h1{position:absolute;top:max(10vh,calc(26px + env(safe-area-inset-top,0px)));width:100%;left:0}
-#lade:not(.anl) h1 img{width:min(82vw,41vh,395px);height:auto;filter:drop-shadow(0 3px 9px #04091f)}
-#lade:not(.anl) #ldi{width:min(90%,420px);text-shadow:0 2px 6px #000}
-#lade:not(.anl) .bk{margin:0 auto 12px}
-#lade:not(.anl) #ldt{margin:auto;color:#fff4db}
-#lade.da:not(.anl) .ldf,#sz #auf .go{
+/* Theke vor dem Öffnen (Bild von ChatGPT). Das Startbild ist Ramons eigenes, siehe lader.css */
+#sz #auf .go{
  font:700 19px/1.26 Georgia,serif!important;letter-spacing:.025em;min-height:50px;
  border-radius:9px;border:1px solid #ffdc94;box-shadow:inset 0 0 0 3px #8d5c2633,0 5px 22px #0905188c;
  background:linear-gradient(175deg,#fff1bc,#edbc71 77%,#d99c57);color:#381621;text-shadow:0 1px #fff3;
-}
-#lade.da:not(.anl) .ldf{margin:4px auto 10px}
-#lade:not(.anl) #ldv{margin:5px auto 0;color:#eddabe;min-height:0;font-size:12px}
-#lade:not(.anl) .ldspz{margin:auto;font-size:14px}
-#lade:not(.anl) .ldspz small,#lade:not(.anl) .ldspz b{display:inline;color:#fce7bc;font-size:14px}
-#lade:not(.anl) .ldspz small{margin-right:7px}
-@media(min-aspect-ratio:3/5){
- #lade:not(.anl){background:linear-gradient(to top,#080c1dec,transparent 26%),linear-gradient(to right,#080d1e calc(50% - 24vh),transparent calc(50% - 18vh),transparent calc(50% + 18vh),#080d1e calc(50% + 24vh)),#080d1e url(i/hanazaka.webp) center/auto 100% no-repeat}
-}
-@media(max-height:530px) and (orientation:landscape){
- #lade:not(.anl){background:#080d1e url(i/hanazaka.webp) 14% 52%/auto 115% no-repeat;align-items:flex-end;justify-content:center;padding:0 4vw}
- #lade:not(.anl) h1{position:static;width:50%;margin-bottom:20px}
- #lade:not(.anl) h1 img{width:min(38vw,320px)}
- #lade:not(.anl) #ldi{width:50%}
- #lade.da:not(.anl) .ldf,#lade:not(.anl) .bk{width:90%}
 }
 #sz #auf{z-index:3;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;gap:7px;padding:0 6px 15px;
  background:linear-gradient(transparent 54%,#180c1933 63%,#170815be 82%,#130914f0),#211424 url(i/kartentheke.webp) center 44%/cover no-repeat}
@@ -347,9 +322,9 @@ input[type=text]{border:1px solid #c98f3c88;background:#12030a}
 
 </style>
 <div id="lay"></div>
-<div id="lade"><h1><img src="i/mythara.webp" alt="Mythara: Threads of the Gods" width="900" height="228"></h1><div id="ldi"><div class="bk"><i id="ldb"></i></div><p id="ldt">Wird geöffnet</p><p id="ldv">Version 0.8.3, Beta</p></div></div>
+<div id="lade"><h1><img src="i/mythara.webp" alt="Mythara: Threads of the Gods" width="900" height="228"></h1><div id="ldi"><div class="bk"><i id="ldb"></i></div><p id="ldt">Wird geöffnet</p><p id="ldv">Version 0.8.4, Beta</p></div></div>
 <script>/* App-Start: Dateien aufs Gerät holen, Neues nachladen, Spiel starten */
-window.APP=1;window.APPV='31.12., 21:31 Uhr';
+window.APP=1;window.APPV='31.12., 22:27 Uhr';
 /* Vom Home-Bildschirm gestartet meldet das iPhone die Seite um die Höhe der Statusleiste zu klein. Der Streifen unten blieb sonst leer */
 (()=>{if(navigator.standalone!==true)return;const H=document.documentElement,O=Object.getOwnPropertyDescriptor(window,'innerHeight')||Object.getOwnPropertyDescriptor(Window.prototype,'innerHeight'),echt=()=>O?.get?O.get.call(window):H.clientHeight;H.classList.add('solo');
  /* Das iPhone meldet die Höhe mal zu kurz, mal richtig, und das wechselt von selbst. Deshalb wird im Hochformat nie nachgemessen, sondern immer die feste Höhe des Bildschirms genommen. So kann nichts springen */
