@@ -859,7 +859,23 @@ async function stadtStart(cv,fort){let da=0;const daten=Promise.all([['TD','stof
 function schilder3(){const n=S.nm;T3.w.schild(n&&(g=>{/* eigener Ladenname auf dem Hauptschild */const h=80,w=1024,q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#c23a52');q.addColorStop(.5,'#a3152e');q.addColorStop(1,'#7a0f22');g.save();g.beginPath();g.rect(100,8,w-200,h-16);g.clip();g.fillStyle=q;g.fillRect(0,0,w,h);const T=(t,x,W,s,f,c)=>{g.textAlign='center';g.textBaseline='middle';g.font=`900 ${s}px ${f}`;const k=Math.min(1.5,W/g.measureText(t).width);g.save();g.translate(x,h/2+2);g.scale(k,1);g.lineJoin='round';g.lineWidth=s*.22;g.strokeStyle='#38060f';g.strokeText(t,0,0);g.fillStyle=c;g.fillText(t,0,0);g.restore()};T(n,w*.42,470,54,CF,'#ffe08a');T('カードの館',w*.79,200,34,'"Hiragino Sans","Noto Sans CJK JP","Noto Sans JP",sans-serif','#ffffff');g.restore()}))}
 /* Deine wertvollsten Karten hängen an der Fassade und auf den Plakaten */
 function plakate3(){if(!T3)return;/* zuerst, was du auf der Ruhmeswand ausstellst, dann deine wertvollsten Karten, bewertete in ihrer Hülle */const T=[...ausL(),...top_(40)],L=[],se=new Set();for(const x of T)if(!se.has(x.id)&&L.length<4){se.add(x.id);L.push([x.id,x.v,x.g||0])}for(const id of[60,57,58,59,56])if(L.length<4&&!se.has(id))L.push([id,0]);const key=L.join();if(T3.pk===key)return;T3.pk=key;const mal=(g,z=1)=>L.forEach(([id,v,gr],i)=>{const H=2048/3;g.save();g.translate(i*512,0);g.beginPath();g.rect(0,0,512,H);g.clip();g.fillStyle='#14080e';g.fillRect(0,0,512,H);if(gr){const s=(H-8)/520;g.translate((512-330*s)/2,4);g.scale(s,s);drawSlab(g,card(id),v,gr)}else{const s=Math.min(506/300,(H-6)/420);g.translate((512-300*s)/2,(H-420*s)/2);g.scale(s,s);drawCard(g,card(id),v,{q:2.2*z})}g.restore()}),go=()=>{if(T3?.pk!==key)return;/* Erst eine winzige Probe: fehlen noch Bilder, bleiben die Plakate, wie sie sind */const p=cvs(64,22)[1];p.scale(1/32,1/32);const r=need(()=>mal(p,.03));if(r.length){PEND.set(go,r);return}T3.w.karten(mal)};go()}
-const lkAt=(x,z)=>{const m=T3.w.lk,a=cl((x+110)/2-.5,0,108.9),b=cl((z+24)/2-.5,0,58.9),i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j,o=[0,0,0,0,0,0];let s=0;for(const[p,q,w]of[[i,j,(1-u)*(1-v)],[i+1,j,u*(1-v)],[i,j+1,(1-u)*v],[i+1,j+1,u*v]]){const k=(q*110+p)*7;if(!m[k+6])continue;s+=w;for(let c=0;c<6;c++)o[c]+=m[k+c]*w}return s?o.map(x=>x/s):[.4,.4,.45,.1,.08,.05]};
+const lkAt=(x,z,o=[0,0,0,0,0,0])=>{
+ const m=T3.w.lk,a=cl((x+110)/2-.5,0,108.9),b=cl((z+24)/2-.5,0,58.9);
+ const i=Math.floor(a),j=Math.floor(b),u=a-i,v=b-j,start=(j*110+i)*7;
+ for(let c=0;c<6;c++)o[c]=0;
+ let s=0;
+ // Vier Nachbarn in Zeilenfolge. Leere Felder erhalten kein Gewicht.
+ for(let p=0;p<4;p++){
+  const k=start+(p&1)*7+(p>>1)*110*7;
+  if(!m[k+6])continue;
+  const w=(p&1?u:1-u)*(p&2?v:1-v);
+  s+=w;
+  for(let c=0;c<6;c++)o[c]+=m[k+c]*w;
+ }
+ if(s){for(let c=0;c<6;c++)o[c]/=s}
+ else{o[0]=o[1]=.4;o[2]=.45;o[3]=.1;o[4]=.08;o[5]=.05}
+ return o;
+};
 /* ---- Ein Schritt ---- */
 const ST3={jx:0,jy:0,keys:{}};
 // Kleine Schritte für die eigene Figur. Welt, Passanten und Darstellung bleiben beim Bildtakt.
@@ -3563,6 +3579,17 @@ const G3HG={kaya:'federnd',krongold:'herrisch',bruno:'schwer',genzo:'alt',kiro:'
 function g3Art(P){if(P.hk&&G3HG[P.hk])return G3HG[P.hk];const al=P.al||30,q=bkZ(P,41,100),k=FGKL(P);if(al<14)return q<38?'kind':q<72?'huepf':'trippel';if(al>67)return'alt';if((P.bauch||0)>.45||(P.br||1)>1.22)return'schwer';if(al>56)return q<45?'schlendernd':q<70?'muede':'normal';if(k==='kimono')return q<75?'kimono':'gleitend';if(k==='moench')return q<60?'gleitend':'normal';if(al<22&&q<45)return'federnd';if(P.f&&q>=45&&q<62)return'wiegend';const m=P.mo;if(m==='streng'||k==='ruestung')return q<55?'herrisch':'forsch';if(m==='lach'||m==='grins')return q<60?'federnd':'normal';if(m==='klein')return q<50?'muede':'schlendernd';return['normal','forsch','schlendernd','normal','gleitend','federnd','normal','schlendernd'][q%8]}
 /* ---- Eine Person für dieses Bild ---- */
 const G3O={},HKk=P=>{const h=sfHk(P);return h?h[0]:FGKL(P)};
+// Auch der Schirm liest n.lk. Jede Figur bekommt ein eigenes Zielarray,
+// selbst wenn eine flache Kopie noch auf das Licht einer anderen zeigt.
+function g3Bodenlicht(n){
+ if(G3.Z.roh)return null;
+ const w=T3.w,farben=w.figLicht||(w.figLicht=new WeakMap()),alt=farben.get(n);
+ if(alt&&n.lk===alt&&n.lx===n.x&&n.lz===n.z)return alt;
+ n.lk=lkAt(n.x,n.z,alt);
+ if(!alt)farben.set(n,n.lk);
+ n.lx=n.x;n.lz=n.z;
+ return n.lk;
+}
 function g3Neu(n,P,K,o){const t=g3Teile(P);if(!G3.Z?.bereit||!g3Hol(P)){n.g3a=0;return 0}if(G3.n>=G3.ZN)return 0;let g=n.g3;const s=n.s||1;if(!g||g.P_!==P||g.nu!==(GNG.mocap?1:0)){const U=bkBau(P);g=n.g3=GNG.neu(t.f,s,g3Art(P),(bkZ(P,17,1000)+.5)/1000);g.P_=P;g.br=t.kid?.96:cl(1+(U.x-1)*.55,.92,1.16);g.eng=/^(kimono|moench)/.test(HKk(P))?1:0;g.lt=null;g.bli=1+4*Math.random();g.br*=1}g.s=s;
  const e=K.eye,dx=n.x-e[0],dz=n.z-e[2],di=Math.hypot(dx,dz);const uhr=G3.zeit??T3.t;let dt=g.lt==null?0:uhr-g.lt;if(dt<0||dt>.6){g.neu=1;dt=.001}if(g.lt==null)dt=.001;g.lt=uhr;
  const O=G3O,it=n.it||0;const ra=G3.Z.roh;O.sitz=(!ra||n.gz)&&(n.st==='sitz'||n.hock);O.hand=it===5?0:it;O.karten=n.geste&&(n.gr_?n.gr_.art!=='gruppe'&&n.gr_.art!=='turnier':1)||it===5;O.reden=!O.sitz&&(n.st==='steh'||!n.st)&&(n.gr_?.art==='gruppe'||n.gr_?.art==='turnier')&&n.v<.1?1:0;O.blick=null;if(O.reden){/* In einer Gruppe redet immer nur einer, die anderen hören zu */O.karten=0;const S_=n.gr_.S.filter(s=>s.n?.st==='steh');if(S_.length>1){const r=S_[Math.floor(Math.abs(T3.t/5.3+n.gr_.x*7.7))%S_.length].n;if(r!==n){O.reden=0;O.blick=Math.atan2(r.x-n.x,r.z-n.z)}}}O.schirm=n.ua>0?cl(n.ua*1.6,0,1):0;O.ziel=n.tx!=null&&n.v>.1&&(n.tx||n.tz)&&n.st==='geh'?Math.atan2(n.tx,n.tz):n.a_;O.a_=n.a_;O.v0=n.v||0;if(ra){if(n.bl_!=null)O.blick=n.bl_;O.karten=n.rm==='spiel';O.reden=(n.v||0)<.1&&(IN3?.bl||[]).some(b=>b.n===(n.or||n)&&b.c!=='m'&&b.c!=='g')?1:0}/* Kleine sitzen so hoch wie der Sitz ist: erst rutscht das Becken höher, den Rest baumeln die Füße */{const h=n.st==='sitz'&&!n.sh&&!ra?.47*(1-s):0,q=cl(h/s,-.03,.07);O.sh=n.sh||.555+q;n.sb=h-q*s}O.zb=n.gr_?.art==='bank'?.15:0;O.wink=0;
@@ -3571,7 +3598,7 @@ function g3Neu(n,P,K,o){const t=g3Teile(P);if(!G3.Z?.bereit||!g3Hol(P)){n.g3a=0;
  if(dt>0)GNG.geh(g,n.x,n.z,n.a_,dt,O);else GNG.schritt(g,n.x,n.z,n.a_,1e-4,O);
  /* Schrittgeräusch und Kamera-Takt folgen den echten Schritten */if(typeof sfME!=='undefined'&&n===sfME&&g.mo){let q=Math.floor(G3.PH||0)+(g.ph%1);if(q<(G3.PH||0)-.5)q++;G3.PH=Math.max(G3.PH||0,q);P3.ph=Math.PI*(2*G3.PH-.5)}
  const D=G3.K,z=G3.n,b=z*256,kx=T3?.kx||0,gr=G3.Z.roh?1:G3.gr||1;let q=GNG.ab(g,D,b,(n.y||0)+(n.sb||0)*(g.si||0),gr,t.kz);/* 21*8+16=184: Reihe 46 */
- let l=n.lk;if(G3.Z.roh)l=null;else if(!l||Math.abs(n.lx-n.x)+Math.abs(n.lz-n.z)>.7){l=n.lk=lkAt(n.x,n.z);n.lx=n.x;n.lz=n.z}n.g3a=Math.min(1,(n.g3a??0)+dt*4+.02);const fa=(o.fa??1)*n.g3a;q=b+184;D[q]=g3Farben(P,t.k+t.hk);D[q+1]=fa;D[q+2]=s*gr;D[q+3]=g.si||0;const li=T3?.li,kN=l&&lkFig(l,li);for(let k=0;k<3;k++)D[q+4+k]=!l?G3.rl[k]:Math.min(l[k],1.5)*li.kD[k]+Math.min(l[3+k],1.7)*kN[k]+.03;D[q+7]=n.y||0;
+ const l=g3Bodenlicht(n);n.g3a=Math.min(1,(n.g3a??0)+dt*4+.02);const fa=(o.fa??1)*n.g3a;q=b+184;D[q]=g3Farben(P,t.k+t.hk);D[q+1]=fa;D[q+2]=s*gr;D[q+3]=g.si||0;const li=T3?.li,kN=l&&lkFig(l,li);for(let k=0;k<3;k++)D[q+4+k]=!l?G3.rl[k]:Math.min(l[k],1.5)*li.kD[k]+Math.min(l[3+k],1.7)*kN[k]+.03;D[q+7]=n.y||0;
  q=b+224;D[q]=gd.a;D[q+1]=gd.f;D[q+2]=gd.p;D[q+3]=gd.c;D[q+4]=g.bu?.n||0;q=b+184;/* blinzeln, reden */g.bli-=dt;if(g.bli<-.13)g.bli=1.6+4.6*Math.random();let es=t.es,mo=t.mo;if(g.bli<0)es=3;if(O.reden&&Math.sin(g.t*2.1+g.saat*20)>.1&&Math.sin(g.t*13+g.saat*7)>0)mo=2;{const e=O.ge;if(e?.D.mu&&e.t>e.an*.5&&e.t<e.d-e.ab*.6)mo=e.D.mu>1||Math.sin(g.t*14+g.saat*9)>.1?2:mo}D[q+8]=t.g0+es*4+mo;D[q+9]=g.x;D[q+10]=g.z;const sch=SF.sst||0,zelle_=z<64&&di<34&&sch>.02&&!(kx>.02)?z:64;D[q+11]=zelle_;
  /* Sonne: liegt der Mensch im Schatten eines Hauses? Das prüft der Boden für den Schatten; hier reicht die Lichtkarte */D[q+12]=n.y||0;D[q+13]=0;D[q+14]=1;D[q+15]=sch;
  const p=G3.L[z]||(G3.L[z]={});p.t=t;p.di=di;p.z=z;p.n=n;p.zelle=zelle_;p.dg=gd.dg;G3.n++;return 1}
@@ -7790,7 +7817,7 @@ function wtTick(dt){const b=wtB_,o=wetter(),neu=b.da!==T3||b.x!==window.WTX,f=ne
  /* Blitz: selten, weich, nie grell */if(b.gew>.3&&!calm&&!IN3){b.blT-=dt;if(b.blT<0){b.blT=rnd(38,110);b.blA=1.5}}if(b.blA>0){b.blA-=dt;const x=1.5-b.blA;b.bl=.55*Math.exp(-Math.pow((x-.18)/.10,2))+.85*Math.exp(-Math.pow((x-.55)/.20,2))}else b.bl=0;
  wtBaum(wtJahr());if(IN3)return;{const q=T3.w.pr.bl,g=T3.w.g;if(q.u.gz){g.useProgram(q.p);g.uniform1f(q.u.gz,.38*b.schnee*(1-T3.nt||0))}}wtSonne();
  /* Ab wann jemand seinen Schirm öffnet */const zi=Math.max(wtS(.05,.30,b.reg),wtS(.45,.95,b.sch)*.30);b.sr=neu?zi:b.sr+(zi-b.sr)*(1-Math.exp(-dt*.5));
- const w=T3.w;if(!b.bn){b.bn=1;wtErst(w)}if((b.nT=(b.nT??0)-dt)<0||neu){b.nT=2;wtNetz(w)}wtStapf()}
+ const w=T3.w;if(!b.bn){b.bn=1;wtErst(w)}if((b.nT=(b.nT??0)-dt)<0||neu){b.nT=2;wtNetz(w)}wtStapf(dt)}
 /* ===== Angaben für die Grafikprogramme ===== */
 function wtUni(g,u){const b=wtB_;if(u.sonR)g.uniform3fv(u.sonR,SUNV);if(u.wtA)g.uniform4f(u.wtA,b.nass,b.schnee,b.reg,b.eis);if(u.wtB)g.uniform4f(u.wtB,b.wolk,.62*wtS(.10,.40,b.wolk)*(1-wtS(.62,.85,b.wolk)),b.dr,wtQ());if(u.zw)g.uniform4fv(u.zw,b.zw);if(u.nd){const h=uhrH(),li=T3.li;g.uniform1f(u.nd,(h<9.5?cl((9.5-h)/3,0,1)*.6:0)*(1-b.wolk)+li.nacht*.25+b.neb*11+b.reg*2.2+b.sch*3.4+(wtQ()?0:.45))}if(u.BK){g.uniform1i(u.BK,12);g.activeTexture(g.TEXTURE12);g.bindTexture(g.TEXTURE_2D,b.BK)}if(u.ZW){g.uniform1i(u.ZW,13);g.activeTexture(g.TEXTURE13);g.bindTexture(g.TEXTURE_2D,b.ZW)}}
 const wtNass=sp=>wtQ()>0&&wtB_.nass>.14&&wtB_.schnee<.6?wtS(.14,.42,wtB_.nass)*(sp>1?1:.9):0;
@@ -7878,15 +7905,42 @@ const WUF=['#8a1426','#22365e','#cdb88a','#2a5a4c','#55285e','#b8662a','#20202a'
 function wtGeraet(w){const g=w.g,b=wtB_,V=[],I=[],k=16,K=5,ri=.57,ho=.23;/* v xyz und Teil, n xyz und Abstand von der Spitze */for(let j=0;j<=K;j++)for(let i=0;i<=k;i++){const a=(i/k-.5)*TAU,t=j/K,r=ri*Math.sin(t*1.32)/Math.sin(1.32),y=ho*(Math.cos(t*1.32)-Math.cos(1.32))/(1-Math.cos(1.32)),z=.86*Math.sin(t*1.25);V.push(Math.sin(a)*r,y,Math.cos(a)*r,0,Math.sin(a)*z,Math.sqrt(1-z*z),Math.cos(a)*z,t)}for(let j=0;j<K;j++)for(let i=0;i<k;i++){const o=j*(k+1)+i;I.push(o,o+k+1,o+1,o+1,o+k+1,o+k+2)}
  const st=(y0,y1,r)=>{const o=V.length/8;for(const y of[y0,y1])for(let i=0;i<=5;i++){const a=i/5*TAU;V.push(Math.sin(a)*r,y,Math.cos(a)*r,1,Math.sin(a),0,Math.cos(a),0)}for(let i=0;i<5;i++)I.push(o+i,o+i+1,o+i+6,o+i+1,o+i+7,o+i+6)};st(-1.10,ho+.07,.013);st(-1.14,-.98,.021);
  const vb=g.createBuffer(),eb=g.createBuffer();b.uv=g.createVertexArray();g.bindVertexArray(b.uv);g.bindBuffer(g.ARRAY_BUFFER,vb);g.bufferData(g.ARRAY_BUFFER,new Float32Array(V),g.STATIC_DRAW);for(const l of[0,1]){g.enableVertexAttribArray(l);g.vertexAttribPointer(l,4,g.FLOAT,false,32,l*16)}g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,eb);g.bufferData(g.ELEMENT_ARRAY_BUFFER,new Uint16Array(I),g.STATIC_DRAW);b.un=I.length;b.ub=g.createBuffer();b.ud=new Float32Array(140*12);g.bindBuffer(g.ARRAY_BUFFER,b.ub);g.bufferData(g.ARRAY_BUFFER,b.ud.byteLength,g.DYNAMIC_DRAW);for(let i=0;i<3;i++){g.enableVertexAttribArray(2+i);g.vertexAttribPointer(2+i,4,g.FLOAT,false,48,i*16);g.vertexAttribDivisor(2+i,1)}
- b.fv=g.createVertexArray();g.bindVertexArray(b.fv);b.fb=g.createBuffer();b.fd=new Float32Array(260*4);b.fi=0;b.fz=0;g.bindBuffer(g.ARRAY_BUFFER,b.fb);g.bufferData(g.ARRAY_BUFFER,b.fd.byteLength,g.DYNAMIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,4,g.FLOAT,false,16,0);g.vertexAttribDivisor(0,1);g.bindVertexArray(null)}
+ b.fv=g.createVertexArray();g.bindVertexArray(b.fv);b.fb=g.createBuffer();b.fd=new Float32Array(260*4);b.fi=b.fz=b.spurZeit=b.spurSchnee=0;g.bindBuffer(g.ARRAY_BUFFER,b.fb);g.bufferData(g.ARRAY_BUFFER,b.fd.byteLength,g.DYNAMIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,4,g.FLOAT,false,16,0);g.vertexAttribDivisor(0,1);g.bindVertexArray(null)}
 /* Wer zu sehen ist, meldet sich beim Einsammeln. Jeder öffnet den Schirm zu seiner Zeit */
 {const s0=sfNeu;sfNeu=function(n,P,K,o){const r=s0(n,P,K,o),b=wtB_;if(r&&(b.sr>.01||n.ua>0)&&b.u.length<138&&!IN3){n.us??=n===sfME?.12:.04+Math.random()*.96;n.uf??=n===sfME?0:Math.floor(Math.random()*12);const an=b.sr*1.04>n.us&&!(n===sfME&&b.sch>b.reg);n.ua=n.ua==null?+an:cl(n.ua+(an?1:-1)*(T3.dt||.016)*2.2,0,1);if(n.ua>0)b.u.push([n,n.ua,o.fa??1])}return r};const m0=sfSammle;sfSammle=function(K){wtB_.u.length=0;return m0(K)};
  const z0=sfMal;sfMal=function(g,uni,art,nei,gr=1){z0(g,uni,art,nei,gr);if(art!==1&&wtB_.u.length)wtSchirme(g,uni,gr,art)}}
 function wtSchirme(g,uni,gr,art){const b=wtB_,q=T3.w.pr.us,d=b.ud;let k=0;if(!art){for(const[n,a,fa]of b.u){if(fa<.35)continue;const o=k++*12,l=n.lk||[.6,.6,.6,.3,.3,.3],li=T3.li,si=n.st==='sitz'||n.hock;d[o]=n.x;d[o+1]=(n.y||0)-(si?.40*(n.s||1):0);d[o+2]=n.z;d[o+3]=n.a_;d[o+4]=n.uf;d[o+5]=a*a*(3-2*a);d[o+6]=n.s||1;d[o+7]=fa;for(let j=0;j<3;j++)d[o+8+j]=Math.min(l[j],1.5)*li.kD[j]+Math.min(l[3+j],1.7)*li.kN[j]+.02;d[o+11]=0}b.uk=k}else k=b.uk||0;if(!k)return;g.useProgram(q.p);uni(q.u);g.uniform1f(q.u.gr,gr);g.uniform3fv(q.u.fa,WUF.flatMap(hx3));g.bindVertexArray(b.uv);if(!art){g.bindBuffer(g.ARRAY_BUFFER,b.ub);g.bufferSubData(g.ARRAY_BUFFER,0,d,0,k*12)}g.drawElementsInstanced(g.TRIANGLES,b.un,g.UNSIGNED_SHORT,0,k)}
 /* Spuren im Schnee: bei jedem Schritt ein Abdruck, frischer Schnee deckt sie langsam zu */
 const wtWeg=(x,z)=>Math.abs(x)>19.5?Math.abs(z)<1.9||Math.abs(Math.abs(z)-4)<.5:z>19.5?Math.abs(x)<1.7:Math.abs(Math.hypot(x,z)-6.5)<1.5||Math.abs(z)<1.4&&Math.abs(x)>6||Math.abs(x)<1.5;
-function wtStapf(){const b=wtB_,d=b.fd;if(!d||wtQ()<1)return;if(b.schnee<.2){if(b.fz){d.fill(0);b.fz=0}return}const L=[sfME,...T3.L];for(const n of L){const s=n===sfME?P3:n;if(!(s.v>.25)||n.st==='sitz')continue;const f=Math.floor(s.ph/Math.PI);if(n.fs===f)continue;n.fs=f;const m=f&1?1:-1,a=s.a_??s.a,x=s.x+Math.cos(a)*m*.085,z=s.z-Math.sin(a)*m*.085,w=((a%TAU)+TAU)%TAU,o=b.fi*4;d[o]=x;d[o+1]=Math.abs(x)>19.5&&Math.abs(z)>3||z>19.5&&0?.066:.034;d[o+2]=z;d[o+3]=Math.floor(w*1000)+(wtWeg(x,z)?(lkAn()?.22+.31*(T3.li?.nacht||0):.22):.94);b.fi=(b.fi+1)%260;b.fz=Math.min(260,b.fz+1)}
- if(b.sch>.05&&(b.fv_=(b.fv_||0)+1)%90===0)for(let i=3;i<d.length;i+=4){const g=Math.floor(d[i]),k=d[i]-g;if(k>.03)d[i]=g+k*(1-.02*b.sch)}}
+/* Beide Darstellungen benutzen denselben Puffer. Nach Tauwetter muss der
+   nächste Abdruck wieder am Anfang des sichtbaren Bereichs liegen. */
+function wtSpurenAktiv(dt){
+ const b=wtB_,d=b.fd;
+ if(!d)return false;
+ if(b.schnee<.2){
+  if(b.fz)d.fill(0);
+  b.fi=b.fz=b.spurZeit=b.spurSchnee=0;
+  return false;
+ }
+ if(wtQ()<1)return false;
+ // Wie bisher bei 60 Hz senkt voller Schneefall den Kontrast alle
+ // 1,5 Sekunden um zwei Prozent. Die vergangene Zeit zählt auch bei 30 Hz.
+ if(b.fz&&b.sch>.05){
+  b.spurZeit=(b.spurZeit||0)+dt;
+  b.spurSchnee=(b.spurSchnee||0)+dt*b.sch;
+  if(b.spurZeit>=1.5-1e-8){
+   const f=Math.pow(.98,b.spurSchnee/1.5);
+   b.spurZeit=b.spurSchnee=0;
+   for(let i=3;i<b.fz*4;i+=4){
+    const winkel=Math.floor(d[i]),k=(d[i]-winkel)*f;
+    d[i]=k<.02?0:winkel+k;
+   }
+  }
+ }
+ return true;
+}
+function wtStapf(dt){if(!wtSpurenAktiv(dt))return;const b=wtB_,d=b.fd;const L=[sfME,...T3.L];for(const n of L){const s=n===sfME?P3:n;if(!(s.v>.25)||n.st==='sitz')continue;const f=Math.floor(s.ph/Math.PI);if(n.fs===f)continue;n.fs=f;const m=f&1?1:-1,a=s.a_??s.a,x=s.x+Math.cos(a)*m*.085,z=s.z-Math.sin(a)*m*.085,w=((a%TAU)+TAU)%TAU,o=b.fi*4;d[o]=x;d[o+1]=Math.abs(x)>19.5&&Math.abs(z)>3||z>19.5&&0?.066:.034;d[o+2]=z;d[o+3]=Math.floor(w*1000)+(wtWeg(x,z)?(lkAn()?.22+.31*(T3.li?.nacht||0):.22):.94);b.fi=(b.fi+1)%260;b.fz=Math.min(260,b.fz+1)}
+}
 /* ===== Wird im Bild an der Stelle der Teilchen gerufen: P legt weiche Punkte an, der Rest zeichnet sofort ===== */
 let wtLa=[],wtLt=0;
 function wtTeil(P,t,e,K,g){const b=wtB_,q=wtQ(),li=T3.li,w=T3.w,na=li.nacht,kx=T3.kx||0,hl=.30+.70*Math.max(.1,1-na);if(!b.uv||kx>.55)return;const wa=.7+b.dr*.03,wd=[Math.cos(wa)*b.wind,b.wind,Math.sin(wa)*b.wind],wi=1-kx/.55,dn=wtHellw(li.kD);
@@ -8453,7 +8507,7 @@ function la3Leute(L){const V=[];LA3.C.clear();for(const c of CU)LA3.C.set(c.p,c)
   LA3.an=1;try{return d0(dt)}finally{LA3.an=0;/* nichts gemalt: alte Plätze behalten */if(!LA3.L.length)LA3.L=L}}}
 setInterval(()=>{try{gr3Frei()}catch{GR3.Z=null}},9e3);
 /* Fußspuren im Schnee: genau dort, wo ein Fuß aufgesetzt hat */
-{const s0=wtStapf;wtStapf=function(){if(!G3.an||!G3.st?.bereit)return s0();const b=wtB_,d=b.fd;if(!d||wtQ()<1)return;if(b.schnee<.2){if(b.fz){d.fill(0);b.fz=0}return}for(const n of[sfME,...T3.L]){const g=n.g3;if(!g||!g.auf||n.st==='sitz'||g.spur===g.auf)continue;g.spur=g.auf;const F=g.F[g.zuletzt||0],x=F.x+Math.sin(F.a)*.05,z=F.z+Math.cos(F.a)*.05,w=((F.a%TAU)+TAU)%TAU,o=b.fi*4;d[o]=x;d[o+1]=Math.abs(x)>19.5&&Math.abs(z)>3?.066:.034;d[o+2]=z;d[o+3]=Math.floor(w*1000)+(wtWeg(x,z)?(lkAn()?.22+.31*(T3.li?.nacht||0):.22):.94);b.fi=(b.fi+1)%260;b.fz=Math.min(260,b.fz+1)}}}
+{const s0=wtStapf;wtStapf=function(dt){if(!G3.an||!G3.st?.bereit)return s0(dt);if(!wtSpurenAktiv(dt))return;const b=wtB_,d=b.fd;for(const n of[sfME,...T3.L]){const g=n.g3;if(!g||!g.auf||n.st==='sitz'||g.spur===g.auf)continue;g.spur=g.auf;const F=g.F[g.zuletzt||0],x=F.x+Math.sin(F.a)*.05,z=F.z+Math.cos(F.a)*.05,w=((F.a%TAU)+TAU)%TAU,o=b.fi*4;d[o]=x;d[o+1]=Math.abs(x)>19.5&&Math.abs(z)>3?.066:.034;d[o+2]=z;d[o+3]=Math.floor(w*1000)+(wtWeg(x,z)?(lkAn()?.22+.31*(T3.li?.nacht||0):.22):.94);b.fi=(b.fi+1)%260;b.fz=Math.min(260,b.fz+1)}}}
 /* Schirme drehen und gehen mit dem Körper, nicht mit der gewünschten Richtung */
 {const s0=wtSchirme;wtSchirme=function(g,uni,gr,art){const b=wtB_,u=b.u;if(!G3.an||art)return s0(g,uni,gr,art);b.u=u.map(q=>{const n=q[0],k=n.g3;return k?[{x:k.x+Math.cos(k.a)*k.lat*k.s,y:n.y,z:k.z-Math.sin(k.a)*k.lat*k.s,a_:k.a,s:n.s,lk:n.lk,st:n.st,hock:n.hock,uf:n.uf},q[1],q[2]*(n.g3a??1)]:q});try{s0(g,uni,gr,art)}finally{b.u=u}}}
 /* Vorladen: Gleich nach dem Start kommen Grundteile, dein Aussehen und dann nach und nach alle Kleider. So wechselt später niemand vor deinen Augen sein Bild */
@@ -11196,6 +11250,10 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.8.9','1. Januar 2027',[
+ 'Beim Gehen durch Hanazaka gleitet das Licht der Laternen jetzt gleichmäßiger über Kleidung und Schirme.',
+ 'Neuschnee bedeckt Fußspuren nach und nach, auch bei unterschiedlicher Bildrate. Wenn nach Tauwetter wieder Schnee liegt, siehst du schon den ersten Abdruck.'
+]],
 ['0.8.8','1. Januar 2027',[
  'In Hanazaka und in den Läden gehen die Figuren jetzt mit weicheren Schritten. Die Füße rollen ab, Arme und Schultern schwingen mit. Beim Anhalten kommen die Figuren schneller zur Ruhe.',
  'Beim schnellen Wenden setzt deine Figur den Fuß näher am Körper auf. So bleibt die Hüfte beim Abbremsen ruhiger.',
