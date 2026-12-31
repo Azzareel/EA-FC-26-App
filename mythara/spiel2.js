@@ -604,9 +604,14 @@ void main(){vec2 p=vec2((u.x-.5)*.5,u.y*1.06);float s=sin(ph)*sd;vec3 c=vec3(0);
 const VQ=`#version 300 es
 out vec2 u;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);u=p*.5+.5;gl_Position=vec4(p,.99999,1.);}`;
 const FHI=`#version 300 es
-precision highp float;in vec2 u;out vec4 O;uniform mat4 IV;uniform float nacht;${GC}
+precision highp float;in vec2 u;out vec4 O;uniform mat4 IV;uniform float nacht,lk;${GC}
 float fb(vec2 p){float a=.5,r=0.;for(int i=0;i<5;i++){r+=a*n2(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return r;}
-void main(){vec4 q=IV*vec4(u*2.-1.,1.,1.);vec3 d=normalize(q.xyz/q.w-cam);vec3 c=himmel(d);float s=max(dot(d,L),0.);if(d.y>-.02){vec2 p=d.xz/(d.y+.14)*1.1+wtB.z*vec2(.9,.5);float w=fb(p*.8),n=fb(p*1.3+w*1.5);float k=smoothstep(mix(.64,.16,wtB.x),mix(.92,.46,wtB.x),n);float e=fb(p*1.3+w*1.5+L.xz*.16);float l=clamp(.55+(n-e)*3.6,0.,1.4);vec3 cc=mix(mix(skyT*.75+skyH*.25,skyH*.7,.4),skyH*1.05+sunC*.22,l);cc+=sunC*pow(s,6.)*.22;c=mix(c,cc,k*smoothstep(.0,.16,d.y)*.92);float st=step(.9965,h1(floor(d.xz/(d.y+.3)*140.)))*nacht;c+=st*(1.-k)*(1.-wtB.x*.8)*vec3(.7,.8,1.)*(.5+.5*sin(tm*3.+d.x*900.));}c+=sunC*smoothstep(.9991,.9996,s)*4.;float az=atan(d.x,-d.z),el=d.y/length(d.xz);
+void main(){vec4 q=IV*vec4(u*2.-1.,1.,1.);vec3 d=normalize(q.xyz/q.w-cam);vec3 c=himmel(d);float s=max(dot(d,L),0.),kw=0.;if(d.y>-.02){vec2 p=d.xz/(d.y+.14)*1.1+wtB.z*vec2(.9,.5);float w=fb(p*.8),n=fb(p*1.3+w*1.5);float k=smoothstep(mix(.64,.16,wtB.x),mix(.92,.46,wtB.x),n);float e=fb(p*1.3+w*1.5+L.xz*.16);float l=clamp(.55+(n-e)*3.6,0.,1.4);vec3 cc=mix(mix(skyT*.75+skyH*.25,skyH*.7,.4),skyH*1.05+sunC*.22,l);cc+=sunC*pow(s,6.)*.22;kw=k*smoothstep(.0,.16,d.y);c=mix(c,cc,kw*.92);float st=step(.9965,h1(floor(d.xz/(d.y+.3)*140.)))*nacht;c+=st*(1.-k)*(1.-wtB.x*.8)*vec3(.7,.8,1.)*(.5+.5*sin(tm*3.+d.x*900.));}c+=sunC*smoothstep(.9991,.9996,s)*4.*(1.-lk);
+ if(lk>.01&&d.y>-.02){/* Neuer Look: ein großer Mond mit Hof, dazu ein paar helle Sterne, die langsam atmen */
+  vec2 g=d.xz/(d.y+.42)*26.,z=floor(g),f=fract(g)-.5;float h=h1(z+7.);if(h>.80){vec2 o=(vec2(h1(z+1.3),h1(z+5.1))-.5)*.6;float l=length(f-o),q=fract(h*91.);c+=mix(vec3(.72,.82,1.),vec3(1.,.86,.66),step(.72,q))*(smoothstep(.055+.05*q,.0,l)*1.1+smoothstep(.18,.0,l)*.07)*(.62+.38*sin(tm*(.6+q)+h*60.))*(1.-kw)*lk;}
+  /* steht tief über den Dächern, damit man ihn beim Gehen sieht. Richtung wie das Licht */vec3 M=normalize(vec3(L.x,length(L.xz)*.172,L.z)),X=normalize(cross(vec3(0,1,0),M)),Y=cross(M,X);vec2 m=vec2(dot(d,X),dot(d,Y))/.060;float r=length(m)+9.*step(dot(d,M),0.);
+  c+=(vec3(.20,.27,.50)*exp(-r*.42)*.55+vec3(.62,.60,.52)*exp(-max(r-1.,0.)*2.4)*.30)*lk*(1.-.55*kw);
+  if(r<1.05){float ma=smoothstep(.40,.66,fb(m*1.35+3.7)),kr=fb(m*5.+1.);vec3 mo=mix(vec3(1.06,1.0,.86),vec3(.60,.61,.66),ma*.72)*(.88+.22*kr)*(1.-.20*r*r);c=mix(c,mo*mix(.34,.62,1.-ma),smoothstep(1.02,.965,r)*lk*(1.-.80*kw));}}float az=atan(d.x,-d.z),el=d.y/length(d.xz);
  {float x=az-.30,ax=abs(x);float h=.40*pow(max(1.-ax/.98,0.),1.75);h=min(h,.352+.010*sin(x*90.)+.006*sin(x*170.));h+=.006*n2(vec2(az*40.,3.))*step(.02,h);float hg=.055+.045*fb(vec2(az*3.,1.7))+.02*fb(vec2(az*11.,4.));
   float mt=smoothstep(-.0025,.0025,h-el);if(mt>0.&&el>-.05){float rg=fb(vec2(az*26.+sin(el*30.)*.3,el*9.));float sn=smoothstep(mix(.215,.10,schn),mix(.245,.16,schn),el+.075*(rg-.5)+.02*sin(az*70.));float li=clamp(.62-x*1.5+.35*(rg-.5),.18,1.15);vec3 fe=mix(vec3(.20,.27,.40),vec3(.93,.95,1.0),sn);vec3 cc=fe*(sunC*li*.40+skyT*.55+skyH*.18);cc=mix(cc,mix(skyH,fogC,.4),.20+.45*smoothstep(.20,.02,el));c=mix(c,cc,mt);}
   float m2=smoothstep(-.002,.002,hg-el);vec3 h2=mix(mix(vec3(.10,.20,.16),vec3(.62,.68,.80),schn*.75)*(sunC*.35+skyT*.7),fogC,.55);c=mix(c,h2,m2);
@@ -10805,6 +10810,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.6.4','31. Dezember 2026',['Neuer Look, Teil 3: Über den Dächern von Hanazaka steht nachts ein großer Mond, und in klaren Nächten siehst du die Sterne.','Abends liegt hinter allen Menüs die blaue Nacht, mit dem Schein einer Laterne oben. Am Tag bleibt alles weinrot.']],
 ['0.6.3','31. Dezember 2026',['Neun eigene Bühnen für den großen Auftritt: Bei Glut hält der Berg den Mund geschlossen, bis er aufreißt. Bei Flut steigt schwarzes Wasser über alles und fällt. Bei Sturm teilt ein einziger Schnitt den Himmel.','Bei Licht geht Kerze um Kerze an, bei Fels brechen Säulen weg, bei Schatten öffnen sich zuerst nur zwei Augen. Hain, Kosmos und Maschine haben auch ihre eigene Szene.','Antippen überspringt den Auftritt wie bisher.']],
 ['0.6.2','31. Dezember 2026',['Von Hand zu Hand: An der Theke wechselt die Karte jetzt sichtbar den Besitzer. Wer verkauft, hält sie dir hin, du nimmst sie und siehst sie dir an. Beim Tausch geht erst die eine hin, dann die andere zurück.','Abends steht im Laden nur im Hellen, wer nah an Lampe und Theke steht. Weiter hinten wird es dunkel und kühl.']],
 ['0.6.1','31. Dezember 2026',['Neuer Look, Teil 2: Kleidung bekommt Falten. Mäntel und Röcke fallen in Bahnen bis zum Saum, Ärmel und Hosen knittern an den Gelenken.','Wer abends an einer Laterne steht, hat eine warme Lichtkante. Unter den Füßen liegen kräftigere Schatten, niemand schwebt mehr über dem Schnee.','Gilt überall: in der Stadt, im Laden und am Spieltisch.']],
@@ -13783,6 +13789,11 @@ const LKT={sunC:[[2.72,2.14,1.44],[2.95,1.24,.46],[.20,.29,.56]],kD:[[.80,.91,1.
 function lkFig(l,li){if(!lkAn()||!(li.nacht>0)||T3.innen||IN3)return li.kN;const q=Math.max(l[3],l[4],l[5]),x=cl((q-.55)/2.05,0,1),f=1+(.32+.72*x*x*(3-2*x)-1)*li.nacht;return li.kN.map(v=>v*f)}
 /* Am Ende des Bildes: Schatten ins Blaue, Lichter ins Goldene, etwas mehr Kontrast. Wird aus bild3 gerufen */
 function lkTon(g,u,li){if(!u.gk)return;if(!lkAn()){g.uniform1f(u.gk,0);return}const n=li.nacht,m=(a,b)=>a+(b-a)*n;g.uniform1f(u.gk,m(.20,.36));g.uniform3f(u.gs,m(.90,.88),m(.97,.96),m(1.10,1.14));g.uniform3f(u.gh,m(1.045,1.10),1,m(.95,.84))}
+
+/* Menüs am Abend: Hinter den weinroten Tafeln liegt dann die blaue Nacht, oben der Schein einer Laterne. Farben aus dem Zielbild: Nacht #192544, Laterne #F3B663 */
+const lkSeite=()=>{const h=uhrH(),an=!!S&&lkAn()&&(h>=18||h<6.5);if(document.body.classList.contains('lkabend')!==an)document.body.classList.toggle('lkabend',an)};
+setInterval(()=>{try{lkSeite()}catch{}},4e3);
+{const r0=render;render=function(){try{lkSeite()}catch{}return r0.apply(this,arguments)};const st=document.createElement('style');st.textContent=`.lkabend main{background:radial-gradient(62% 190px at 50% -30px,#f3b66338,#f3b66312 55%,#f3b66300),url(r/muster.webp) 0 0/120px,radial-gradient(130% 70% at 50% 0,#26356a,#131a3a 52%,#090b1c)}.lkabend .seite{background:url(r/muster.webp) 0 0/120px,linear-gradient(100deg,#05060f,#141a38 8%,#1a2247)}`;document.head.append(st)}
 
 ;
 /* gabe.js */
