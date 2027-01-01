@@ -9253,12 +9253,37 @@ feldGL=function(){if(F3?.g&&!F3.g.isContextLost())return F3;const cv=document.cr
  /* Hologrammnetz: einzelne Dreiecke mit Mittelpunkt und Zufall */
  {const Q=[],R=[],X=13,Y=17;for(let j=0;j<Y;j++)for(let i=0;i<X;i++){const a=[i/X,j/Y],b=[(i+1)/X,j/Y],c=[i/X,(j+1)/Y],d=[(i+1)/X,(j+1)/Y];for(const T of(i+j)%2?[[a,b,c],[b,d,c]]:[[a,b,d],[a,d,c]]){const mx=(T[0][0]+T[1][0]+T[2][0])/3,my=(T[0][1]+T[1][1]+T[2][1])/3,r=[Math.random(),Math.random(),Math.random()];for(const p of T){Q.push(p[0],p[1],mx,my);R.push(...r)}}}F.vm=va([[0,Q,4],[1,R,3]]);F.vn=Q.length/4}
  {const P=[];for(let i=0;i<260;i++)P.push(Math.random(),Math.random(),Math.random(),Math.random());F.vp=va([[0,P,4]])}
- cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(F3!==F)return;F3=null;const D=DV;if(D&&F.D===D){D.f3=0;D.e.classList.remove('f3');cv.remove();dvR()}});return F};
+ cv.addEventListener('webglcontextlost',e=>{
+  e.preventDefault();
+  const D=F.D,aktiv=F3===F;
+  if(aktiv)F3=null;
+  arFrei(F);
+  if(!aktiv||!D)return;
+  D.f3=0;D.e.classList.remove('f3');
+  if(DV===D&&D.e.isConnected)dvR()
+ });return F};
 const arTex=(g,s,pm,mip)=>{const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!!pm);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,s);if(mip)g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,mip?g.LINEAR_MIPMAP_LINEAR:g.LINEAR);const w=mip===2?g.MIRRORED_REPEAT:g.CLAMP_TO_EDGE;g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,w);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,w);return t};
 /* Großes Bild laden, auf die Grafikkarte geben und das Original gleich wieder vergessen */
-function arBild(F,k,f,o={}){const g=F.g;F.B=F.B||{};if(F.B[k]!==undefined)return;F.B[k]=null;const i=new Image(),D=F.D;i.onload=async()=>{try{await i.decode?.()}catch{}if(F3!==F||F.D!==D||g.isContextLost())return;let s=i;const z=agQ('q',1)<1?.6:1;if(z<1&&i.width>400){const[c,x]=cvs(Math.round(i.width*z),Math.round(i.height*z));x.drawImage(i,0,0,c.width,c.height);s=c}F.B[k]=arTex(g,s,o.pm,o.mip);if(o.spi){g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.MIRRORED_REPEAT);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.MIRRORED_REPEAT)}if(s!==i)s.width=s.height=0;i.onerror=null;i.src='';i.onload=null};i.onerror=()=>{F.B[k]=0};i.src=window.FPK?.[f]||f}
+function arBild(F,k,f,o={}){const g=F.g;F.B=F.B||{};if(F.B[k]!==undefined)return;F.B[k]=null;const i=new Image(),D=F.D,B=F.B;
+ const aktuell=()=>F3===F&&F.D===D&&F.B===B&&!g.isContextLost();
+ i.onload=async()=>{try{await i.decode?.()}catch{}if(!aktuell())return;let s=i;const z=agQ('q',1)<1?.6:1;if(z<1&&i.width>400){const[c,x]=cvs(Math.round(i.width*z),Math.round(i.height*z));x.drawImage(i,0,0,c.width,c.height);s=c}F.B[k]=arTex(g,s,o.pm,o.mip);if(o.spi){g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.MIRRORED_REPEAT);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.MIRRORED_REPEAT)}if(s!==i)s.width=s.height=0;i.onerror=null;i.src='';i.onload=null};i.onerror=()=>{if(aktuell())B[k]=0};i.src=window.FPK?.[f]||f}
 /* Alles, was zu diesem Duell gehört, wieder freigeben */
-function arFrei(F){const g=F.g;if(!g||g.isContextLost())return;for(const k in F.B||{})if(F.B[k]&&typeof F.B[k]==='object')g.deleteTexture(F.B[k]);F.B={};for(const a of F.TX.values()){if(a.c)g.deleteTexture(a.c);if(a.n)g.deleteTexture(a.n)}F.TX.clear();for(const k in F.ZT||{})g.deleteTexture(F.ZT[k]);F.ZT={};if(F.at){g.deleteTexture(F.at);F.at=null}F.AT.clear();F.U?.clear();F.R=[new Map(),new Map()];F.cv.width=F.cv.height=4;F.cv.remove();F.D=null;F.ro?.disconnect();F.ro=null}
+function arFrei(F){
+ // Auch wenn WebGL schon weg ist, dürfen Beobachter und Ladeaufträge
+ // keine Verbindung zur alten Partie behalten.
+ F.ro?.disconnect();F.ro=null;F.D=null;
+ const g=F.g;
+ if(g&&!g.isContextLost()){
+  for(const k in F.B)if(F.B[k]&&typeof F.B[k]==='object')g.deleteTexture(F.B[k]);
+  for(const a of F.TX.values()){if(a.c)g.deleteTexture(a.c);if(a.n)g.deleteTexture(a.n)}
+  for(const k in F.ZT)g.deleteTexture(F.ZT[k]);
+  if(F.at)g.deleteTexture(F.at)
+ }
+ F.B={};F.TX.clear();F.ZT={};F.at=null;F.AT.clear();
+ F.U?.clear();F.R=[new Map(),new Map()];F.wu=F.swq=null;
+ F.swl=[];F.swk=[];F.W=[];F.FX=[];F.BU=[];
+ F.cv.width=F.cv.height=4;F.cv.remove()
+}
 /* Zeichen und Umlauf für Beschwörungen */
 function arZei(F,z){F.ZT=F.ZT||{};if(F.ZT[z])return F.ZT[z];const[c,x]=cvs(512,512);x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font='900 214px "Hiragino Mincho ProN","Noto Serif JP","Yu Mincho",serif';x.fillText(z,256,262);x.font='700 46px "Hiragino Mincho ProN","Noto Serif JP","Yu Mincho",serif';const L='天地火水木金土風雷光闇星月日神龍虎鬼剣魂封印'.split('');for(let i=0;i<22;i++){x.save();x.translate(256,256);x.rotate(i/22*TAU);x.fillText(L[i],0,-199);x.restore()}const t=arTex(F.g,c,false,1);c.width=c.height=0;return F.ZT[z]=t}
 /* Figur zuschneiden, Relief in Höhe umrechnen: daraus wird das räumliche Hologramm */
@@ -9495,7 +9520,7 @@ dvTipp=function(k,h,e){const D=DV,w=D.w;if(w.p==='lage')return true;if(w.p==='ab
 /* Angriff oder Verteidigung für ein herbeigerufenes Wesen */
 {const s0=dvS;dvS=function(v){$('lgw')?.remove();return s0(v)}}
 document.addEventListener('click',e=>{const b=e.target.closest?.('#lgw [data-lg]');if(!b||DV?.w?.p!=='lage')return;e.stopImmediatePropagation();kl('klick',.6);dvS({lg:+b.dataset.lg})},true);
-document.addEventListener('click',e=>{const D=tiEl();if(!D)return;const t=e.target;if(performance.now()<tiStumm){if(D.e.contains(t)){e.stopImmediatePropagation();e.preventDefault()}return}
+document.addEventListener('click',e=>{const D=tiEl();if(!D)return;const t=e.target;if(TIP?.m==='lies'||performance.now()<tiStumm){if(D.e.contains(t)){e.stopImmediatePropagation();e.preventDefault()}return}
  if(t.closest?.('#tig')){e.stopImmediatePropagation();return tiLiesZu()}
  const m=t.closest?.('[data-tiu]');if(m){e.stopImmediatePropagation();const f=$('tip')?._L?.[+m.dataset.tiu]?.f;dvGr();tiAb();if(D.w&&f){$('dwt').hidden=true;f()}return}
  if(t.closest?.('#dwt')){e.stopImmediatePropagation();return tiEnde()}
@@ -9503,23 +9528,33 @@ document.addEventListener('click',e=>{const D=tiEl();if(!D)return;const t=e.targ
  /* Zuschauen: Antippen zeigt die Karte groß, das Duell wartet solange */if(!D.w&&D.e.contains(t)&&!t.closest('button,.ov,#tru')){const k=t.closest('[data-dk]'),h=t.closest('[data-hk]'),T=t.closest('[data-tf]');if(!k&&!h&&!T)return;if(D.B.nb?.blind&&h||k?.matches('.nbd_,.nbq'))return;e.stopImmediatePropagation();if(D.kmsk)return;if(T)return tiFalle(T);if(k){const[s,i]=k.dataset.dk.split(',').map(Number);return tiLiesU(s,i)}tiLiesH(+h.dataset.hk)}},true);
 /* ===== Halten und Ziehen ===== */
 let TIP=null;
-const tiZuW=()=>{const p=TIP;TIP=null;if(!p)return;clearTimeout(p.t);p.z?.remove();p.f?.remove();p.h?.classList.remove('weg');const D=DV;if(D&&p.m==='angr')D.pf=null;for(const q of document.querySelectorAll('#f1 .zn,#h1.zn'))q.classList.remove('zn')};
-document.addEventListener('pointerdown',e=>{const D=tiEl();if(!D||TIP||!D.e.contains(e.target)||e.target.closest('button,#hgr,#lgw,#tig,.ov,#tru,#dlg'))return;const h=e.target.closest('[data-hk]'),k=e.target.closest('[data-dk]'),T=e.target.closest('[data-tf]');if(!h&&!k&&!T)return;if(D.B.nb?.blind&&h&&!D.w||k?.matches('.nbd_,.nbq'))return;
- /* Was unter dem Finger lag, zählt: Während des Haltens können Plätze rücken */const p=TIP={id:e.pointerId,x:e.clientX,y:e.clientY,h,k,m:0,o:h?D.A.hand[+h.dataset.hk]:k?(k.dataset.dk[0]==='1'?D.B:D.A).f[+k.dataset.dk.slice(2)]:0};p.ts=e.timeStamp;p.t0=performance.now();/* Stockt das Bild, liegt das Loslassen vielleicht schon in der Warteschlange. Dann erst nachsehen, sonst würde aus einem kurzen Tippen ein Halten */const auf=()=>{if(TIP!==p||p.m)return;if(!p.sp&&performance.now()-p.t0>430){p.sp=1;p.t=setTimeout(auf,70);return}tiStumm=performance.now()+9e5;p.m='lies';if(T)tiFalle(T);else if(k){const[s,i]=k.dataset.dk.split(',').map(Number);tiLiesU(s,i,p.o)}else tiLiesH(+h.dataset.hk,p.o)};p.t=setTimeout(auf,360)},{passive:true});
-document.addEventListener('pointermove',e=>{const p=TIP,D=DV;if(!p||e.pointerId!==p.id||!D)return;const X=e.clientX,Y=e.clientY,dx=X-p.x,dy=Y-p.y;if(p.m==='lies'){/* Erst gehalten, dann doch gezogen: Leseansicht zu und weiter mit dem Zug */if(!D.w||Math.hypot(dx,dy)<18||!(p.h||p.k?.dataset.dk[0]==='0'&&tiKann(D.A.f[+p.k.dataset.dk.slice(2)])))return;tiLiesZu();p.m=0}if(!p.m){if(Math.hypot(dx,dy)<11)return;clearTimeout(p.t);
+const tiZuW=()=>{const p=TIP;TIP=null;if(!p)return;clearTimeout(p.t);p.z?.remove();p.f?.remove();p.h?.classList.remove('weg');if(p.m==='angr')p.D.pf=null;for(const q of p.D.e.querySelectorAll('#f1 .zn,#h1.zn'))q.classList.remove('zn')};
+// Ein Kontakt gehört nur dem Tisch, an dem er begonnen hat.
+const tiAktiv=p=>DV===p.D&&p.D.e.isConnected&&!document.hidden;
+function tiAbbruch(){
+ if(TIP?.D===DV&&TIP?.m==='angr')tiAb();
+ tiZuW();tiStumm=0
+}
+addEventListener('blur',tiAbbruch);
+addEventListener('pagehide',tiAbbruch);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)tiAbbruch()});
+{const e0=dvE;dvE=function(w){tiAbbruch();return e0(w)}}
+document.addEventListener('pointerdown',e=>{const D=tiEl();if(TIP&&!tiAktiv(TIP))tiAbbruch();if(!D||TIP||!D.e.contains(e.target)||e.target.closest('button,#hgr,#lgw,#tig,.ov,#tru,#dlg'))return;const h=e.target.closest('[data-hk]'),k=e.target.closest('[data-dk]'),T=e.target.closest('[data-tf]');if(!h&&!k&&!T)return;if(D.B.nb?.blind&&h&&!D.w||k?.matches('.nbd_,.nbq'))return;
+ /* Was unter dem Finger lag, zählt: Während des Haltens können Plätze rücken */const p=TIP={D,id:e.pointerId,x:e.clientX,y:e.clientY,h,k,m:0,o:h?D.A.hand[+h.dataset.hk]:k?(k.dataset.dk[0]==='1'?D.B:D.A).f[+k.dataset.dk.slice(2)]:0};p.ts=e.timeStamp;p.t0=performance.now();/* Stockt das Bild, liegt das Loslassen vielleicht schon in der Warteschlange. Dann erst nachsehen, sonst würde aus einem kurzen Tippen ein Halten */const auf=()=>{if(TIP!==p||p.m)return;if(!tiAktiv(p))return tiAbbruch();if(!p.sp&&performance.now()-p.t0>430){p.sp=1;p.t=setTimeout(auf,70);return}p.m='lies';if(T)tiFalle(T);else if(k){const[s,i]=k.dataset.dk.split(',').map(Number);tiLiesU(s,i,p.o)}else tiLiesH(+h.dataset.hk,p.o)};p.t=setTimeout(auf,360)},{passive:true});
+document.addEventListener('pointermove',e=>{const p=TIP,D=DV;if(!p||e.pointerId!==p.id)return;if(!tiAktiv(p))return tiAbbruch();const X=e.clientX,Y=e.clientY,dx=X-p.x,dy=Y-p.y;if(p.m==='lies'){/* Erst gehalten, dann doch gezogen: Leseansicht zu und weiter mit dem Zug */if(!D.w||Math.hypot(dx,dy)<18||!(p.h||p.k?.dataset.dk[0]==='0'&&tiKann(D.A.f[+p.k.dataset.dk.slice(2)])))return;tiLiesZu();p.m=0}if(!p.m){if(Math.hypot(dx,dy)<11)return;clearTimeout(p.t);
   if(p.h&&D.w&&dy<-6&&Math.abs(dy)>Math.abs(dx)*.7){const n=+p.h.dataset.hk,x=D.A.hand[n];if(!x)return tiZuW();dvGr();tiAb();p.m='karte';p.n=n;const c=card(x.id),i=D.w.p==='haupt'?D.w.C.findIndex(q=>q.i===n):-1;p.W=D.w.C?.[i];p.i=i;p.vd=!!p.W&&tiDv()&&c.plan!=='relikt'&&p.W.ev<0&&!p.W.ov;const z=p.z=document.createElement('canvas'),q=p.h.querySelector('canvas');z.id='tiz';z.width=q.width;z.height=q.height;z.getContext('2d').drawImage(q,0,0);D.e.append(z);p.h.classList.add('weg');
    if(p.W){const f=p.f=document.createElement('div'),y=tiMitte()[1],u=$('h0').getBoundingClientRect().top;f.id='tio';f.style.top=y+4+'px';f.style.height=u-y-8+'px';f.innerHTML=(p.vd?'<i>Verdeckt</i>':'')+`<i class="go_">${isF(c)?'Verdeckt legen':p.W.ov&&!p.W.co?'Ritual':'Ausspielen'}</i>`;D.e.append(f)}kl('karte_',.5)}
   else if(p.k&&D.w&&D.w.p!=='ab'&&p.k.dataset.dk[0]==='0'&&tiKann(D.A.f[+p.k.dataset.dk.slice(2)])){dvGr();p.m='angr';p.i=+p.k.dataset.dk.slice(2);tiWahl(p.i,1);$('tip')?.remove();D.pf={a:mit(slot(0,p.i)),b:[X,Y],t:1,c:'#4fe0c4'}}else return tiZuW()}
  if(p.m==='karte'){p.z.style.translate=`${X}px ${Y}px`;p.ab=Y<$('h0').getBoundingClientRect().top-10;if(p.f){const L=p.f.children;p.wo=!p.ab?-1:L.length>1&&X<innerWidth*.42?0:L.length-1;[...L].forEach((q,j)=>q.classList.toggle('an',j===p.wo))}}
  else if(p.m==='angr'){const u=D.A.f[p.i],Z=tiZiel(u);let b=null,bd=62;for(const q of Z.L){const s=slot(1,D.B.f.indexOf(q));if(!s)continue;const r=s.getBoundingClientRect(),d=Math.hypot(Math.max(r.left-X,0,X-r.right),Math.max(r.top-Y,0,Y-r.bottom));if(d<bd){bd=d;b=[q,s]}}for(const q of document.querySelectorAll('#f1 .zn,#h1.zn'))q.classList.remove('zn');p.q=b?b[0]:undefined;if(b)b[1].classList.add('zn');else if(Z.d&&tiHaelfte(Y)){p.q=null;$('h1').classList.add('zn')}if(D.pf)D.pf.b=b?mit(b[1]):[X,Y]}},{passive:true});
-const tiAuf=e=>{const p=TIP,D=DV;if(!p||e.pointerId!==p.id)return;const m=p.m,ab=e.type==='pointercancel';tiZuW();if(!m)return;/* Es war doch nur ein Tippen: Die Zeit des Fingers zählt, nicht die des stockenden Bildes */if(m==='lies'&&!ab&&e.timeStamp-p.ts<330){tiLiesZu();tiStumm=0;return}tiStumm=performance.now()+(m==='lies'?380:320);if(!D||m==='lies')return;if(ab||!D.w)return tiAb();
+const tiAuf=e=>{const p=TIP,D=DV;if(!p||e.pointerId!==p.id)return;if(!tiAktiv(p))return tiAbbruch();const m=p.m,ab=e.type==='pointercancel';tiZuW();if(!m)return;/* Es war doch nur ein Tippen: Die Zeit des Fingers zählt, nicht die des stockenden Bildes */if(m==='lies'&&!ab&&e.timeStamp-p.ts<330){tiLiesZu();tiStumm=0;return}tiStumm=performance.now()+(m==='lies'?380:320);if(!D||m==='lies')return;if(ab||!D.w)return tiAb();
  if(m==='karte'){if(!p.ab)return;if(D.w.p==='ab')return dvS(p.n);if(p.i<0||p.wo<0){dvGr(p.n);const t=$('hgr')?.querySelector('.nein')?.textContent;dvGr();return tiSag(t||'Das geht gerade nicht',tiKopf(0),1900)}$('dwt').hidden=true;dvS(p.vd&&p.wo===0?{vd:p.i}:p.i)}
  else if(m==='angr'){const u=D.A.f[p.i];if(p.q===undefined)return tiWahl(p.i,1);tiLos(u,p.q)}};
 document.addEventListener('pointerup',tiAuf);document.addEventListener('pointercancel',tiAuf);
 document.addEventListener('contextmenu',e=>{if(tiEl()?.e.contains(e.target))e.preventDefault()});
 /* ===== Aufbau ===== */
 {const c0=dvC;dvC=function(){c0();const D=DV;if(!D)return;const ra=!!D.e.querySelector('#dst.ra'),m=ra||D.e.querySelector('[data-du=selbst]')?.classList.contains('an');if(D.e.classList.contains('man')!==!!m||D.e.classList.contains('ra')!==ra||!D.tl){D.tl=1;D.e.classList.toggle('man',!!m);D.e.classList.toggle('ra',ra);tiHandL()}}}
-{const w0=watch;watch=function(op,done,ttl){const v=DV;w0(op,done,ttl);const D=DV;if(!D||D===v)return;D.e.classList.add('ti');D.tz=D.tz||0;if(S.hd&&(S.tiL||0)<4)S.tiL=(S.tiL||0)+1;dvC();tiHoch();if(D.f3&&F3)arMass(F3,1);
+{const w0=watch;watch=function(op,done,ttl){const v=DV;w0(op,done,ttl);const D=DV;if(!D||D===v)return;tiAbbruch();D.e.classList.add('ti');D.tz=D.tz||0;if(S.hd&&(S.tiL||0)<4)S.tiL=(S.tiL||0)+1;dvC();tiHoch();if(D.f3&&F3)arMass(F3,1);
  /* Rätsel und gestellte Lagen schreiben ihre Tipps in das alte Textfeld. Von dort kommen sie als Hinweis auf den Tisch */const tx=()=>$('dx')?.innerHTML+'|'+$('dr')?.innerHTML,M=new MutationObserver(()=>{if(DV!==D)return M.disconnect();const t=tx();if(t===D.tx)return;D.tx=t;if(!(D.B.are?.lage||D.B.nb?.lage||D.B.k2?.lg)||D.log.at(-1)?.[2]===$('dx').innerHTML)return;const a=$('dx').textContent;dvC();tiSag(`${a==='Tipp'?'':`<b>${esc(a)}</b><br>`}${$('dr').innerHTML}`,tiMitte(),4200)});D.tx=tx();M.observe($('mid'),{childList:true,subtree:true,characterData:true})}}
 {const st=document.createElement('style');st.textContent=`
 #du.ti{/* Das iPhone zeichnet oben einen weichen Streifen über Rand und 24 px. Darunter liegt nur das Bild, nie Schrift. Gleiches Maß wie in lader.css */--ot:max(4px,min(calc(env(safe-area-inset-top,0px)*9),calc(env(safe-area-inset-top,0px) + 24px)));grid-template-rows:auto minmax(0,1fr) 21px auto calc(var(--hh) + env(safe-area-inset-bottom,0px));gap:0;padding-top:var(--ot);--hh:186px;--H:100dvh;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-variant-numeric:lining-nums tabular-nums}
@@ -11572,6 +11607,11 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.9.2','1. Januar 2027',[
+ 'Bei doppeltem und vierfachem Tempo wird der Tisch nach Angriffen schneller wieder hell. Die Figuren folgen derselben Blende.',
+ 'Wenn du bei gedrückter Karte das Duell verlässt oder die App wechselst, bleibt der nächste Tisch bedienbar.',
+ 'Nach einem Grafikausfall gibt das Spiel die alte Arena frei. Verspätet geladene Bilder stören das nächste Duell nicht mehr.'
+]],
 ['0.9.1','1. Januar 2027',['Götternaht erscheint am Mittwoch, 6. Januar, um 8 Uhr deutscher Zeit in allen bis dahin eröffneten Läden. Du bekommst drei Packs. Wer danach beginnt, erhält sie am zweiten Samstag nach der Eröffnung.','Kampfpaket: Beim Angriff wird der Tisch dunkler, nur Angreifer und Ziel bleiben hell. Der Treffer leuchtet in der Farbe seines Elements, schwere Treffer halten einen Augenblick länger an. Wer die ruhige Darstellung nutzt, sieht davon nichts.','Deine Meldung: Ein Ruf wirkt jetzt immer zuerst. Erst danach öffnet sich die Fallgrube.','Deine Meldung: Wer verteidigt, schlägt nicht mehr zurück. Dein Angreifer bleibt dabei unverletzt.','Deine Meldung: Ein verdecktes Wesen kannst du auch noch im Kampf aufdecken, und es greift sofort an. Tippe es an und wähle „Aufdecken zum Angriff“.','Deine Meldung: Ruft eine Karte ein weiteres Wesen herbei, entscheidest du selbst, ob es angreift oder verteidigt. Deine Gegner wägen das ebenso ab.','Dein Vorschlag: In deiner ersten Hand liegt immer ein Wesen für 1 Energie, wenn dein Deck eines hat. Das gilt für beide Seiten.','Nur offene Triokarten zählen. Zwei geben +400 Angriff und Leben, die dritte gibt noch einmal +400.','Dreizehn Karten neu gewogen. Kosten 1 Energie mehr: Krezz, Zhirak, Nadrix, Belladorna, Byakko, Ishinot. Kosten 1 weniger: Moosgor, Andreron. +200 Leben: Gerölljäger, Fackstachel, Harzläufer, Glockenschatten. +200 Angriff: Zenithorn.','Die acht Kartenmeister sind auf die neuen Regeln eingestellt. Gegen eine junge Sammlung nehmen sie wirklich leichtere Decks.','Im Buch der Nähte haben vier Duelle neue Leihdecks: Lenauris, Caligorn, Cinardor und Abythos. Alle fünfzehn sind jetzt etwa gleich gut zu schaffen.']],
 ['0.9.0','1. Januar 2027',['Deine Meldung: Im Abenteuer siehst du beim Tauschen jetzt Namen, Stufe und Werte jeder Karte und wer sich am meisten lohnt. Auch Karten in der Hülle vom Prüfer dürfen mit, also auch dein Halbgott. Ist dein ganzes Team mit Stufe 100 fertig, schlägt das Spiel den Nächsten vor.','Im Abenteuer entwickelt sich jedes Wesen nur noch einmal, eine schon erreichte Stufe geht dabei nicht verloren, und der Sieg bringt auch dann die nächste Etappe und die Belohnung. Wer verkauft ist, kämpft nicht mehr mit.','Karten in der Hülle behalten im Deck ihre Ausführung: Ein geprüfter Saphir gibt jetzt auch im Duell seinen Bonus.','Der Deckbau sieht jetzt überall gleich aus, auch aus der Werkstatt heraus. Dort stand noch „30 von 20“.','Karten in der Hülle zählen jetzt überall mit, auch bei „Dein stärkstes Deck“ und bei den Bedingungen der Kartenmeister. Nach einem Verkauf stimmt die Zahl im Deckbau sofort. Unfertige Decks füllst du weiterhin selbst auf.','Aus dem Nachtbuch ins Deck und mit „Fertig“ zurück: Du landest wieder auf deiner Seite.','In Geschichte, Kampagne und Nachlass standen noch ein paar alte Namen. Jetzt heißen alle so wie im übrigen Spiel.','Die Kaffeemaschine auf deiner Theke war nur ein schwarzer Umriss. Jetzt ist sie aus Kupfer.','Kampagne: Sensei Kumo und Stella Hoshikawa waren viel schwerer als die Endgegner davor und danach. Jetzt steigt es gleichmäßiger.','Deine Meldung: Wer am Abendtisch schon gegen dich gespielt hat, trägt kein Rufzeichen mehr. Nach vier Minuten steht er auf, sieht sich noch kurz im Laden um und geht. Dann setzt sich jemand Neues.','Deck verstärken: Du siehst jetzt zuerst, welche Karten getauscht werden sollen, und entscheidest dann. Würde der Bonus deines Themendecks sinken, warnt dich die Vorschau. Den letzten Tausch kannst du zurücknehmen.','Verdeckte Karten bleiben geheim. Angriffe, Zauber, Götter und Sonderregeln suchen sich ihr Ziel nur noch nach dem, was offen liegt, und keine Meldung und kein Leuchten verrät mehr, was verdeckt ist. Das gilt für dich und für jeden Gegner.','Gerufene, verdoppelte und zurückgekehrte Wesen gelten als neu. Opfern oder drehen kannst du sie erst, wenn sie einen Zug des Gegners überlebt haben. Fesseln stoppen jetzt auch den zweiten Schlag.','Regal von selbst auffüllen: Der versprochene Betrag bleibt jetzt wirklich immer in der Kasse.','Jeder Bauschritt bringt mehr Umsatz, und es steht genau dabei, wie viel.','In der Stadt gibt es jetzt zu jeder Uhrzeit etwas zu entdecken, auch nachts und früh am Morgen.','Genauere Kartentexte bei mehreren Fallen und Dauerzaubern. Trios und das Entwickeln stehen jetzt in den Regeln.']],
 ['0.8.14','1. Januar 2027',[
@@ -14526,7 +14566,14 @@ function swZieh(s,n){const F=F3;if(!F?.D||arK()<1)return;const L=F.swk=F.swk||[]
   dvT(500,()=>{if(ohneFeld())return;window.wuFok?.(e);const v=swAng(e.s,e.i,e.z,.36/sp,.22/sp,ho,.46/sp);kl('wisch',.4);dvT(300,()=>{D.pf=null;if(v&&arK()>1)v.sp_=[];dvT(280,()=>{if(ohneFeld())return;D.kel=e.el;e.n?klEl(e.el,st):kl('schild');if(e.z<0&&e.n>7)kl('wucht',.5);
    const c=swFa(e.el),q=e.z>=0?f3E(1-e.s,e.z):null,x=q?.dx??(v?.at?.x||0),zz=q?swZ(1-e.s):(e.s?3.55:-3.55);if(e.z>=0){feldTr(1-e.s,e.z,1);if(q)q.bl=.62;if(e.m)setTimeout(()=>F3&&DV===D&&feldTr(e.s,e.i,.6),120/sp)}else if(arK()>0){arFx({m:5,x,y:e.s?.8:1.6,z:zz,w:st?4.8:3.6,c,k:1.3,d:.42});arSt([x,1,zz],c,st?40:26,3.4);F3.fk=c;F3.fl=Math.max(F3.fl,st?.26:.14)}F3.hs=ho*.8;F3.sh=0;window.wuTreff?.(e,x,zz,c,st);arFx({m:4,x,y:.05,z:zz,w:.8,c,k:st?.8:.6,d:.42,bo:1,wa:st?4.2:3.2});
    dmgP(z,e.n?'−'+e.n*PT:'Schild',e.n?e.ad?'st':'':'sd');if(e.ub)setTimeout(()=>{if(DV!==D)return;const h=$('h'+(1-e.s));dmgP(h,'−'+e.ub*PT);arFx({m:5,x,y:e.s?.8:1.6,z:e.s?3.55:-3.55,w:3,c,k:1,d:.36})},180/sp);if(e.z>=0&&e.m)dmgP(a,'−'+e.m*PT);
-   if(e.z<0){const s=e.s?D.A:D.B,h=$('h'+(1-e.s));h.querySelector('.lb b').textContent=hu(Math.max(0,s.life));h.querySelector('u').style.width=cl(s.life/(s.mlife||L0)*100,0,100)+'%'}dvT(950,()=>{dvR();dvS()})})})});return 1},
+   if(e.z<0){const s=e.s?D.A:D.B,h=$('h'+(1-e.s));h.querySelector('.lb b').textContent=hu(Math.max(0,s.life));h.querySelector('u').style.width=cl(s.life/(s.mlife||L0)*100,0,100)+'%'}
+   const nachlauf=950,blende=F3.wu;
+   blende?.ausklang?.(D.sp,nachlauf/D.sp);
+   dvT(nachlauf,()=>{
+    // Bei ausgelassenen Bildern darf die Blende nicht in den nächsten Zug reichen.
+    if(blende&&D.sp>1&&F3?.wu===blende)blende.t=blende.d;
+    dvR();dvS()
+   })})})});return 1},
  tot(e){if(!swAn())return 0;const D=DV,a=slot(e.s,e.i),v=f3E(e.s,e.i);kl('tot');if(v&&!v.de){v.de=.001}a?.animate([{opacity:1},{opacity:0}],{duration:200/D.sp,fill:'forwards'});dvT(650,()=>{dvR();dvS()});return 1},
  tref(e){if(z0?.(e))return 1;const D=DV,q=swAn()&&F3.swq;if(!q||e.i<0||arK()<1)return 0;const v=f3E(e.s,e.i),sp=D.sp;if(!v)return 0;const z=swZ(e.s),x=v.dx??arX(v.sl),l=Math.hypot(x-q[0],z-q[2])||1;v.wr=[(x-q[0])/l,(z-q[2])/l];swKo(q,[x,.7,z],swFa(D.kel),.24*Math.sqrt(sp)/sp,{});dvT(230,()=>{dvR();const a=slot(e.s,e.i);e.n?klEl(D.kel,e.n>5):kl('schild');const w=f3E(e.s,e.i);if(w){w.bl=.75;w.wa=1;if(D.kel)swEl(D.kel,x,z,e.n>7?1.15:1);F3.hs=.05/Math.sqrt(sp)}dmgP(a,e.n===99?'Zerstört':e.n?'−'+e.n*PT:'Schild',e.n?'':'sd');dvT(980)});return 1},
  welle(e){if(w0?.(e))return 1;if(!swAn()||arK()<1)return 0;const D=DV,sp=D.sp,el=D.kel||'flut',c=swFa(el),z=swZ(e.s),L=[...F3.U].filter(([,v])=>v.s===e.s&&!v.de).map(([,v])=>v).sort((a,b)=>a.dx-b.dx);klEl(el,1);const q=Math.sqrt(sp);if(el==='flut')swL(3,-4.6,.8,z+.5,4.2,2.4,c,{c2:[.03,.12,.34],d:.95,k:.95,a:x=>swGl(x,0,.12)*(1-swGl(x,.85,1)),f(o,x){o.x=-4.6+9.2*x}});else swL(1,-3.4,.3,z,2.6,3.4,c,{ri:[0,0,1],up:[-1,0,0],d:.55,k:1.2,a:x=>swGl(x,0,.15)*(1-swGl(x,.85,1)),f(o,x){o.x=-3.4+6.8*x}});
@@ -14568,10 +14615,23 @@ window.wuFok=function(e){
  if(!wuAn())return;
  const F=F3,st=e.n>5;
  if(F.wu)F.wu.t=F.wu.d;
- const w=swL(12,0,0,0,30,30,[.05,.03,.09],{bo:1,d:WUD,k:st?.74:.60,a:wuK});
+ // feldBild beschleunigt die gemeinsame Uhr bereits mit der Wurzel
+ // aus dem Tempo. Der zusätzliche Faktor ergibt 1,5 s / Tempo^0,8.
+ const w=swL(12,0,0,0,30,30,[.05,.03,.09],{bo:1,d:WUD/Math.pow(DV.sp,.3),k:st?.74:.60,a:wuK});
  F.wu=w;
  if(!w)return;
  w.L=[f3E(e.s,e.i),e.z<0?null:f3E(1-e.s,e.z)];
+ // Nach dem Treffer kann sich das Tempo geändert haben. Wie in feldBild
+ // laufen bis zu 50 ms pro Bild mit 12 % weiter, solange der Treffer hält.
+ w.ausklang=(sp,ms)=>{
+  if(sp<=1||w.t>=w.d)return;
+  const zeit=ms/1000,pause=Math.min(zeit,Math.max(0,F.hs)+.05);
+  const rest=(zeit-.88*pause)*Math.sqrt(sp)*.92;
+  if(w.d-w.t<=rest)return;
+  // Die Helligkeit bleibt beim Kürzen gleich.
+  const p=w.t/w.d;
+  w.d=rest/(1-p);w.t=p*w.d
+ };
  w.en=()=>{if(F.wu===w)F.wu=null};
 };
 window.wuFo=(F,v)=>{
