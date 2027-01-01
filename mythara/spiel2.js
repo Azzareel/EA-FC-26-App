@@ -627,8 +627,8 @@ void main(){vec3 E=E0;/* Neuer Look: Lichtinseln mit weichem, ungleichmäßigem 
  E*=mix(1.,feld/(1.+.12*q),lk);}
 #ifdef AUS
 {/* Weich ausblenden: ganze Dinge (ko, kp aus kamera.js), alles dicht vor der Linse und was zwischen Kamera und Figur steht */float a=0.;for(int i=0;i<kn;i++){vec3 w=abs(P-vec3(ko[i].x,(kp[i].x+kp[i].y)*.5,ko[i].y));if(w.x<ko[i].z&&w.z<ko[i].w&&w.y<(kp[i].y-kp[i].x)*.5&&(kp[i].w<.5||(m==11||m==5)&&P.y>1.7||w.x+w.z<.75))a=max(a,kp[i].z*(kp[i].w>.5&&P.y<2.6?.72:1.));}
-if(fk.w>1.&&P.y>.16){/* ein Haus steht vor der Figur: alles bis kurz vor ihr verschwindet */vec2 h=fk.xz-cam.xz;float L=length(h),t=dot(P.xz-cam.xz,h)/L;a=max(a,(fk.w-1.)*smoothstep(L-.55,L-1.15,t)*1.02);}
- if(fk.w>0.&&P.y>.24){vec3 v=P-cam,h=fk.xyz-cam;float L=length(h),t=dot(v,h)/L;a=max(a,smoothstep(3.2,2.3,length(v))*1.02);if(t<L-.45&&t>-1.){float r=length(v-h/L*t),R=.30+.75*clamp(t/L,0.,1.);a=max(a,smoothstep(R*1.7,R*.75,r)*.94);}}
+if(fk.w>1.&&P.y>.16){/* ein Haus steht vor der Figur: alles bis kurz vor ihr verschwindet */vec2 h=fk.xz-cam.xz;float L=length(h),t=dot(P.xz-cam.xz,h)/L;a=max(a,(fk.w-1.)*(1.-smoothstep(L-1.15,L-.55,t))*1.02);}
+ if(fk.w>0.&&P.y>.24){vec3 v=P-cam,h=fk.xyz-cam;float L=length(h),t=dot(v,h)/L;a=max(a,(1.-smoothstep(2.3,3.2,length(v)))*1.02);if(t<L-.45&&t>-1.){float r=length(v-h/L*t),R=.30+.75*clamp(t/L,0.,1.);a=max(a,(1.-smoothstep(R*.75,R*1.7,r))*1.02);}}
 if(a>0.){/* feines Rauschen statt eines Rasters, damit kein Muster auffällt */float b=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));if(a>b*.985+.01)discard;}}
 if(ob.w>0.&&P.y<.0)discard;if(inr>0.){/* Innenraum: was zwischen Kamera und Raum steht, wird weggeschnitten */if(P.y>.035&&(P.x<cw.x||P.x>cw.y||P.z<cw.z||P.z>cw.w)||P.y>ch)discard;float q=distance(P,cam);if(P.y>1.75&&q<3.4&&h1(gl_FragCoord.xy*.37)>smoothstep(1.6,3.4,q))discard;}
 #endif
@@ -939,9 +939,9 @@ const ORT=[
  {k:'kle',x:11.6,z:18.9,y:5.0,n:'Nekoichi',a:'Tauschbörse',u:'Einzelkarten von Sammlern kaufen',go:'markt:klein'},
  {k:'r2',x:-47.1,z:-3.7,y:4.8,riv:2},{k:'r4',x:-58.0,z:3.7,y:4.8,riv:4},
  {k:'are',x:-95.4,z:0,y:9.2,n:'Tenryu-Dom',a:'Arena',u:'Duelle und Turniere',go:'spiel:duell'},
- {k:'gro',x:77.5,z:0,y:5.6,n:'Kuramoto',a:'Großhandel',u:'Packs und Kisten zum Einkaufspreis',go:'laden:lager'},
+ {k:'gro',x:69,z:18,y:5.6,n:'Kuramoto',a:'Großhandel',u:'Packs und Kisten zum Einkaufspreis',go:'laden:lager'},
  {k:'tor',x:0,z:75.2,y:7.0,n:'Kazemon',a:'Stadttor',u:'Hinaus ins Abenteuer mit deinen Wesen',go:'spiel:aben'},
- {k:'caf',x:4.1,z:52.1,y:4.4,n:'Café Tombo',u:'Hier hört man, was bald im Wert steigt'}];
+ {k:'caf',x:19,z:51,y:4.4,n:'Café Tombo',u:'Hier hört man, was bald im Wert steigt'}];
 let ortN=o=>o.k==='ich'?(S.nm||'Dein Laden'):o.riv!=null?RNAMES[o.riv][0]:o.n,ortU=o=>o.k==='ich'?LV[S.lvl].n:o.riv!=null?(S.riv[o.riv].own?'Gehört dir':RNAMES[o.riv][2]):o.u;
 const EXK=['werb','licht','kaffee','tisch','netz','museum','filiale'];
 const EXP={werb:[0,-13.1],licht:[0,-15],kaffee:[7.6,-16.3],tisch:[-6.8,-16.2],netz:[9.3,-13.6],museum:[8,-11.2],filiale:[-9.4,-13.6]};
@@ -953,7 +953,7 @@ let T3=null,ziel=null,nah=null,FUND=[];
 const P3={x:2.6,z:-8.6,a:Math.PI+.2,v:0,ph:0,ca:Math.PI+.25,cp:.36,cd:8.8,tx:2.6,tz:-8.6,ty:1.5,fly:0};
 /* Das Laufgitter gilt, bis sich am Laden oder der Ausstattung etwas ändert */
 function gitter(){const g=T3,gk=S.lvl+EXK.map(k=>upL(k)?1:0).join('')+DK.k;if(g.gk===gk&&g.B&&!IN3)return;g.gk=gk;const C=[...SD.kol,...SD.lkol[S.lvl],...EXK.flatMap((k,i)=>upL(k)?SD.xkol[i]:[]),...DK.kol],r=.36,B=new Uint8Array(G0.w*G0.h);for(const[x0,z0,x1,z1]of C){const a=Math.max(0,Math.ceil((x0-r-G0.x)/G0.c-.5)),b=Math.min(G0.w-1,Math.floor((x1+r-G0.x)/G0.c-.5)),c=Math.max(0,Math.ceil((z0-r-G0.z)/G0.c-.5)),d=Math.min(G0.h-1,Math.floor((z1+r-G0.z)/G0.c-.5));if(b>=a)for(let j=c;j<=d;j++)B.fill(1,j*G0.w+a,j*G0.w+b+1)}
- for(let j=0;j<G0.h;j++)for(let i=0;i<G0.w;i++){const x=G0.x+(i+.5)*G0.c,z=G0.z+(j+.5)*G0.c;if(x<-19.6||x>19.6||z>19.6)if(!(Math.abs(z)<4.7&&x<80||Math.abs(x)<4.7&&z>0||whZone(x,z)))B[j*G0.w+i]=1}
+ for(let j=0;j<G0.h;j++)for(let i=0;i<G0.w;i++){const x=G0.x+(i+.5)*G0.c,z=G0.z+(j+.5)*G0.c;if(x<-19.6||x>19.6||z>19.6)if(!(Math.abs(z)<4.7&&x<58.35||Math.abs(x)<4.7&&z>0&&z<76.6||whZone(x,z)||hofFrei(x,z,.15)))B[j*G0.w+i]=1}
  /* linker und rechter Rand sind zu, sonst führt der Weg über den Kartenrand auf die andere Seite der Stadt */for(let j=0;j<G0.h;j++)B[j*G0.w]=B[j*G0.w+G0.w-1]=1;
  /* Kosten: Abstand zu Wänden halten */
  const W=G0.w,K=new Uint8Array(B.length),Z=new Uint8Array(B.length);for(let j=0;j<G0.h;j++)for(let i=2,o=j*W+2;i<W-2;i++,o++)Z[o]=B[o-2]+B[o-1]+B[o]+B[o+1]+B[o+2];for(let j=2;j<G0.h-2;j++)for(let i=2,o=j*W+2;i<W-2;i++,o++){const n=Z[o-2*W]+Z[o-W]+Z[o]+Z[o+W]+Z[o+2*W];K[o]=n?Math.min(6,1+n/3):0}g.B=B;g.K=K;g.C=C;g.D=[...(SD.cam||[]),...(SD.lcam?.[S.lvl]||[])];g.F=new Map()}
@@ -966,12 +966,12 @@ const sicht=(x,z,X,Z)=>{const d=Math.hypot(X-x,Z-z),n=Math.ceil(d/.3);for(let i=
 function steuer(F,x,z,k=12){let c=zelle(x,z);const W=G0.w;if(F[c]===65535){/* an einer Ecke steht man oft halb in einem gesperrten Feld: zum besten freien Feld gleich daneben, nicht irgendwohin */let b=-1,m=65535;for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const n=c+j*W+i;if(n<0||n>=F.length||F[n]===65535)continue;const e=F[n]+Math.hypot(i,j)*12;if(e<m){m=e;b=n}}return b<0?freiNah(x,z):[G0.x+(b%W+.5)*G0.c,G0.z+(Math.floor(b/W)+.5)*G0.c]}let bx=0,bz=0,ok=0;for(let i=0;i<k;i++){let b=c,m=F[c];for(const o of[1,-1,W,-W,W+1,W-1,-W+1,-W-1])if(F[c+o]<m){m=F[c+o];b=c+o}if(b===c)break;c=b;const X=G0.x+(c%W+.5)*G0.c,Z=G0.z+(Math.floor(c/W)+.5)*G0.c;if(i<2||sicht(x,z,X,Z)){bx=X;bz=Z;ok=1}else break}return ok?[bx,bz]:null}
 /* Hindernisse nach 4-m-Kacheln sortiert: geprüft wird nur, was wirklich in der Nähe steht */
 const KG=new WeakMap(),KOLL_=[],kSch=(x,z)=>(Math.floor(x/4)+500)*1000+Math.floor(z/4)+500,kolG=C=>{let G=KG.get(C);if(G)return G;G=new Map();for(const q of C)for(let i=Math.floor((q[0]-.6)/4);i<=Math.floor((q[2]+.6)/4);i++)for(let j=Math.floor((q[1]-.6)/4);j<=Math.floor((q[3]+.6)/4);j++){const k=(i+500)*1000+j+500,L=G.get(k);L?L.push(q):G.set(k,[q])}KG.set(C,G);return G},kolN=(C,x,z)=>kolG(C).get(kSch(x,z))||KOLL_;
-function schieb(o,r=.34){for(let g=0;g<3;g++){const k=kSch(o.x,o.z),Q=kolN(T3.C,o.x,o.z);for(const q of Q){const x0=q[0],z0=q[1],x1=q[2],z1=q[3],a=cl(o.x,x0,x1),b=cl(o.z,z0,z1),dx=o.x-a,dz=o.z-b,d=dx*dx+dz*dz;if(d>=r*r)continue;if(d>1e-8){const q=Math.sqrt(d);o.x=a+dx/q*r;o.z=b+dz/q*r}else{const L=[o.x-x0,x1-o.x,o.z-z0,z1-o.z],m=Math.min(...L),i=L.indexOf(m);if(i===0)o.x=x0-r;else if(i===1)o.x=x1+r;else if(i===2)o.z=z0-r;else o.z=z1+r}}if(kSch(o.x,o.z)===k)break}if(IN3){const R=IN3.R;o.x=cl(o.x,-R.W/2+r,R.W/2-r);o.z=cl(o.z,r,R.D-r);return}o.x=cl(o.x,-96.4,79.4);o.z=cl(o.z,-19,76.6);if(whZone(o.x,o.z))return;if(o.x<-19.4||o.x>19.4)o.z=cl(o.z,-4.6,4.6);else if(o.z>19.4)o.x=cl(o.x,-4.6,4.6)}
+function schieb(o,r=.34){for(let g=0;g<3;g++){const k=kSch(o.x,o.z),Q=kolN(T3.C,o.x,o.z);for(const q of Q){const x0=q[0],z0=q[1],x1=q[2],z1=q[3],a=cl(o.x,x0,x1),b=cl(o.z,z0,z1),dx=o.x-a,dz=o.z-b,d=dx*dx+dz*dz;if(d>=r*r)continue;if(d>1e-8){const q=Math.sqrt(d);o.x=a+dx/q*r;o.z=b+dz/q*r}else{const L=[o.x-x0,x1-o.x,o.z-z0,z1-o.z],m=Math.min(...L),i=L.indexOf(m);if(i===0)o.x=x0-r;else if(i===1)o.x=x1+r;else if(i===2)o.z=z0-r;else o.z=z1+r}}if(kSch(o.x,o.z)===k)break}if(IN3){const R=IN3.R;o.x=cl(o.x,-R.W/2+r,R.W/2-r);o.z=cl(o.z,r,R.D-r);return}o.x=cl(o.x,-96.4,79.4);o.z=cl(o.z,-19,76.6);hofRand(o)}
 /* ---- Leute ---- */
 const drehZu=(a,b,k)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return a+d*k};
 let wo=()=>ORT[0],leuteTick=()=>{};
 /* ---- Fundstücke: jeden Tag liegt etwas herum ---- */
-function fundNeu(){if(S.fu?.d!==S.d)S.fu={d:S.d,n:0};const r=rng(S.d*77+5+(S.fu.r||0)*131),L=[];let k=0;for(let g=0;g<400&&k<8;g++){const q=r()<.45?[r()*36-18,r()*36-18]:r()<.6?[r()*168-92,r()*8-4]:[r()*8-4,20+r()*54];if(!frei(...q)||L.some(o=>Math.hypot(o.x-q[0],o.z-q[1])<9))continue;L.push({x:q[0],z:q[1],b:k,q:r()});k++}FUND=L.filter(o=>!(S.fu.n>>o.b&1));T3.fd=S.d;hud3()}
+function fundNeu(){if(S.fu?.d!==S.d)S.fu={d:S.d,n:0};const r=rng(S.d*77+5+(S.fu.r||0)*131),L=[];let k=0;for(let g=0;g<400&&k<8;g++){const q=r()<.45?[r()*36-18,r()*36-18]:r()<.38?[r()*72-92,r()*8-4]:hofFund(r);if(!frei(...q)||L.some(o=>Math.hypot(o.x-q[0],o.z-q[1])<9))continue;L.push({x:q[0],z:q[1],b:k,q:r()});k++}FUND=L.filter(o=>!(S.fu.n>>o.b&1));T3.fd=S.d;hud3()}
 function fundTick(){if(T3.fd!==S.d)fundNeu();/* Alles gefunden? Nach ein paar Minuten liegt wieder etwas herum */if(OHNE&&!FUND.length){if(!T3.fw)T3.fw=T3.t;else if(T3.t-T3.fw>240){T3.fw=0;S.fu={d:S.d,n:0,r:(S.fu.r||0)+1};fundNeu()}}for(let i=FUND.length-1;i>=0;i--){const f=FUND[i];if(Math.hypot(f.x-P3.x,f.z-P3.z)<1.1){FUND.splice(i,1);S.fu.n|=1<<f.b;const col=['#ffd36b','#fff3c0','#8fd8ff'];for(let k=0;k<26;k++)funke(f.x,.9,f.z,pick(col),2.4,.05+Math.random()*.06,2);if(f.q<.16){mine(pick(nowSets()),1);say('Ein verlorenes Pack! Liegt bei deinen Packs');beep('gut')}else if(f.q<.5){const g=ri(1,3);S.gems+=g;say(`${g} Splitter gefunden`);beep('gut')}else{const m=Math.round((1.5+f.q*4)*LV[S.lvl].x*inf()*10)/10;S.money+=m;say(`${eur(m)} gefunden`);beep('geld')}if(!FUND.length){S.gems+=5;setTimeout(()=>say('Alles für heute gefunden! 5 Splitter extra'),1600)}save();hud3()}}}
 /* ---- Teilchen ---- */
 const TE=[];const hx3=c=>{const n=parseInt(c.slice(1),16);return[(n>>16)/255,(n>>8&255)/255,(n&255)/255]};
@@ -1020,7 +1020,7 @@ async function stadtStart(cv,fort){let da=0;const daten=Promise.all([['TD','stof
  T3={xs:Object.fromEntries(EXK.map(k=>[k,upL(k)>0])),xt:{},w,L:[],dl:4,rk:[],nt:0,sd:1,t:Math.random()*50,h:.12,hz:0,rs:1,B30:new Float32Array(120)};gitter();
  /* Lichtkarte des Bodens für die Figuren */
  {const m=new Float32Array(110*60*7);w.lk=m;for(const q of w.boden)for(let i=0;i<q.length;i+=8){const a=Math.floor((q[i]+110)/2),b=Math.floor((q[i+1]+24)/2);if(a<0||b<0||a>=110||b>=60)continue;const k=(b*110+a)*7;for(let c=0;c<6;c++)m[k+c]+=q[i+2+c];m[k+6]++}for(let k=0;k<m.length;k+=7)if(m[k+6])for(let c=0;c<6;c++)m[k+c]/=m[k+6];w.boden=null}
- schilder3();plakate3();await w.laden(S.lvl);if(cv!==C3)return;SF.w0=w;sfAn();T3.h=ezLi();stBau();gitter();T3.K_=null;leuteTick(.01);
+ schilder3();plakate3();await w.laden(S.lvl);if(cv!==C3)return;SF.w0=w;sfAn();T3.h=ezLi();stBau();gitter();hofFortsetzen();T3.K_=null;leuteTick(.01);
  /* Du und die Nächsten sollen gleich da sein, die anderen kommen nach */
  {const L=[...MG.A].map(n=>[porP(n.a),n.it||0,0,Math.hypot(n.x-P3.x,n.z-P3.z)]).sort((a,b)=>a[3]-b[3]).slice(0,22);await sfVor([[stadtPortrait(),0,2,-60],...L],x=>fort(.93+x*.07))}if(cv!==C3)return;fort(1);/* spart Speicher: die gepackte Stadt braucht jetzt niemand mehr */SD.stadt=null;return T3}
 function schilder3(){const n=S.nm;T3.w.schild(n&&(g=>{/* eigener Ladenname auf dem Hauptschild */const h=80,w=1024,q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#c23a52');q.addColorStop(.5,'#a3152e');q.addColorStop(1,'#7a0f22');g.save();g.beginPath();g.rect(100,8,w-200,h-16);g.clip();g.fillStyle=q;g.fillRect(0,0,w,h);const T=(t,x,W,s,f,c)=>{g.textAlign='center';g.textBaseline='middle';g.font=`900 ${s}px ${f}`;const k=Math.min(1.5,W/g.measureText(t).width);g.save();g.translate(x,h/2+2);g.scale(k,1);g.lineJoin='round';g.lineWidth=s*.22;g.strokeStyle='#38060f';g.strokeText(t,0,0);g.fillStyle=c;g.fillText(t,0,0);g.restore()};T(n,w*.42,470,54,CF,'#ffe08a');T('カードの館',w*.79,200,34,'"Hiragino Sans","Noto Sans CJK JP","Noto Sans JP",sans-serif','#ffffff');g.restore()}))}
@@ -1129,7 +1129,7 @@ function bild3(W,H){stadtKunst(T3);const w=T3.w,g=w.g,li=T3.li,Q=GQ(),zq=sfQ();i
  g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.disable(g.BLEND);g.disable(g.CULL_FACE);g.depthMask(true);g.colorMask(true,true,true,true);
  const tx=(i,ty,t)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(ty,t)},T2=g.TEXTURE_2D,TA=g.TEXTURE_2D_ARRAY,scha=sfSch();
  sfSammle(K);/* Neue Leute werden dabei erst auf ihren Bogen gemalt. Danach alles wieder auf Anfang, sonst fehlt in diesem Bild die ganze Stadt */g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.disable(g.BLEND);g.disable(g.CULL_FACE);g.depthMask(true);g.colorMask(true,true,true,true);
- if(T3.sd&&scha){T3.sd=0;g.bindFramebuffer(g.FRAMEBUFFER,w.sm.f);g.viewport(0,0,w.sm.s,w.sm.s);g.clear(g.DEPTH_BUFFER_BIT);const p=w.pr.sh;g.useProgram(p.p);g.uniformMatrix4fv(p.u.VP,false,w.SM);tx(1,TA,w.TB);tx(7,T2,w.ft);g.uniform1i(p.u.TB,1);g.uniform1i(p.u.FT,7);wtUni(g,p.u);g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1.2,2);g.uniform4f(p.u.ob,0,1,0,0);w.stadtMal(0,q=>sichtB(w.SM,q.bb));vorn(null,0);if(DK.n){g.bindVertexArray(DK.va);g.drawElements(g.TRIANGLES,DK.n,g.UNSIGNED_SHORT,0)}gassenMal(g);wtMal(g);for(const[L,o]of obj){g.uniform4fv(p.u.ob,o);zei(L,w.SM)}g.disable(g.POLYGON_OFFSET_FILL)}
+ if(T3.sd&&scha){T3.sd=0;g.bindFramebuffer(g.FRAMEBUFFER,w.sm.f);g.viewport(0,0,w.sm.s,w.sm.s);g.clear(g.DEPTH_BUFFER_BIT);const p=w.pr.sh;g.useProgram(p.p);g.uniformMatrix4fv(p.u.VP,false,w.SM);tx(1,TA,w.TB);tx(7,T2,w.ft);g.uniform1i(p.u.TB,1);g.uniform1i(p.u.FT,7);wtUni(g,p.u);g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1.2,2);g.uniform4f(p.u.ob,0,1,0,0);w.stadtMal(0,q=>sichtB(w.SM,q.bb));vorn(null,0);if(DK.n){g.bindVertexArray(DK.va);g.drawElements(g.TRIANGLES,DK.n,g.UNSIGNED_SHORT,0)}wtMal(g);for(const[L,o]of obj){g.uniform4fv(p.u.ob,o);zei(L,w.SM)}g.disable(g.POLYGON_OFFSET_FILL)}
  g.bindFramebuffer(g.FRAMEBUFFER,null);sfPuf(g);
  const e=K.eye,p=P3,h=uhrH(),nd=(h<9.5?cl((9.5-h)/3,0,1)*.9:0)+li.nacht*.35+(zq?0:.45),laub=wtB_.laub,schn=wtB_.schnee,fk=[p.x,1.05,p.z,T3.kx>.05?0:1+(KS.mu>.01?KS.mu:0)];
  const uni=(u,e,M)=>{g.uniform3fv(u.cam,e);for(const k of['sunC','kD','kN','fogC','skyT','skyH'])if(u[k])g.uniform3fv(u[k],li[k]);if(u.tm)g.uniform1f(u.tm,T3.t);if(u.lk)g.uniform1f(u.lk,lkAn()?li.nacht:0);if(u.nb)g.uniform1f(u.nb,1-.93*(T3.kx||0));if(u.nd)g.uniform1f(u.nd,nd);if(u.schn)g.uniform1f(u.schn,schn);if(u.ohn)g.uniform1i(u.ohn,scha?1:2);if(u.laub)g.uniform4fv(u.laub,laub);if(u.nacht)g.uniform1f(u.nacht,li.nacht);if(u.VP)g.uniformMatrix4fv(u.VP,false,M);if(u.SM)g.uniformMatrix4fv(u.SM,false,w.SM);for(const[k,i]of[['TA',0],['TB',1],['SG',2],['SH',3],['SD2',4],['KT',5],['MA',6],['FT',7],['RF',8]])if(u[k])g.uniform1i(u[k],i);wtUni(g,u)},tex=rf=>{tx(0,TA,w.TA);tx(1,TA,w.TB);tx(2,T2,w.sg);tx(3,T2,w.sm.t);tx(4,T2,w.sd.t);tx(5,T2,w.kt);tx(6,T2,w.ma);tx(7,T2,w.ft);tx(8,T2,rf)};
@@ -1333,8 +1333,8 @@ const DK={k:'',va:null,n:0,kol:[],lam:[],tex:null,nm:null,mal:null};
 const jzMon=()=>((kmo_()%12)+12)%12,jzWinter=()=>wetter().schnee,jzLicht=()=>{const m=jzMon();return m===11||m===0&&kDat().getUTCDate()<=6?1:0};
 /* Turniertrubel vor der Arena am Samstag und Sonntag */
 const stTur=()=>wt_()>4&&uhrH()>=9&&uhrH()<22,stAbend=()=>uhrH()>=17.5&&uhrH()<23.5;
-const DKZ={laden:[0,-17.6],'Tenryu-Dom':[-95.4,0],'Kuramoto':[77.5,0],Kazemon:[0,75.2],'Café Tombo':[4.1,52.1],Sakurakan:[18.9,11.8],Kinzuchi:[-15.6,-19.7],'Shingan':[16.6,-18.9],'Sumi no Ie':[-11.9,18.9],'Nekoichi':[11.6,18.9],Marktplatz:[0,0],Kranichturm:[-92.2,-9.2],Laternenhaus:[-81.6,-9.2],Drachenzahn:[-92.6,9.2],Torhaus:[-81.6,9.2]},DKSN=Object.keys(DKZ);
-const DKW=[[6.6,3.9,['laden','Kuramoto','Tenryu-Dom'],-.35],[-18.2,-3.6,['Tenryu-Dom','laden','Marktplatz']],[18.2,3.2,['Kuramoto','Sakurakan','Marktplatz']],[-3.6,18.5,['Kazemon','Café Tombo','Marktplatz']],[-78.4,-3.4,['Tenryu-Dom','Kranichturm','Marktplatz']]];
+const DKZ={laden:[0,-17.6],'Tenryu-Dom':[-95.4,0],'Kuramoto':[69,18],Kazemon:[0,75.2],'Café Tombo':[19,51],Sakurakan:[18.9,11.8],Kinzuchi:[-15.6,-19.7],'Shingan':[16.6,-18.9],'Sumi no Ie':[-11.9,18.9],'Nekoichi':[11.6,18.9],Marktplatz:[0,0],Kranichturm:[-92.2,-9.2],Laternenhaus:[-81.6,-9.2],Drachenzahn:[-92.6,9.2],Torhaus:[-81.6,9.2]},DKSN=Object.keys(DKZ);
+const DKW=[[6.6,3.9,['laden','Kuramoto','Tenryu-Dom'],-.35],[-18.2,-3.6,['Tenryu-Dom','laden','Marktplatz']],[18.2,3.2,['Kuramoto','Sakurakan','Marktplatz']],[-3.6,18.5,['Kazemon','Café Tombo','Marktplatz']],[-77.1,-3.4,['Tenryu-Dom','Kranichturm','Marktplatz']]];
 const DKTI=[[-7.4,-6.4],[7.4,6.4],[-7.4,6.4],[7.6,-6.3]],DKST=[-8.4,14.2],DKBA=[0,8.0],DKRI=[0,13.1];
 /* ---- Bildbogen: Schilder, Spielmatte, Kartenrücken, Turniertafel ---- */
 function stBogen(){const g=T3.w.g,n=S.nm||'Dein Laden';if(DK.nm===n&&DK.tex)return;DK.nm=n;const c=document.createElement('canvas');c.width=c.height=1024;const x=c.getContext('2d');DKSN.forEach((t,i)=>{const y=i*68+2,X=2;const R=rng(i*31+7);x.fillStyle='#b9945f';x.fillRect(X,y,508,64);for(let k=0;k<26;k++){x.fillStyle=k%3?'#8a683d22':'#e2c08a2a';const h=1+R()*3;x.beginPath();x.ellipse(X+R()*508,y+R()*64,90+R()*220,h,0,0,TAU);x.fill()}x.fillStyle='#7c5c3666';x.fillRect(X,y,508,3);x.fillRect(X,y+60,508,4);x.textAlign='center';x.textBaseline='middle';let s=44;const T=t==='laden'?n:t;do x.font=`700 ${s}px ${CF}`;while(x.measureText(T).width>468&&--s>18);x.fillStyle='#ecd3a4';x.fillText(T,X+254.8,y+35.4);x.fillStyle='#2b1a10';x.fillText(T,X+254,y+34)});
@@ -1361,7 +1361,7 @@ function stFertig(M){const n=M.V.length,B=new ArrayBuffer(n*24),I=new Int16Array
 function stKey(){return[jzLicht(),stAbend()?1:0,stTur()?1:0,window.leDing?.()||'',S.riv.map(r=>r.own?1:0).join('')].join()}
 /* Gehört ein Laden der Konkurrenz dir, steht neben der Tür ein Holzschild mit deinem Zeichen: Mitte und Blickrichtung je Laden */
 const DKUE=[[-18.3,-15.3,Math.PI/2],[-18.5,13.2,Math.PI/2],[-49.3,-3.95,0],[18.4,-8.9,-Math.PI/2],[-55.7,3.95,Math.PI]];
-function stBau(){const w=T3.w,g=w.g;gassenBau(w);stBogen();const k=stKey();if(DK.k===k&&DK.w===w)return 0;if(DK.w!==w)DK.va=null;DK.k=k;DK.w=w;const[li,ab,tu]=k.split(',').map(Number),M=new DkNetz(),K=[],La=[],uvR=(x,y,b,h)=>[[x,y+h],[x+b,y+h],[x+b,y],[x,y]],gold='#d8a84a',W=['#ffd9a0','#ffc070','#ffe9c8','#ff9a5a'];
+function stBau(){const w=T3.w,g=w.g;stBogen();const k=stKey();if(DK.k===k&&DK.w===w)return 0;if(DK.w!==w)DK.va=null;DK.k=k;DK.w=w;const[li,ab,tu]=k.split(',').map(Number),M=new DkNetz(),K=[],La=[],uvR=(x,y,b,h)=>[[x,y+h],[x+b,y+h],[x+b,y],[x,y]],gold='#d8a84a',W=['#ffd9a0','#ffc070','#ffe9c8','#ff9a5a'];
  /* Wegweiser: jedes Brett zeigt wirklich dorthin */
  for(const[x,z,L,w0]of DKW){M.at(x,0,z);const h=1.90+L.length*.36;/* schlichter Holzpfosten auf einem Stein, oben ein kleines Dach */M.bo(-.20,0,-.20,.20,.16,.20,6,'#8f8a82');M.bo(-.06,.16,-.06,.06,h+.10,.06,5,'#6f5744');M.bo(-.13,h+.10,-.13,.13,h+.14,.13,5,'#5c4738');for(const[a,b,c,d]of[[-1,1,1,1],[1,1,1,-1],[1,-1,-1,-1],[-1,-1,-1,1]])M.fl([[a*.15,h+.14,b*.15],[c*.15,h+.14,d*.15],[0,h+.26,0]],5,'#5c4738');K.push([x-.22,z-.22,x+.22,z+.22]);
   /* alle Bretter liegen in einer Ebene, jedes auf eigener Höhe: so verdeckt von keiner Seite eins das andere. Die Ebene dreht sich so, dass jede Spitze zu ihrem Ziel zeigt */
@@ -1380,138 +1380,67 @@ function stBau(){const w=T3.w,g=w.g;gassenBau(w);stBogen();const k=stKey();if(DK
   /* Kiefer und Bambus zum Neujahr, paarweise an den Toren */
   for(const[X,Z]of[[-20.9,-5.2],[-20.9,5.2],[20.9,-5.2],[20.9,5.2],[-5.2,20.9],[5.2,20.9],[-78.4,-5.3],[-78.4,5.3]]){M.at(X,0,Z,X*.7+Z);M.zy(0,0,0,.25,.22,.36,10,8,'#c2a468');M.zy(0,.10,0,.255,.25,.035,10,5,'#7a5a3a');M.zy(0,.25,0,.245,.24,.035,10,5,'#7a5a3a');for(const[a,b,h]of[[0,.07,1.12],[-.10,-.05,.92],[.10,-.05,.78]]){M.zy(a,.34,b,.055,.052,h-.34,7,17,'#7f9d5c');M.zy(a,h,b,.052,.02,.05,7,17,'#e6e6bc')}for(let k=0;k<7;k++){const w=k*.9;M.ok(Math.sin(w)*.17,.44+k%3*.07,Math.cos(w)*.17,.10,9,k%2?'#4a7450':'#3c6446')}M.ok(.10,.52,.20,.045,17,'#b8303c');M.ok(-.09,.47,.21,.045,17,'#f2ece0')}M.at()}
  if(ab){/* Der Abendhändler */const[x,z]=DKST;M.at(x,0,z,2.55);M.bo(-1.05,.12,-.42,1.05,.86,.42,5,'#5a2c1c');M.bo(-1.15,.86,-.50,1.15,.92,.50,5,'#8a5a34');M.fl([[-.98,.925,.44],[.98,.925,.44],[.98,.925,-.30],[-.98,.925,-.30]],18,'#ffffff',uvR(652,522,366,146),.40,[0,1,0]);for(const s of[-1,1]){M.zy(s*1.05,.0,-.40,.045,.045,2.55,6,5,'#3a1c12');M.zy(s*1.05,.0,.40,.045,.045,2.30,6,5,'#3a1c12');M.zy(s*.78,.0,.0,.26,.26,.10,8,5,'#3a1c12');M.zy(s*.80,1.78,.52,.10,.10,.05,6,7,'#2a1210');M.zy(s*.80,1.50,.52,.12,.12,.28,8,19,'#ffc078',.62);M.zy(s*.80,1.44,.52,.07,.12,.06,8,19,'#ffc078',.62)}for(let i=0;i<8;i++){const a=-1.25+i*.3125,b=a+.3125,c=i%2?'#e6dcc4':'#3a4c66';M.fl([[a,2.22,.72],[b,2.22,.72],[b,2.66,-.60],[a,2.66,-.60]],8,c);M.fl([[a,2.02,.72],[b,2.02,.72],[b,2.22,.72],[a,2.22,.72]],8,c)}La.push([x+.5,1.7,z-.3,1,.55,.25],[x-.7,1.7,z-.7,1,.55,.25]);K.push([x-1.0,z-1.0,x+1.0,z+1.0])}
- if(tu){/* Turnierwochenende vor der Arena */for(const s of[-1,1])for(let i=0;i<4;i++){const x=-81.5-i*3.6,z=s*4.0;M.at(x,0,z);M.zy(0,0,0,.05,.04,4.3,6,7,gold);M.ok(0,4.38,0,.10,7,gold);const u=uvR(520,522,120,296);M.fl([[.06,1.5,.0],[.90,1.5,.0],[.90,3.95,.0],[.06,3.95,.0]],18,'#ffffff',u,.25);M.fl([[.90,1.5,-.01],[.06,1.5,-.01],[.06,3.95,-.01],[.90,3.95,-.01]],18,'#ffffff',u,.25);K.push([x-.15,z-.15,x+.15,z+.15])}M.at(-92.4,0,-2.9,1.05);M.bo(-.06,0,-.06,.06,1.1,.06,5,'#4a2a1c');M.bo(-1.15,1.0,-.05,1.15,2.35,.0,5,'#4a2a1c');M.fl([[-1.10,1.05,.02],[1.10,1.05,.02],[1.10,2.30,.02],[-1.10,2.30,.02]],18,'#ffffff',uvR(522,262,496,246),.45);K.push([-92.8,-3.5,-92.0,-2.3]);M.at();for(let i=0;i<4;i++)M.kette([-81.5-i*3.6,4.3,-4],[-81.5-i*3.6-1.8,4.3,4],12,.7,W,.055)}
+ if(tu){/* Turnierwochenende vor der Arena */for(const s of[-1,1])for(const x of DKFAHNEN){const z=s*4.0;M.at(x,0,z);M.zy(0,0,0,.05,.04,4.3,6,7,gold);M.ok(0,4.38,0,.10,7,gold);const u=uvR(520,522,120,296);M.fl([[.06,1.5,.0],[.90,1.5,.0],[.90,3.95,.0],[.06,3.95,.0]],18,'#ffffff',u,.25);M.fl([[.90,1.5,-.01],[.06,1.5,-.01],[.06,3.95,-.01],[.90,3.95,-.01]],18,'#ffffff',u,.25);K.push([x-.15,z-.15,x+.15,z+.15])}M.at(-92.4,0,-2.9,1.05);M.bo(-.06,0,-.06,.06,1.1,.06,5,'#4a2a1c');M.bo(-1.15,1.0,-.05,1.15,2.35,.0,5,'#4a2a1c');M.fl([[-1.10,1.05,.02],[1.10,1.05,.02],[1.10,2.30,.02],[-1.10,2.30,.02]],18,'#ffffff',uvR(522,262,496,246),.45);K.push([-92.8,-3.5,-92.0,-2.3]);M.at();for(const x of DKFAHNEN)M.kette([x,4.3,-4],[x,4.3,4],12,.7,W,.055)}
  S.riv.forEach((r,i)=>{if(!r.own||!DKUE[i])return;const[x,z,a]=DKUE[i];M.at(x,0,z,a);for(const s of[-1,1]){M.bo(s*.66-.04,0,-.05,s*.66+.04,1.42,.05,5,'#6f5744');M.bo(s*.66-.07,0,-.20,s*.66+.07,.07,.20,5,'#5c4738')}M.bo(-.78,1.42,-.09,.78,1.49,.09,5,'#5c4738');M.bo(-.62,.76,-.025,.62,1.28,.025,5,'#a9865a');M.fl([[-.61,.77,.028],[.61,.77,.028],[.61,1.27,.028],[-.61,1.27,.028]],18,'#ffffff',uvR(522,834,456,180),.14);K.push([x-(Math.abs(Math.sin(a))>.5?.2:.72),z-(Math.abs(Math.sin(a))>.5?.72:.2),x+(Math.abs(Math.sin(a))>.5?.2:.72),z+(Math.abs(Math.sin(a))>.5?.72:.2)])});
  window.leBau?.(M,K,La,uvR);M.at();window.n3Bau?.(M);
- K.push(...w.gassen.kol);La.push(...w.gassen.licht);const F=stFertig(M);if(!DK.va){DK.va=g.createVertexArray();DK.b=g.createBuffer();DK.e=g.createBuffer()}g.bindVertexArray(DK.va);g.bindBuffer(g.ARRAY_BUFFER,DK.b);g.bufferData(g.ARRAY_BUFFER,F.V,g.STATIC_DRAW);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,DK.e);g.bufferData(g.ELEMENT_ARRAY_BUFFER,F.I,g.STATIC_DRAW);w.at24();g.bindVertexArray(null);DK.n=F.I.length;DK.kol=K;DK.lam=La;T3.sd=1;return 1}
-function stMal(g){gassenMal(g);if(!DK.n)return;g.activeTexture(g.TEXTURE2);g.bindTexture(g.TEXTURE_2D,DK.tex);g.bindVertexArray(DK.va);g.drawElements(g.TRIANGLES,DK.n,g.UNSIGNED_SHORT,0);g.activeTexture(g.TEXTURE2);g.bindTexture(g.TEXTURE_2D,T3.w.sg)}
+ const F=stFertig(M);if(!DK.va){DK.va=g.createVertexArray();DK.b=g.createBuffer();DK.e=g.createBuffer()}g.bindVertexArray(DK.va);g.bindBuffer(g.ARRAY_BUFFER,DK.b);g.bufferData(g.ARRAY_BUFFER,F.V,g.STATIC_DRAW);g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,DK.e);g.bufferData(g.ELEMENT_ARRAY_BUFFER,F.I,g.STATIC_DRAW);w.at24();g.bindVertexArray(null);DK.n=F.I.length;DK.kol=K;DK.lam=La;T3.sd=1;return 1}
+function stMal(g){if(!DK.n)return;g.activeTexture(g.TEXTURE2);g.bindTexture(g.TEXTURE_2D,DK.tex);g.bindVertexArray(DK.va);g.drawElements(g.TRIANGLES,DK.n,g.UNSIGNED_SHORT,0);g.activeTexture(g.TEXTURE2);g.bindTexture(g.TEXTURE_2D,T3.w.sg)}
 
 ;
 /* gassen.js */
-/* Zwischen den Häuserreihen liegen drei kleine Marktinseln pro Straße
-   und je zwei vorspringende Werkstätten. Alle Maße in Metern, Außenkante
-   ohne Dachüberstand. Westlich des Brunnens bleibt die Arenaachse frei. */
-const GASSEN=[
- // Längsposition, quer, halbe Länge, halbe Tiefe, Traufe, Farbe
- [[28.7,-.31,1.94,1.4,2.77,0],[37,2.27,2,2.58,3.8,1],
-  [46,.21,2.03,1.41,2.97,2],[55,-2.16,2.05,2.69,3.43,3],
-  [63.45,.31,1.77,1.35,2.67,4]],
- [[29,2.19,1.95,2.62,3.61,4],[36.9,-.08,1.84,1.37,2.83,1],
-  [44.5,-2.32,1.75,2.56,3.26,0],[52.1,-1.7,1.88,1.05,2.71,3],
-  [60,.06,1.91,1.34,2.92,2]]
+/* Straßen und Durchgänge. Das Modell samt Mauerwerk, Toren und Geländern
+   liegt in SD.stadt. Hier stehen ausschließlich freie Flächen und Wegachsen. */
+const HOFTORE=[
+ [34,5.8,Math.PI,5.65],[54,6.1,Math.PI,6.25],[58.2,18,-Math.PI/2,5.9],
+ [5.9,34,-Math.PI/2,5.9],[5.9,51,-Math.PI/2,6.2],[13,43.2,Math.PI,5.5]
 ];
-function gassenHaeuser(baue){
- for(let k=0;k<2;k++)for(const [a,b,r,s,h,f] of GASSEN[k]){
-  if(k)baue(b,a,s,r,h,f);else baue(a,b,r,s,h,f);
+const HOFWEGE=[
+ [20,0,57,0],[0,20,0,75],[34,0,34,34],[54,0,54,18],[34,18,69,18],
+ [0,34,34,34],[13,34,13,51],[0,51,19,51]
+];
+// Die Rechtecke überschneiden sich an jeder Kreuzung für sanfte Kamerawenden.
+const HOFGRENZEN=[
+ [30.85,0,37.18,37.4],[50.3,0,58.4,21.35],[31,14.7,64,21.3],
+ [58.35,11.45,71.5,24.5],[0,30.85,37.1,37.3],[9.85,33.2,16.15,50.9],
+ [5.1,44.2,20.72,57.4],[0,47.9,14,54.1]
+];
+function hofFrei(x,z,r=0){
+ for(const [a,b,c,d] of HOFGRENZEN)if(x>=a+r&&x<=c-r&&z>=b+r&&z<=d-r)return true;
+ return false;
+}
+function hofRand(p){
+ if(Math.abs(p.x)<19.4&&p.z<19.4||whZone(p.x,p.z))return;
+ if(p.x<-19.4){p.z=cl(p.z,-4.6,4.6);return}
+ if(hofFrei(p.x,p.z,.18))return;
+ let d=Infinity,X=p.x,Z=p.z;
+ for(const [x,z,u,v] of HOFRAND){
+  const a=cl(p.x,x,u),b=cl(p.z,z,v),q=(p.x-a)**2+(p.z-b)**2;
+  if(q<d){X=a;Z=b;d=q}
  }
+ p.x=X;p.z=Z;
 }
-// Ein eigener Puffer für die Marktgassen. Die wechselnde Festdekoration
-// kann so weder die Indexgrenze sprengen noch diese Häuser neu aufbauen.
-function gassenBau(w){
- if(w.gassen)return;
- const M=new DkNetz(),kol=[],licht=[],g=w.g;
- const holz='#63412e',tinte='#30202b',messing='#d89947',pfosten='#4e2c22';
- const farben=['#b52f35','#324875','#198178','#59295b','#b86624'];
- gassenHaeuser((x,z,a,b,h,nr)=>{
-  kol.push([x-a,z-b,x+a,z+b]);
-  const dach=nr%2?'#414059':'#304051',stoff=farben[nr];
-  M.at(x,0,z);
-  M.bo(-a,.005,-b,a,.25,b,6,'#746766');
-  M.bo(-a,.25,-b,a,h,b,5,holz);
-  for(let j=0;j<4;j++){
-   const r=j%2?b:a,t=j%2?a:b;
-   const winkel=j*Math.PI/2;
-   M.at(x+Math.sin(winkel)*t,0,z+Math.cos(winkel)*t,winkel);
-   // Schiebeläden, Leuchtreklame aus Papier und Schattenfugen
-   if((x>19.6?Math.abs(M.o[2]):Math.abs(M.o[0]))<4.47){
-    const brett=(l,u,r,v,d,c,m=5,em=0)=>M.fl([[l,u,d],[r,u,d],[r,v,d],[l,v,d]],m,c,null,em);
-    const y=h-.23,sims=.79+nr*.044;
-    // Die vorhandenen Fenster-Shader verwenden je ein Viertel des
-    // UV-Bereichs für Schatten von Pflanzen, Personen und Schirmlampen.
-    const motiv=((j+nr)%4)*256;
-    const klar=nr%2===0&&j%2===1||nr===1&&j%2===0;
-    const papier=klar?'#bd743a':nr===4?'#ebaf7c':'#d19762';
-    M.fl([[-r+.09,sims,.026],[r-.09,sims,.026],[r-.09,y,.026],[-r+.09,y,.026]],
-     19,papier,[[motiv+5,16],[motiv+250,16],[motiv+250,1008],[motiv+5,1008]],klar?.255:.302);
-    if(klar){
-     // Schachteln, gebundene Bücher und die Auslage einer Papierhandlung.
-     // Hinter den Gittern, auf zwei unterschiedlich breiten Regalböden.
-     const band=['#97423c','#494b6c','#1d4342','#945620','#643245'];
-     for(let et=0;et<2;et++){
-      const v=sims+.064+et*.425;
-      brett(-r+.11,v-.059,r-.11,v,.08,pfosten);
-      brett(-r+.11,v-.008,r-.11,v+.011,.081,messing);
-      const n=Math.floor(2*r/.22);
-      for(let t=0;t<n;t++){
-       const o=(nr*13+t*7+et*2+j)%15;
-       if(o<=3)continue;
-       const u=(t+.3)/n*(2*r-.34)-r+.17,h=.126+.016*o;
-       brett(u,v,u+.16,v+h,.048,band[o%5]);
-       brett(u+.013,v+h-.05,u+.147,v+h-.035,.052,'#efbd76',7,.05);
-       if(o%3===0)brett(u+.054,v+.023,u+.116,v+h-.066,.053,'#f3d09d',5,.13);
-      }
-     }
-    }
-    const n=klar?4:Math.max(6,Math.round(r*6));
-    for(let i=1;i<n;i++){
-     const l=-r+2*r*i/n,d=i%3?.016:.042;
-     brett(l-d,sims,l+d,y,.057,tinte);
-     if(i%3===0)brett(l+.02,.25,l+.04,sims,.06,messing);
-    }
-    for(const v of [sims+.22,y-.52,y-.23])brett(-r,v-.015,r,v+.015,.064,tinte);
-    for(const l of [-r+.054,r-.054])M.bo(l-.063,.21,-.05,l+.063,h,.089,5,pfosten);
-    for(const v of [.28,sims,y]){
-     M.bo(-r,v-.051,.018,r,v+.046,.114,5,pfosten);
-     brett(-r,v+.007,r,v+.023,.118,messing);
-    }
-    const l=-r*.7;
-    // Dreiteiliger Noren mit Messingsaum und verschiedenen Wappen.
-    const breit=r*.43;
-    for(let i=0;i<3;i++){
-     const x0=i*breit-r*.496,bot=y-.6-(i===1?.085:0);
-     brett(x0,bot,x0+breit-.025,y,.136,stoff,5,.05);
-     brett(x0,bot+.047,x0+breit-.025,bot+.069,.141,messing,7,.16);
-     if(i===1){
-      const o=x0+breit*.5;
-      for(let k=0;k<12;k++){
-       const a=k*Math.PI/6,b=a+Math.PI/6,R=t=>.125+.034*Math.cos(t*(nr+2));
-       const p=(u,r)=>[o+r*Math.cos(u),y-.33+r*Math.sin(u),.15];
-       M.fl([p(a,.04),p(a,R(a)),p(b,R(b)),p(b,.04)],7,'#ffcb71',null,.16);
-      }
-     }
-    }
-    M.bo(l-.022,y-.19,.18,l+.022,h,.222,5,pfosten);
-    M.zy(l,y-.66,.20,.111,.166,.11,10,19,'#de7638',.59);
-    M.zy(l,y-.55,.20,.166,.166,.29,10,19,'#ffbf77',.59);
-    M.zy(l,y-.26,.20,.166,.107,.079,10,19,'#e28b4b',.59);
-    for(const v of [y-.19,y-.69])M.zy(l,v,.20,.112,.112,.047,8,7,tinte);
-    licht.push([...M.p([l,y-.41,.235]),1,.59,.22]);
-   }
-   // Hochgezogene Dachenden mit geschichteten Ziegeln und Traufkante.
-   const N=12;
-   const A=(u,v,d=0)=>[u*(r+.34)*(1-v),h+.12+.24*Math.pow(u,6)*(1-v)+v*.42+v*v*.51+d,.34-(t+.34)*v];
-   for(let i=0;i<N;i++){
-    const u=i/6-1,v=u+1/6;
-    for(const [a,b] of [[0,.5],[.5,1]])M.fl([A(u,a),A(v,a),A(v,b),A(u,b)],6,i%2?dach:'#46506c');
-    M.fl([A(u,0,-.165),A(v,0,-.165),A(v,0),A(u,0)],5,pfosten);
-    M.fl([A(u,0),A(v,0),A(v,.016,.027),A(u,.016,.027)],7,messing);
-    M.fl([A(u,0,-.165),A(u,.34,-.23),A(v,.34,-.23),A(v,0,-.165)],5,tinte);
-   }
-  }
-  M.at(x,h+1.031,z);M.zy(0,0,0,.147,.079,.185,8,7,messing);
-  M.zy(0,.181,0,.076,.008,.181,8,7,dach);
- });
- const F=stFertig(M);
- const va=g.createVertexArray();g.bindVertexArray(va);
- for(const [ziel,daten] of [[g.ARRAY_BUFFER,F.V],[g.ELEMENT_ARRAY_BUFFER,F.I]]){
-  g.bindBuffer(ziel,g.createBuffer());g.bufferData(ziel,daten,g.STATIC_DRAW);
- }
- w.at24();g.bindVertexArray(null);w.gassen={va,n:F.I.length,ecken:M.V.length,kol,licht};
+const HOFRAND=[[-19.4,-19,19.4,19.4],[0,-4.6,58.1,4.6],[-4.6,0,4.6,76.45],
+ ...HOFGRENZEN.map(([a,b,c,d])=>[a+.18,b+.18,c-.18,d-.18])];
+// Eine alte Position am früheren Lagerende kann heute hinter der Fassade liegen.
+// Nur bei einem versperrten Standpunkt die zuletzt begehbare Straße wählen.
+function hofFortsetzen(){
+ if(IN3||!T3||P3.x<19.4&&P3.z<19.4||stFrei(P3.x,P3.z))return;
+ let x=P3.x,z=P3.z;
+ if(x>58.25&&Math.abs(z)<5){x=54;z=0}
+ else {hofRand(P3);x=P3.x;z=P3.z}
+ const q=freiNah(x,z);
+ if(stFrei(...q))Object.assign(P3,{x:q[0],z:q[1],tx:q[0],tz:q[1]});
 }
-function gassenMal(g){
- const a=T3.w.gassen;if(!a)return;
- g.bindVertexArray(a.va);g.drawElements(g.TRIANGLES,a.n,g.UNSIGNED_SHORT,0);
+function hofFund(r){
+ const [x,z,u,v]=HOFWEGE[Math.floor(r()*HOFWEGE.length)],t=r(),a=(r()-.5)*3;
+ return [x+(u-x)*t+(u===x?a:0),z+(v-z)*t+(v===z?a:0)];
 }
+
+// Dieselben Bankmaße für Sitzplätze und die freie Sicht der Kamera.
+const STADTBANK=[[-6.4,-10.2,0],[6.4,-10.2,0],[-10.9,3.2,Math.PI/2],[-10.9,-3.2,Math.PI/2],[10.9,3.2,-Math.PI/2],[10.9,-3.2,-Math.PI/2],[-5,10.9,Math.PI],[5,10.9,Math.PI]];
+const ECKBANK=[[-12.9,-12.3,.81],[12.9,-12.3,-.81],[-12.9,12.7,2.33],[12.9,12.7,-2.33]];
+// Die Turnierfahnen am Straßenrand stehen seitlich der Hausnamen.
+const DKFAHNEN=[-80.1,-84.4,-88.3,-90.9];
 
 ;
 /* menge.js */
@@ -1543,11 +1472,20 @@ const STV=[[0,.05],[5,.03],[6.5,.12],[8,.30],[10,.52],[12,.72],[14.5,1],[17.5,1]
 let PZ=[],PZk='';
 function stPlaetze(){const k=DK.k+S.lvl;if(PZk===k&&PZ.length)return;PZk=k;const alt=PZ,L=[],g=(k,x,z,art,S_,w,tu)=>L.push({k:'p'+k,x,z,art,tu,w,S:S_.map(q=>({x:q[0],z:q[1],a:q[2],sitz:q[3],ge:q[4],n:null}))}),zu=(x,z,X,Z)=>Math.atan2(X-x,Z-z),tag=h=>h>9&&h<21?1:.25,frisch={valueOf:wtBank};
  /* Rundbank am Brunnen */for(let s=0;s<8;s++){const m=(s+.5)/8*TAU;g('br'+s,Math.sin(m)*5.5,Math.cos(m)*5.5,'brunnen',[-.16,.16].map(e=>[Math.sin(m+e)*4.52,Math.cos(m+e)*4.52,m+e*.6,1,0]),h=>1.1*tag(h)*frisch)}
- /* Bänke */[[-6.4,-10.2,0],[6.4,-10.2,0],[-10.9,3.2,Math.PI/2],[-10.9,-3.2,Math.PI/2],[10.9,3.2,-Math.PI/2],[10.9,-3.2,-Math.PI/2],[-5,10.9,Math.PI],[5,10.9,Math.PI]].forEach(([x,z,r],i)=>g('ba'+i,x+Math.sin(r)*.9,z+Math.cos(r)*.9,'bank',[-.45,.45].map(e=>[x+Math.cos(r)*e+Math.sin(r)*.06,z-Math.sin(r)*e+Math.cos(r)*.06,r,1,0]),h=>.8*tag(h)*frisch));
- /* Bänke in den Ecken des Platzes */[[-12.9,-12.3,.81],[12.9,-12.3,-.81],[-12.9,12.7,2.33],[12.9,12.7,-2.33]].forEach(([x,z,r],i)=>g('bm'+i,x+Math.sin(r)*.9,z+Math.cos(r)*.9,'bank',[-.45,.45].map(e=>[x+Math.cos(r)*e+Math.sin(r)*.06,z-Math.sin(r)*e+Math.cos(r)*.06,r,1,0]),h=>.6*tag(h)*frisch));
- /* Café */[[3.6,49.0],[3.5,54.2]].forEach(([x,z],i)=>g('ca'+i,x-1.5,z,'cafe',[0,2.1,4.2].map(a=>[x+Math.sin(a)*.85,z+Math.cos(a)*.85,a+Math.PI,1,0]),h=>1.6*tag(h)));
+ /* Bänke */STADTBANK.forEach(([x,z,r],i)=>g('ba'+i,x+Math.sin(r)*.9,z+Math.cos(r)*.9,'bank',[-.45,.45].map(e=>[x+Math.cos(r)*e+Math.sin(r)*.06,z-Math.sin(r)*e+Math.cos(r)*.06,r,1,0]),h=>.8*tag(h)*frisch));
+ /* Bänke in den Ecken des Platzes */ECKBANK.forEach(([x,z,r],i)=>g('bm'+i,x+Math.sin(r)*.9,z+Math.cos(r)*.9,'bank',[-.45,.45].map(e=>[x+Math.cos(r)*e+Math.sin(r)*.06,z-Math.sin(r)*e+Math.cos(r)*.06,r,1,0]),h=>.6*tag(h)*frisch));
+ /* Der zweite Tisch ist um einen Radianten gedreht (city.py, cafe).
+    Jeder Stuhl hat seinen eigenen Zugang hinter der Lehne. */
+ [[17.7,47.9],[17.7,53.6]].forEach(([x,z],i)=>{
+  const sitze=[0,2.1,4.2].map(w=>{const a=w+i;return[x+Math.sin(a)*.85,z+Math.cos(a)*.85,a+Math.PI,1,0]});
+  g('ca'+i,x-1.5,z,'cafe',sitze,h=>1.6*tag(h));
+  L.at(-1).S.forEach((s,j)=>{
+   const [u,v]=freiNah(s.x-Math.sin(s.a)*1.1,s.z-Math.cos(s.a)*1.1);
+   s.zugang={k:'pca'+i+'_'+j,x:u,z:v};
+  })
+ });
  /* Spieltische */DKTI.forEach(([x,z],i)=>{g('ti'+i,x,z-1.35,'tisch',[[x-.98,z,Math.PI/2,1,1],[x+.98,z,-Math.PI/2,1,1]],h=>h>10&&h<22.5?3.4:.05);g('tz'+i,x,z+1.55,'zuschau',[[x-.45,z+1.42,zu(-.45,1.42,0,0),0,0],[x+.55,z+1.36,zu(.55,1.36,0,0),0,0]],h=>L.find(q=>q.k==='pti'+i)?.S.every(s=>s.n?.st==='sitz')?1.5:0)});
- /* Gruppen auf dem Platz und in den Gassen */[[-12.9,5.6,4],[12.9,-5.5,3],[-3.4,-12.1,3],[8.6,13.4,4],[13.4,1.2,3],[-13.3,-.9,2],[-27,1.6,3],[-42,-1.8,2],[-60,1.7,3],[-72,-1.5,2],[28,-1.6,3],[44,1.7,2],[62,-1.6,3],[1.9,27,3],[-1.9,41,2],[1.8,60,3]].forEach(([x,z,n],i)=>{const o=i*1.7,r=n>2?.80:.62;g('gr'+i,x,z,'gruppe',Array.from({length:n},(_,j)=>{const a=o+j/n*TAU;return[x+Math.sin(a)*r,z+Math.cos(a)*r,a+Math.PI,0,j%2]}),h=>(i<6?1.5:.7)*(h>9&&h<22?1:.2))});
+ /* Gruppen auf dem Platz und in den Gassen */[[-12.9,5.6,4],[12.9,-5.5,3],[-3.4,-12.1,3],[8.6,13.4,4],[13.4,1.2,3],[-13.3,-.9,2],[-27,1.6,3],[-42,-1.8,2],[-60,1.7,3],[-72,-1.5,2],[28,-1.6,3],[44,1.7,2],[64,16.3,3],[1.9,27,3],[-1.9,41,2],[1.8,60,3],[35.4,23.4,2],[11.7,47.5,2]].forEach(([x,z,n],i)=>{const o=i*1.7,r=n>2?.80:.62;g('gr'+i,x,z,'gruppe',Array.from({length:n},(_,j)=>{const a=o+j/n*TAU;return[x+Math.sin(a)*r,z+Math.cos(a)*r,a+Math.PI,0,j%2]}),h=>(i<6?1.5:.7)*(h>9&&h<22?1:.2))});
  /* Turnierwochenende vor der Arena */if(stTur()){[[-82,1.6,4],[-85.4,-1.6,3],[-88.6,1.9,4],[-90.4,-1.6,3]].forEach(([x,z,n],i)=>g('tu'+i,x,z,'turnier',Array.from({length:n},(_,j)=>{const a=i*1.3+j/n*TAU;return[x+Math.sin(a)*.82,z+Math.cos(a)*.82,a+Math.PI,0,j%2]}),()=>9,1));g('tuw',-93.4,.2,'schlange',Array.from({length:5},(_,j)=>[-94.3+j*.86,.35+(j%2)*.16,-Math.PI/2,0,0]),()=>16,1)}
  /* Schaufenster: die Stellen vor den Scheiben kommen aus den Stadtdaten [x,z,Richtung x,Richtung z] */(SD.schau||[]).forEach(([x,z,u,v],i)=>{let d=1.05;while(d<2.6&&!frei(x+u*d,z+v*d))d+=.15;const X=x+u*d,Z=z+v*d,b=Math.atan2(-u,-v);if(ORT.some(o=>Math.hypot(o.x-X,o.z-Z)<1.3))return;g('sc'+i,X+u*.7,Z+v*.7,'schau',[-.42,.45].map(e=>[X+v*e,Z-u*e,b,0,0]),h=>h>8&&h<21?.55:.08)});
  /* vor deinem Laden */if(S.open)g('war',2.2,-14.6,'schlange',[[1.15,-16.6],[1.55,-15.75],[1.35,-14.9]].map(q=>[...q,zu(...q,0,-18),0,0]),h=>h>8&&h<20?2.2:0);
@@ -1567,12 +1505,54 @@ function mgWeiter(n){mgFrei(n);n.nahr=0;if(MG.A.length<=stN()+3&&Math.random()<(
 /* Dinge in der Hand: Tüte nach dem Einkauf, Mappe auf dem Weg zur Arena, abends eine Laterne */
 const mgDing=(n,o)=>{const x=Math.random(),h=uhrH();n.it=0;if(o&&(o.riv!=null||o.k==='ich')&&x<.55)n.it=1;else if(o?.k==='gro'&&x<.7)n.it=6;else if((n.zi?.k==='are'||o?.k==='kle')&&x<.6)n.it=3;else if(o?.k==='auk'&&x<.5)n.it=2;else if((h>18.5||h<6)&&x<.24)n.it=4};
 function mgRaus(n){const o=n.zi;n.zi=wo(o,n.a);mgDing(n,o);const F=freiNah(o.x,o.z);n.x=F[0]+rnd(-.2,.2);n.z=F[1];n.st='geh';n.v=0;n.t=0;n.ein=0;n.sv=null;n.lk=null;n.a_=Math.atan2(-n.x,-n.z);MG.A.push(n);if(Math.random()<.45)mgPlatz(n)}
-function mgStart(){mgSync();stBau();stPlaetze();MG.A.length=0;const N=stN(),L=[...MG.L].sort(()=>Math.random()-.5).slice(0,N);for(const n of L){n.zi=wo(null,n.a);mgDing(n,Math.random()<.5?wo(null,n.a):null);n.ein=1;n.lk=null;MG.A.push(n);n.x=rnd(-14,14);n.z=rnd(-14,14);n.st='geh';if(Math.random()<.62&&mgPlatz(n,999)){const s=n.pz;n.x=s.x;n.z=s.z;n.a_=s.a;n.st=s.sitz?'sitz':'steh';const d=mgDauer(n.gr_);n.t=rnd(5,d[1]);n.geste=s.ge;continue}for(let g=0;g<40;g++){const L=Math.random()<.45?[rnd(-19,19),rnd(-19,19)]:Math.random()<.66?[rnd(-94,78),rnd(-4,4)]:[rnd(-4,4),rnd(20,74)];if(frei(...L)&&Math.hypot(L[0]-P3.x,L[1]-P3.z)>3){[n.x,n.z]=L;break}}}MG.n=MG.A.length}
+/* Strecken nach Länge gewichten, damit eine kurze Hofeinfahrt nicht so
+   viele Menschen erhält wie der ganze Weg zum Stadttor. */
+function mgStrasse(){
+ const p=Math.random();
+ if(p<.44)return[rnd(-19,19),rnd(-19,19)];
+ if(p<.65)return[rnd(-94,-19),rnd(-4,4)];
+ const [x,z,u,v]=wpick(HOFWEGE,([a,b,c,d])=>Math.hypot(c-a,d-b));
+ const t=Math.random(),r=z===0&&v===0||x===0&&u===0?3.5:1.35;
+ return [x+t*(u-x)+(x===u?rnd(-r,r):0),z+t*(v-z)+(z===v?rnd(-r,r):0)];
+}
+function mgStart(){
+ mgSync();stBau();stPlaetze();MG.A.length=0;
+ const N=stN(),L=[...MG.L].sort(()=>Math.random()-.5).slice(0,N);
+ const platz=freiNah(2.6,-8.6),weg=feld(...platz);
+ for(const n of L){
+  n.zi=wo(null,n.a);mgDing(n,Math.random()<.5?wo(null,n.a):null);n.ein=1;n.lk=null;MG.A.push(n);n.x=rnd(-14,14);n.z=rnd(-14,14);n.st='geh';
+  if(Math.random()<.62&&mgPlatz(n,999)){
+   const s=n.pz;n.x=s.x;n.z=s.z;n.a_=s.a;n.st=s.sitz?'sitz':'steh';const d=mgDauer(n.gr_);n.t=rnd(5,d[1]);n.geste=s.ge;continue
+  }
+  /* Keine zufälligen Startpositionen in abgeschnittenen Hinterhöfen. */
+  [n.x,n.z]=platz;
+  for(let g=0;g<40;g++){
+   const [x,z]=mgStrasse();
+   if(weg[zelle(x,z)]!==65535&&frei(x,z)&&Math.hypot(x-P3.x,z-P3.z)>3){n.x=x;n.z=z;break}
+  }
+ }
+ MG.n=MG.A.length
+}
 /* Was jemand drinnen tut, passiert wirklich */
 function mgDrin(n){const o=n.zi,a=n.a,x=Math.random();mgFrei(n);n.st='drin';n.v=0;n.x=o.x;n.z=o.z;n.it=0;const i=MG.A.indexOf(n);if(i>=0)MG.A.splice(i,1);n.t=rnd(40,240);if(o.riv!=null&&!S.riv[o.riv].own){if(x<.10){const p=agentPack(a,o.riv+1);if(p)S.riv[o.riv].g+=p*.05}}else if(o.k==='are'&&x<.30){let b=null;for(let k=0;k<40&&!b;k++){const m=pick(MG.L);if(m!==n&&m.st==='drin'&&m.zi===o)b=m}if(b){b=b.a;const w=duellZu(a,b);if(platz(w)<60)ereig(`${w.n} gewinnt in der Arena gegen ${w===a?b.n:a.n}`,'duell',w)}}}
 /* Weg planen: für jeden nur ab und zu, dafür läuft jeder in jedem Bild ein Stück weiter */
-function mgPlan(n){n.tx=n.tz=0;n.tv=0;const s=n.pz;if(s){const d=Math.hypot(s.x-n.x,s.z-n.z);n.zd=d;if(d<2.6&&(n.nahr||sicht(n.x,n.z,s.x+Math.sin(s.a)*(s.sitz?.75:0),s.z+Math.cos(s.a)*(s.sitz?.75:0)))){n.nahr=1;n.tx=(s.x-n.x)/(d||1);n.tz=(s.z-n.z)/(d||1);n.tv=Math.min(n.sp,.35+d*1.1);return}}
- const o=s?n.gr_:n.zi,F=zielFeld(o);if(!F)return;const w=mgSteuer(F,n.x,n.z,n.hg>0?2:9);if(w<1){if(!s||w===0)n.da=!s;if(s&&(w===0||!n.nahr&&(n.vs=(n.vs||0)+1)>30)){/* Platz nicht zu erreichen */n.vs=0;mgFrei(n)}else if(s){n.tx=(s.x-n.x)/Math.max(.1,n.zd);n.tz=(s.z-n.z)/Math.max(.1,n.zd);n.tv=n.sp*.7;if(n.zd<1.6)n.nahr=1}return}let dx=MGQ[0]-n.x,dz=MGQ[1]-n.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;/* rechts gehen, dann kommen sich zwei Ströme nicht in die Quere */const X=MGQ[0]-dz*n.off,Z=MGQ[1]+dx*n.off;if(!(n.hg>0)&&l>1.2&&frei(X,Z)&&sicht(n.x,n.z,X,Z)){dx=X-n.x;dz=Z-n.z;const m=Math.hypot(dx,dz)||1;dx/=m;dz/=m}n.tx=dx;n.tz=dz;n.tv=n.sp*(n.kid?1.12:1);if(!s)n.zd=Math.hypot(o.x-n.x,o.z-n.z)}
+function mgPlan(n){
+ n.tx=n.tz=0;n.tv=0;
+ const s=n.pz;
+ if(s){
+  const d=Math.hypot(s.x-n.x,s.z-n.z);n.zd=d;
+  if(d<2.6&&(n.nahr||(s.zugang?Math.hypot(n.x-s.zugang.x,n.z-s.zugang.z)<.62:sicht(n.x,n.z,s.x+Math.sin(s.a)*(s.sitz?.75:0),s.z+Math.cos(s.a)*(s.sitz?.75:0))))){
+   n.nahr=1;n.tx=(s.x-n.x)/(d||1);n.tz=(s.z-n.z)/(d||1);n.tv=Math.min(n.sp,.35+d*1.1);return
+  }
+ }
+ const o=s?s.zugang||n.gr_:n.zi,F=zielFeld(o);
+ if(!F)return;
+ const w=mgSteuer(F,n.x,n.z,n.hg>0?2:9);
+ /* Am Tischrand kann ein Fuß bereits im gesperrten Gitterfeld stehen.
+    Dann am Tisch entlang zum nächsten freien Feld statt immer wieder
+    denselben Randpunkt anzusteuern. */
+ if(s?.zugang&&w>0&&!frei(n.x,n.z))mgSteuer(F,MGQ[0],MGQ[1],1);
+ if(w<1){if(!s||w===0)n.da=!s;if(s&&(w===0||!n.nahr&&(n.vs=(n.vs||0)+1)>30)){/* Platz nicht zu erreichen */n.vs=0;mgFrei(n)}else if(s){n.tx=(s.x-n.x)/Math.max(.1,n.zd);n.tz=(s.z-n.z)/Math.max(.1,n.zd);n.tv=n.sp*.7;if(n.zd<1.6)n.nahr=1}return}let dx=MGQ[0]-n.x,dz=MGQ[1]-n.z;const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;/* rechts gehen, dann kommen sich zwei Ströme nicht in die Quere */const X=MGQ[0]-dz*n.off,Z=MGQ[1]+dx*n.off;if(!(n.hg>0)&&!(s?.zugang&&n.zd<11)&&l>1.2&&frei(X,Z)&&sicht(n.x,n.z,X,Z)){dx=X-n.x;dz=Z-n.z;const m=Math.hypot(dx,dz)||1;dx/=m;dz/=m}n.tx=dx;n.tz=dz;n.tv=n.sp*(n.kid?1.12:1);if(!s)n.zd=Math.hypot(o.x-n.x,o.z-n.z)}
 leuteTick=function(dt){MG.fb++;if(!T3.init){T3.init=1;mgStart()}if(MG.L.length!==S.pop.length||T3.md!==S.d){T3.md=S.d;mgSync()}const A=MG.A,L=T3.L,K=T3.K_,e=K?.eye;
  /* Alle paar Sekunden: Schmuck, Plätze, Zahl der Leute an die Uhr anpassen */
  MG.tz=(MG.tz??0)-dt;if(MG.tz<0){MG.tz=1.1;if(stKey()!==DK.k&&Math.hypot(P3.x-DKST[0],P3.z-DKST[1])>4&&Math.hypot(P3.x-DKBA[0],P3.z-DKBA[1])>3){stBau();gitter();schieb(P3)}stPlaetze();/* Wer drinnen ist und jetzt Feierabend hat, ist zu Hause und kommt später auch dort wieder heraus */for(let i=0;i<60;i++){MG.hi=((MG.hi||0)+1)%MG.L.length;const m=MG.L[MG.hi];if(m.st==='drin'&&m.zi.wh==null&&whDa(m.a))m.zi=WHT[whWo(m.a).h].o}const N=stN();if(A.length<N){for(let k=0;k<(A.length<N*.8?3:1);k++){let b=null;for(let i=0;i<30&&!b;i++){const m=MG.L[Math.floor(Math.random()*MG.L.length)];if(m.st==='drin'&&!m.le&&(i>20||!whDa(m.a)))b=m}/* nicht vor der Nase auftauchen */if(b&&(Math.hypot(b.zi.x-P3.x,b.zi.z-P3.z)>5))mgRaus(b)}}else if(A.length>N+4){const m=pick(A);if(m.st==='steh'||m.st==='sitz'){m.t=0;m.heim=1}}mgDuell()}
@@ -1582,7 +1562,7 @@ leuteTick=function(dt){MG.fb++;if(!T3.init){T3.init=1;mgStart()}if(MG.L.length!=
  for(let i=A.length-1;i>=0;i--){const n=A[i];if(n.st==='raum'||n.sf&&!(n.auf>0)/* geht neben jemandem her: strasse.js */)continue;if(n.ein<1)n.ein=Math.min(1,(n.ein??1)+dt*1.6);if(n.c&&n.c.st!=='queue'){n.c=null;if(S.sd)S.sd.n++}const dp=n.nah?Math.hypot(n.x-P3.x,n.z-P3.z):99;let tx=0,tz=0,tv=0,dreh=null;n.red=Math.max(0,(n.red||0)-dt);
   if(n.st==='sitz'||n.st==='steh'){const s=n.pz;n.t-=dt;if(!s){n.st='geh';continue}n.v*=Math.exp(-dt*9);if(n.v<.04)n.v=0;const k=1-Math.exp(-dt*6);n.x+=(s.x-n.x)*k;n.z+=(s.z-n.z)*k;dreh=n.st==='steh'&&(n.c&&dp<4.5||n.red>0)?Math.atan2(P3.x-n.x,P3.z-n.z):s.a;n.a_=drehZu(n.a_,dreh,1-Math.exp(-dt*5));
    /* beim Reden wechselt die Haltung */if(!s.sitz&&s.ge!=null&&!n.fest&&(n.gt=(n.gt??rnd(2,7))-dt)<0){n.gt=rnd(3,8);n.geste=n.gr_?.art==='gruppe'||n.gr_?.art==='turnier'?(Math.random()<.4?1:0):s.ge}
-   if(n.t<0&&!n.fest&&!(n.red>0)&&!(n.c&&dp<6)){n.auf=.9;n.geste=0;const a=s.a,z=s.sitz;if(n.heim){n.heim=0;mgFrei(n);n.st='geh';n.zi=uhrH()>18||uhrH()<6?WHT[whWo(n.a).h].o:wo(n.zi,n.a)}else mgWeiter(n);n.auf=z?.9:0;n.aa=a}n.ph+=dt*2.2;continue}
+   if(n.t<0&&!n.fest&&!(n.red>0)&&!(n.c&&dp<6)){n.auf=.9;n.geste=0;const a=s.zugang?s.a-Math.PI:s.a,z=s.sitz;if(n.heim){n.heim=0;mgFrei(n);n.st='geh';n.zi=uhrH()>18||uhrH()<6?WHT[whWo(n.a).h].o:wo(n.zi,n.a)}else mgWeiter(n);n.auf=z?.9:0;n.aa=a}n.ph+=dt*2.2;continue}
   if(n.auf>0){/* vom Sitzplatz aufstehen und erst einen Schritt nach vorn */n.auf-=dt;n.v+=(1.1-n.v)*(1-Math.exp(-dt*5));n.a_=drehZu(n.a_,n.aa,1-Math.exp(-dt*8));n.x+=Math.sin(n.a_)*n.v*dt;n.z+=Math.cos(n.a_)*n.v*dt;n.ph+=dt*takt(n.v,n.s);continue}
   if(n.tx==null||(n.nah?(i&3)===(MG.i&3):i%12===MG.i))mgPlan(n);
   /* Hängt jemand fest, geht er erst Feld für Feld weiter, dann sucht er sich etwas anderes */n.hg=(n.hg||0)-dt;n.ht=(n.ht||0)+dt;if(n.ht>1.6){if(n.hx!=null&&tv_(n)&&Math.hypot(n.x-n.hx,n.z-n.hz)<.35){n.hn=(n.hn||0)+1;n.hg=2.4;if(n.hn>3){n.hn=0;if(!n.nah){const q=freiNah(n.x,n.z);n.x=q[0];n.z=q[1]}mgWeiter(n)}}else n.hn=0;n.ht=0;n.hx=n.x;n.hz=n.z}
@@ -1606,12 +1586,49 @@ function mgDuT(dt){const D=MG.du;if(!D)return;D.t+=dt;D.a.t=D.b.t=99;D.a.fest=D.
 /* Puffer für die fernen Figuren */
 function mgPuf(g){if(MG.va)return;MG.f=new Float32Array(1100*8);MG.u=new Uint8Array(MG.f.buffer);MG.va=g.createVertexArray();g.bindVertexArray(MG.va);MG.b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,MG.b);g.bufferData(g.ARRAY_BUFFER,MG.f.byteLength,g.DYNAMIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,4,g.FLOAT,false,32,0);g.vertexAttribDivisor(0,1);for(let i=0;i<4;i++){g.enableVertexAttribArray(1+i);g.vertexAttribPointer(1+i,4,g.UNSIGNED_BYTE,true,32,16+i*4);g.vertexAttribDivisor(1+i,1)}g.bindVertexArray(null)}
 /* ---------- Karte: die Kamera steigt auf, antippen schickt die Figur los ---------- */
-const kam0=kamera;kamera=function(W,H){const K=kam0(W,H),k=T3.kx||0;if(k<=0)return K;const s=k*k*(3-2*k),asp=W/H,fy=asp<1?1.10:.92,hd=asp<1.05?-Math.PI/2:Math.PI,f=[Math.sin(hd),0,Math.cos(hd)],E=[KM.x-f[0]*KM.h*.42,KM.h,KM.z-f[2]*KM.h*.42],D=v3n([KM.x-E[0],-KM.h,KM.z-E[2]]),eye=K.eye.map((x,i)=>x+(E[i]-x)*(i===1?s*s*.4+s*.6:s)),dir=v3n(K.dir.map((x,i)=>x+(D[i]-x)*s));let up=[0,1,0];if(Math.abs(dir[1])>.985)up=f;const V=look(eye,eye.map((x,i)=>x+dir[i]),up),VP=mul4(persp(fy,asp,.15+s*3,330+s*200),V),rt=v3n(crs(dir,up)),u2=crs(rt,dir);return{eye,VP,dir,ri:rt,up:u2,IV:inv4(VP),fy}};
-function karteAuf(z){if(!T3)return;const an=z??!T3.km;if(!!T3.km!==!!an)stEingabeAb();T3.km=an;if(an){const c=C3,p=c.clientWidth/c.clientHeight<1.05;KM.h=p?Math.min(158,100/Math.min(1,c.clientWidth/c.clientHeight*1.02)):96;KM.x=p?-6:-8;KM.z=p?14:24;P3.fly=0}document.body.classList.toggle('karte',!!an);const b=$('zi3');if(b){b.querySelector('span').textContent=an?'Schließen':'Karte';b.setAttribute('aria-pressed',!!an)}$('ak3')&&($('ak3').innerHTML='');T3.nk=null;beep('klick')}
+const kartenNeigung=.42,kartenWinkel=asp=>asp<1.05?1.10:.92;
+const kam0=kamera;kamera=function(W,H){const K=kam0(W,H),k=T3.kx||0;if(k<=0)return K;const s=k*k*(3-2*k),asp=W/H,fy=kartenWinkel(asp),hd=asp<1.05?-Math.PI/2:Math.PI,f=[Math.sin(hd),0,Math.cos(hd)],E=[KM.x-f[0]*KM.h*kartenNeigung,KM.h,KM.z-f[2]*KM.h*kartenNeigung],D=v3n([KM.x-E[0],-KM.h,KM.z-E[2]]),eye=K.eye.map((x,i)=>x+(E[i]-x)*(i===1?s*s*.4+s*.6:s)),dir=v3n(K.dir.map((x,i)=>x+(D[i]-x)*s));let up=[0,1,0];if(Math.abs(dir[1])>.985)up=f;const V=look(eye,eye.map((x,i)=>x+dir[i]),up),VP=mul4(persp(fy,asp,.15+s*3,330+s*200),V),rt=v3n(crs(dir,up)),u2=crs(rt,dir);return{eye,VP,dir,ri:rt,up:u2,IV:inv4(VP),fy}};
+/* Den ersten Blick einmalig an die Türen und den Bildschirm anpassen.
+   Die Schilder liegen einen Meter über dem Boden. Die Kamera blickt im
+   Hochformat entlang X und im Querformat entlang Z auf diese Ebene. */
+function kartenStart(W,H){
+ if(!(W>40&&H>100))return;
+ const hoch=W/H<1.05,t=kartenNeigung,v=1+t*t,f=H/2/Math.tan(kartenWinkel(W/H)/2);
+ const punkte=[...ORT,P3].map(o=>{const x=o.sx??o.x,z=o.sz??o.z;return hoch?[x,z]:[z,x]});
+ const lang=punkte.map(p=>p[0]),quer=punkte.map(p=>p[1]),a=Math.min(...lang),b=Math.max(...lang);
+ const m=(a+b)/2,s=(Math.min(...quer)+Math.max(...quer))/2;
+ // Aus dem Bildrand folgt die Reichweite pro Meter Höhe. Oben bleibt
+ // der Schließen-Knopf frei, unten möglichst auch der Tipp-Hinweis.
+ const tiefe=y=>{const u=(H/2-y)/f;return u*v/(1-t*u)};
+ const oben=tiefe(78),unten=tiefe(H-cl(.24*H-28,16,66)),mitte=(oben+unten)/2;
+ const rand=f*Math.sqrt(v)/(W/2-19);
+ let h=(b-a)/(oben-unten);
+ for(const [x,z] of punkte)h=Math.max(h,(rand*Math.abs(z-s)+t*(x-m))/(v+t*mitte));
+ KM.h=cl(1+h,KM.mi,KM.ma);
+ const c=m+mitte*(KM.h-1)-t;
+ KM.x=hoch?c:s;KM.z=hoch?s:c;
+}
+function karteAuf(z){if(!T3)return;const an=z??!T3.km;if(!!T3.km!==!!an)stEingabeAb();T3.km=an;if(an){kartenStart(C3.clientWidth,C3.clientHeight);P3.fly=0}document.body.classList.toggle('karte',!!an);const b=$('zi3');if(b){b.querySelector('span').textContent=an?'Schließen':'Karte';b.setAttribute('aria-pressed',!!an)}$('ak3')&&($('ak3').innerHTML='');T3.nk=null;beep('klick')}
 /* Weg von der Figur bis zum Ziel */
 let WG=null,WGt=0;function weg3(){if(!ziel)return[];if(WG&&WG.z===ziel&&T3.t-WGt<.35)return WG.L;const L=[],F=ziel.F;let c=zelle(P3.x,P3.z),k=0;while(k++<700){let b=c,m=F[c];for(const o of[1,-1,G0.w,-G0.w,G0.w+1,G0.w-1,-G0.w+1,-G0.w-1])if(F[c+o]<m){m=F[c+o];b=c+o}if(b===c)break;c=b;if(k%(T3.kx>.5?6:4)===0)L.push([G0.x+(c%G0.w+.5)*G0.c,G0.z+(Math.floor(c/G0.w)+.5)*G0.c])}WG={z:ziel,L:L.slice(0,120)};WGt=T3.t;return WG.L}
 /* ---------- kleine runde Übersicht ---------- */
-let MB=null;function miniGrund(){const c=document.createElement('canvas');c.width=G0.w*2;c.height=G0.h*2;const g=c.getContext('2d');g.fillStyle='#2b1a2c';g.fillRect(0,0,c.width,c.height);const d=g.createImageData(G0.w,G0.h);for(let i=0;i<T3.B.length;i++){const f=!T3.B[i],o=i*4;d.data[o]=f?214:58;d.data[o+1]=f?196:40;d.data[o+2]=f?178:62;d.data[o+3]=255}const t=document.createElement('canvas');t.width=G0.w;t.height=G0.h;t.getContext('2d').putImageData(d,0,0);g.imageSmoothingEnabled=true;g.drawImage(t,0,0,c.width,c.height);MB={c,B:T3.B}}
+/* Torbögen gehören zum festen Kartengrund. Die Öffnung bleibt frei,
+   Türpunkte, Passanten und die gewählte Route werden darüber gezeichnet. */
+function miniTore(g){
+ if(typeof HOFTORE==='undefined')return;
+ const s=2/G0.c,gezeichnet=[];
+ for(const [x,z,w] of HOFTORE){
+  if(ORT.some(o=>Math.hypot(o.x-x,o.z-z)<6)||gezeichnet.some(([a,b])=>Math.hypot(a-x,b-z)<7))continue;
+  gezeichnet.push([x,z]);
+  g.save();g.translate((x-G0.x)*s,(z-G0.z)*s);g.scale(s,s);g.rotate(-w);
+  g.lineCap='round';g.lineJoin='round';g.beginPath();
+  g.moveTo(-2.95,-1.27);g.quadraticCurveTo(0,-.52,2.95,-1.27);
+  for(const a of [-2,2]){g.moveTo(a,-1.05);g.lineTo(a,1.15)}
+  g.strokeStyle='#572137';g.lineWidth=1.48;g.stroke();
+  g.strokeStyle='#ffdc78';g.lineWidth=.68;g.stroke();g.restore();
+ }
+}
+let MB=null;function miniGrund(){const c=document.createElement('canvas');c.width=G0.w*2;c.height=G0.h*2;const g=c.getContext('2d');g.fillStyle='#2b1a2c';g.fillRect(0,0,c.width,c.height);const d=g.createImageData(G0.w,G0.h);for(let i=0;i<T3.B.length;i++){const f=!T3.B[i],o=i*4;d.data[o]=f?214:58;d.data[o+1]=f?196:40;d.data[o+2]=f?178:62;d.data[o+3]=255}const t=document.createElement('canvas');t.width=G0.w;t.height=G0.h;t.getContext('2d').putImageData(d,0,0);g.imageSmoothingEnabled=true;g.drawImage(t,0,0,c.width,c.height);miniTore(g);MB={c,B:T3.B}}
 let mzt=0;function mini3(n){const c=$('mz3');if(!c||n-mzt<130||T3.km)return;mzt=n;if(!MB||MB.B!==T3.B)miniGrund();const g=c.getContext('2d'),W=c.width,s=W/62,X=x=>(x-P3.x)*s,Z=z=>(z-P3.z)*s;g.setTransform(1,0,0,1,0,0);g.fillStyle='#2b1a2c';g.fillRect(0,0,W,W);g.translate(W/2,W/2);g.rotate(P3.ca-Math.PI);g.drawImage(MB.c,X(G0.x),Z(G0.z),G0.w*G0.c*s,G0.h*G0.c*s);g.fillStyle='#7a5a8acc';for(const m of MG.A)if(Math.abs(m.x-P3.x)<34&&Math.abs(m.z-P3.z)<34)g.fillRect(X(m.x)-1.6,Z(m.z)-1.6,3.2,3.2);if(ziel){g.fillStyle='#12b89a';for(const q of weg3())g.fillRect(X(q[0])-2,Z(q[1])-2,4,4)}for(const o of ORT){const x=X(o.x),z=Z(o.z);g.fillStyle=o.k==='ich'?'#0fae92':o.riv!=null?'#d9603a':'#d99a2a';g.beginPath();g.arc(x,z,W*.036,0,TAU);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}/* was heute wartet */for(const o of typeof leTz==='undefined'?[]:leTz)if(o.x!=null){const d=Math.hypot(o.x-P3.x,o.z-P3.z),q=Math.min(1,27/Math.max(d,1)),x=X(P3.x+(o.x-P3.x)*q),z=Z(P3.z+(o.z-P3.z)*q);g.fillStyle='#ffe08a';g.beginPath();for(let i=0;i<8;i++){const a=i/8*TAU,r=W*(i%2?.018:.045);g.lineTo(x+Math.sin(a)*r,z+Math.cos(a)*r)}g.closePath();g.fill();g.strokeStyle='#3a1020';g.lineWidth=2;g.stroke()}g.setTransform(1,0,0,1,0,0);g.translate(W/2,W/2);g.rotate(-(P3.a-P3.ca));g.fillStyle='#fff';g.strokeStyle='#1a0a14';g.lineWidth=3;g.beginPath();g.moveTo(0,-W*.075);g.lineTo(W*.052,W*.055);g.lineTo(0,W*.028);g.lineTo(-W*.052,W*.055);g.closePath();g.stroke();g.fill()}
 
 ;
@@ -1751,9 +1768,68 @@ addEventListener('pagehide',stEingabeAb);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stEingabeAb()});
 function bind3(){stEingabeAb();const c=C3,j=$('jo3'),kn=j.firstElementChild;let id=null;const mv=e=>{const r=j.getBoundingClientRect(),R=r.width*.36;let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;const l=Math.hypot(x,y);if(l>R){x*=R/l;y*=R/l}ST3.jx=x/R;ST3.jy=-y/R;kn.style.transform=`translate(${x}px,${y}px)`};
  j.onpointerdown=e=>{if(ST3.griff!=null)return;ST3.griff=id=e.pointerId;try{j.setPointerCapture(id)}catch{}mv(e);e.preventDefault()};j.onpointermove=e=>{if(e.pointerId===id)mv(e)};j.onpointerup=j.onpointercancel=e=>{if(e.pointerId!==id)return;ST3.griff=id=null;ST3.jx=ST3.jy=0;kn.style.transform=''};stZeiger(j);
- if(c._b)return;c._b=1;const F=new Map();let mo=0,t0=0,pd=0;c.onpointerdown=e=>{F.set(e.pointerId,[e.clientX,e.clientY]);try{c.setPointerCapture(e.pointerId)}catch{}if(F.size===1){mo=0;t0=performance.now()}else if(F.size===2){const[a,b]=[...F.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1]);mo=99}P3.fly=Math.min(P3.fly,.3)};
- c.onpointermove=e=>{const q=F.get(e.pointerId);if(!q)return;const dx=e.clientX-q[0],dy=e.clientY-q[1];q[0]=e.clientX;q[1]=e.clientY;if(F.size===2){const[a,b]=[...F.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd&&T3.km)KM.h=cl(KM.h*pd/d,KM.mi,KM.ma);pd=d;return}if(T3.km){mo+=Math.abs(dx)+Math.abs(dy);const s=2*KM.h*1.09*Math.tan(.55)/C3.clientHeight;if(C3.clientWidth/C3.clientHeight<1.05){KM.x=cl(KM.x-dy*s*1.08,-96,80);KM.z=cl(KM.z+dx*s,-20,76)}else{KM.x=cl(KM.x+dx*s,-96,80);KM.z=cl(KM.z+dy*s*1.08,-20,76)}return}mo+=Math.abs(dx)+Math.abs(dy);if(mo>8)kmDreh(dx)};
- c.onpointerup=c.onpointercancel=e=>{const q=F.get(e.pointerId);F.delete(e.pointerId);if(q&&e.type==='pointerup'&&mo<9&&performance.now()-t0<450)tipp(e)};c.onwheel=e=>{if(T3.km)KM.h=cl(KM.h*(1+e.deltaY*.001),KM.mi,KM.ma);e.preventDefault()}}
+ if(c._b)return;c._b=1;const F=new Map();let mo=0,t0=0,pd=0,zoom=null;
+ const abstand=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+ c.onpointerdown=e=>{
+  // Nur echte Berührungen, die oben beginnen. Ein Laufdaumen bleibt auch beim Hochziehen ein Laufdaumen.
+  const r=c.getBoundingClientRect(),oben=e.pointerType==='touch'&&e.clientY-r.top<=r.height*.5;
+  F.set(e.pointerId,[e.clientX,e.clientY,oben]);
+  try{c.setPointerCapture(e.pointerId)}catch{}
+  if(F.size===1){mo=0;t0=performance.now()}
+  else if(F.size===2){
+   const[a,b]=F.values();pd=abstand(a,b);mo=99;
+   if(!zoom&&a[2]&&b[2]&&!IN3&&T3&&!T3.km&&ST3.griff==null){
+    KS.md=0;
+    zoom={a,b,start:kmWert('zoom'),d:pd,aktiv:false,fertig:false};
+   }
+  }
+  P3.fly=Math.min(P3.fly,.3)
+ };
+ c.onpointermove=e=>{
+  const q=F.get(e.pointerId);if(!q)return;
+  const dx=e.clientX-q[0],dy=e.clientY-q[1];q[0]=e.clientX;q[1]=e.clientY;
+  if(zoom){
+   if(zoom.fertig||IN3||!T3||T3.km||q!==zoom.a&&q!==zoom.b)return;
+   const d=abstand(zoom.a,zoom.b);
+   if(zoom.d<12){zoom.d=d;return}
+   if(!zoom.aktiv&&Math.abs(d-zoom.d)<4)return;
+   zoom.aktiv=true;
+   const wert=kmGrenze('zoom',zoom.start*d/zoom.d);
+   if(wert!==kmWert('zoom'))kmEinst('zoom',wert,false);
+   return
+  }
+  if(F.size===2){
+   const[a,b]=F.values(),d=abstand(a,b);
+   if(pd&&T3.km)KM.h=cl(KM.h*pd/d,KM.mi,KM.ma);
+   pd=d;return
+  }
+  mo+=Math.abs(dx)+Math.abs(dy);
+  if(T3.km){
+   const s=2*KM.h*1.09*Math.tan(.55)/C3.clientHeight;
+   if(C3.clientWidth/C3.clientHeight<1.05){KM.x=cl(KM.x-dy*s*1.08,-96,80);KM.z=cl(KM.z+dx*s,-20,76)}
+   else{KM.x=cl(KM.x+dx*s,-96,80);KM.z=cl(KM.z+dy*s*1.08,-20,76)}
+   return
+  }
+  if(mo>8)kmDreh(dx)
+ };
+ c.onpointerup=c.onpointercancel=e=>{
+  const q=F.get(e.pointerId);if(!q)return;F.delete(e.pointerId);
+  if(zoom){
+   // Einmal abschließen. Der verbleibende Finger darf weder drehen noch ein Ziel setzen.
+   if(!zoom.fertig&&(q===zoom.a||q===zoom.b)){
+    zoom.fertig=true;
+    const wert=kmWert('zoom');
+    if(zoom.aktiv&&wert!==zoom.start){
+     if(e.type==='pointerup'&&!IN3&&T3&&!T3.km)kmEinst('zoom',wert);
+     else kmEinst('zoom',zoom.start,false)
+    }
+   }
+   if(!F.size)zoom=null;
+   return
+  }
+  if(e.type==='pointerup'&&mo<9&&performance.now()-t0<450)tipp(e)
+ };
+ c.onwheel=e=>{if(T3.km)KM.h=cl(KM.h*(1+e.deltaY*.001),KM.mi,KM.ma);e.preventDefault()}}
 function tipp(e){if(!T3?.K_)return;/* noch kein Bild, zum Beispiel gleich nach einem Seitenwechsel */const r=C3.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*2-1,y=1-(e.clientY-r.top)/r.height*2,I=T3.K_.IV,E=T3.K_.eye;let q=[0,1,2,3].map(i=>I[i]*x+I[4+i]*y+I[8+i]+I[12+i]);const d=v3n([q[0]/q[3]-E[0],q[1]/q[3]-E[1],q[2]/q[3]-E[2]]);if(T3.km){const t=-E[1]/d[1];let X=E[0]+d[0]*t,Z=E[2]+d[2]*t;const o=ORT.map(o=>[Math.hypot(o.x-X,o.z-Z),o]).sort((a,b)=>a[0]-b[0])[0];if(o[0]<7)return hin(o[1],1);const f=freiNah(X,Z);ziel={x:f[0],z:f[1],F:feld(...f)};karteNachZiel();return}let bn=null,bt=1e9;for(const n of IN3?[...T3.L,...IN3.W]:T3.L)if(n.st!=='drin'){const t=((n.x-E[0])*d[0]+(n.z-E[2])*d[2])/(d[0]*d[0]+d[2]*d[2]);if(t<0||t>40)continue;const X=E[0]+d[0]*t-n.x,Z=E[2]+d[2]*t-n.z,Y=E[1]+d[1]*t;if(X*X+Z*Z<.25&&Y>0&&Y<2&&t<bt){bt=t;bn=n}}if(bn?.npc){const o=IN3.O.find(o=>o.k==='chef'&&bn===IN3.W[0]||o.k==='chef2'&&bn===IN3.W[1]);return o?hin(o,1):IN3.o.k==='ich'?freundDlg(bn.npc):chefDlg(bn.npc)}if(bn?.c)return zuLeut(bn);if(bn&&bt<26){bn.red=5;return leutKarte(bn)}
  let t=d[1]<-.01?-E[1]/d[1]:60;if(!IN3)for(let s=1;s<Math.min(t,60);s+=.3){const X=E[0]+d[0]*s,Y=E[1]+d[1]*s,Z=E[2]+d[2]*s;if(Y<9&&T3.C.some(([a,b,c,e])=>(c-a>3||e-b>3)&&X>a&&X<c&&Z>b&&Z<e&&!(a>-4&&c<4&&b>-4&&e<4&&Y>1))){t=s;break}}
  const X=E[0]+d[0]*t,Z=E[2]+d[2]*t,o=(IN3?IN3.O:ORT).map(o=>[Math.hypot((o.sx??o.x)-X,(o.sz??o.z)-Z),o]).sort((a,b)=>a[0]-b[0])[0];if(o[0]<(IN3?.95:3.4))return hin(o[1],1);if(t>=60)return;const f=freiNah(X,Z);ziel={x:f[0],z:f[1],F:feld(...f)};P3.fly=0}
@@ -3298,7 +3374,10 @@ const leGeber=q=>Math.hypot(q[0],q[1])<20?[q[0]>0?-7.6:7.6,q[1]>0?-11.4:12.2,q[0
 const leKarte=(n,w)=>{const r=rng(leSaat()*97+n*31+5),ms=nowSets(),s=ms[Math.floor(r()*ms.length)],L=setOf(s).L.map((c,j)=>[c.r,s*100+j+1]).filter(q=>w.includes(q[0]));return L.length?L[Math.floor(r()*L.length)][1]:s*100+1};
 const leZiel=()=>{const r=rng(leSaat()*19+3),C=ORT.filter(o=>['gro','are','ver','kle','gra','auk','rat','caf'].includes(o.k));return C[Math.floor(r()*C.length)]};
 /* Das Rätsel: zwei Stellen, jede mit einem Satz */
-const LESP=[[[0,5.6],'Wo ein Drache im Wasser steht und nie nass wird.'],[[-8.9,-9.9],'Unter dem Baum, der dem Auktionshaus am nächsten steht.'],[[3.3,51.6],'Dort, wo die Libelle Kakao trinkt.'],[[0,72],'Wo die Stadt aufhört und das Abenteuer anfängt.'],[[-91.5,0],'Vor der großen Halle, in der die Besten spielen.'],[[74,0],'Wo die Kisten bis unter die Decke stehen.'],[[12.2,9.9],'Unter dem Baum zwischen Rathaus und Tauschbörse.'],[[0,-14.8],'Vor deiner eigenen Tür. Manchmal ist es so einfach.']],leSpur=()=>{const r=rng(leSaat()*7+1),a=Math.floor(r()*LESP.length);let b=Math.floor(r()*LESP.length);if(b===a)b=(a+3)%LESP.length;return[a,b]};
+/* Die Reihenfolge bleibt für angefangene Rätsel erhalten. Die zwei
+   neuen Höfe erreicht man auf der Westseite der jeweiligen Tür. */
+const leVorTuer=k=>{const o=ORT.find(o=>o.k===k);return[o.x-1.6,o.z]};
+const LESP=[[[0,5.6],'Wo ein Drache im Wasser steht und nie nass wird.'],[[-8.9,-9.9],'Unter dem Baum, der dem Auktionshaus am nächsten steht.'],[leVorTuer('caf'),'Dort, wo die Libelle Kakao trinkt.'],[[0,72],'Wo die Stadt aufhört und das Abenteuer anfängt.'],[[-91.5,0],'Vor der großen Halle, in der die Besten spielen.'],[leVorTuer('gro'),'Wo die Kisten bis unter die Decke stehen.'],[[12.2,9.9],'Unter dem Baum zwischen Rathaus und Tauschbörse.'],[[0,-14.8],'Vor deiner eigenen Tür. Manchmal ist es so einfach.']],leSpur=()=>{const r=rng(leSaat()*7+1),a=Math.floor(r()*LESP.length);let b=Math.floor(r()*LESP.length);if(b===a)b=(a+3)%LESP.length;return[a,b]};
 const LELA=[[-14.6,8.3],[14.6,8.3],[-9.4,14.6],[9.4,14.6],[-14.6,-8.3],[14.6,-8.3]],leLam=()=>{const o=leSaat()%2;return[0,1,2].map(i=>LELA[(i*2+o)%6])};
 /* Offene Stellen für Karte, Teilchen und Liste */
 function leZiele(){const s=leS(),L=[];for(const k of leHeute()){if(s.f[k]||!leOff(k))continue;const w=s.w[k];if(k==='bote'&&w){const o=leZiel();L.push({k,x:o.x,z:o.z,t:`Hier abgeben: ${ortN(o)}`})}else if(k==='spur'&&w){L.push({k,x:null,t:LESP[leSpur()[w-1]][1]})}else if(k==='lampen'&&w){leLam().forEach((q,i)=>{if(!(w&1<<i))L.push({k,x:q[0],z:q[1],t:'Laterne anzünden'})})}else if(k==='duell')L.push({k,x:0,z:17.2});else{const n=LEN.find(n=>n.k===k);if(n)L.push({k,x:n.x,z:n.z,t:k==='karte'&&w?`${n.na} sucht die Karte`:''})}}return L}
@@ -3408,29 +3487,63 @@ const MEO={
  tada:{x:-2.3,z:-17.0,a:0,haus:'ich',n:'Dachboden deines Ladens',u:'Oben im Dach brennt Licht hinter einem runden Fenster'}};
 const meOrt=k=>{const o=MEO[k];if(!o)return null;const p=T3?.B?freiNah(o.x,o.z):[o.x,o.z];return{...o,k,x:p[0],z:p[1]}};
 /* Echte Schrift an den Häusern: Mitte x y z, halbe Breite, Höhe, Richtung x z. Kommt aus werk/hana/tafeln.py, nach jedem Umbau der Stadt neu rechnen. Dein eigener Name steht in SD.nam */
-const HATA=[[-19.87,4.13,-12.5,1.61,0.33,1,0],[20.07,4.35,-12.4,1.08,0.33,-1,0],[15.8,4.44,-20.37,0.94,0.32,0,1],[-15.8,2.97,-19.33,0.8,0.24,0,1],[-20.07,4.38,12.5,1.59,0.4,1,0],[-12.6,4.28,20.37,1.54,0.4,0,-1],[12.6,4.15,20.37,1.23,0.37,0,-1],[18.62,3.05,11.9,1.34,0.33,-1,0],[-35.2,4,-5.67,1.12,0.29,0,1],[-45.4,4.23,-5.07,1.11,0.35,0,1],[-58.6,4.14,5.17,1.53,0.32,0,-1],[-35,3.72,5.47,0.93,0.29,0,-1],[-46,2.82,4.14,1.03,0.27,0,-1],[35,3.72,-5.57,0.96,0.29,0,1],[35,3.72,5.57,0.78,0.29,0,-1],[45,4.02,5.17,0.54,0.29,0,-1],[56,3.77,5.67,0.94,0.32,0,-1],[55.1,4.05,-5.67,0.92,0.33,0,1],[-5.57,3.72,35,0.93,0.29,1,0],[-5.37,4.02,55,0.67,0.3,1,0],[5.47,4.02,35,0.71,0.27,-1,0],[5.67,4.01,51.3,1.47,0.33,-1,0],[0,4.01,76.49,1.24,0.37,0,-1],[-96.71,7.24,0,2.63,0.72,1,0],[79.98,4.45,0,1.5,0.4,-1,0],[-92.2,4.07,-9.52,1.57,0.32,0,1],[-81.6,3.3,-9.43,1.29,0.25,0,1],[-92.6,4.02,9.52,1.4,0.29,0,-1],[-81.6,3.97,10.05,0.88,0.29,0,-1]];
+const HATA=[[-19.87,4.13,-12.5,1.61,0.33,1,0],[20.07,4.35,-12.4,1.08,0.33,-1,0],[15.8,4.44,-20.37,0.94,0.32,0,1],[-15.8,2.97,-19.33,0.8,0.24,0,1],[-20.07,4.38,12.5,1.59,0.4,1,0],[-12.6,4.28,20.37,1.54,0.4,0,-1],[12.6,4.15,20.37,1.23,0.37,0,-1],[18.62,3.05,11.9,1.34,0.33,-1,0],[-35.2,4,-5.67,1.12,0.29,0,1],[-45.4,4.23,-5.07,1.11,0.35,0,1],[-58.6,4.14,5.17,1.53,0.32,0,-1],[-35,3.72,5.47,0.93,0.29,0,-1],[-46,2.82,4.14,1.03,0.27,0,-1],[35,3.72,-5.57,0.96,0.29,0,1],[55.1,4.05,-5.67,0.92,0.33,0,1],[-5.57,3.72,35,0.93,0.29,1,0],[-5.37,4.02,55,0.67,0.3,1,0],[0,4.01,76.49,1.24,0.37,0,-1],[-96.71,7.24,0,2.63,0.72,1,0],[-92.2,4.07,-9.52,1.57,0.32,0,1],[-81.6,3.3,-9.43,1.29,0.25,0,1],[-92.6,4.02,9.52,1.4,0.29,0,-1],[-81.6,3.97,10.05,0.88,0.29,0,-1],[58.57,4,-0.25,1.04,0.32,-1,0],[43.55,4,5.52,0.98,0.32,0,-1],[43.55,3.55,14.58,0.95,0.32,0,1],[43,4,21.62,0.92,0.32,0,-1],[37.57,4,33.65,1.05,0.32,-1,0],[20.57,4.01,50.2,1.47,0.33,-1,0],[71.48,4.45,18,1.5,0.4,-1,0]];
 
 ;
 /* kamera.js */
 /* ---------- Kamera, Laufen, Ausblenden und Namensschilder in der 3D-Stadt ---------- */
 /* Grundgedanke: Die Kamera folgt ruhig hinter der Figur und dreht nur, wenn es einen Grund gibt. In Gassen schaut sie die Gasse entlang, auf dem Platz bleibt sie, wie sie ist.
-   Höhe, Neigung und Abstand sind überall gleich (KFX) und lassen sich nicht verstellen. Nur links und rechts dreht sich etwas. Steht ein Haus zwischen ihr und der Figur, wird es weich durchsichtig, statt dass die Kamera ausweicht */
+   Die Stadtansicht bleibt beim Laufen auf dem gewählten Winkel und Zoom. Steht ein Haus zwischen Kamera und Figur, wird es weich durchsichtig. */
 'use strict';
 const KMV={tempo:3.3,eil:4.6,rk:.30,weit:.70,wand:1.9};
 /* „Kamera folgt mir“: beim Laufen bleibt sie hinter der Figur und schaut dorthin, wohin es geht. zug: wie entschlossen, max/kehr: schnellste Drehung und die bei einer Kehrtwende, an: wie weich sie anfährt,
    bieg: so sanft geht die Kurve weiter, wenn der Daumen zur Seite zeigt, hand: Pause nach dem eigenen Drehen */
 const KMF={zug:2.6,max:1.45,kehr:1.88,an:6,bieg:.40,hand:1.3};
 const kmFolgt=()=>S.kmf!==0;
-/* Der eine Blick für die ganze Stadt: h Höhe des Auges, w Abstand zur Figur am Boden, n Neigung nach unten */
+/* Zoom und Neigung gehören zum Gerät, unabhängig von Cloud-Spielständen,
+   Grafikanpassung, Kartenansicht und Innenräumen. */
 const kfxKlassisch=()=>S?.gf?.nah===0||innerWidth>innerHeight;
-const KFX={get h(){return kfxKlassisch()?4.25:2.13},get w(){return kfxKlassisch()?7.9:4.26},get n(){return kfxKlassisch()?.243:.12}};
+const kmSpeicher='mythara.stadtkamera.1',kmStandard={zoom:100,winkel:25};
+const kmGrenze=(k,v)=>Number.isFinite(v)?Math.round(k==='zoom'?cl(v,75,130):cl(v,0,100)):kmStandard[k];
+const kmProfil={...kmStandard};
+try{
+ const alt=JSON.parse(localStorage.getItem(kmSpeicher));
+ if(alt)for(const k of Object.keys(kmProfil))kmProfil[k]=kmGrenze(k,alt[k]);
+}catch{}
+const kmWert=k=>kmProfil[k];
+function kmEinst(k,v,sichern=true){
+ if(k==='standard')Object.assign(kmProfil,kmStandard);
+ else if(k==='zoom'||k==='winkel')kmProfil[k]=kmGrenze(k,v);
+ else return;
+ if(sichern)try{localStorage.setItem(kmSpeicher,JSON.stringify(kmProfil))}catch{}
+}
+/* Um Brusthöhe schwenken und auf dieser Achse zurückfahren. Der Bildpunkt
+   bleibt beim Zoomen stehen. Winkel 0 und 100 % geben den früheren Blick zurück. */
+let kmObjektiv;
+function kmOptik(){
+ const fern=kfxKlassisch(),{zoom,winkel}=kmProfil,o=kmObjektiv;
+ if(o&&o.fern===fern&&o.zoom===zoom&&o.winkel===winkel)return o;
+ const w=fern?7.9:4.26,y=1.04,h=(fern?4.25:2.13)-y,
+       a=winkel*Math.PI/1000,s=Math.sin(a),c=Math.cos(a),
+       r=(1+.09*(1-Math.exp(-winkel/23)))*100/zoom;
+ return kmObjektiv={fern,zoom,winkel,h:y+(h*c+w*s)*r,w:(w*c-h*s)*r,n:(fern?.243:.12)+a};
+}
+const KFX={get h(){return kmOptik().h},get w(){return kmOptik().w},get n(){return kmOptik().n}};
 const KMN=10;/* so viele Dinge dürfen zugleich durchsichtig sein, wie im Shader */
 const wrA=a=>{a%=TAU;return a>Math.PI?a-TAU:a<-Math.PI?a+TAU:a};
 /* Freier Raum: der Platz und die drei Gassen, mit etwas Überlappung. Wert = Abstand zur nächsten Hauswand, innen positiv */
-const KMR=[[-19.6,-19.6,19.6,19.6],[-97.6,-4.95,6,4.95],[-6,-4.95,79.7,4.95],[-4.95,-6,4.95,76.2],[-97.3,-9.7,-77.4,9.7]];
+const KMR=[[-19.6,-19.6,19.6,19.6],[-97.6,-4.95,6,4.95],[-6,-4.95,58.55,4.95],...HOFGRENZEN,[-4.95,-6,4.95,76.2],[-97.3,-9.7,-77.4,9.7]];
 const kmFrei=(x,z)=>{let b=-99;for(const r of KMR){const d=Math.min(x-r[0],r[2]-x,z-r[1],r[3]-z);if(d>b)b=d}return b};
 /* In welcher Gasse? 0 Platz, 1 West, 2 Ost, 3 Süd. v: Laufrichtung, dann zählt auch die Gasse, auf die man gerade zugeht */
-function kmZone(x,z,a){if(x<-19.2)return 1;if(x>19.2)return 2;if(z>19.2)return 3;if(a==null)return 0;const s=Math.sin(a),c=Math.cos(a),w=8;let t;if(s<-.6&&(t=(-19.6-x)/s)<w&&Math.abs(z+c*t)<3.9)return 1;if(s>.6&&(t=(19.6-x)/s)<w&&Math.abs(z+c*t)<3.9)return 2;if(c>.6&&(t=(19.6-z)/c)<w&&Math.abs(x+s*t)<3.9)return 3;return 0}
+function kmZone(x,z,a){if(x<-19.2)return 1;if(x>19.2||z>19.2){
+  if(z<4.8)return 2;
+  if(x<4.8)return 3;
+  // Keine bevorzugte Blickrichtung an Kreuzungen oder in den Höfen.
+  if(x>58||x<21&&z>44)return 0;
+  if(z>30.8&&z<37.4)return x>29||x>9&&x<16?0:2;
+  if(z>14.7&&z<21.3)return x<38||x>50?0:2;
+  return 3;
+ }if(a==null)return 0;const s=Math.sin(a),c=Math.cos(a),w=8;let t;if(s<-.6&&(t=(-19.6-x)/s)<w&&Math.abs(z+c*t)<3.9)return 1;if(s>.6&&(t=(19.6-x)/s)<w&&Math.abs(z+c*t)<3.9)return 2;if(c>.6&&(t=(19.6-z)/c)<w&&Math.abs(x+s*t)<3.9)return 3;return 0}
 /* Zustand der Kamera */
 const KS={neu:1,fx:0,fz:0,vx:0,vz:0,w:0,ca:0,ref:null,sa:0,sx:0,sy:0,md:0,halt:0,hw:0,ziel:null,zart:0,mu:0,vm:0,O:[],ok:'',L:[],kn:0,ko:new Float32Array(40),kp:new Float32Array(40),wh:0,ws:1,um:0};
 /* kritisch gedämpft nachführen: kommt an, ohne zu überschwingen. T ist ungefähr die Zeit bis dahin */
@@ -3443,7 +3556,7 @@ function kmWeit(x,z,a,n){const s=-Math.sin(a),c=-Math.cos(a),m=KMV.wand,e=1e-4;l
 /* Liegt gerade ein Finger auf dem Bild? Dann hat er Vorrang */
 const KMP=new Set();addEventListener('pointerdown',e=>{if(e.target===C3)KMP.add(e.pointerId)},true);for(const n of['pointerup','pointercancel'])addEventListener(n,e=>KMP.delete(e.pointerId),true);
 /* Wo ist die Tür? Vom Platz davor zur nächsten Hauswand */
-const kmTuer=o=>{const e=.3,a=kmFrei(o.x+e,o.z)-kmFrei(o.x-e,o.z),b=kmFrei(o.x,o.z+e)-kmFrei(o.x,o.z-e);return a||b?Math.atan2(-a,-b):null};
+const kmTuer=o=>{if(o.k==='gro'||o.k==='caf')return Math.PI/2;const e=.3,a=kmFrei(o.x+e,o.z)-kmFrei(o.x-e,o.z),b=kmFrei(o.x,o.z+e)-kmFrei(o.x,o.z-e);return a||b?Math.atan2(-a,-b):null};
 {const h0=hin;hin=function(o,r){const z=ziel,q=h0(o,r);if(ziel&&ziel!==z&&!IN3)ziel.o_=o;return q}}
 /* Selbst drehen: Wischen auf dem Bild, nur nach links und rechts. Hoch und runter tut nichts */
 function kmDreh(dx){if(IN3){T3.look=2.2;P3.ca-=dx*.0062;return}KS.md-=dx*.0058;KS.halt=1;KS.zart=0;KS.hw=0;KS.ziel=null}
@@ -3461,7 +3574,7 @@ function kmTick(dt,geht,a){const p=P3,k=KS,neu=k.neu;if(neu)Object.assign(k,{neu
  p.ca=wrA(p.ca);k.ca=p.ca;
  /* Blickpunkt: die Figur, leicht beruhigt */kmDamp(k,'fx','vx',p.x,.20,dt);kmDamp(k,'fz','vz',p.z,.20,dt);p.tx=k.fx;p.tz=k.fz;
  /* Steht ein Haus zwischen Kamera und Figur? Dann wird alles davor durchsichtig */
- let m=9;const s=Math.sin(p.ca),c=Math.cos(p.ca);for(let i=2;i<=10;i++){const w=KFX.w*i/10,f=kmFrei(k.fx-s*w,k.fz-c*w);if(f<m)m=f}const z=cl((.58-m)/.62,0,1);if(neu){k.mu=z;k.vm=0}else kmDamp(k,'mu','vm',z,.30,dt);
+ let m=9;const s=Math.sin(p.ca),c=Math.cos(p.ca),abstand=KFX.w;for(let i=2;i<=10;i++){const w=abstand*i/10,f=kmFrei(k.fx-s*w,k.fz-c*w);if(f<m)m=f}const z=cl((.58-m)/.62,0,1);if(neu){k.mu=z;k.vm=0}else kmDamp(k,'mu','vm',z,.30,dt);
  k.t=T3.t}
 /* ---- Hinter der Figur bleiben: Wohin soll die Kamera schauen? a: beruhigte Laufrichtung. null = nicht drehen ---- */
 function kmHinter(dt,geht,a){const p=P3,k=KS;k.ein=Math.min(1,(k.ein??1)+dt*1.4);
@@ -3476,15 +3589,39 @@ function kmHinter(dt,geht,a){const p=P3,k=KS;k.ein=Math.min(1,(k.ein??1)+dt*1.4)
  /* Wer nur kurz zurückweicht, dreht nicht gleich die ganze Welt */
  if(Math.abs(wrA(g-p.ca))>2){if((k.kt=(k.kt||0)+dt)<.18)return null}else k.kt=0;
  return g}
-/* ---- Das Bild der Kamera: immer dieselbe Höhe, dieselbe Neigung, derselbe Abstand ---- */
-function kmBild(W,H){const p=P3,k=KS;if(k.neu)kmTick(.001,0,p.a);const asp=W/H,fy=asp<1?(kfxKlassisch()?1.10:1.04):.92,s=Math.sin(p.ca),c=Math.cos(p.ca),n=KFX.n,q=Math.cos(n),eye=[k.fx-s*KFX.w,KFX.h,k.fz-c*KFX.w],dir=[s*q,-Math.sin(n),c*q],V=look(eye,[eye[0]+dir[0],eye[1]+dir[1],eye[2]+dir[2]],[0,1,0]),VP=mul4(persp(fy,asp,.15,330),V),rt=v3n(crs(dir,[0,1,0])),up=crs(rt,dir),K={eye,VP,dir,ri:rt,up,IV:inv4(VP)};if(!(T3.kx>0))kmSicht(K);else k.kn=0;return K}
+/* ---- Projektion, Antippen und Verdeckung teilen einen Blick ---- */
+function kmBild(W,H){
+ const p=P3,k=KS;
+ if(k.neu)kmTick(.001,0,p.a);
+ const o=kmOptik(),asp=W/H,fy=asp<1?(o.fern?1.10:1.04):.92,s=Math.sin(p.ca),c=Math.cos(p.ca),n=o.n,q=Math.cos(n);
+ // Beim Rückwärtslaufen holt die Figur die weich folgende Kamera ein.
+ // Nur den Überschuss abfedern, damit bei vollem Zoom die Stiefel im Bild bleiben.
+ const lag=(k.fx-p.x)*s+(k.fz-p.z)*c,ueber=Math.max(0,lag-.15-(130-o.zoom)*.018),
+       w=o.w+(o.fern?0:ueber-.22*Math.tanh(ueber/.22));
+ // Freies Drehen erlaubt schnellen Querlauf. Nur so viel Nachlauf zulassen,
+ // wie die Projektion einer Schulter im schmalen Hochformat übrig lässt.
+ const quer=(k.fx-p.x)*c-(k.fz-p.z)*s,
+       tiefe=(w-lag)*q+(o.h-1.3)*Math.sin(n),
+       rand=Math.max(.02,tiefe*asp*Math.tan(fy*.5)*.88-.40),
+       seit=quer-rand*Math.tanh(quer/rand);
+ const eye=[k.fx-s*w-c*seit,o.h,k.fz-c*w+s*seit],dir=[s*q,-Math.sin(n),c*q],
+       V=look(eye,[eye[0]+dir[0],eye[1]+dir[1],eye[2]+dir[2]],[0,1,0]),
+       VP=mul4(persp(fy,asp,.15,330),V),rt=v3n(crs(dir,[0,1,0])),up=crs(rt,dir),K={eye,VP,dir,ri:rt,up,IV:inv4(VP)};
+ if(!(T3.kx>0))kmSicht(K);else k.kn=0;
+ return K
+}
 /* ---- Ausblenden: was die Figur verdeckt, zu nah an der Linse ist oder zu viel Bild füllt, wird als Ganzes weich durchsichtig ---- */
 /* [x,z,halbe Breite x,halbe Tiefe z,y unten,y oben,1 = Baum] */
 function kmDinge(){const k=S.lvl+EXK.map(q=>upL(q)?1:0).join('')+DK.k;if(KS.ok===k&&KS.O.length)return KS.O;KS.ok=k;const O=[],B=(x,z,h)=>O.push([x,z,.44*h+.1,.44*h+.1,.3,1.18*h,1]),D=(x,z,a,b,y0,y1,h)=>O.push([x,z,a,b,y0,y1,0,h]);/* h: hohes Tor, stört nicht das Bild und wird nur dicht an der Linse durchsichtig */
  /* Bäume, Laternen, Tore und Schirme kommen aus den Stadtdaten */for(const b of SD.baum||[])B(...b);for(const d of SD.ding||[])D(...d);
+ // Die Bank als Ganzes freigeben, sobald sie die Stiefel verdeckt.
+ // Die Oberkante des Bodens bleibt im Tiefenpuffer.
+ for(const [x,z,r] of [...STADTBANK,...ECKBANK]){
+  const c=Math.abs(Math.cos(r)),s=Math.abs(Math.sin(r));
+  O.push([x,z,.98*c+.42*s,.42*c+.98*s,.025,c*s>.1?.52:1.0,0,1,1]);
+ }
  const up=q=>upL(q)>0;if(up('werb'))for(const x of[-5.6,5.6])D(x,-13,1.05,.4,.3,6.6);if(up('licht'))for(const z of[-13.9,-16.4])D(0,z,3.4,.5,.3,3.3);if(up('kaffee'))D(7.6,-16.3,1.7,1.4,1.2,3.1);if(up('tisch')){D(-8.2,-16.4,1.6,1.9,1.4,2.9);D(-5.4,-15.9,1.6,1.9,1.4,2.9)}if(up('filiale'))D(-9.4,-13.6,1.85,1.85,.3,3.8);if(up('museum'))D(8,-11.2,1.1,1.1,.6,3.6);
- for(const[x,z,L]of DKW)D(x,z,1.5,1.5,.4,2.3+L.length*.36);const[li,ab,tu]=DK.k.split(',').map(Number);if(li)D(DKBA[0],DKBA[1],2,2,.3,8.8);if(ab)D(DKST[0],DKST[1],1.5,1.5,1,2.9);if(tu)for(const s of[-1,1])for(let i=0;i<4;i++)D(-81.5-i*3.6+.4,s*4,.65,.2,.3,4.6);
- gassenHaeuser((x,z,a,b,h)=>O.push([x,z,a+.39,b+.39,0,h+1.5,0,1,1]));
+ for(const[x,z,L]of DKW)D(x,z,1.5,1.5,.4,2.3+L.length*.36);const[li,ab,tu]=DK.k.split(',').map(Number);if(li)D(DKBA[0],DKBA[1],2,2,.3,8.8);if(ab)D(DKST[0],DKST[1],1.5,1.5,1,2.9);if(tu)for(const s of[-1,1])for(const x of DKFAHNEN)D(x+.4,s*4,.65,.2,.3,4.6);
  KS.L=O.map(o=>({o,a:0,z:0}));KS.O=O;return O}
 /* schneidet die Strecke von e nach p den Kasten, um r erweitert? */
 function kmTrifft(o,e,px,py,pz,r){let a=0,c=1;const M=[[e[0],px,o[0]-o[2]-r,o[0]+o[2]+r],[e[1],py,o[4]-r,o[5]+r],[e[2],pz,o[1]-o[3]-r,o[1]+o[3]+r]];for(const[s,t,l,h]of M){const d=t-s;if(Math.abs(d)<1e-6){if(s<l||s>h)return false;continue}let u=(l-s)/d,v=(h-s)/d;if(u>v)[u,v]=[v,u];if(u>a)a=u;if(v<c)c=v;if(a>c)return false}return true}
@@ -3492,8 +3629,17 @@ function kmTrifft(o,e,px,py,pz,r){let a=0,c=1;const M=[[e[0],px,o[0]-o[2]-r,o[0]
 function kmFlaeche(o,M){let x0=9,y0=9,x1=-9,y1=-9,v=0;const r=o[6]?.86:1;for(let i=0;i<8;i++){const x=o[0]+(i&1?1:-1)*o[2]*r,y=i&2?o[5]:o[6]?o[5]*.38:o[4],z=o[1]+(i&4?1:-1)*o[3]*r,w0=M[3]*x+M[7]*y+M[11]*z+M[15],w=Math.max(.3,w0),X=(M[0]*x+M[4]*y+M[8]*z+M[12])/w,Y=(M[1]*x+M[5]*y+M[9]*z+M[13])/w;if(w0>.3)v=1;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y}return!v?0:Math.max(0,Math.min(1,x1)-Math.max(-1,x0))*Math.max(0,Math.min(1,y1)-Math.max(-1,y0))/4*(o[6]?.70:.8)}
 function kmSicht(K){const k=KS;kmDinge();const e=K.eye,M=K.VP,p=P3,dt=k.st===T3.t?0:Math.min(.1,T3.t-(k.st??T3.t-.1));k.st=T3.t;const A=[],f=K.dir,Z=[];let sum=0;const q1=1-Math.exp(-dt*7),q2=1-Math.exp(-dt*3.2),df=Math.hypot(p.x-e[0],p.z-e[2]);
  for(const l of k.L){const o=l.o,dx=Math.max(0,Math.abs(e[0]-o[0])-o[2]),dz=Math.max(0,Math.abs(e[2]-o[1])-o[3]),d2=Math.hypot(dx,dz);let z=0,F=0;if(d2<24&&(o[0]-e[0])*f[0]+(o[1]-e[2])*f[2]>-6&&(F=kmFlaeche(o,M))>.001){const dy=Math.max(0,o[4]-e[1],e[1]-o[5]);
-   if(Math.hypot(d2,dy)<(o[8]?.43:o[6]?3.9:3.1))z=1;else if(d2<df+1&&(kmTrifft(o,e,p.x,1.0,p.z,o[6]?-.15:.22)||kmTrifft(o,e,p.x,1.7,p.z,o[6]?-.15:.22)))z=1;else if(F>.085&&!o[7])z=F>.17&&d2<df*.8?1:1-.082/F}
-  l.a+=(z-l.a)*(z>l.a?q1:q2);if(k.schn)l.a=z;if(l.a<.015&&!z)l.a=0;l.F=F;if(o[6]){Z.push(l);sum+=F*(1-l.a)}if(F&&l.a>0)A.push(l)}
+   // Hinter der Spielfigur bleiben Brunnen und Bäume massiv, auch wenn
+   // sie den Blick auf die Fassaden jenseits des Platzes verdecken.
+   const davor=(o[0]-p.x)*f[0]+(o[1]-p.z)*f[2]<0;
+   if(o[8]){
+    const verdeckt=davor&&kmTrifft(o,e,p.x,.03,p.z,l.a>.5?.34:.24);
+    z=verdeckt?1:0;l.a=z;
+   }else if(Math.hypot(d2,dy)<(o[6]?3.9:3.1))z=1;
+   else if(d2<df+1&&(kmTrifft(o,e,p.x,1.0,p.z,o[6]?-.15:.22)||kmTrifft(o,e,p.x,1.7,p.z,o[6]?-.15:.22)))z=1;
+   else if(davor&&F>.085&&!o[7])z=F>.17&&d2<df*.8?1:1-.082/F;
+  }
+  l.a+=(z-l.a)*(z>l.a?q1:q2);if(k.schn)l.a=z;if(l.a<.015&&!z)l.a=0;l.F=F;if(o[6]&&(o[0]-p.x)*f[0]+(o[1]-p.z)*f[2]<0){Z.push(l);sum+=F*(1-l.a)}if(F&&l.a>0)A.push(l)}
  /* auch alle Bäume zusammen dürfen nie zu viel verdecken */if(sum>.095)for(const l of Z)if(l.F){l.a=1-(1-l.a)*.095/sum;if(!A.includes(l))A.push(l)}
  k.schn=0;A.sort((a,b)=>b.a*Math.min(.3,b.F)-a.a*Math.min(.3,a.F));k.kn=Math.min(KMN,A.length);k.akt=A;for(let i=0;i<k.kn;i++){const l=A[i],o=l.o;k.ko.set([o[0],o[1],o[2],o[3]],i*4);k.kp.set([o[4],o[5],Math.min(1.02,l.a+Math.max(0,l.a-.6)*.6),o[6]],i*4)}}
 /* Muss dieser Block über das Programm laufen, das durchsichtig machen kann? */
@@ -3513,7 +3659,7 @@ function kmFeld(){const f=KF,W=f.w,H=f.h,c=f.c,N=W*H,D=new Float32Array(N).fill(
  /* Wegenetz für das Laufen von allein, im selben Raster wie das der Leute */
  const w=G0.w,h=G0.h,B=new Uint8Array(w*h),K=new Uint8Array(w*h);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const g=kmG(G0.x+(i+.5)*G0.c,G0.z+(j+.5)*G0.c),o=j*w+i;B[o]=g<.02||!i||i===w-1?1:0;K[o]=g<.25?5:g<.55?3:g<.9?1:0}
  /* Nur was wirklich zusammenhängt, zählt */const s=[],z=new Uint8Array(w*h),i0=Math.floor((9-G0.x)/G0.c),j0=Math.floor((-9-G0.z)/G0.c);let st=-1;for(let r=0;r<12&&st<0;r++)for(let a=-r;a<=r&&st<0;a++)for(let b=-r;b<=r;b++){const o=(j0+b)*w+i0+a;if(!B[o]){st=o;break}}if(st>=0){s.push(st);z[st]=1}while(s.length){const o=s.pop();for(const q of[o+1,o-1,o+w,o-w])if(q>=0&&q<w*h&&!B[q]&&!z[q]){z[q]=1;s.push(q)}}for(let o=0;o<w*h;o++)if(!z[o])B[o]=1;f.B=B;f.K=K;f.F=new Map()}
-const KFR=[[-19.9,-19.6,19.9,19.9],[-97.2,-4.95,6,4.95],[-6,-4.95,79.8,4.95],[-4.95,-6,4.95,77.2],[-97.2,-9.95,-77.4,9.95]];
+const KFR=[[-19.9,-19.6,19.9,19.9],[-97.2,-4.95,6,4.95],[-6,-4.95,58.55,4.95],...HOFGRENZEN,[-4.95,-6,4.95,77.2],[-97.2,-9.95,-77.4,9.95]];
 /* weich zwischen den Gitterpunkten */
 function kmG(x,z){const f=KF,W=f.w,u=cl((x-f.x)/f.c,0,W-1.001),v=cl((z-f.z)/f.c,0,f.h-1.001),i=Math.floor(u),j=Math.floor(v),a=u-i,b=v-j,o=j*W+i,G=f.G;return(G[o]*(1-a)+G[o+1]*a)*(1-b)+(G[o+W]*(1-a)+G[o+W+1]*a)*b}
 const kmMit=q=>{const g=T3,a=g.B,b=g.K,c=g.F;g.B=KF.B;g.K=KF.K;g.F=KF.F;try{return q()}finally{g.B=a;g.K=b;g.F=c}};
@@ -8460,41 +8606,22 @@ function wtNass(sp){
 {const r0=raumU;raumU=function(){r0();const g=T3.w.g;for(const q of Object.values(T3.w.pr)){const u=q.u;if(!u.sonR&&!u.wtA)continue;g.useProgram(q.p);if(u.aussen)g.uniform1f(u.aussen,0);if(u.sonR)g.uniform3fv(u.sonR,[-.519,.619,.589]);if(u.wtA)g.uniform4f(u.wtA,0,0,0,0);if(u.wtB)g.uniform4f(u.wtB,0,0,0,wtQ());if(u.zw)g.uniform4f(u.zw,4,4,0,0);if(u.BK)g.uniform1i(u.BK,12);if(u.ZW)g.uniform1i(u.ZW,13)}const q=T3.w.pr.bl;if(q.u.gz){g.useProgram(q.p);g.uniform1f(q.u.gz,0)}}}
 /* ===== Einmal beim Start: Bodenkarte und Zweige malen ===== */
 function wtBogen(g,c,wrap,un){const t=g.createTexture();g.activeTexture(g.TEXTURE15);g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,c);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);const a=g.getExtension('EXT_texture_filter_anisotropic');if(a)g.texParameterf(g.TEXTURE_2D,a.TEXTURE_MAX_ANISOTROPY_EXT,4);c.width=c.height=1;return t}
-/* Die Schneespuren teilen sich an den Marktinseln. Ihre Lage kommt aus
-   den bereits gebauten Häusern. Hier ändert sich nur die Bodenkarte. */
-function wtMarktweg(w,k,ende){
- const punkt=(l,q)=>k?[q,l]:[l,q],W=[],j=1-k;
- const reihe=(w.gassen?.kol||[]).filter(r=>r[k]>20).sort((a,b)=>a[k]-b[k]);
- let vorher=[punkt(20,0)];
- for(const haus of reihe){
-  const spuren=[];
-  for(const s of [-1,1]){
-   const rand=s<0?-haus[j]:haus[j+2],frei=4.8-rand;
-   if(frei<1.6)continue;
-   const seite=s*(rand+frei*.5);
-   spuren.push([punkt(haus[k]-.46,seite),punkt(haus[k+2]+.46,seite),Math.min(2.42,frei*.65)]);
-  }
-  for(const [i,[start,ziel,breite]] of spuren.entries()){
-   W.push([start,ziel,breite]);
-   for(const [h,p] of vorher.entries()){
-    if(vorher.length===1||spuren.length===1||h===i)W.push([p,start,Math.min(2.1,breite)]);
-   }
-  }
-  vorher=spuren.map(s=>s[1]);
- }
- const z=punkt(ende,0),mitte=punkt(reihe.length?reihe.at(-1)[k+2]+4:20,0);
- if(reihe.length)for(const p of vorher)W.push([p,mitte,2.1]);
- W.push([mitte,z,k?2.8:3]);
- return W;
-}
+/* Die Gassen, Brücke und Torbögen folgen dem begehbaren Grundriss.
+   Unter den Dächern bleiben das Holz und die Schwellen schneefrei. */
+const WTDAECHER=HOFTORE.map(([x,z,a,b])=>{
+ const r=b*.5+.9;
+ return Math.abs(Math.sin(a))>.5?[x,z,.96,r]:[x,z,r,.96];
+});
 function wtErst(w){const g=w.g,b=wtB_;
  /* Bodenkarte 25 cm je Punkt. rot: geräumter Weg, grün: nah an einer Wand, blau: viel begangen */
- {b.marktweg=[...wtMarktweg(w,0,79),...wtMarktweg(w,1,77)];
-  const[c,x]=cvs(704,392),X=v=>(v+97)*4,Z=v=>(v+19.6)*4,W=[...b.marktweg,[[-96,0],[-20,0],3.0],[[-96,-4],[-21,-4],1.0],[[-96,4],[-21,4],1.0],[[21,-4],[78,-4],1.0],[[21,4],[78,4],1.0],[[-20,0],[-7,0],2.3],[[7,0],[20,0],2.3],[[0,7],[0,20],2.3]];
+ {b.hofwege=HOFWEGE.map(([x,z,u,v])=>[[x,z],[u,v],z===0&&v===0?3:x===0&&u===0?2.8:1.85]);
+  const[c,x]=cvs(704,392),X=v=>(v+97)*4,Z=v=>(v+19.6)*4,W=[...b.hofwege,[[-96,0],[-20,0],3.0],[[-96,-4],[-21,-4],1.0],[[-96,4],[-21,4],1.0],[[21,-4],[57,-4],1.0],[[21,4],[57,4],1.0],[[-20,0],[-7,0],2.3],[[7,0],[20,0],2.3],[[0,7],[0,20],2.3]];
   for(const o of ORT){const d=Math.hypot(o.x,o.z);if(d<27&&Math.abs(o.x)<19&&Math.abs(o.z)<19)W.push([[o.x/d*6.6,o.z/d*6.6],[o.x,o.z],o.k==='ich'?2.7:1.5])}
   for(const h of WHT)W.push([[h.x,0],[h.x,h.o.z],1.5]);x.fillStyle='#000';x.fillRect(0,0,704,392);x.globalCompositeOperation='lighter';
   {/* Wände weich aus dem Laufgitter */const[k,y]=cvs(G0.w,G0.h),d=y.createImageData(G0.w,G0.h);for(let i=0;i<T3.B.length;i++){d.data[i*4+1]=T3.B[i]?255:0;d.data[i*4+3]=255}y.putImageData(d,0,0);const[k2,y2]=cvs(G0.w>>2,G0.h>>2);y2.imageSmoothingQuality='high';y2.drawImage(k,0,0,k2.width,k2.height);x.imageSmoothingQuality='high';x.drawImage(k2,0,0,704,392)}
   x.lineCap='round';for(let i=0;i<7;i++){const q=1.45-i*.14;x.strokeStyle='rgb(37,0,0)';const zi=(f)=>{x.beginPath();f();x.stroke()};for(const[a,e,br]of W){x.lineWidth=br*4*q;zi(()=>{x.moveTo(X(a[0]),Z(a[1]));x.lineTo(X(e[0]),Z(e[1]))})}x.lineWidth=2.0*4*q;zi(()=>x.arc(X(0),Z(0),6.5*4,0,TAU))}
+  x.fillStyle='rgb(255,0,0)';
+  for(const[u,v,dx,dz]of WTDAECHER)x.fillRect(X(u-dx),Z(v-dz),dx*8,dz*8);
   const R=rng(77);for(let i=0;i<150;i++){const a=R()*TAU,r=6+R()*12,u=X(Math.cos(a)*r),v=Z(Math.sin(a)*r),q=x.createRadialGradient(u,v,1,u,v,10+R()*22);q.addColorStop(0,'rgba(0,0,90,1)');q.addColorStop(1,'rgba(0,0,0,1)');x.fillStyle=q;x.fillRect(u-34,v-34,68,68)}x.globalCompositeOperation='source-over';b.BK=wtBogen(g,c)}
  /* Zweige: vier Bilder zu 512 */
  {const[c,x]=cvs(1024,1024),R=rng(41);x.lineCap='round';const P=[[],[],[],[]],ast=(n,X,Y,a,l,d,t)=>{const m=Math.max(3,Math.round(l/26));let px=X,py=Y;for(let i=0;i<m;i++){a+=(R()-.5)*.34;const qx=px+Math.cos(a)*l/m,qy=py+Math.sin(a)*l/m,b_=d*(1-i/m*.55);P[n].push([px,py,qx,qy,b_,t]);px=qx;py=qy;if(t<3&&i>0&&R()<.86)ast(n,px,py,a+(R()<.5?-1:1)*(.45+R()*.6),l*(.34+R()*.26)*(1-i/m*.35),b_*.6,t+1)}};
@@ -8523,7 +8650,19 @@ function wtNetz(w){const b=wtB_,s=Math.round(cl(b.schnee*1.15,0,1)*6),m=Math.rou
   /* Brunnenrand */wtWulst(M,Array.from({length:49},(_,i)=>[Math.sin(i/48*TAU)*3.72,.84,Math.cos(i/48*TAU)*3.72]),.46,.05+.13*f,1);
   /* Bänke: Lehne und ein Rest auf der Sitzfläche */[[-6.4,-10.2,0],[6.4,-10.2,0],[-10.9,3.2,Math.PI/2],[-10.9,-3.2,Math.PI/2],[10.9,3.2,-Math.PI/2],[10.9,-3.2,-Math.PI/2],[-5,10.9,Math.PI],[5,10.9,Math.PI]].forEach(([x,z,r])=>{M.at(x,0,z,r);wtWulst(M,Array.from({length:9},(_,i)=>[-.9+i*.225,.985,-.38]),.17,.04+.08*f);wtWulst(M,Array.from({length:9},(_,i)=>[-.9+i*.225,.485,-.20]),.24,.02+.06*f)});M.at();
   /* Beete, Laternenmasten, Wegweiser */for(const[x,z]of[[-10.5,-8.3],[10.5,-8.3],[-10.5,8.3],[10.5,8.3]])wtHaufen(M,x,.06,z,.80,1.0,.08+.14*f,x+z*.3);for(const[x,z]of[[-9.4,-14.6],[9.4,-14.6],[-14.6,-8.4],[-14.6,8.4],[14.6,-8.4],[14.6,8.4],[-9.4,14.6],[9.4,14.6]])wtHaufen(M,x,2.88,z,.16,.16,.05+.07*f,x);for(const[x,z,L]of DKW)wtHaufen(M,x,2.15+L.length*.36,z,.13,.13,.05+.10*f,x);
-  /* Geräumter Schnee liegt in Haufen am Rand, nie im Weg */const O=ORT,B=T3.B;let n=0;for(let i=0;i<900&&n<34;i++){const q=i<420?[R()*37-18.5,R()*37-18.5]:R()<.72?[R()*170-93,(R()<.5?-1:1)*(4.0+R()*.6)]:[(R()<.5?-1:1)*(4.0+R()*.6),21+R()*54];if(!frei(...q)||O.some(o=>Math.hypot(o.x-q[0],o.z-q[1])<3.4)||Math.abs(q[0]-(-3.7))<2&&Math.abs(q[1]+9.3)<2)continue;let nb=0;for(const[u,v]of[[.7,0],[-.7,0],[0,.7],[0,-.7]])nb+=!frei(q[0]+u,q[1]+v);if(!nb||Math.hypot(...q)<6.4)continue;if(PZ.some(p=>p.S.some(o=>Math.hypot(o.x-q[0],o.z-q[1])<1)))continue;n++;const r=(.42+R()*.5)*(.55+.5*f);wtHaufen(M,q[0],0,q[1],r*(1+R()*.5),r,(.14+.34*R())*f,i);if(R()<.6)wtHaufen(M,q[0]+(R()-.5)*r*1.6,0,q[1]+(R()-.5)*r*1.4,r*.55,r*.6,(.10+.2*R())*f,i+.5)}}
+  /* An den Wegrändern bleibt Schnee liegen. Im Durchgang, an der
+     Tür und vor den Sitzplätzen hält man das Pflaster frei. */
+  let n=0;for(let i=0;i<900&&n<34;i++){
+   let q;
+   if(i%2===0)q=[R()*37-18.5,R()*37-18.5];
+   else if(R()<.35)q=[R()*72-93,(R()<.5?-1:1)*(4+R()*.6)];
+   else{
+    const [x,z,u,v]=HOFWEGE[Math.floor(R()*HOFWEGE.length)];
+    const t=R(),r=(R()<.5?-1:1)*(x===0&&u===0||z===0&&v===0?4+R()*.6:1.75+R()*2.9);
+    q=[x+t*(u-x)+(x===u?r:0),z+t*(v-z)+(z===v?r:0)];
+   }
+   if(!frei(...q)||WTDAECHER.some(([x,z,r,s])=>Math.abs(q[0]-x)<r+1&&Math.abs(q[1]-z)<s+1)||ORT.some(o=>Math.hypot(o.x-q[0],o.z-q[1])<3.4)||Math.abs(q[0]-(-3.7))<2&&Math.abs(q[1]+9.3)<2)continue;
+   let nb=0;for(const[u,v]of[[.7,0],[-.7,0],[0,.7],[0,-.7]])nb+=!frei(q[0]+u,q[1]+v);if(!nb||Math.hypot(...q)<6.4)continue;if(PZ.some(p=>p.S.some(o=>Math.hypot(o.x-q[0],o.z-q[1])<1)))continue;n++;const r=(.42+R()*.5)*(.55+.5*f);wtHaufen(M,q[0],0,q[1],r*(1+R()*.5),r,(.14+.34*R())*f,i);if(R()<.6)wtHaufen(M,q[0]+(R()-.5)*r*1.6,0,q[1]+(R()-.5)*r*1.4,r*.55,r*.6,(.10+.2*R())*f,i+.5)}}
  if(e)/* Aus den Bambusrinnen hängt gefrorenes Wasser */for(let i=0;i<8;i++){const a=(i+.5)/8*TAU,X=Math.sin(a),Z=Math.cos(a),R=rng(i+20);let v=[X*3.04,1.20,Z*3.04];for(let j=1;j<=5;j++){const u=j/5,r=3.04-u*.62,q=[X*r,1.20-u*u*.58,Z*r];wtRohr(M,v,q,.075-.008*j+.02*(j===5),.07-.006*j+(j===4?.05:0),6,'#cfe4f2',17);v=q}wtKugel(M,v[0],.64,v[2],.20,.35,'#d8eaf6',17,10,.12);for(let j=0;j<4;j++){const t=.2+.22*j,r=3.64-t*.62;wtRohr(M,[X*r+Z*.03,1.0+t*.24,Z*r-X*.03],[X*r+Z*.03,1.0+t*.24-.10-.16*R(),Z*r-X*.03],.018,.002,4,'#dcedf8',17)}}
  if(m>1)wtMann(M,b.mann,ti);
  if(M.V.length)b.dn=wtVA(w,M,b.dn);else if(b.dn)b.dn.n=0;T3.sd=1}
@@ -8547,6 +8686,10 @@ void main(){float i=float(gl_InstanceID),T=mod(i,6.),t=wp.y;vec2 e=vec2(gl_Verte
  if(re&&mod(i,4.)<.5){/* Tropfen schlagen auf */float s=t*1.9+r.x,n=floor(s),f=s-n;vec2 k=vec2(h(i+n*3.17),h(i*1.31+n*7.71));p.xz=(fract(k-c.xz/18.)-.5)*18.+c.xz;p.y=.03;V=p-cam;d=length(V);vec3 a=normalize(vec3(V.z,0.,-V.x));float g=.035+.085*f;p+=a*e.x*g+vec3(0.,(e.y*.5+.5)*g*1.15*(1.-f*.5),0.);ar=2.;al=(1.-f)*.62*smoothstep(20.,6.,d)*smoothstep(1.,2.5,d);}
  else if(re){vec3 D=normalize(v),a=normalize(cross(D,V));float w=max(.0035,d*.00085);p+=D*e.y*(.14+.16*r.y)+a*e.x*w;al=(T<.5?.20:T<2.5?.30:.26)*smoothstep(.6,1.6,d)*smoothstep(26.,12.,d);if(p.y<.02)al=0.;}
  else{vec3 a=normalize(cross(vec3(0.,1.,0.),V)),b=cross(normalize(V),a);float w=max(.014+.020*r.z*r.z+(T<.5?.002:0.),d*.0015);p+=(a*e.x+b*e.y)*w;al=(T<.5?.55:.92)*smoothstep(.5,1.5,d)*smoothstep(27.,14.,d)*smoothstep(.0,.25,p.y);}
+ /* Die sechs Rechtecke kommen direkt aus dem Bauplan der Tore. */
+ if(p.y<4.8){
+  ${WTDAECHER.map(([x,z,r,s])=>'if(all(lessThan(abs(p.xz-vec2('+x.toFixed(2)+','+z.toFixed(2)+')),vec2('+r.toFixed(2)+','+s.toFixed(2)+'))))al=0.;').join('\n  ')}
+ }
  co=wq;for(int j=0;j<6;j++){vec3 l=la[j].xyz-p;co+=vec3(1.,.68,.36)*la[j].w/(1.+dot(l,l)*1.1);}gl_Position=al>.004?VP*vec4(p,1.):vec4(2.,2.,2.,1.);}`,
 WRF=`#version 300 es
 precision highp float;in vec2 u;flat in float ar;in float al;in vec3 co;out vec4 O;void main(){float a;if(ar<.5)a=(1.-abs(u.x))*(1.-u.y*u.y);else if(ar<1.5){float r=length(u);a=smoothstep(1.,.25,r);}else{vec2 q=vec2(u.x,(u.y*.5+.5)*1.25);float r=length(q),w=atan(q.y,q.x);a=smoothstep(.17,.0,abs(r-.78))*(.35+.65*step(.35,fract(w*2.4)))*smoothstep(.0,.25,q.y)+.5*smoothstep(.12,.0,length(q-vec2(0.,.45)));}a*=al;O=vec4(min(co,vec3(1.15))*a,a*(ar<.5?.45:ar<1.5?1.:.5));}`,
@@ -8571,16 +8714,16 @@ function wtGeraet(w){const g=w.g,b=wtB_,V=[],I=[],k=16,K=5,ri=.57,ho=.23;/* v xy
  const vb=g.createBuffer(),eb=g.createBuffer();b.uv=g.createVertexArray();g.bindVertexArray(b.uv);g.bindBuffer(g.ARRAY_BUFFER,vb);g.bufferData(g.ARRAY_BUFFER,new Float32Array(V),g.STATIC_DRAW);for(const l of[0,1]){g.enableVertexAttribArray(l);g.vertexAttribPointer(l,4,g.FLOAT,false,32,l*16)}g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,eb);g.bufferData(g.ELEMENT_ARRAY_BUFFER,new Uint16Array(I),g.STATIC_DRAW);b.un=I.length;b.ub=g.createBuffer();b.ud=new Float32Array(140*12);g.bindBuffer(g.ARRAY_BUFFER,b.ub);g.bufferData(g.ARRAY_BUFFER,b.ud.byteLength,g.DYNAMIC_DRAW);for(let i=0;i<3;i++){g.enableVertexAttribArray(2+i);g.vertexAttribPointer(2+i,4,g.FLOAT,false,48,i*16);g.vertexAttribDivisor(2+i,1)}
  b.fv=g.createVertexArray();g.bindVertexArray(b.fv);b.fb=g.createBuffer();b.fd=new Float32Array(260*4);b.fi=b.fz=b.spurZeit=b.spurSchnee=0;g.bindBuffer(g.ARRAY_BUFFER,b.fb);g.bufferData(g.ARRAY_BUFFER,b.fd.byteLength,g.DYNAMIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,4,g.FLOAT,false,16,0);g.vertexAttribDivisor(0,1);g.bindVertexArray(null)}
 /* Wer zu sehen ist, meldet sich beim Einsammeln. Jeder öffnet den Schirm zu seiner Zeit */
-{const s0=sfNeu;sfNeu=function(n,P,K,o){const r=s0(n,P,K,o),b=wtB_;if(r&&(b.sr>.01||n.ua>0)&&b.u.length<138&&!IN3){n.us??=n===sfME?.12:.04+Math.random()*.96;n.uf??=n===sfME?0:Math.floor(Math.random()*12);const an=b.sr*1.04>n.us&&!(n===sfME&&b.sch>b.reg);n.ua=n.ua==null?+an:cl(n.ua+(an?1:-1)*(T3.dt||.016)*2.2,0,1);if(n.ua>0)b.u.push([n,n.ua,o.fa??1])}return r};const m0=sfSammle;sfSammle=function(K){wtB_.u.length=0;return m0(K)};
+{const s0=sfNeu;sfNeu=function(n,P,K,o){const r=s0(n,P,K,o),b=wtB_;if(r&&(b.sr>.01||n.ua>0)&&b.u.length<138&&!IN3){n.us??=n===sfME?.12:.04+Math.random()*.96;n.uf??=n===sfME?0:Math.floor(Math.random()*12);const an=!(n.st==='sitz'&&n.gr_?.art==='cafe')&&b.sr*1.04>n.us&&!(n===sfME&&b.sch>b.reg);n.ua=n.ua==null?+an:cl(n.ua+(an?1:-1)*(T3.dt||.016)*2.2,0,1);if(n.ua>0)b.u.push([n,n.ua,o.fa??1])}return r};const m0=sfSammle;sfSammle=function(K){wtB_.u.length=0;return m0(K)};
  const z0=sfMal;sfMal=function(g,uni,art,nei,gr=1){z0(g,uni,art,nei,gr);if(art!==1&&wtB_.u.length)wtSchirme(g,uni,gr,art)}}
 function wtSchirme(g,uni,gr,art){const b=wtB_,q=T3.w.pr.us,d=b.ud;let k=0;if(!art){for(const[n,a,fa]of b.u){if(fa<.35)continue;const o=k++*12,l=n.lk||[.6,.6,.6,.3,.3,.3],li=T3.li,si=n.st==='sitz'||n.hock;d[o]=n.x;d[o+1]=(n.y||0)-(si?.40*(n.s||1):0);d[o+2]=n.z;d[o+3]=n.a_;d[o+4]=n.uf;d[o+5]=a*a*(3-2*a);d[o+6]=n.s||1;d[o+7]=fa;for(let j=0;j<3;j++)d[o+8+j]=Math.min(l[j],1.5)*li.kD[j]+Math.min(l[3+j],1.7)*li.kN[j]+.02;d[o+11]=0}b.uk=k}else k=b.uk||0;if(!k)return;g.useProgram(q.p);uni(q.u);g.uniform1f(q.u.gr,gr);g.uniform3fv(q.u.fa,WUF.flatMap(hx3));g.bindVertexArray(b.uv);if(!art){g.bindBuffer(g.ARRAY_BUFFER,b.ub);g.bufferSubData(g.ARRAY_BUFFER,0,d,0,k*12)}g.drawElementsInstanced(g.TRIANGLES,b.un,g.UNSIGNED_SHORT,0,k)}
 /* Spuren im Schnee: bei jedem Schritt ein Abdruck, frischer Schnee deckt sie langsam zu */
 const wtWeg=(x,z)=>{
- if(Math.abs(x)>19.5&&Math.abs(Math.abs(z)-4)<.5)return true;
+ if(Math.abs(x)>19.5&&x<57&&Math.abs(Math.abs(z)-4)<.5)return true;
  if(x< -19.5)return Math.abs(z)<1.9;
  if(x>19.5||z>19.5){
   /* Auf verdichteten Spuren hinterlassen die Schuhe schwächere Abdrücke. */
-  for(const [a,b,r] of wtB_.marktweg||[]){
+  for(const [a,b,r] of wtB_.hofwege||[]){
    const u=b[0]-a[0],v=b[1]-a[1],px=x-a[0],pz=z-a[1];
    const t=cl((px*u+pz*v)/Math.max(.001,u*u+v*v),0,1);
    if((px-u*t)**2+(pz-v*t)**2<r*r*.36)return true;
@@ -8588,6 +8731,14 @@ const wtWeg=(x,z)=>{
   return false;
  }
  return Math.abs(Math.hypot(x,z)-6.5)<1.5||Math.abs(z)<1.4&&Math.abs(x)>6||Math.abs(x)<1.5;
+}
+/* Nur die alten Gehsteige längs der Hauptstraßen liegen höher als das
+   Pflaster. Die Abdrücke auf dem Holzsteg liegen knapp über den Bohlen. */
+function wtTrittHoehe(x,z){
+ if(Math.abs(z)>3&&(x< -19.5||x>19.5&&x<58&&Math.abs(z)<5))return .066;
+ if(x>=19&&x<=26.8&&Math.abs(z-34)<2.55)return .034;
+ if(x>4.95&&z>4.95&&(x>19.5||z>19.5))return .024;
+ return .034;
 }
 /* Beide Darstellungen benutzen denselben Puffer. Nach Tauwetter muss der
    nächste Abdruck wieder am Anfang des sichtbaren Bereichs liegen. */
@@ -8616,7 +8767,7 @@ function wtSpurenAktiv(dt){
  }
  return true;
 }
-function wtStapf(dt){if(!wtSpurenAktiv(dt))return;const b=wtB_,d=b.fd;const L=[sfME,...T3.L];for(const n of L){const s=n===sfME?P3:n;if(!(s.v>.25)||n.st==='sitz')continue;const f=Math.floor(s.ph/Math.PI);if(n.fs===f)continue;n.fs=f;const m=f&1?1:-1,a=s.a_??s.a,x=s.x+Math.cos(a)*m*.085,z=s.z-Math.sin(a)*m*.085,w=((a%TAU)+TAU)%TAU,o=b.fi*4;d[o]=x;d[o+1]=Math.abs(x)>19.5&&Math.abs(z)>3||z>19.5&&0?.066:.034;d[o+2]=z;d[o+3]=Math.floor(w*1000)+(wtWeg(x,z)?(lkAn()?.22+.31*(T3.li?.nacht||0):.22):.94);b.fi=(b.fi+1)%260;b.fz=Math.min(260,b.fz+1)}
+function wtStapf(dt){if(!wtSpurenAktiv(dt))return;const b=wtB_,d=b.fd;const L=[sfME,...T3.L];for(const n of L){const s=n===sfME?P3:n;if(!(s.v>.25)||n.st==='sitz')continue;const f=Math.floor(s.ph/Math.PI);if(n.fs===f)continue;n.fs=f;const m=f&1?1:-1,a=s.a_??s.a,x=s.x+Math.cos(a)*m*.085,z=s.z-Math.sin(a)*m*.085,w=((a%TAU)+TAU)%TAU,o=b.fi*4;d[o]=x;d[o+1]=wtTrittHoehe(x,z);d[o+2]=z;d[o+3]=Math.floor(w*1000)+(wtWeg(x,z)?(lkAn()?.22+.31*(T3.li?.nacht||0):.22):.94);b.fi=(b.fi+1)%260;b.fz=Math.min(260,b.fz+1)}
 }
 /* ===== Wird im Bild an der Stelle der Teilchen gerufen: P legt weiche Punkte an, der Rest zeichnet sofort ===== */
 let wtLa=[],wtLt=0;
@@ -9221,7 +9372,7 @@ function la3Leute(L){const V=[];LA3.C.clear();for(const c of CU)LA3.C.set(c.p,c)
   LA3.an=1;try{return d0(dt)}finally{LA3.an=0;/* nichts gemalt: alte Plätze behalten */if(!LA3.L.length)LA3.L=L}}}
 setInterval(()=>{try{gr3Frei()}catch{GR3.Z=null}},9e3);
 /* Fußspuren im Schnee: genau dort, wo ein Fuß aufgesetzt hat */
-{const s0=wtStapf;wtStapf=function(dt){if(!G3.an||!G3.st?.bereit)return s0(dt);if(!wtSpurenAktiv(dt))return;const b=wtB_,d=b.fd;for(const n of[sfME,...T3.L]){const g=n.g3;if(!g||!g.auf||n.st==='sitz'||g.spur===g.auf)continue;g.spur=g.auf;const F=g.F[g.zuletzt||0],x=F.x+Math.sin(F.a)*.05,z=F.z+Math.cos(F.a)*.05,w=((F.a%TAU)+TAU)%TAU,o=b.fi*4;d[o]=x;d[o+1]=Math.abs(x)>19.5&&Math.abs(z)>3?.066:.034;d[o+2]=z;d[o+3]=Math.floor(w*1000)+(wtWeg(x,z)?(lkAn()?.22+.31*(T3.li?.nacht||0):.22):.94);b.fi=(b.fi+1)%260;b.fz=Math.min(260,b.fz+1)}}}
+{const s0=wtStapf;wtStapf=function(dt){if(!G3.an||!G3.st?.bereit)return s0(dt);if(!wtSpurenAktiv(dt))return;const b=wtB_,d=b.fd;for(const n of[sfME,...T3.L]){const g=n.g3;if(!g||!g.auf||n.st==='sitz'||g.spur===g.auf)continue;g.spur=g.auf;const F=g.F[g.zuletzt||0],x=F.x+Math.sin(F.a)*.05,z=F.z+Math.cos(F.a)*.05,w=((F.a%TAU)+TAU)%TAU,o=b.fi*4;d[o]=x;d[o+1]=wtTrittHoehe(x,z);d[o+2]=z;d[o+3]=Math.floor(w*1000)+(wtWeg(x,z)?(lkAn()?.22+.31*(T3.li?.nacht||0):.22):.94);b.fi=(b.fi+1)%260;b.fz=Math.min(260,b.fz+1)}}}
 /* Schirme drehen und gehen mit dem Körper, nicht mit der gewünschten Richtung */
 {const s0=wtSchirme;wtSchirme=function(g,uni,gr,art){const b=wtB_,u=b.u;if(!G3.an||art)return s0(g,uni,gr,art);b.u=u.map(q=>{const n=q[0],k=n.g3;return k?[{x:k.x+Math.cos(k.a)*k.lat*k.s,y:n.y,z:k.z-Math.sin(k.a)*k.lat*k.s,a_:k.a,s:n.s,lk:n.lk,st:n.st,hock:n.hock,uf:n.uf},q[1],q[2]*(n.g3a??1)]:q});try{s0(g,uni,gr,art)}finally{b.u=u}}}
 /* Vorladen: Gleich nach dem Start kommen Grundteile, dein Aussehen und dann nach und nach alle Kleider. So wechselt später niemand vor deinen Augen sein Bild */
@@ -12256,6 +12407,12 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.10.1','1. Januar 2027',[
+ 'Die zehn Markthäuser auf den Straßen sind weg. Die lange Gasse zum Tenryu-Dom bleibt frei.',
+ 'Hinter sechs Torbögen liegen zwei neue Höfe. Am Café Tombo führt ein zweiter Ausgang zur Holzbrücke. Von dort kannst du durch die Lädenzeile weiter zu Kuramoto gehen.',
+ 'Die Kamera steht etwas höher und weiter hinten. Unter Einstellungen → Grafik kannst du Zoom und Blickwinkel speichern. Zum Zoomen kannst du auch oben in der Stadt zwei Finger auseinanderziehen oder zusammenschieben.',
+ 'Karte, Wegweiser und Spaziergänger kennen die neuen Zugänge.'
+]],
 ['0.10.0','1. Januar 2027',[
  'Die Ost- und die Südstraße verzweigen sich an kleinen Markthäusern. Zum Tenryu-Dom gehst du die lange, gerade Gasse entlang. Auf der Stadtkarte kannst du den Weg antippen.',
  'Hanazaka hat neue Tore, beleuchtete Hauseingänge und Spaziergänger mit Schirm und Laterne. Auf feuchtem Pflaster spiegeln sich Häuser und Menschen.',
@@ -12679,6 +12836,12 @@ const imDu=()=>!!$('du'),lx=()=>S.lx||(S.lx={}),pz=v=>Math.round(v)+' %',mV=()=>
  sw=(an,akt,name)=>`<button class="eisw" role="switch" aria-checked="${!!an}" aria-label="${name}" data-ei="${akt}"><i></i></button>`,
  zeile=(t,s,r)=>`<div class="eiz"><span><strong>${t}</strong>${s?`<small>${s}</small>`:''}</span>${r}</div>`,
  regler=(k,t,s,v)=>`<label class="eir"><span><strong>${t}</strong><b>${pz(v)}</b></span><small>${s}</small><input type="range" min="0" max="100" step="5" value="${v}" data-er="${k}" style="--p:${v}%"></label>`,
+ kmAnzeige=k=>k==='zoom'?pz(kmWert(k)):Math.round(KFX.n*180/Math.PI)+'°',
+ kmRegler=(k,t,h,min,max)=>{
+  const v=kmWert(k),a=kmAnzeige(k);
+  return `<label class="eir"><span><strong>${t}</strong><b>${a}</b></span><small>${h}</small><input type="range" min="${min}" max="${max}" step="1" value="${v}" data-kmblick="${k}" aria-label="${t}" aria-valuetext="${a}" style="--p:${(v-min)*100/(max-min)}%"></label>`;
+ },
+ kmMenue=()=>`<h3>Stadtkamera</h3>${kmRegler('zoom','Zoom','Links siehst du mehr von der Stadt, rechts kommst du näher heran.',75,130)}${kmRegler('winkel','Blickwinkel','Je weiter rechts, desto mehr schaust du von oben auf die Wege.',0,100)}${zeile('Zoom und Winkel','Beides bleibt auf diesem Gerät gespeichert.','<button class="alt" data-ei="kmstandard">Zurücksetzen</button>')}<p class="eih">Du kannst auch oben im Stadtbild zwei Finger auseinanderziehen oder zusammenschieben.</p>`,
  wahl=(L,an,akt,st='')=>`<div class="eiw"${st}>${L.map((x,i)=>`<button data-ei="${akt},${i}" class="${i===an?'an':''}" aria-pressed="${i===an}">${x}</button>`).join('')}</div>`,
  laeuft=()=>LIED[MH.n]?.[0]&&muV()&&MH.e&&!MH.e.paused?MH.n:'';
 /* ===== Die fünf Bereiche ===== */
@@ -12688,7 +12851,7 @@ const jetzt=()=>{const n=laeuft();return n?`Gerade läuft „${LIED[n][0]}“`:m
   return`<p>Was du ausschaltest, läuft nie wieder.</p>${[...RUH,...GRO.map(x=>x[0])].some(eiL)?`<h3>Deine Lieder</h3><p class="eih">Sie laufen zuerst. Jedes wird beim ersten Mal geladen und bleibt dann auf deinem Handy.</p>${RUH.filter(eiL).map(n=>z(n,LIED[n][3])).join('')}${GRO.filter(x=>eiL(x[0])).map(([n,s])=>z(n,s)).join('')}`:''}<h3>Ruhige Stücke</h3><p class="eih">Laufen im Laden, in der Stadt, beim Öffnen und in einfachen Duellen. Welches kommt, richtet sich nach Uhrzeit, Jahreszeit und Wetter. Dazwischen ist es ein bis drei Minuten still.</p>${ra?'<p class="eiw_">Alle sind aus. Dort bleibt es jetzt still.</p>':''}${RUH.filter(n=>!eiL(n)).map(n=>z(n,LIED[n][3]||'')).join('')}<h3>Große Duelle</h3>${ga?'<p class="eiw_">Alle sind aus. In großen Duellen laufen dann einfach die ruhigen Stücke weiter.</p>':''}${GRO.filter(x=>!eiL(x[0])).map(([n,s])=>z(n,s)).join('')}`},
  duell:()=>`${imDu()&&DV?`<div class="eid"><strong>Dein Duell wartet auf dich</strong><small>Es geht weiter, sobald du dieses Fenster schließt.</small><div class="btns"><button class="go" data-x="cl">Weiterspielen</button><button class="alt" data-du="log">Verlauf ansehen</button></div>${DV.e.classList.contains('ra')?'':`<div class="btns"><button class="alt" data-du="${DV.e.classList.contains('man')?'idle">Automatisch spielen':'selbst">Selbst spielen'}</button><button class="alt" data-du="skip">Zum Ende</button></div>`}</div>`:''}<h3>Tempo</h3><p class="eih">Gilt ab sofort für jedes Duell.</p>${wahl(TMP.map(([a,b])=>`${b}<small>${a}</small>`),Math.max(0,SPD.indexOf(S.dsp||1)),'tempo',' style="--n:4"')}<h3>Klang im Duell</h3>${wahl(KLA.map(x=>x[0]),S.duK||0,'klang',' style="--n:3"')}<p class="eih" id="eik">${KLA[S.duK||0][1]}. Große Auftritte bleiben immer laut.</p>`,
  kart:()=>bhEinst(wahl),
- bild:()=>{const g=S.gf,q=gfx('q'),k=gfx('karten');return`<h3>Beim Laufen</h3>${zeile('Mondgewand','Roter Umhang und silbernes Haar für Stadt und Läden. Deine Garderobe und ihre Werte bleiben erhalten.',sw(g.mondgewand,'mondgewand','Mondgewand'))}${zeile('Nahe Kamera','Im Hochformat siehst du die Stadt über die Schulter deiner Figur.',sw(g.nah!==0,'nah','Nahe Kamera'))}${zeile('Kamera folgt mir','Du schaust immer dorthin, wohin du läufst. Aus: Du drehst selbst, indem du zur Seite wischst.',sw(kmFolgt(),'kmf','Kamera folgt mir'))}${zeile('Laufen, wo der Daumen liegt','Zieh irgendwo in der unteren Hälfte der Stadt, links oder rechts. Oben drehst du die Kamera.',sw(S.fsj!==0,'fsj','Laufen, wo der Daumen liegt'))}<h3>Grafik</h3>${zeile('Neuer Look','Die Stadt in tiefem Blau gegen warme Lampen. Aus: so wie bis 0.5.18.',sw(S.lk!==0,'lk','Neuer Look'))}${zeile('Automatisch',`Das Spiel wählt, was dein Gerät gut schafft.${g.auto?` Gerade: ${QT[q][0]}.`:''}`,sw(g.auto,'auto','Grafik automatisch wählen'))}<div class="eiq" role="radiogroup" aria-label="Grafik">${QT.map(([t,s],i)=>`<button role="radio" aria-checked="${i===q}" class="${i===q?'an':''}" data-ei="q,${i}"><i></i><span><strong>${t}</strong><small>${s}</small></span></button>`).join('')}</div>${zeile('Schatten','Häuser und Leute werfen Schatten, in der Stadt und in den Läden.',sw(gfx('schatten'),'schatten','Schatten'))}<h3>Kartenbewegung</h3>${wahl(['Aus','Normal','Voll'],k,'karten',' style="--n:3"')}<p class="eih">${calm?'Dein Gerät ist auf „Bewegung reduzieren“ gestellt. Deshalb bleiben die Karten ruhig.':KT_[k]}</p>${typeof flmH==='function'?flmH(zeile):''}`},
+ bild:()=>{const g=S.gf,q=gfx('q'),k=gfx('karten');return`${kmMenue()}<h3>Beim Laufen</h3>${zeile('Mondgewand','Roter Umhang und silbernes Haar für Stadt und Läden. Deine Garderobe und ihre Werte bleiben erhalten.',sw(g.mondgewand,'mondgewand','Mondgewand'))}${zeile('Nahe Kamera','Im Hochformat siehst du die Stadt über die Schulter deiner Figur.',sw(g.nah!==0,'nah','Nahe Kamera'))}${zeile('Kamera folgt mir','Du schaust immer dorthin, wohin du läufst. Aus: Du drehst selbst, indem du zur Seite wischst.',sw(kmFolgt(),'kmf','Kamera folgt mir'))}${zeile('Laufen, wo der Daumen liegt','Zieh irgendwo in der unteren Hälfte der Stadt, links oder rechts. Oben drehst du die Kamera.',sw(S.fsj!==0,'fsj','Laufen, wo der Daumen liegt'))}<h3>Grafik</h3>${zeile('Neuer Look','Die Stadt in tiefem Blau gegen warme Lampen. Aus: so wie bis 0.5.18.',sw(S.lk!==0,'lk','Neuer Look'))}${zeile('Automatisch',`Das Spiel wählt, was dein Gerät gut schafft.${g.auto?` Gerade: ${QT[q][0]}.`:''}`,sw(g.auto,'auto','Grafik automatisch wählen'))}<div class="eiq" role="radiogroup" aria-label="Grafik">${QT.map(([t,s],i)=>`<button role="radio" aria-checked="${i===q}" class="${i===q?'an':''}" data-ei="q,${i}"><i></i><span><strong>${t}</strong><small>${s}</small></span></button>`).join('')}</div>${zeile('Schatten','Häuser und Leute werfen Schatten, in der Stadt und in den Läden.',sw(gfx('schatten'),'schatten','Schatten'))}<h3>Kartenbewegung</h3>${wahl(['Aus','Normal','Voll'],k,'karten',' style="--n:3"')}<p class="eih">${calm?'Dein Gerät ist auf „Bewegung reduzieren“ gestellt. Deshalb bleiben die Karten ruhig.':KT_[k]}</p>${typeof flmH==='function'?flmH(zeile):''}`},
  ver:()=>{/* je Punkt nur der erste Satz, ausführlich steht es unter „Alle anzeigen“ */const[n,d,L]=VERS[0],K=L.slice(0,4).map(x=>x.replace(/([.!?]) .*$/,'$1'));return`<div class="eiv"><b>${n}</b><span><strong>Version ${n}</strong><small>vom ${d}${window.APPV?`, hochgeladen am ${window.APPV}`:''}</small></span></div><h3>Neu</h3><ul class="hl">${K.map(t=>`<li>${t}</li>`).join('')}</ul><div class="btns"><button class="alt" data-ei="alle">Alle anzeigen</button><button class="alt" data-ei="plan">Was noch kommt</button></div>${imDu()?'':glH()}<h3>Dein Spiel</h3>${zeile('Spielzeit',`${zeitT(S.sec||0)}, heute ${zeitT(S.spt?.[zTag()]||0)}`,imDu()?'':'<button class="alt" data-spt="">Ansehen</button>')}${imDu()?'':`${zeile('Einführung','Alle Schritte noch einmal. Dein Laden bleibt, wie er ist.','<button class="alt" data-ei="lehre">Wiederholen</button>')}${kpH()}${wlkH()}${window.APP?zeile('Spielstand','Als Datei aufheben oder zurückholen','<div class="eib"><button class="alt" data-app="sichern">Sichern</button><button class="alt" data-app="laden">Laden</button></div>'):''}${zeile('Neues Spiel','Dein jetziger Laden wird aufgehoben','<button class="alt" data-x="neu">Beginnen</button>')}`}`}};
 /* ===== Fenster ===== */
 function malen_(oben){const b=$('eib');if(!b)return;const y=b.scrollTop;b.innerHTML=IN[tab_]();b.scrollTop=oben?0:y;for(const x of $('eit').children){const an=x.dataset.ei==='t,'+tab_;x.classList.toggle('an',an);x.setAttribute('aria-selected',an)}}
@@ -12708,6 +12871,21 @@ function laut(k,v){v=+v;if(S.stu&&v){S.stu=0;const s=document.querySelector('#ei
 document.addEventListener('input',e=>{const r=e.target;if(!r.dataset?.er)return;r.style.setProperty('--p',r.value+'%');r.closest('.eir').querySelector('b').textContent=pz(r.value);laut(r.dataset.er,r.value);if(r.dataset.er==='mus'){clearTimeout(tz);tz=setTimeout(()=>{weiter_();marke()},140)}});
 document.addEventListener('change',e=>{const r=e.target;if(!r.dataset?.er)return;save();if(r.dataset.er==='kla')kl('s1')});
 /* ===== Grafik ===== */
+function kmStellen(e){
+ const r=e.target,k=r.dataset?.kmblick;
+ if(!k)return;
+ kmEinst(k,+r.value,e.type==='change');
+ r.style.setProperty('--p',(+r.value-r.min)*100/(r.max-r.min)+'%');
+ kmBeschriften(r,k);
+}
+function kmBeschriften(r,k){
+ const a=kmAnzeige(k);
+ r.closest('.eir').querySelector('b').textContent=a;
+ r.setAttribute('aria-valuetext',a);
+}
+addEventListener('resize',()=>{const r=document.querySelector('#eib [data-kmblick=winkel]');if(r)kmBeschriften(r,'winkel')});
+document.addEventListener('input',kmStellen);
+document.addEventListener('change',kmStellen);
 /* Alles, was gerade läuft, übernimmt die neue Stufe sofort */
 function anwenden(){GQk=-1;Object.assign(AQ,{s:0,W:[],G:[],bad:0,gut:0,vor:0,nix:0,hoch:0,war:6});Object.assign(LE,{t:0,s:0,G:[]});if(T3){const w=T3.w;if(w.sha!==gfx('schatten')||smG(w.smq)!==smG(gfx('q'))){w.schat();T3.sd=1}w.frei();/* Mehr Platz auf der Straße: Leute kommen nach und nach heraus. Weniger: wer weit weg ist, geht hinein */let zv=MG.L.filter(n=>n.st!=='drin').length-(T3.nt>.6?GQ().nacht:GQ().leute);for(const n of MG.L)if(n.st==='drin'){if(zv<0)n.t=Math.min(n.t,Math.random()*9)}else if(zv>0&&n.zi&&!n.nah&&!n.c&&Math.hypot(n.x-P3.x,n.z-P3.z)>16){n.st='drin';n.t=Math.random()*160+20;zv--}}for(const e of document.querySelectorAll('.eigl'))e.remove();if(gfx('karten')>1)glanz(document);document.dispatchEvent(new Event('gfx'))}
 function stufe_(q,auto){const g=S.gf;g.auto=auto?1:0;g.q=q;if(!auto||!g.hand)[g.schatten,g.karten]=VOR[q];if(!auto)g.hand=0;save();anwenden()}
@@ -12744,6 +12922,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-ei]');if
  case'klang':S.duK=i;save();return malen_();
  case'auto':if(g.auto)g.auto=0;else{g.mx=undefined;LE.n=0;stufe_(start(),1)}save();return malen_();
  case'q':stufe_(i,0);return malen_();
+ case'kmstandard':kmEinst('standard');return malen_();
  case'fsj':S.fsj=S.fsj===0?1:0;save();return malen_();case'lk':S.lk=lkAn()?0:1;save();return malen_();case'nah':g.nah=g.nah===0?1:0;KS.neu=1;save();return malen_();case'mondgewand':g.mondgewand=g.mondgewand?0:1;save();return malen_();case'kmf':S.kmf=kmFolgt()?0:1;KS.halt=0;save();return malen_();case'schatten':g.schatten=g.schatten?0:1;g.hand=1;save();anwenden();return malen_();
  case'karten':g.karten=i;g.hand=1;save();anwenden();return malen_();
  case'alle':return verDlg();case'plan':return planD();case'lehre':return lehreD()}});
@@ -13492,14 +13671,14 @@ function gzHandel(c){const d=c?.deal,B=$('dlg')?.querySelector('.bx'),k=a=>B.que
 const GKO=(()=>{const L=[];for(const d of[9,40,71,102])L.push([0,-1,0,d],[0,1,0,d]);for(const d of[12,34,62,96])for(const y of[0,-26,26,-52,52,-80,80])L.push([1,0,d,y],[-1,0,d,y]);return L})();
 function karteSch(){const L=$('lb3');if(!L)return;const W=C3.clientWidth,H=C3.clientHeight,M=T3.K_.VP,m=L._m||(L._m=new Map()),op=cl((T3.kx-.35)/.35,0,1),pr=(x,y,z)=>{const w=M[3]*x+M[7]*y+M[11]*z+M[15];return w<.5?null:[(M[0]*x+M[4]*y+M[8]*z+M[12])/w*.5*W+W/2,H/2-(M[1]*x+M[5]*y+M[9]*z+M[13])/w*.5*H]};
  let s=$('gkl');if(!s){L.insertAdjacentHTML('afterbegin','<svg id="gkl" aria-hidden="true"><path/><path/></svg>');s=$('gkl');L._gk=''}
- const key=W+'x'+H+[...M].map(v=>v.toFixed(4)).join()+P3.x.toFixed(1)+P3.z.toFixed(1)+S.nm;s.style.opacity=op;if(L._gk===key){for(const E of m.values())E.style.opacity=op;return}L._gk=key;
+ const key=W+'x'+H+[...M].map(v=>v.toFixed(4)).join()+P3.x.toFixed(1)+P3.z.toFixed(1)+S.nm;s.style.opacity=op;if(L._gk===key){for(const E of m.values())if(E._aufKarte)E.style.opacity=op;return}L._gk=key;
  const U=[];{const q=pr(P3.x,1,P3.z);if(q)U.push({k:'du',q,du:1,h:'Du',c:'du3'})}
  for(const o of[...ORT].sort((a,b)=>(b.k==='ich')-(a.k==='ich'))){const q=pr(o.sx??o.x,1,o.sz??o.z);if(q&&q[0]>4&&q[0]<W-4&&q[1]>70&&q[1]<H-6)U.push({k:o.k,q,o,h:`<b>${esc(ortN(o))}</b>${o.a&&o.k!=='caf'?`<small>${o.a}</small>`:''}`,c:o.k==='ich'?'ich':''})}
- /* Orte am Rand haben am wenigsten Platz, deshalb kommen sie zuerst dran */const eng=u=>u.du?0:u.o.k==='ich'?1:Math.min(u.q[0],W-u.q[0])<72?2:3;U.sort((a,b)=>eng(a)-eng(b));
+ /* Auf kleinen Karten zuerst die Enden der Gassen und die Hofziele beschriften. */const eng=u=>u.du?0:u.o.k==='ich'?1:['are','tor','gro','caf'].includes(u.o.k)?2:Math.min(u.q[0],W-u.q[0])<72?3:4;U.sort((a,b)=>eng(a)-eng(b));
  const R=[[0,0,176,66],[W/2-124,H-62,W/2+124,H]],da=new Set();let li='',pu='';
  for(const u of U){da.add(u.k);let E=m.get(u.k);if(!E){E=document.createElement('button');E.className='sc3 '+u.c;L.append(E);m.set(u.k,E);E._op=0;E.onclick=ev=>{ev.stopPropagation();const v=E._u;if(v.du)return karteAuf(false);v.n?zuLeut(v.n):hin(v.o,1)}}E._u=u;E.classList.add('gk');if(E._h!==u.h||!E._gw){E._h=u.h;E.innerHTML=u.h;E._gw=E.offsetWidth;E._gh=E.offsetHeight}
   const w=E._gw,h=E._gh,[ax,ay]=u.q;let b=null,bk=1e9;GKO.forEach(([sx,sy,dx,dy],i)=>{const x=cl(ax+sx*(w/2+dx),5+w/2,W-5-w/2),y=cl(ay+(sy?sy*(h/2+dy):dy),h/2+5,H-5-h/2),r=[x-w/2-3,y-h/2-3,x+w/2+3,y+h/2+3];if(R.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1]))return;const ex=Math.max(r[0]-ax,ax-r[2],0),ey=Math.max(r[1]-ay,ay-r[3],0);let k=Math.hypot(ex,ey)+(E._gi===i?-9:0)+i*.05;for(const v of U)if(v.q[0]>r[0]&&v.q[0]<r[2]&&v.q[1]>r[1]&&v.q[1]<r[3])k+=v===u?60:26;if(k<bk){bk=k;b=[x,y,r,ex,ey,i]}});
-  if(!b){E.style.opacity=0;E.style.pointerEvents='none';continue}
+  E._aufKarte=!!b;if(!b){E.style.opacity=0;E.style.pointerEvents='none';continue}
   const[x,y,r,ex,ey,i]=b;E._gi=i;R.push(r);const px=cl(ax,r[0]+3,r[2]-3),py=cl(ay,r[1]+3,r[3]-3);if(Math.hypot(ex,ey)>7)li+=`M${ax.toFixed(1)} ${ay.toFixed(1)}L${px.toFixed(1)} ${py.toFixed(1)}`;if(!u.du)pu+=`M${(ax-4).toFixed(1)} ${ay.toFixed(1)}a4 4 0 108 0a4 4 0 10-8 0`;
   E.style.transform=`translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;E.style.opacity=op;E.style.pointerEvents=op>.5?'auto':'none';E.style.zIndex=u.k==='ich'?98:97}
  s.children[0].setAttribute('d',li);s.children[1].setAttribute('d',pu);for(const[k,E]of m)if(!da.has(k)){E.remove();m.delete(k)}}
