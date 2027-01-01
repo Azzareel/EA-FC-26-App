@@ -1631,6 +1631,9 @@ var musik=window.musik;let DV=null,DVon=false,DVe=null;const SPD=[1,2,4,8];
 const MIN=new Map();function miniImg(id,v){const k=id+'_'+v;if(MIN.has(k))return MIN.get(k);const c=document.createElement('canvas');c.width=230;c.height=299;const g=c.getContext('2d'),a=card(id);rr(g,0,0,230,299,17);g.clip();g.scale(230/150,230/150);paint(g,150,195,a,{gy:86,sc:.78});if(v||a.r>2){g.save();g.scale(.5,.5);foil(g,{...a,r:4},v||0);g.restore()}let q=g.createLinearGradient(0,128,0,195);q.addColorStop(0,'#0000');q.addColorStop(1,'#0a0408f4');g.fillStyle=q;g.fillRect(0,120,150,75);g.strokeStyle=v>1?VAR[v].c[1]:a.r>2?RAR[a.r].c:mx(EL[a.el].l,'#ffffff',.2);g.lineWidth=v>1||a.r>2?6:4;rr(g,1.5,1.5,147,192,11);g.stroke();MIN.set(k,c);if(MIN.size>120)MIN.delete(MIN.keys().next().value);return c}
 function watch(op,done,ttl){op.nb&&!op.nb.lage?zaNacht():zaAlt(op.nb||op.are?.lage?1:0);if(!deckOK())autoDeck();if(S.deck.length<20)return say('Du brauchst 20 Karten für ein Deck');const A=ichS();if(ttl===1){done=r=>{DVon=true;const x=ligaRes(r,op);save();return x};ttl=rgFrei()?`Platz ${num(ich())} gegen Platz ${num(platz(op.A))}, Spiel ${rgT().n+1}${OHNE?' heute':` von ${RGN} heute`}`:'Freundschaftsspiel ohne Wertung'}
  const e=document.createElement('div');e.id='du';e.innerHTML=`<canvas class="bgc"></canvas><div class="hb" id="h1"></div><div id="bw"><div id="brett"><canvas id="bbg"></canvas><div class="tr" id="t1"></div><div class="fe" id="f1"></div><div class="fe" id="f0"></div><div class="tr" id="t0"></div></div></div><div id="mid"><div id="dph"></div><div id="dx"></div><div id="dr"></div><div id="dv"><span>Du</span><i><b></b></i><span>${esc(nKurz(op.n))}</span></div></div><div id="tizl"></div><div class="hb" id="h0"></div><div id="ha"></div><div id="dst"><button data-ei="duell" aria-label="Pause und Einstellungen">${EIZ}</button><button data-du="skip">Zum Ende</button><button data-du="selbst">Selbst spielen</button><button data-du="idle">Automatisch</button><button id="dwt" data-du="ende" hidden>Zug beenden</button></div><canvas id="dfx"></canvas>`;$('lay').append(e);musik?.('duell',!ttl||typeof done==='function'&&(TU?.L?.length===2||TU?.ko?.st==='f'));
+ // WebKit erzeugt auf div und canvas sonst teils nur Touch-Ereignisse.
+ // Ein Klickziel für den Tisch genügt. Die Auswahl bleibt beim document-Handler.
+ e.onclick=()=>{};
  // Die klassische Fläche erst anlegen, wenn das Duell sie wirklich braucht.
  // Bei Grafikverlust denselben Aufbau benutzen wie beim Start ohne WebGL.
  const b=e.firstChild,el=card(S.deck[0]).el,feldEl=op.A?ELK[op.A.e]:op.el||el;
@@ -1652,7 +1655,11 @@ function watch(op,done,ttl){op.nb&&!op.nb.lage?zaNacht():zaAlt(op.nb||op.are?.la
   // Auf dem klassischen Brett gehören die Karten zwischen die Spielerleisten.
   const stil=e.querySelector('#brett').style;
   for(const k of ['top','left','width','height'])stil.removeProperty(k);
-  b.width=innerWidth;b.height=innerHeight;bz();brettM(feldEl)
+  if(e.classList.contains('ti'))tiHandL();
+  brettM(feldEl,()=>{
+   if(b.width===innerWidth&&b.height===innerHeight)return;
+   b.width=innerWidth;b.height=innerHeight;bz()
+  })
  };
  const brettAus=()=>{
   PEND.delete(bz);
@@ -1736,12 +1743,12 @@ const RKC=new Map();function rueckM(g,w,h,t=0){t=t||0;const k=t+'_'+w;let c=RKC.
 /* Das Spielfeld: schwarzer Lack, Goldbeschläge und Wellenmuster, passend zum Element des Gegners */
 /* Das Feld schrumpft, wenn der Text darunter mehr Platz braucht, statt über den Rand zu laufen */
 let BRO=null;function brettP(){const w=$('bw'),b=$('brett');if(!w||!b)return;const k=Math.min(1,Math.max(.6,(w.clientHeight+4)/(b.offsetHeight*1.02)));b.style.scale=k>.985?'':k.toFixed(3)}
-function brettM(el){
+function brettM(el,hintergrund){
  const e=DV.e,w=$('bw'),b=$('brett'),c=$('bbg');
  let gezeichnet=false;
  const anpassen=()=>{
   if(!e.isConnected||e.classList.contains('f3')||!b.isConnected)return;
-  brettP();
+  hintergrund?.();brettP();
   const W=b.clientWidth,H=b.clientHeight,d=Math.min(2,devicePixelRatio||1);
   if(!W||!H)return;
   if(gezeichnet&&c.width===Math.round(W*d)&&c.height===Math.round(H*d))return;

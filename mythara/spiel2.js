@@ -10953,7 +10953,9 @@ const tiH=()=>innerHeight;
 function tiHoch(){const D=DV||DVe,e=D?.e;if(!e?.classList.contains('ti'))return;const h=tiH();if(e._H===h&&e._B===innerWidth)return;e._H=h;e._B=innerWidth;e.style.setProperty('--H',h+'px');e.style.setProperty('--hh',(h>=780?186:h>=700?160:142)+'px');tiHandL();if(D.f3&&F3?.D===D)arMass(F3,1)}
 for(const n of['resize','pageshow','orientationchange'])addEventListener(n,()=>{tiHoch();setTimeout(tiHoch,350)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){tiHoch();setTimeout(tiHoch,600)}});window.visualViewport?.addEventListener('resize',tiHoch);
 /* ===== Hand ===== */
-const tiW=()=>{const D=DV||DVe,man=!D?.e.classList.contains('ra'),h=tiH(),k=Math.min(innerWidth,460)/390;return Math.round((man?h>=780?148:h>=700?128:114:h>=780?112:98)*k)};
+const tiW=()=>{const D=DV||DVe,man=!D?.e.classList.contains('ra'),h=tiH(),k=Math.min(innerWidth,460)/390;
+ if(!D?.f3&&innerWidth>h&&h<=540)return Math.round(cl(h*.235,75,116));
+ return Math.round((man?h>=780?148:h>=700?128:114:h>=780?112:98)*k)};
 function tiHand(D){const ha=$('ha'),alt=new Map();for(const e of[...ha.children]){if(!e._k){e.remove();continue}const L=alt.get(e._k);L?L.push(e):alt.set(e._k,[e])}
  const N=D.A.hand.slice(0,12).map((x,i)=>{const k=x.id+'_'+x.v,c=card(x.id);let e=alt.get(k)?.shift();if(!e){e=document.createElement('div');e._k=k;e.className='hk neu'+(istGT(x.id)?' hkg':'');e.innerHTML=`<canvas data-c="${x.id},${x.v}"></canvas><i class="hc"></i>${c.plan==='relikt'?'':'<b class="ua"></b><b class="uh"></b>'}`;setTimeout(()=>e.classList.remove('neu'),30+Math.min(6,i)*55)}if(c.plan!=='relikt'){const u=unit(x,D.A.th);e.querySelector('.ua').textContent=u.a*PT;e.querySelector('.uh').textContent=u.h*PT}e.querySelector('.hc').textContent=xcT(x);e.dataset.hk=i;return e});
  for(const L of alt.values())for(const e of L)window.scWeg?scWeg(e):e.remove();N.forEach((e,i)=>{if(ha.children[i]!==e)ha.insertBefore(e,ha.children[i]||null)});hyd(ha);tiHandL()}
@@ -11098,6 +11100,55 @@ document.addEventListener('contextmenu',e=>{if(tiEl()?.e.contains(e.target))e.pr
 #du.ti .sl .shd{right:3px;bottom:auto!important;top:4px!important;inset:4px 3px auto auto;width:18px;height:18px}#du.ti .sl q{left:14px;top:4px;bottom:auto;width:19px;height:21px}#du.ti .sl .hlt{left:0;right:0;bottom:auto;top:calc(100% - var(--b) - 28px);display:none}
 #du.ti .dm{font-size:34px;z-index:9}#du.ti .hb .dm{inset:0 auto 0 50px;font-size:32px}#du.ti #h0 .dm{left:136px;font-size:27px}#du.ti .dm.sd{font-size:21px}#du.ti #h1 .dm{top:76px}
 #du.ti .tr>div.zz{font-size:16px;font-weight:900}
+/* Kurzes Querformat ohne 3D. Beide Hälften haben dieselbe Mitte.
+   Stapel und Friedhof links, die drei Fallen rechts neben den Wesen. */
+@media (orientation:landscape) and (max-height:540px) {
+ #du.ti:not(.f3){
+  --hh:clamp(80px,calc(var(--H)*.25),126px)!important;
+  padding-inline:env(safe-area-inset-left,0px) env(safe-area-inset-right,0px)
+ }
+ #du.ti:not(.f3):not(.man):not(.ra) #dst{right:calc(8px + env(safe-area-inset-right,0px))}
+ #du.ti:not(.f3) #bw{grid-template:minmax(0,1fr)/minmax(0,1fr);container-type:size}
+ #du.ti:not(.f3) #brett{
+  height:100%;max-width:880px;width:min(100%,clamp(508px,365cqh,880px));
+  transform:none;scale:none!important;transition:none;gap:8px 0;padding:6px 7px;
+  grid-template:repeat(2,minmax(0,1fr))/22% 56% 22%
+ }
+ #du.ti:not(.f3) #f1,#du.ti:not(.f3) #t1{grid-row:1}
+ #du.ti:not(.f3) #f0,#du.ti:not(.f3) #t0{grid-row:2}
+ #du.ti:not(.f3) .fe{grid-column:2;grid-template-rows:minmax(0,1fr);min-height:0;gap:5px}
+ #du.ti:not(.f3) .fe .sl{height:100%;min-height:0;min-width:0;aspect-ratio:auto;--b:clamp(11px,7cqh,16px)}
+ #du.ti:not(.f3) .sl::before{inset:-2px}
+ #du.ti:not(.f3) .sl canvas{object-fit:cover}
+ #du.ti:not(.f3) .tr{
+  grid-column:1/-1;grid-template:100%/11% 11% 56% repeat(3,1fr);
+  align-items:center;gap:0;padding:0;pointer-events:none;min-height:0
+ }
+ #du.ti:not(.f3) .tr>div{grid-row:1;height:min(88%,72px);max-width:89%;min-height:0;pointer-events:auto}
+ #du.ti:not(.f3) .tr>div[data-tf]::before{inset:-2px -3px}
+ #du.ti:not(.f3) .tr .gr{grid-column:1}
+ #du.ti:not(.f3) .tr .stp{grid-column:2}
+ #du.ti:not(.f3) .tr>div:nth-child(2){grid-column:4}
+ #du.ti:not(.f3) .tr>div:nth-child(3){grid-column:5}
+ #du.ti:not(.f3) .tr>div:nth-child(4){grid-column:6}
+ #du.ti:not(.f3) .hk{top:9px}
+ #du.ti:not(.f3) .hk.frei b{width:49%;font-size:clamp(11px,calc(var(--w)*.16),16px);height:19px}
+ #du.ti:not(.f3) .hk .hc{width:26px;height:29px;font-size:16px}
+/* Bild und Text nebeneinander, die Wahl bleibt unter der offenen Karte. */
+ #du.ti:not(.f3) #hgr{
+  width:min(86vw,560px);bottom:calc(var(--hh) + env(safe-area-inset-bottom,0px) - 5px);
+  --lese:min(224px,calc(var(--H) - var(--hh) - var(--ot) - env(safe-area-inset-bottom,0px) - 74px))
+ }
+ #du.ti:not(.f3) #tig{--lese:min(265px,calc(var(--H) - var(--ot) - env(safe-area-inset-bottom,0px) - 24px))}
+ #du.ti:not(.f3) #tig .tik{width:min(86vw,580px)}
+ #du.ti:not(.f3) :is(#hgr,#tig) .tik{display:grid;grid-template-columns:min(40%,var(--lese)) minmax(0,1fr);align-items:center;max-height:var(--lese)}
+ #du.ti:not(.f3) :is(#hgr,#tig) .tikb{width:100%;min-height:0}
+ #du.ti:not(.f3) :is(#hgr,#tig) .tikt{max-height:var(--lese);overflow:auto;touch-action:pan-y}
+}
+
+/* Gleiches Wächterwappen wie in 3D. Rechts bleibt Platz für den eigenen Schild. */
+#du.ti:not(.f3) .sl q{padding:0;font-size:0;border-radius:4px 4px 50% 50%;background:linear-gradient(135deg,#f4f8ff,#7f93b8);border:1px solid #1b2a44;box-shadow:0 1px 5px #000a;display:grid;place-items:center}
+#du.ti:not(.f3) .sl q::after{content:"W";font:900 12px/1 Georgia,serif;color:#1b2a44}
 /* Groß gezeigte Karten */
 .tik{width:100%;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#1c0a12,#0f0509);box-shadow:0 0 0 1.5px #c98f3c,0 0 0 4px #14070c,0 0 34px color-mix(in srgb,var(--e) 55%,transparent),0 18px 44px #000e}.tikb{aspect-ratio:300/290;overflow:hidden;position:relative}/* Götterkarten tragen die Werte höher: Schilder genau auf den gedruckten Werten */#du.ti .hk.hkg .uh,#du.ti .hk.hkg.frei .ua{bottom:calc(31.6% - 12px)}#du.ti .hk.hkg:not(.frei) .ua{bottom:calc(31.6% + 10px)}#du.ti .hk.hkg::before{display:none}.tikb canvas{position:absolute;left:0;top:0;width:100%;aspect-ratio:5/7;height:auto;display:block}
 .tikt{padding:9px 14px 12px;font-size:16.5px;line-height:1.25;color:#fff6ea}.tikt p{margin:5px 0 0;color:#fff6ea}.tikt p b{color:#ffdf9c}.tikt .ti_z{color:#a8ffe9!important;font-weight:700}.tikw{display:flex;gap:7px}.tikw span{flex:1;display:grid;justify-items:center;padding:4px 2px 5px;border-radius:11px;font-size:13px;font-weight:700;line-height:1;color:#fff}.tikw b{font-size:25px;line-height:1;font-weight:900}.tikw .ko{background:linear-gradient(180deg,#3f8fe8,#173f98)}.tikw .ua{background:linear-gradient(180deg,#e8702a,#98251a)}.tikw .uh{background:linear-gradient(180deg,#3f9be0,#174f92)}.tikw .ko{background:linear-gradient(180deg,#5a4aa8,#2a1f63)!important}#du .tikw .art{flex:2.1;display:flex;align-items:center;justify-content:center;font-size:18px!important;background:#4a1a5a}
@@ -13115,6 +13166,11 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.10.15','1. Januar 2027',[
+ 'Im Duell lassen sich Karten in Safari zuverlässiger antippen. Beim Ziehen und Halten bleiben die gewohnten Gesten erhalten.',
+ 'Auf dem klassischen Spielbrett im flachen Querformat liegen die Stapel links und die Fallen rechts. Beide Reihen bleiben frei. Bild und Text der Handkarte stehen nebeneinander.',
+ 'Beim Drehen passt sich der Duellhintergrund an. Das Wappen mit W markiert einen Wächter auf dem klassischen Brett.'
+]],
 ['0.10.14','1. Januar 2027',[
  'Wenn das Gerät im Duell die 3D-Grafik verliert, erscheint das vollständige Kartenbrett mit Hintergrund. Beide Kartenreihen und Stapel passen wieder zwischen die Spielerleisten. Die laufende Partie geht mit demselben Spielstand weiter.',
  'Das Spiel zeichnet den klassischen Duellhintergrund nur bei Bedarf. Das spart Arbeit beim Start eines 3D-Duells.'
