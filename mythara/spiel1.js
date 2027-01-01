@@ -1631,8 +1631,35 @@ var musik=window.musik;let DV=null,DVon=false,DVe=null;const SPD=[1,2,4,8];
 const MIN=new Map();function miniImg(id,v){const k=id+'_'+v;if(MIN.has(k))return MIN.get(k);const c=document.createElement('canvas');c.width=230;c.height=299;const g=c.getContext('2d'),a=card(id);rr(g,0,0,230,299,17);g.clip();g.scale(230/150,230/150);paint(g,150,195,a,{gy:86,sc:.78});if(v||a.r>2){g.save();g.scale(.5,.5);foil(g,{...a,r:4},v||0);g.restore()}let q=g.createLinearGradient(0,128,0,195);q.addColorStop(0,'#0000');q.addColorStop(1,'#0a0408f4');g.fillStyle=q;g.fillRect(0,120,150,75);g.strokeStyle=v>1?VAR[v].c[1]:a.r>2?RAR[a.r].c:mx(EL[a.el].l,'#ffffff',.2);g.lineWidth=v>1||a.r>2?6:4;rr(g,1.5,1.5,147,192,11);g.stroke();MIN.set(k,c);if(MIN.size>120)MIN.delete(MIN.keys().next().value);return c}
 function watch(op,done,ttl){op.nb&&!op.nb.lage?zaNacht():zaAlt(op.nb||op.are?.lage?1:0);if(!deckOK())autoDeck();if(S.deck.length<20)return say('Du brauchst 20 Karten für ein Deck');const A=ichS();if(ttl===1){done=r=>{DVon=true;const x=ligaRes(r,op);save();return x};ttl=rgFrei()?`Platz ${num(ich())} gegen Platz ${num(platz(op.A))}, Spiel ${rgT().n+1}${OHNE?' heute':` von ${RGN} heute`}`:'Freundschaftsspiel ohne Wertung'}
  const e=document.createElement('div');e.id='du';e.innerHTML=`<canvas class="bgc"></canvas><div class="hb" id="h1"></div><div id="bw"><div id="brett"><canvas id="bbg"></canvas><div class="tr" id="t1"></div><div class="fe" id="f1"></div><div class="fe" id="f0"></div><div class="tr" id="t0"></div></div></div><div id="mid"><div id="dph"></div><div id="dx"></div><div id="dr"></div><div id="dv"><span>Du</span><i><b></b></i><span>${esc(nKurz(op.n))}</span></div></div><div id="tizl"></div><div class="hb" id="h0"></div><div id="ha"></div><div id="dst"><button data-ei="duell" aria-label="Pause und Einstellungen">${EIZ}</button><button data-du="skip">Zum Ende</button><button data-du="selbst">Selbst spielen</button><button data-du="idle">Automatisch</button><button id="dwt" data-du="ende" hidden>Zug beenden</button></div><canvas id="dfx"></canvas>`;$('lay').append(e);musik?.('duell',!ttl||typeof done==='function'&&(TU?.L?.length===2||TU?.ko?.st==='f'));
- const b=e.firstChild;b.width=innerWidth;b.height=innerHeight;const g=b.getContext('2d'),el=card(S.deck[0]).el;const bz=()=>{const r=need(()=>{scene(g,b.width,b.height,op.A?ELK[op.A.e]:el,rng(S.d+3),2);motes(g,b.width,b.height,el,rng(4),30);const v=g.createLinearGradient(0,0,0,b.height);const f3_=F3&&!F3.aus;v.addColorStop(0,f3_?'#1b0a14b8':'#1b0a14cc');v.addColorStop(f3_?.2:.5,f3_?'#1b0a1466':'#1b0a1466');v.addColorStop(f3_?.55:.8,f3_?'#1b0a14cc':'#1b0a14aa');v.addColorStop(1,'#1b0a14cc');g.fillStyle=v;g.fillRect(0,0,b.width,b.height)});if(r.length)PEND.set(bz,r)};bz();
- A.man=!!S.hd;DV={A,B:op,it:duel(A,op),sp:SPD.includes(S.dsp)?S.dsp:1,done,e,log:[],rd:0,am:0,L:[L0,L0],P:[],pf:null};try{feldAn(DV)}catch(x){console.error('Feld',x)}dfxL();dvR();if(!DV.f3)brettM(op.A?ELK[op.A.e]:op.el||el);if(op.lp){A.life=A.mlife=op.lp;dvR()}dvC();$('dph').textContent=ttl||'Das Duell beginnt';$('dx').textContent=`Du gegen ${op.n}`;$('dr').textContent=op.life!==A.life?`Du startest mit ${hu(A.life)}, dein Gegner mit ${hu(op.life)} Lebenspunkten`:`Beide starten mit ${hu(A.life)} Lebenspunkten`;dvT(1300);if(!S.duT){S.duT=1;S.zaG=Math.max(S.zaG??-1,typeof zaI==='function'?zaI():0);DV.pz=1;dvC();dKurz();$('dlg').style.zIndex=30}else window.zaErkl_?.()}
+ // Die klassische Fläche erst anlegen, wenn das Duell sie wirklich braucht.
+ // Bei Grafikverlust denselben Aufbau benutzen wie beim Start ohne WebGL.
+ const b=e.firstChild,el=card(S.deck[0]).el,feldEl=op.A?ELK[op.A.e]:op.el||el;
+ const bz=()=>{
+  if(!e.isConnected||!b.isConnected)return;
+  const g=b.getContext('2d'),r=need(()=>{
+   scene(g,b.width,b.height,op.A?ELK[op.A.e]:el,rng(S.d+3),2);
+   motes(g,b.width,b.height,el,rng(4),30);
+   const v=g.createLinearGradient(0,0,0,b.height);
+   v.addColorStop(0,'#1b0a14cc');v.addColorStop(.5,'#1b0a1466');
+   v.addColorStop(.8,'#1b0a14aa');v.addColorStop(1,'#1b0a14cc');
+   g.fillStyle=v;g.fillRect(0,0,b.width,b.height)
+  });
+  if(r.length)PEND.set(bz,r)
+ };
+ const ersatz=()=>{
+  if(DV?.e!==e||!e.isConnected||DV.f3)return;
+  // arMass legt für die Projektion Maße relativ zum ganzen Bildschirm fest.
+  // Auf dem klassischen Brett gehören die Karten zwischen die Spielerleisten.
+  const stil=e.querySelector('#brett').style;
+  for(const k of ['top','left','width','height'])stil.removeProperty(k);
+  b.width=innerWidth;b.height=innerHeight;bz();brettM(feldEl)
+ };
+ const brettAus=()=>{
+  PEND.delete(bz);
+  if(BRO?.ziel===e){BRO.disconnect();BRO=null}
+  b.width=b.height=1
+ };
+ A.man=!!S.hd;DV={A,B:op,it:duel(A,op),sp:SPD.includes(S.dsp)?S.dsp:1,done,e,log:[],rd:0,am:0,L:[L0,L0],P:[],pf:null,ersatz,brettAus};try{feldAn(DV)}catch(x){console.error('Feld',x)}dfxL();dvR();if(!DV.f3)ersatz();if(op.lp){A.life=A.mlife=op.lp;dvR()}dvC();$('dph').textContent=ttl||'Das Duell beginnt';$('dx').textContent=`Du gegen ${op.n}`;$('dr').textContent=op.life!==A.life?`Du startest mit ${hu(A.life)}, dein Gegner mit ${hu(op.life)} Lebenspunkten`:`Beide starten mit ${hu(A.life)} Lebenspunkten`;dvT(1300);if(!S.duT){S.duT=1;S.zaG=Math.max(S.zaG??-1,typeof zaI==='function'?zaI():0);DV.pz=1;dvC();dKurz();$('dlg').style.zIndex=30}else window.zaErkl_?.()}
 /* Zeitgeber mit Pause */
 function dvT(ms,f){const D=DV;if(!D)return;clearTimeout(D.t);D.nx=f||null;D.t=setTimeout(()=>{if(DV!==D)return;if(D.pz){D.wt=1;return}const g=D.nx;D.nx=null;g?g():dvS()},calm?Math.max(120,ms*.5/D.sp):ms/D.sp)}
 function dvC(){const D=DV;D.e.querySelector('[data-du=idle]').classList.toggle('an',!D.A.man);D.e.querySelector('[data-du=selbst]').classList.toggle('an',!!D.A.man)}
@@ -1709,7 +1736,27 @@ const RKC=new Map();function rueckM(g,w,h,t=0){t=t||0;const k=t+'_'+w;let c=RKC.
 /* Das Spielfeld: schwarzer Lack, Goldbeschläge und Wellenmuster, passend zum Element des Gegners */
 /* Das Feld schrumpft, wenn der Text darunter mehr Platz braucht, statt über den Rand zu laufen */
 let BRO=null;function brettP(){const w=$('bw'),b=$('brett');if(!w||!b)return;const k=Math.min(1,Math.max(.6,(w.clientHeight+4)/(b.offsetHeight*1.02)));b.style.scale=k>.985?'':k.toFixed(3)}
-function brettM(el){if(window.ResizeObserver){BRO?.disconnect();BRO=new ResizeObserver(brettP);BRO.observe($('bw'))}brettP();const c=$('bbg'),b=$('brett'),W=b.clientWidth,H=b.clientHeight,d=Math.min(2,devicePixelRatio||1);c.width=W*d;c.height=H*d;const g=c.getContext('2d');g.scale(d,d);const E=EL[el]||EL.glut,E0=EL[card(S.deck[0])?.el]||EL.licht,hv=H/2;for(const[y,h,e,o]of[[0,hv-3,E,1],[hv+3,hv-3,E0,0]]){g.save();rr(g,2,y+2,W-4,h-2,16);g.shadowColor='#000c';g.shadowBlur=14;g.shadowOffsetY=6;const q=g.createLinearGradient(0,y,0,y+h);q.addColorStop(0,mx(e.d,'#0a0610',.45));q.addColorStop(1,mx(e.d,'#0a0610',.72));g.fillStyle=q;g.fill();g.restore();g.save();rr(g,2,y+2,W-4,h-2,16);g.clip();g.strokeStyle=al(e.l,.13);g.lineWidth=1.2;for(let j=0;j<h/11+1;j++)for(let x=-1;x<W/24+1;x++)for(const r of[13,8,3.5]){g.beginPath();g.arc(x*24+(j%2)*12,y+j*11+8,r,Math.PI,0);g.stroke()}const s=g.createLinearGradient(0,y,W,y+h);s.addColorStop(.2,'#fff0');s.addColorStop(.42,'#ffffff1c');s.addColorStop(.5,'#fff0');g.fillStyle=s;g.fillRect(0,y,W,h);g.restore();const go=g.createLinearGradient(0,y,W,y+h);go.addColorStop(0,'#ffe9a8');go.addColorStop(.35,'#b8791f');go.addColorStop(.6,'#ffe08a');go.addColorStop(1,'#8a5510');g.strokeStyle=go;g.lineWidth=4;rr(g,3,y+3,W-6,h-4,15);g.stroke();g.lineWidth=1;g.strokeStyle='#ffe9a866';rr(g,9,y+9,W-18,h-16,10);g.stroke()}
+function brettM(el){
+ const e=DV.e,w=$('bw'),b=$('brett'),c=$('bbg');
+ let gezeichnet=false;
+ const anpassen=()=>{
+  if(!e.isConnected||e.classList.contains('f3')||!b.isConnected)return;
+  brettP();
+  const W=b.clientWidth,H=b.clientHeight,d=Math.min(2,devicePixelRatio||1);
+  if(!W||!H)return;
+  if(gezeichnet&&c.width===Math.round(W*d)&&c.height===Math.round(H*d))return;
+  c.width=Math.round(W*d);c.height=Math.round(H*d);gezeichnet=true;
+  const g=c.getContext('2d');g.scale(d,d);brettZeichnen(g,W,H,el)
+ };
+ // Die Hand und die Spielerleisten legen ihre Breite erst nach watch fest.
+ // Ein Wechsel der Karten oder des Bildschirmformats kann das Brett verändern.
+ if(window.ResizeObserver){
+  BRO?.disconnect();BRO=new ResizeObserver(anpassen);BRO.ziel=e;
+  BRO.observe(w);BRO.observe(b)
+ }
+ anpassen()
+}
+function brettZeichnen(g,W,H,el){const E=EL[el]||EL.glut,E0=EL[card(S.deck[0])?.el]||EL.licht,hv=H/2;for(const[y,h,e,o]of[[0,hv-3,E,1],[hv+3,hv-3,E0,0]]){g.save();rr(g,2,y+2,W-4,h-2,16);g.shadowColor='#000c';g.shadowBlur=14;g.shadowOffsetY=6;const q=g.createLinearGradient(0,y,0,y+h);q.addColorStop(0,mx(e.d,'#0a0610',.45));q.addColorStop(1,mx(e.d,'#0a0610',.72));g.fillStyle=q;g.fill();g.restore();g.save();rr(g,2,y+2,W-4,h-2,16);g.clip();g.strokeStyle=al(e.l,.13);g.lineWidth=1.2;for(let j=0;j<h/11+1;j++)for(let x=-1;x<W/24+1;x++)for(const r of[13,8,3.5]){g.beginPath();g.arc(x*24+(j%2)*12,y+j*11+8,r,Math.PI,0);g.stroke()}const s=g.createLinearGradient(0,y,W,y+h);s.addColorStop(.2,'#fff0');s.addColorStop(.42,'#ffffff1c');s.addColorStop(.5,'#fff0');g.fillStyle=s;g.fillRect(0,y,W,h);g.restore();const go=g.createLinearGradient(0,y,W,y+h);go.addColorStop(0,'#ffe9a8');go.addColorStop(.35,'#b8791f');go.addColorStop(.6,'#ffe08a');go.addColorStop(1,'#8a5510');g.strokeStyle=go;g.lineWidth=4;rr(g,3,y+3,W-6,h-4,15);g.stroke();g.lineWidth=1;g.strokeStyle='#ffe9a866';rr(g,9,y+9,W-18,h-16,10);g.stroke()}
  g.fillStyle=E.g||E.l;const m=g.createLinearGradient(0,hv-7,0,hv+7);m.addColorStop(0,'#fff0');m.addColorStop(.5,al('#ffe9a8',.95));m.addColorStop(1,'#fff0');g.fillStyle=m;g.fillRect(0,hv-7,W,14)}
 
 ;

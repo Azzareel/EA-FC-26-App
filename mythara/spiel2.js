@@ -10730,7 +10730,7 @@ feldGL=function(){if(F3?.g&&!F3.g.isContextLost())return F3;const cv=document.cr
   arFrei(F);
   if(!aktiv||!D)return;
   D.f3=0;D.e.classList.remove('f3');
-  if(DV===D&&D.e.isConnected)dvR()
+  if(DV===D&&D.e.isConnected){dvR();D.ersatz?.()}
  });return F};
 const arTex=(g,s,pm,mip)=>{const t=g.createTexture();g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,!!pm);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,s);if(mip)g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,mip?g.LINEAR_MIPMAP_LINEAR:g.LINEAR);const w=mip===2?g.MIRRORED_REPEAT:g.CLAMP_TO_EDGE;g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,w);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,w);return t};
 /* Großes Bild laden, auf die Grafikkarte geben und das Original gleich wieder vergessen */
@@ -10880,7 +10880,7 @@ feldBild=function(n){const F=F3,g=F?.g,D=F?.D;if(!D)return;const W=F.W_,H=F.H_;i
  for(let i=F.BU.length-1;i>=0;i--){const b=F.BU[i];b.t+=dt*sp;if(b.t>=b.d){F.BU.splice(i,1);continue}g.uniform1f(p.u.t,t);g.uniform1f(p.u.md,b.md);g.uniform1f(p.u.sz,66*dp*b.sz*(F.la.k/956));g.uniform1f(p.u.g,b.g);g.uniform1f(p.u.v,b.v);g.uniform4f(p.u.o,b.o[0],b.o[1],b.o[2],b.t/b.d);g.uniform3fv(p.u.c0,b.c0);g.uniform3fv(p.u.c1,b.c1);g.drawArrays(g.POINTS,b.off,Math.min(b.n,260-b.off))}
  g.bindVertexArray(null);feldOrt()};
 /* ===== Pfeil zum Ziel: ein schmaler Lichtbogen statt eines dicken Balkens ===== */
-dfxL=function(){const D=DV,c=$('dfx'),dp=Math.min(2,devicePixelRatio||1);let lt=performance.now(),leer=0,W=0,H=0;const g=c.getContext('2d'),mass=()=>{const w=D.e.clientWidth||innerWidth,h=D.e.clientHeight||innerHeight;if(w!==W||h!==H){W=w;H=h;c.width=W*dp;c.height=H*dp}};mass();const f=n=>{if(!D.e.isConnected){c.width=c.height=1;return}requestAnimationFrame(f);if(D.P.length||D.pf)mass();const dt=Math.min(.05,(n-lt)/1000)*Math.sqrt(D.sp);lt=n;if(!D.P.length&&!D.pf){if(!leer){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);leer=1}return}leer=0;g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,W,H);
+dfxL=function(){const D=DV,c=$('dfx'),dp=Math.min(2,devicePixelRatio||1);let lt=performance.now(),leer=0,W=0,H=0;const g=c.getContext('2d'),mass=()=>{const w=D.e.clientWidth||innerWidth,h=D.e.clientHeight||innerHeight;if(w!==W||h!==H){W=w;H=h;c.width=W*dp;c.height=H*dp}};mass();const f=n=>{if(!D.e.isConnected){D.brettAus?.();c.width=c.height=1;return}requestAnimationFrame(f);if(D.P.length||D.pf)mass();const dt=Math.min(.05,(n-lt)/1000)*Math.sqrt(D.sp);lt=n;if(!D.P.length&&!D.pf){if(!leer){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);leer=1}return}leer=0;g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,W,H);
  if(D.pf){const p=D.pf;p.t+=dt;const a=Math.min(1,p.t/.26),[x,y]=p.a,[X,Y]=p.b,L=Math.hypot(X-x,Y-y),cx=(x+X)/2+(Y-y)*.16,cy=(y+Y)/2-(X-x)*.16-Math.min(34,L*.16),P=[];for(let i=0;i<=26;i++){const t=i/26*a;P.push([(1-t)*(1-t)*x+2*t*(1-t)*cx+t*t*X,(1-t)*(1-t)*y+2*t*(1-t)*cy+t*t*Y])}
   const band=(w,s,al)=>{g.fillStyle=s;g.globalAlpha=al;g.beginPath();const S=[[],[]];P.forEach(([px,py],i)=>{const q=P[Math.min(26,i+1)],r=P[Math.max(0,i-1)],l=Math.hypot(q[0]-r[0],q[1]-r[1])||1,b=w*(.15+.85*Math.pow(i/26,1.3));S[0].push([px-(q[1]-r[1])/l*b,py+(q[0]-r[0])/l*b]);S[1].unshift([px+(q[1]-r[1])/l*b,py-(q[0]-r[0])/l*b])});[...S[0],...S[1]].forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.fill()};
   band(8,'#000',.35);g.globalCompositeOperation='lighter';band(6,p.c,.45);band(3.2,p.c,.95);band(1.1,'#fff',.85);if(a>=1){const k=.5+.5*Math.sin(p.t*7),r=15+3*k;g.globalAlpha=.95;g.strokeStyle=p.c;g.lineWidth=2.5;g.beginPath();g.arc(X,Y,r,0,TAU);g.stroke();g.globalAlpha=.8;for(let i=0;i<4;i++){const w=i*TAU/4+p.t*1.2;g.beginPath();g.moveTo(X+Math.cos(w)*(r+7),Y+Math.sin(w)*(r+7));g.lineTo(X+Math.cos(w)*(r-4),Y+Math.sin(w)*(r-4));g.stroke()}}g.globalCompositeOperation='source-over';g.globalAlpha=1}
@@ -13115,6 +13115,10 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.10.14','1. Januar 2027',[
+ 'Wenn das Gerät im Duell die 3D-Grafik verliert, erscheint das vollständige Kartenbrett mit Hintergrund. Beide Kartenreihen und Stapel passen wieder zwischen die Spielerleisten. Die laufende Partie geht mit demselben Spielstand weiter.',
+ 'Das Spiel zeichnet den klassischen Duellhintergrund nur bei Bedarf. Das spart Arbeit beim Start eines 3D-Duells.'
+]],
 ['0.10.13','1. Januar 2027',[
  'Deine Wesen steigen aus einem leuchtenden Siegel auf. Feinere Konturen und schimmernde Kanten trennen sie auch bei voller Reihe besser voneinander.',
  'Beim Angriff holen die Wesen aus, springen vor und federn zurück. Auf der höchsten Kartenstufe folgt eine kurze Lichtspur. Ein verbrauchter Schild leuchtet beim Aufprall auf und löst sich dann auf.'
