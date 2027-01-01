@@ -3,7 +3,7 @@
 /* ---------- Bilder laden: was fehlt, wird nachgereicht ---------- */
 const IMG=new Map(),PEND=new Map();let MISS=null,wkT=0;
 /* Wesen und Landschaften liegen zu mehreren in großen Bögen. Ein Bogen wird geladen, abseits des Bildaufbaus entpackt, zerschnitten und nach kurzer Zeit wieder freigegeben. Behalten werden nur die Stücke, die wirklich gebraucht werden */
-const BOG=new Map(),BGQ=[],SCHL=new Set();let BGl=0;
+const BOG=new Map(),BGQ=[],SCHL=new Set();let BGl=0,BGsolo=false;
 /* Ein ganzer Bildbogen kann entpackt mehr als 9 MB belegen. Auf Mobilgeräten
    nur die beiden zuletzt benutzten behalten, erst nach dem Ausschneiden freigeben. */
 function bogMerken(u,b){
@@ -26,12 +26,23 @@ function bogen(u){
  b.p=new Promise((ja,nein)=>BGQ.push({u,b,ja,nein,n:0}));
  BOG.set(u,b);bogL();return b.p;
 }
+/* Beim Wechsel von der Stadt zur Kasse überschneiden sich die Grafikspeicher.
+   Hier nur einen Bogen entpacken. Alle für ihn vorgemerkten Ausschnitte in im()
+   laufen als Promise-Reaktionen vor dem nächsten Timer. */
+const bogEinzeln=()=>globalThis.mytIOS&&page==='laden'&&tab.laden==='theke';
 function bogL(){
- while(BGl<(handy()?2:3)&&BGQ.length){
+ // Auch bei sofortiger Rückkehr in die Stadt den angefangenen Stapel einzeln abschließen.
+ if(!BGl&&!BGQ.length)BGsolo=false;
+ else if(bogEinzeln())BGsolo=true;
+ while(BGQ.length&&BGl<(BGsolo?1:handy()?2:3)){
   const q=BGQ.shift(),i=new Image(),frei=()=>{BGl--;bogL()};BGl++;
   i.onload=async()=>{
    try{await i.decode?.()}catch{}
    q.b.i=i;bogMerken(q.u,q.b);q.ja(i);
+   if(BGsolo||bogEinzeln()){
+    setTimeout(()=>{q.b.weg();frei()},0);
+    return;
+   }
    if(handy())setTimeout(bogKuerzen,0);
    frei();
   };
@@ -10150,11 +10161,12 @@ function inKarten(g,z,L,K_,l){K_.forEach(([x,y,b],i)=>{const q=L[i+1];if(!q)retu
 /* ---- Der Name auf dem Schild: ins helle Holz gebrannt oder in Gold gelegt ---- */
 function inSchild(g,[x0,y0,x1,y1,a]){const t=S.nm||'Mythara',x=(x0+x1)/2,y=(y0+y1)/2,h=y1-y0;if(a==='gold')return pnGold(g,t,x,y+.3,(x1-x0)-12,h*.80);g.save();g.textAlign='center';g.textBaseline='middle';let q=h*.86;do{g.font=`900 ${q}px ${CF}`;q-=.5}while(g.measureText(t).width>x1-x0-12&&q>5);/* im Holzladen mit heller Farbe von Hand auf das Brett gemalt */const hz=a==='holz';g.fillStyle=hz?'rgba(20,8,2,.65)':'rgba(255,240,214,.55)';g.fillText(t,x+.35,y+.9);g.fillStyle=hz?'#f4e3bf':'#3a2015';g.fillText(t,x,y+.4);g.restore()}
 /* ===== Das ganze Bild der Kasse. Wird aus shopBg (laden.js) gerufen ===== */
-/* Tagbild und darüber das Nachtbild */
-const inTN0=n=>[imH(`w/${n}_t.webp`),rnN()>.02?imH(`w/${n}_n.webp`):null];
+/* Die Raumhintergründe sind deckend. Nur in der Dämmerung werden beide
+   Vorlagen gebraucht. Freigestellte Theken haben eine eigene Maske. */
+const inTN0=(n,t=rnN())=>[t<1?imH(`w/${n}_t.webp`):null,t>.02?imH(`w/${n}_n.webp`):null];
 /* Was für die Kasse da sein muss, bevor gemalt wird */
 function inGrund(){const l=inL();if(inZ(l))inTN0('k'+(l+1));else{const n=inP(l).slice(2,-5);imH(`w/${n}.webp`);if(rnN()>.02)imH(`w/${n}_n.webp`)}for(const n of['licht:andon','werb:banner','vit:staender','netz:pakete','museum:museum','filiale:kisten']){const[u,b]=n.split(':');if(inHat(u))rnF('iz_'+b)}}
-function inTN(g,n,x,y,w,h){const[a,b]=inTN0(n),t=rnN();if(!a||t>.02&&!b)return 0;g.imageSmoothingQuality='high';g.drawImage(a,x,y,w,h);if(t>.02){g.save();g.globalAlpha=t;g.drawImage(b,x,y,w,h);g.restore()}return 1}
+function inTN(g,n,x,y,w,h){const t=rnN(),[a,b]=inTN0(n,t);if(t<1&&!a||t>.02&&!b)return 0;g.imageSmoothingQuality='high';if(a)g.drawImage(a,x,y,w,h);if(b){g.save();g.globalAlpha=t;g.drawImage(b,x,y,w,h);g.restore()}return 1}
 /* Dasselbe freigestellt, einmal zusammengesetzt */
 const INTN=new Map();function inTNf(n){const t=rnN();let c=INTN.get(n);/* fertig heißt fertig: Die Vorlagen dürfen dann aus dem Speicher */if(c?.t===t)return c.c;const a=imH(`w/${n}_t.webp`),b=t>.02?imH(`w/${n}_n.webp`):null;if(!a||t>.02&&!b)return c?.c||a;const[q,g]=cvs(a.width,a.height);g.drawImage(a,0,0);if(t>.02){g.globalCompositeOperation='source-atop';g.globalAlpha=t;g.drawImage(b,0,0)}if(c)c.c.width=0;INTN.set(n,{t,c:q});return q}
 /* Ein Bild in ein schräg stehendes Viereck: in schmalen Streifen, damit die Perspektive stimmt */
@@ -13171,6 +13183,10 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.10.17','1. Januar 2027',[
+ 'Beim ersten Ladenbesuch auf dem iPhone werden große Kartenbilder nacheinander entpackt. Das senkt die Speicherspitze an der Kasse.',
+ 'Nachts lädt der Laden nur noch den sichtbaren Raumhintergrund. In der Dämmerung bleibt der fließende Wechsel erhalten.'
+]],
 ['0.10.16','1. Januar 2027',[
  'Auf dem iPhone brauchen die Stadt und die Kasse weniger Grafikspeicher. Nebenräume werden beim ersten Besuch vorbereitet.',
  'Wenn das Spiel beim Öffnen oder beim Wechsel abbricht, startet es beim nächsten Versuch mit weniger Grafiklast. Deine gewählten Einstellungen bleiben gespeichert.'
