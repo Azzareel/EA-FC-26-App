@@ -8527,8 +8527,26 @@ function rwHandel(c){for(let i=0;i<12&&rwPl(c.deal);i++)c.deal=mkDeal(c);if(rwPl
 function rwStumm(){if(!S)return;if(S.merk?.some(q=>rwPl(q.d)))S.merk=S.merk.filter(q=>!rwPl(q.d));for(const c of CU)if(rwPl(c.deal)&&c.st!=='out'&&!c.busy){c.mk=null;c.st='out';c.mood=1}}
 /* Beim Wechsel blendet das alte Bild kurz über, dazwischen wird es nie schwarz */
 let rwW=0;
-brGeh=function(i){if(i===brV()||i>=brN()||!$('sc'))return;kl('klick',.6);const n=++rwW,t0=performance.now();document.querySelectorAll('.brt button').forEach((b,k)=>b.classList.toggle('an',k===i));const go=()=>{if(n!==rwW)return;if(page!=='laden'||!$('sc')){brS().v=i;save();return}if(!rwBau(i)&&performance.now()-t0<2500)return setTimeout(go,45);const c=$('sc'),z=$('sz');let a=null;if(!calm)try{a=cvs(c.width,c.height)[0];const b=a.getContext('2d');if(LA3.gl)drawScene(0);b.drawImage(c,0,0);for(const q of[$('lag'),$('sc2')])if(q)b.drawImage(q,0,0,c.width,c.height);a.className='rwalt';z.querySelector('.rwalt')?.remove();c.after(a)}catch{a=null}
- brS().v=i;FX=[];save();const h=document.querySelector('#m .brh');if(h&&h.closest('.wrap')){h.outerHTML=brK();hyd(document.querySelector('#m .brh').parentNode)}else if(!h&&tab.laden==='theke'){a?.remove();return render()}
+function rwReiter(i){
+ document.querySelectorAll('.brt button').forEach((b,k)=>b.classList.toggle('an',k===i));
+}
+brGeh=function(i){
+ if(!Number.isInteger(i)||i<0||i>=brN()||!$('sc'))return;
+ // Auch der Tipp auf den noch sichtbaren Raum hebt ein älteres Ziel auf.
+ const n=++rwW,stand=S;
+ rwReiter(i);
+ if(i===brV())return;
+ kl('klick',.6);
+ const t0=performance.now();
+ const go=()=>{
+  if(n!==rwW||stand!==S||i>=brN())return;
+  if(page!=='laden'||!$('sc')){brS().v=i;save();return}
+  if(!rwBau(i)&&performance.now()-t0<2500)return setTimeout(go,45);
+  const c=$('sc'),z=$('sz');let a=null;if(!calm)try{a=cvs(c.width,c.height)[0];const b=a.getContext('2d');if(LA3.gl)drawScene(0);b.drawImage(c,0,0);for(const q of[$('lag'),$('sc2')])if(q)b.drawImage(q,0,0,c.width,c.height);a.className='rwalt';z.querySelector('.rwalt')?.remove();c.after(a)}catch{a=null}
+  brS().v=i;FX=[];save();
+  // Während des Ladens kann ein Verkaufsereignis die ganze Leiste erneuern.
+  rwReiter(i);
+  const h=document.querySelector('#m .brh');if(h&&h.closest('.wrap')){h.outerHTML=brK();hyd(document.querySelector('#m .brh').parentNode)}else if(!h&&tab.laden==='theke'){a?.remove();return render()}
  drawScene(0);if(a){requestAnimationFrame(()=>requestAnimationFrame(()=>a.style.opacity=0));setTimeout(()=>{a.remove();a.width=a.height=0},320)}};go()};
 addEventListener('load',()=>{const n0=newCust;newCust=function(...a){const l=CU.length,r=n0(...a);for(let i=l;i<CU.length;i++)if(rwPl(CU[i].deal))rwHandel(CU[i]);return r};rwStumm();setInterval(rwStumm,3000)});
 {const st=document.createElement('style');st.textContent='.rwalt{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;transition:opacity .22s ease-out}';document.head.append(st)}
@@ -11412,6 +11430,9 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.8.12','1. Januar 2027',[
+ 'Wenn du schnell zwischen Kasse, Tauschecke und Galerie wechselst, gilt dein letzter Tipp. Der markierte Reiter stimmt auch nach einem Verkauf wieder mit dem sichtbaren Raum überein.'
+]],
 ['0.8.11','1. Januar 2027',[
  'Das Abendturnier zeigt an jedem Wochentag eine eigene Zeichnung. Die Bilder wechseln mit dem Spieltag um acht Uhr morgens.',
  'Unter Lebenswerk siehst du die acht Flügel deines Hauses wachsen. In den höheren Ausbaustufen leuchten die Fenster.',
