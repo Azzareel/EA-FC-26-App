@@ -1519,10 +1519,13 @@ function stadtFrei(wechsel=false){
  const w=T3?.w;
  if(!w)return;
  w.frei();
- // Nur eine unsichtbare Leinwand verkleinern. Bei einem Dialog bleibt das letzte Bild stehen.
- if(handy()&&(wechsel||!w.cv.isConnected||IN3?.pn||T3.halt)){
+ if(!handy())return;
+ // Beim App-Wechsel das letzte Stadtbild behalten. Beim nächsten Bild
+ // legt w.groesse die Schattenkarten wieder an.
+ const klein=wechsel||!w.cv.isConnected||IN3?.pn||T3.halt;
+ if(klein||document.hidden){
   w.schatFrei();T3.sd=1;
-  if(w.cv.width>16||w.cv.height>16)w.cv.width=w.cv.height=16;
+  if(klein&&(w.cv.width>16||w.cv.height>16))w.cv.width=w.cv.height=16;
   if(!w.g.isContextLost())w.g.flush();
  }
 }
@@ -1538,7 +1541,7 @@ function stadtFormat(W,H,vorrat=false){
  if(C3.height!==h)C3.height=h;
 }
 let frT=0;const stadtRuht=s=>{clearTimeout(frT);frT=setTimeout(()=>{if(T3&&(!L3||document.hidden||deckel())){stadtFrei();sfAuf(1)}},handy()?Math.min(s,4000):s)};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&T3){T3.w.frei();sfAuf(1)}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&T3){stadtFrei();sfAuf(1)}});
 function lauf3(){if(L3||!T3||!C3)return;const welt=T3,cv=C3;L3=1;clearTimeout(frT);let la=performance.now(),zu=0;T3.lv??=S.lvl;T3.sn3=S.nm;hud3();ruT=la;AQ.W.length=0;const f=n=>{if(welt!==T3||cv!==C3)return;if(page!=='stadt'||!cv.isConnected){L3=0;stadtRuht(12000);return}requestAnimationFrame(f);if(document.hidden||T3.halt){la=n;return}if(deckel()){if(!zu){zu=1;stadtRuht(12000)}la=n;AQ.W.length=0;return}zu=0;
  const raw=n-la,ruhig=!!$('dlg')||n-ruT>25000&&!ziel&&!T3.bau&&!T3.km&&!T3.rk.length&&P3.fly<=0&&!(ST3.jx||ST3.jy);/* Sparsam: halbe Bildrate */const hb=!gfx('q');if((ruhig||hb)&&raw<29)return;la=n;const dt=spielDelta(raw);if(!dt)return;if(P3.fly>0)P3.fly-=dt*.42;const W=C3.clientWidth,H=C3.clientHeight;if(!W||!H)return;const t0=performance.now();if(ruhig||IN3?.pn)AQ.W.length=0;else aqBild(hb?raw/2:raw);
  if(!IN3?.pn)stadtFormat(W,H);
@@ -11607,6 +11610,10 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.9.3','1. Januar 2027',[
+ 'Wenn du die App wechselst, gibt die Stadt auf dem Handy den Grafikspeicher für Schatten frei. Beim Zurückkehren werden die Schatten neu gezeichnet.',
+ 'Neue Packs erscheinen in einer eigenen Zeile über der Menüleiste. Beim Anlegen eines Decks bleiben alle Reiter und das Kreuz zum Schließen frei.'
+]],
 ['0.9.2','1. Januar 2027',[
  'Bei doppeltem und vierfachem Tempo wird der Tisch nach Angriffen schneller wieder hell. Die Figuren folgen derselben Blende.',
  'Wenn du bei gedrückter Karte das Duell verlässt oder die App wechselst, bleibt der nächste Tisch bedienbar.',
@@ -12957,7 +12964,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-fsa]');i
 let fsZu=null;
 {let P=null,e=null,tm=0;const weg=()=>{clearTimeout(tm);e?.remove();e=null},merk=()=>{P={s:S,m:{...S.mine}}};
  setInterval(()=>{if(!S||S.intro||document.hidden)return;if(!P||P.s!==S||page==='packs'||OP){weg();return merk()}if(e&&(over()||page==='stadt'))weg();if(!fsRuhe()||page==='stadt')return;try{if(LZ.lehre?.inG?.())return merk()}catch{}
-  let n=0,b=null,bn=0;for(const k in S.mine){const d=(S.mine[k]||0)-(P.m[k]||0);if(d>0){n+=d;if(d>bn){bn=d;b=+k}}}merk();if(!n||b==null)return;weg();fsZu=b;e=document.createElement('button');e.className='fsp';e.innerHTML=`<span><small>${n===1?'Neues Pack':`${n} neue Packs`}</small><b>${esc(setOf(b).n)}</b></span><i>Öffnen ›</i>`;e.onclick=()=>{weg();kl('klick',.6);pkS=b;page='packs';fsN=-1e9;render(1)};document.body.append(e);/* Läge er auf der Haupttaste der Seite, rückt er nach oben unter die Kopfzeile */{const r=e.getBoundingClientRect(),t=$('top').getBoundingClientRect();if([...document.querySelectorAll('#m .go')].some(b=>{const q=b.getBoundingClientRect();return q.width&&q.left<r.right&&q.right>r.left&&q.top<r.bottom&&q.bottom>r.top}))e.style.cssText=`bottom:auto;top:${Math.round(t.bottom+10)}px`}tm=setTimeout(weg,14e3)},700)}
+  let n=0,b=null,bn=0;for(const k in S.mine){const d=(S.mine[k]||0)-(P.m[k]||0);if(d>0){n+=d;if(d>bn){bn=d;b=+k}}}merk();if(!n||b==null)return;weg();fsZu=b;e=document.createElement('button');e.className='fsp';e.innerHTML=`<span><small>${n===1?'Neues Pack':`${n} neue Packs`}</small><b>${esc(setOf(b).n)}</b></span><i>Öffnen ›</i>`;e.onclick=()=>{weg();kl('klick',.6);pkS=b;page='packs';fsN=-1e9;render(1)};document.body.append(e);tm=setTimeout(weg,14e3)},700)}
 
 /* ===== 8. Der Bildschirm bleibt an, solange man zusieht ===== Duell, Packs von allein, Wege durch die Stadt. Nach sechs Minuten ohne Berührung darf er ausgehen */
 {let w=null;const los=async()=>{const an=S&&!document.hidden&&(DV||OP||page==='stadt'&&(ziel||ST3.jx||ST3.jy))&&fsJetzt()-ruT<36e4;try{if(an&&!w&&navigator.wakeLock){w=await navigator.wakeLock.request('screen');w?.addEventListener?.('release',()=>{w=null})}else if(!an&&w){const q=w;w=null;await q.release()}}catch{w=null}};setInterval(los,4000)}
@@ -12979,7 +12986,13 @@ function fsDaumen(c,zu){if(!c||c._fs)return;c._fs=1;const d0=c.onpointerdown,m0=
 {const st=document.createElement('style');st.textContent=`*{-webkit-touch-callout:none}#top b{font-variant-numeric:tabular-nums}#top [data-x=zeit]{padding-left:10px}.gz>span{min-width:0}.gz>span small{white-space:normal;overflow-wrap:anywhere}
 #dlg .fsg{display:block;float:none;width:40px;height:4px;margin:-11px auto 7px;border-radius:2px;background:#ffe2a059;pointer-events:none}
 .fsa{cursor:pointer}.fsa:active{opacity:.6}.fsa>b:after{content:" ›";color:#ffd98a}
-.fsp{position:fixed;z-index:18;right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));display:flex;gap:14px;align-items:center;min-height:54px;padding:8px 16px;border-radius:18px;text-align:left;background:linear-gradient(120deg,#1d5a4a,#0c2a24);color:#fff;box-shadow:inset 0 0 0 1.5px #7affd6aa,0 8px 22px #000a;animation:fspa .3s cubic-bezier(.2,.8,.2,1)}.fsp small,.fsp b{display:block;line-height:1.2}.fsp small{font-size:13px;opacity:.85}.fsp b{font-size:16px}.fsp i{font-style:normal;font-weight:800;color:#7affd6;white-space:nowrap}@keyframes fspa{from{transform:translateY(24px);opacity:0}}@media(prefers-reduced-motion:reduce){.fsp{animation:none}}
+/* Eine eigene Zeile vor der Navigation hält Haupttasten und Reiter frei.
+   Das Fenster bleibt schon vor dem nächsten Prüftakt bedienbar. */
+body:has(.fsp) #nav{order:1}
+.fsp{flex:none;display:flex;gap:10px;align-items:center;justify-content:space-between;min-height:46px;margin:3px 10px 5px;padding:5px 14px;border-radius:14px;text-align:left;background:linear-gradient(120deg,#1d5a4a,#0c2a24);color:#fff;box-shadow:inset 0 0 0 1.5px #7affd6aa;animation:fspa .2s ease-out}
+.fsp span{min-width:0}.fsp small,.fsp b{display:block;line-height:1.15}.fsp small{font-size:13px;opacity:.9}.fsp b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fsp i{font-style:normal;font-weight:800;color:#7affd6;white-space:nowrap}
+@keyframes fspa{from{opacity:0}}@media(prefers-reduced-motion:reduce){.fsp{animation:none}}
+#lay:not(:empty) ~ .fsp{display:none}
 /* Geschichten überspringen: der Knopf liegt am Daumen, direkt über dem Text */
 #dia .szs,#k2sz .szs{top:auto;bottom:calc(26px + max(25vh,var(--szh,0px)) + env(safe-area-inset-bottom,0px))}
 .fkm{color:#ffc9a0!important;opacity:1!important;white-space:nowrap}.fkp{color:#7affd6!important;opacity:1!important;white-space:nowrap}
@@ -13789,8 +13802,12 @@ document.addEventListener('click',e=>{if(!e.target.closest?.('[data-flm]')||!S)r
 addEventListener('load',()=>{const f=()=>{if(!S)return setTimeout(f,200);if($('m')?.children.length)FLM.st=FLM.st||performance.now();else return setTimeout(f,50);if(S.mes)flMes()};f()});
 /* Was sonst im allerersten Bild der Stadt auf einmal käme, geschieht noch unter dem Ladebild: Laufkarte rechnen, einmal unsichtbar zeichnen, damit alle Grafikprogramme fertig sind */
 const flWarm=async welt=>{const s=[()=>{if(KF.C!==T3.C||!KF.G)kmFeld()},()=>{T3.dt=.016;T3.li=tagLicht(T3.h);T3.nt=T3.li.nacht;const da=C3.isConnected&&C3.clientWidth>9,w=da?C3.clientWidth:innerWidth,h=da?C3.clientHeight:innerHeight-120;/* Unsichtbar nur die Programme anwärmen, beim direkten Einstieg in voller Größe zeichnen. */
- stadtFormat(w,Math.max(h,1),!da);
- bild3(C3.width,C3.height);T3.sd=1;KS.neu=1}];for(const f of s){for(let i=0;i<60&&page!=='stadt'&&!flRuhig();i++)await new Promise(r=>setTimeout(r,250));await luft();if(welt!==T3||IN3)return;try{f()}catch(e){console.error('Stadt vorwärmen',e)}}if(page!=='stadt')stadtFrei()};
+ // Während der Ladepausen kann die App in den Hintergrund gehen.
+ if(!document.hidden){
+  stadtFormat(w,Math.max(h,1),!da);
+  bild3(C3.width,C3.height);
+ }
+ T3.sd=1;KS.neu=1}];for(const f of s){for(let i=0;i<60&&page!=='stadt'&&!flRuhig();i++)await new Promise(r=>setTimeout(r,250));await luft();if(welt!==T3||IN3)return;try{f()}catch(e){console.error('Stadt vorwärmen',e)}}if(page!=='stadt')stadtFrei()};
 {const s0=stadtStart;stadtStart=async function(...a){const t=performance.now(),r=await s0.apply(this,a);if(!r||r!==T3)return;await flWarm(r);if(r!==T3)return;FLM.sb=performance.now()-t;return r}}
 {const st=document.createElement('style');st.textContent=`#flm{position:fixed;left:6px;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:70;pointer-events:none;padding:4px 7px;border-radius:7px;font:600 11px/1.3 ui-monospace,Menlo,monospace;color:#d8ffe9;background:#000a}#flm b{font-size:13px;color:#7affd6}.flt{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 8px}.flt th,.flt td{text-align:right;padding:4px 3px;border-bottom:1px solid #ffffff1c}.flt th:first-child,.flt td:first-child{text-align:left}.flt th{color:var(--dim);font-weight:600}`;document.head.append(st)}
 
