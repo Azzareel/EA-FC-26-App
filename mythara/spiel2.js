@@ -4133,8 +4133,10 @@ void ort(vec3 nn,out vec3 P,out vec3 N){vec3 o=aP/16000.*32767.*(1./32767.);int 
   float w=aW.x;P=stoff(o,aU,ty,w);vec3 n=normalize(nn+1e-5),a=normalize(cross(n,abs(n.y)<.8?vec3(0.,1.,0.):vec3(1.,0.,0.))),b=cross(n,a);const float e=.022;vec3 p1=stoff(o+a*e,clamp(aU-a.y*e*1.6,0.,1.),ty,w),p2=stoff(o+b*e,clamp(aU-b.y*e*1.6,0.,1.),ty,w);N=normalize(cross(p1-P,p2-P)+1e-6);}}
 `;
 /* Flächen und Linie teilen sich ein Programmpaar. lin>0: Linie */
-const G3VF=G3V+`uniform vec4 hlp[3];uniform vec3 hlc[3];void main(){fD=tx(56);fN=tx(57).x;vec3 P,N;ort(lin>0.?aH:aN,P,N);vQ=aP/16000.;vec4 R=tx(48);if(gr>1.001){vec3 f=vec3(R.y,tx(47).w,R.z);P=f+kipp*(P-f);N=kipp*N;}vec4 k=VP*vec4(P,1.),I=tx(46),l=tx(47);
- if(lin>0.){vec4 m=VP*vec4(N,0.);vec2 d=(m.xy-k.xy/k.w*m.w)*res;float L=length(d);d/=max(L,1e-5);int B=int(aB.y);float w=clamp((B==2||B==20?.0080:.0118)*pk/k.w,.8,lin)*step(.2,dot(aH,aH));k.xy+=d*w*2./res*k.w;vec4 z=VP*vec4(P+normalize(P-cam)*(B==2||B==20?.0035:.0022)*S,1.);k.z=z.z/z.w*k.w;}
+const G3VF=roh=>G3V+`uniform vec4 hlp[3];uniform vec3 hlc[3];void main(){fD=tx(56);fN=tx(57).x;vec3 P,N;ort(lin>0.?aH:aN,P,N);vQ=aP/16000.;vec4 R=tx(48);if(gr>1.001){vec3 f=vec3(R.y,tx(47).w,R.z);P=f+kipp*(P-f);N=kipp*N;}vec4 k=VP*vec4(P,1.),I=tx(46),l=tx(47);
+ if(lin>0.){vec4 m=VP*vec4(N,0.);vec2 d=(m.xy-k.xy/k.w*m.w)*res;float L=length(d);d/=max(L,1e-5);int B=int(aB.y);float w=clamp((B==2||B==20?.0080:.0118)*pk/k.w,.8,lin)*step(.2,dot(aH,aH));${roh?'':`// Die feinen Außenlinien sollen entfernte Gesichter und Hände nicht ausfüllen.
+  w*=mix(.37,1.,smoothstep(27.,116.,1.75*pk/max(.05,k.w)));`}
+  k.xy+=d*w*2./res*k.w;vec4 z=VP*vec4(P+normalize(P-cam)*(B==2||B==20?.0035:.0022)*S,1.);k.z=z.z/z.w*k.w;}
  gl_Position=k;vP=P;vN=N;vL=l.rgb;/* Schein der Hologramme */for(int i=0;i<3;i++){vec3 d=hlp[i].xyz-P;float q=dot(d,d);vL+=hlc[i]*(max(0.,dot(N,normalize(d+1e-4)))*.85+.15)/(1.+q*hlp[i].w);}vA=vec4(aW.y,aU,I.y,aT&64u?1.:0.);fM=fStoff>=13?uvec4(uint(I.x),0u,0u,0u):uvec4(uint(I.x),aB.z,aB.w,aT);fI=vec4(R.x,tx(49).xyz);/* steht hier die Sonne an? */vec4 e=SM*vec4(R.y,P.y+.3,R.z,1.);vec3 h=e.xyz*.5+.5;vSo=ohn==2?1.:all(lessThan(abs(h-.5),vec3(.499)))?texture(SH,vec3(h.xy,h.z-.0016)):1.;vU=vec2(aUV.x,aUV.y*3.-1.);vY=0.;if(fStoff>=13){vY=aW.y;vU=aUV;vA.x=.93;}if(aB.y==2u||aB.y==20u)vY=aP.y/16000.;}`.replace('aT&64u?1.:0.','(aT&64u)!=0u?1.:0.');
 const G3F=roh=>`#version 300 es
 #define SPR 1
@@ -4223,7 +4225,8 @@ vec3 g3Stick(vec3 c,vec3 p,float e,float l,float rand,int art){
  }
  return mix(c,naht,gold)+rand*vec3(.045,.054,.072);
 }
-void main(){ivec2 g=ivec2(gl_FragCoord.xy)&1;float d=float(g.x*2+g.y*3&3)*.25,a=clamp(vA.z*1.25-d*.25,0.,1.);if(a<.10)discard;vec2 dUx=dFdx(vU),dUy=dFdy(vU);vec3 c;vec3 n=normalize(vN),V=normalize(cam-vP);
+void main(){${roh?`ivec2 g=ivec2(gl_FragCoord.xy)&1;float d=float(g.x*2+g.y*3&3)*.25,a=clamp(vA.z*1.25-d*.25,0.,1.);if(a<.10)discard;`:`float a=clamp(vA.z,0.,1.);if(a<.002)discard;`}
+ vec2 dUx=dFdx(vU),dUy=dFdy(vU);vec3 c;vec3 n=normalize(vN),V=normalize(cam-vP);
  if(lin>0.)c=lk>0.?mix(vec3(.067,.041,.070),vec3(.178,.092,.082),smoothstep(.0,.9,dot(n,LT))):vec3(.028,.020,.040);
  else{bool rk=gl_FrontFacing==(spi>.5);if(rk)n=-n;int z=reihe(rk?fM.z:fM.y);vec4 pr=texelFetch(PA,ivec2(5,z),0);int ty=int(pr.x*16.+.5);float l=dot(n,LT)+(ty==5?.12:0.)-(1.-vA.x)*.62-(rk?.5:0.),f;uint T=fM.w;float tief=0.;if(lk>0.&&fStoff==0&&(ty==0||ty==2||ty==3||ty==6)&&!rk){float px=length(fwidth(vQ)),k=min(lk,1.)*smoothstep(.022,.007,px);if(k>0.){float q=falte(T);l+=q*k*.8;tief=k*q*((T&15u)>0u?1.:smoothstep(.62,.30,l));}}
   if(ty==8){vec2 q=vec2(vU.x*7.,vU.y*5.6);q.x+=.5*mod(floor(q.y),2.);vec2 e=fract(q)-.5;if(e.x*e.x*1.2+e.y*e.y*2.4+e.x*e.y*1.4<.075)z=reihe(1u);}
@@ -4270,7 +4273,13 @@ ${roh?` if(lk>=2.){
    c+=licht*(.13+.48*saum)*(.52+.48*hoehe)*(1.-clamp(c,0.,1.));
    c+=vec3(.036,.039,.08)*saum*(1.-seite)*hoehe;
   }
- }else if(lk>1.&&lin<=0.){/* im Raum hängt die Lampe oben: Schultern und Haar bekommen eine warme Kante, nach unten wird es dunkler */float w=lk-1.,ri=1.-abs(dot(n,V));c*=mix(1.-.28*w,1.,smoothstep(.1,1.25,vP.y));c+=vec3(1.,.56,.22)*w*st(ri,.50)*st(n.y,.22)*.62;}O=vec4(min(c,vec3(1.))*vL*a,a);}`:` bool glu=false;if(lin<=0.)glu=int(texelFetch(PA,ivec2(5,reihe(fM.y)),0).x*16.+.5)==7;vec3 K=pow(min(c,vec3(1.)),vec3(2.2));float s=vSo*clamp(.82+dot(n.xz,L.xz)*.22,.12,1.5),hy=clamp((vP.y-fI.y)/1.8,0.,1.);vec3 o=K*(vL*(.78+.14*hy)+sunC*s*.30);o+=K*himmel(vec3(0.,.4,0.))*.08;if(lk>0.&&lin<=0.){/* warme Kante, wo Lampen in der Nähe sind */float ri=1.-abs(dot(n,V)),wa=clamp((vL.r-vL.b)*1.5,0.,1.);o+=vec3(1.,.52,.20)*wa*st(ri,.60)*st(dot(n,vec3(LR.x,.35,LR.z)),.10)*.34;}if(glu)o=max(o,K*1.25);O=vec4(aus(nebel(o,vP),0.).rgb,a);}`}`;
+ }else if(lk>1.&&lin<=0.){/* im Raum hängt die Lampe oben: Schultern und Haar bekommen eine warme Kante, nach unten wird es dunkler */float w=lk-1.,ri=1.-abs(dot(n,V));c*=mix(1.-.28*w,1.,smoothstep(.1,1.25,vP.y));c+=vec3(1.,.56,.22)*w*st(ri,.50)*st(n.y,.22)*.62;}O=vec4(min(c,vec3(1.))*vL*a,a);}`:` bool glu=false;if(lin<=0.)glu=int(texelFetch(PA,ivec2(5,reihe(fM.y)),0).x*16.+.5)==7;vec3 K=pow(min(c,vec3(1.)),vec3(2.2));float s=vSo*clamp(.82+dot(n.xz,L.xz)*.22,.12,1.5),hy=clamp((vP.y-fI.y)/1.8,0.,1.);vec3 o=K*(vL*(.78+.14*hy)+sunC*s*.30);o+=K*himmel(vec3(0.,.4,0.))*.08;if(lk>0.&&lin<=0.){/* warme Kante, wo Lampen in der Nähe sind */float ri=1.-abs(dot(n,V)),wa=clamp((vL.r-vL.b)*1.5,0.,1.);o+=vec3(1.,.52,.20)*wa*st(ri,.60)*st(dot(n,vec3(LR.x,.35,LR.z)),.10)*.34;}if(lk>0.&&lin<=0.&&!glu){
+  float nah=smoothstep(.058,.17,1./max(1.,length(cam-vP)));
+  float streif=1.-clamp(abs(dot(n,V)),0.,1.);
+  float seite=smoothstep(-.4,.78,dot(n,LT));
+  vec3 licht=mix(vec3(.032,.050,.090),vec3(.16,.095,.044),seite);
+  o+=licht*(streif*streif)*nah*(.22+.78*hy)*clamp(vL+.20,.20,1.);
+ }if(glu)o=max(o,K*1.25);O=vec4(aus(nebel(o,vP),0.).rgb,a);}`}`;
 /* Schatten: jeder bekommt ein Feld auf einem kleinen Bogen, gesehen von der Sonne und flach auf den Boden gelegt */
 const G3SV=G3V+`void main(){vec3 P,N;ort(aN,P,N);vec4 R=tx(48);vec3 f=vec3(R.y,tx(47).w,R.z);vec2 D=-normalize(cam.xz);float h=max(P.y-f.y,0.);vec2 q=P.xz-f.xz+D*h*pk;vec2 k=vec2(dot(q,D),dot(q,vec2(D.y,-D.x)))/S;/* so lang, wie die Sonne den Schatten zieht: sonst liefe er in das Feld des Nächsten */float z=R.w,kl=max(3.,2.05*pk+.9);vec2 c=(vec2(mod(z,8.),floor(z/8.))+clamp(vec2((k.x+.62)/kl,k.y/1.5+.5),.012,.988))/8.;gl_Position=vec4(c*2.-1.,0.,1.);}`;
 const G3SF=`#version 300 es
@@ -4284,7 +4293,7 @@ void main(){float k=0.;if(b.w>.02){vec2 w=vec2(.0016,.0030);k=(texture(SB,u).r*2
  /* weicher Fleck unter dem Körper und unter jedem Fuß, der den Boden berührt */vec2 p=(f-s.xy)/s.z,q=(f-a.xy)/s.z,r=(f-a.zw)/s.z;float m=exp(-dot(p,p)*11.)*.26+exp(-dot(q,q)*62.)*.40*b.x+exp(-dot(r,r)*62.)*.40*b.y;m*=1.+ks;float A=max(k,min(m,.62+.2*ks))*b.z*smoothstep(75.,45.,distance(P,cam));if(A<.01)discard;O=vec4(.02*A,.012*A,.05*A,A);}`;
 const g3Prog=(g,v,f)=>{const mk=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);return x},p=g.createProgram(),a=mk(g.VERTEX_SHADER,v),b=mk(g.FRAGMENT_SHADER,f);g.attachShader(p,a);g.attachShader(p,b);g.linkProgram(p);return{p,a,b}},g3Fertig=(g,q)=>{if(!g.getProgramParameter(q.p,g.LINK_STATUS))throw(g.getShaderInfoLog(q.a)||'')+(g.getShaderInfoLog(q.b)||'')+(g.getProgramInfoLog(q.p)||'');const u=q.u={},n=g.getProgramParameter(q.p,g.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const k=g.getActiveUniform(q.p,i).name.replace('[0]','');u[k]=g.getUniformLocation(q.p,k)}g.deleteShader(q.a);g.deleteShader(q.b)};
 /* ---- Einmal je Grafikwelt. roh: für die Räume, ohne Licht und Nebel der Stadt ---- */
-function g3Welt(g,roh){const z=t=>t.replaceAll('@@S@@',SUNV.map(x=>x.toFixed(4)).join()),Z={g,roh,bereit:0,mb:0,pal:new Map(),buf:new Map(),Q:[],pr:{f:g3Prog(g,z(G3VF),z(roh?G3F(1):G3F()))}};if(!roh){Z.pr.s=g3Prog(g,G3SV,G3SF);Z.pr.b=g3Prog(g,G3BV,G3BF)}
+function g3Welt(g,roh){const z=t=>t.replaceAll('@@S@@',SUNV.map(x=>x.toFixed(4)).join()),Z={g,roh,bereit:0,mb:0,pal:new Map(),buf:new Map(),Q:[],pr:{f:g3Prog(g,z(G3VF(roh)),z(roh?G3F(1):G3F()))}};if(!roh){Z.pr.s=g3Prog(g,G3SV,G3SF);Z.pr.b=g3Prog(g,G3BV,G3BF)}
  const tex=(ty,a)=>{const t=g.createTexture();g.activeTexture(g.TEXTURE15);g.bindTexture(ty,t);for(const[p,v]of a)g.texParameteri(ty,p,v);return t},T=g.TEXTURE_2D,NE=[[g.TEXTURE_MIN_FILTER,g.NEAREST],[g.TEXTURE_MAG_FILTER,g.NEAREST],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]],LI=[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]];
  Z.kn=[0,1].map(()=>{const t=tex(T,NE);g.texStorage2D(T,1,g.RGBA32F,64,roh?32:G3.ZN);return t});Z.pa=tex(T,NE);g.texStorage2D(T,1,g.RGBA8,8,64+16*G3.PN);if(!roh){Z.sb=tex(T,LI);g.texStorage2D(T,1,g.R8,1024,512);Z.sf=g.createFramebuffer();const f0=g.getParameter(g.FRAMEBUFFER_BINDING);g.bindFramebuffer(g.FRAMEBUFFER,Z.sf);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,T,Z.sb,0);g.bindFramebuffer(g.FRAMEBUFFER,f0)}
  Z.ib=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,Z.ib);g.bufferData(g.ARRAY_BUFFER,4096*2,g.DYNAMIC_DRAW);if(!roh){Z.bv=g.createVertexArray();g.bindVertexArray(Z.bv);g.enableVertexAttribArray(8);g.vertexAttribIPointer(8,1,g.UNSIGNED_SHORT,0,0);g.vertexAttribDivisor(8,1);g.bindVertexArray(null)}return Z}
@@ -4326,7 +4335,15 @@ function g3Bodenlicht(n){
  n.lx=n.x;n.lz=n.z;
  return n.lk;
 }
-function g3Neu(n,P,K,o){const t=g3Teile(P);if(!G3.Z?.bereit||!g3Hol(P)){n.g3a=0;return 0}if(G3.n>=G3.ZN)return 0;let g=n.g3;const s=n.s||1;if(!g||g.P_!==P||g.nu!==(GNG.mocap?1:0)){const U=bkBau(P);g=n.g3=GNG.neu(t.f,s,g3Art(P),(bkZ(P,17,1000)+.5)/1000);g.P_=P;g.br=t.kid?.96:cl(1+(U.x-1)*.55,.92,1.16);g.eng=/^(kimono|moench)/.test(HKk(P))?1:0;g.lt=null;g.bli=1+4*Math.random();g.br*=1}g.s=s;
+// Die Uhr der Szene zählt. Ein zweiter Zeichenaufruf im gleichen Bild
+// darf die Person nicht schneller erscheinen lassen.
+function g3Erscheinen(n,t,sofort){
+ if(sofort||n.g3a===1){n.g3Seit=null;return 1}
+ if(n.g3Seit==null||t<n.g3Seit)n.g3Seit=t;
+ const x=Math.min(1,(t-n.g3Seit)/.18);
+ return x*x*(3-2*x);
+}
+function g3Neu(n,P,K,o){const t=g3Teile(P);if(!G3.Z?.bereit||!g3Hol(P)){n.g3a=0;n.g3Seit=null;return 0}if(G3.n>=G3.ZN)return 0;let g=n.g3;const s=n.s||1;if(!g||g.P_!==P||g.nu!==(GNG.mocap?1:0)){const U=bkBau(P);g=n.g3=GNG.neu(t.f,s,g3Art(P),(bkZ(P,17,1000)+.5)/1000);g.P_=P;g.br=t.kid?.96:cl(1+(U.x-1)*.55,.92,1.16);g.eng=/^(kimono|moench)/.test(HKk(P))?1:0;g.lt=null;g.bli=1+4*Math.random();g.br*=1}g.s=s;
  const e=K.eye,dx=n.x-e[0],dz=n.z-e[2],di=Math.hypot(dx,dz);const uhr=G3.zeit??T3.t;let dt=g.lt==null?0:uhr-g.lt;if(dt<0||dt>.6){g.neu=1;dt=.001}if(g.lt==null)dt=.001;g.lt=uhr;
  const O=G3O,it=n.it||0;const ra=G3.Z.roh;O.sitz=(!ra||n.gz)&&(n.st==='sitz'||n.hock);O.hand=it===5?0:it;O.karten=n.geste&&(n.gr_?n.gr_.art!=='gruppe'&&n.gr_.art!=='turnier':1)||it===5;O.reden=!O.sitz&&(n.st==='steh'||!n.st)&&(n.gr_?.art==='gruppe'||n.gr_?.art==='turnier')&&n.v<.1?1:0;O.blick=null;if(O.reden){/* In einer Gruppe redet immer nur einer, die anderen hören zu */O.karten=0;const S_=n.gr_.S.filter(s=>s.n?.st==='steh');if(S_.length>1){const r=S_[Math.floor(Math.abs(T3.t/5.3+n.gr_.x*7.7))%S_.length].n;if(r!==n){O.reden=0;O.blick=Math.atan2(r.x-n.x,r.z-n.z)}}}O.schirm=n.ua>0?cl(n.ua*1.6,0,1):0;O.ziel=n.tx!=null&&n.v>.1&&(n.tx||n.tz)&&n.st==='geh'?Math.atan2(n.tx,n.tz):n.a_;O.a_=n.a_;O.v0=n.v||0;if(ra){if(n.bl_!=null)O.blick=n.bl_;O.karten=n.rm==='spiel';O.reden=(n.v||0)<.1&&(IN3?.bl||[]).some(b=>b.n===(n.or||n)&&b.c!=='m'&&b.c!=='g')?1:0}/* Kleine sitzen so hoch wie der Sitz ist: erst rutscht das Becken höher, den Rest baumeln die Füße */{const h=n.st==='sitz'&&!n.sh&&!ra?.47*(1-s):0,q=cl(h/s,-.03,.07);O.sh=n.sh||.555+q;n.sb=h-q*s}O.zb=n.gr_?.art==='bank'?.15:0;O.wink=0;
  const ort=ra?n.or?2:1:0;if(n.or)gsRaum(n.or,n,uhr);const gd=gsDing(n,P,O,ra,G3.Z);gsTakt(n,P,g,ort,uhr,Math.max(dt,0),O);/* du selbst gehst mit freien Armen */if(g.nu&&O.rug&&P===ichP())O.rug=0;gsMit(O,gd);if(gd.dg.length)G3.Z.bi=performance.now();
@@ -4339,7 +4356,7 @@ function g3Neu(n,P,K,o){const t=g3Teile(P);if(!G3.Z?.bereit||!g3Hol(P)){n.g3a=0;
  // Das eigene Modell erscheint vollständig, sobald es geladen ist. Die
  // Kamera darf es in extremer Nähe weiterhin über o.fa ausblenden.
  const l=g3Bodenlicht(n);
- n.g3a=g.spieler?1:Math.min(1,(n.g3a??0)+dt*4+.02);
+ n.g3a=ra?(g.spieler?1:Math.min(1,(n.g3a??0)+dt*4+.02)):g3Erscheinen(n,uhr,g.spieler||calm);
  const fa=(o.fa??1)*n.g3a;q=b+184;D[q]=g3Farben(P,t.k+t.hk);D[q+1]=fa;D[q+2]=s*gr;D[q+3]=g.si||0;const li=T3?.li,kN=l&&lkFig(l,li);for(let k=0;k<3;k++)D[q+4+k]=!l?G3.rl[k]:Math.min(l[k],1.5)*li.kD[k]+Math.min(l[3+k],1.7)*kN[k]+.03;D[q+7]=n.y||0;
  q=b+224;D[q]=gd.a;D[q+1]=gd.f;D[q+2]=gd.p;D[q+3]=gd.c;D[q+4]=g.bu?.n||0;D[q+5]=t.winter?1:0;q=b+184;/* blinzeln, reden */g.bli-=dt;if(g.bli<-.13)g.bli=1.6+4.6*Math.random();let es=t.es,mo=t.mo;if(g.bli<0)es=3;if(O.reden&&Math.sin(g.t*2.1+g.saat*20)>.1&&Math.sin(g.t*13+g.saat*7)>0)mo=2;{const e=O.ge;if(e?.D.mu&&e.t>e.an*.5&&e.t<e.d-e.ab*.6)mo=e.D.mu>1||Math.sin(g.t*14+g.saat*9)>.1?2:mo}D[q+8]=t.g0+es*4+mo;D[q+9]=g.x;D[q+10]=g.z;const sch=SF.sst||0,zelle_=z<64&&di<34&&sch>.02&&!(kx>.02)?z:64;D[q+11]=zelle_;
  /* Sonne: liegt der Mensch im Schatten eines Hauses? Das prüft der Boden für den Schatten; hier reicht die Lichtkarte */D[q+12]=n.y||0;D[q+13]=0;D[q+14]=1;D[q+15]=sch;
@@ -4353,7 +4370,16 @@ function figurDetail(n,h,nah,fern,rang=0,maxNah=Infinity,maxFern=Infinity){
  figurStufen.set(n,l);return l;
 }
 function g3Ordnen(){for(const M of G3.akt||[])for(const r of M.R)r.length=0;const L=G3.L.slice(0,G3.n).sort((a,b)=>a.di-b.di),q=sfQ(),kx=(T3.kx||0)>.02,g0=[6,10,13,15][q],g1=[14,24,34,40][q],pk=G3.pk||1500;const akt=G3.akt=new Set();L.forEach((p,i)=>{const h=pk*1.75/Math.max(1,p.di);let l=kx?2:q===3&&p.n===sfME?0:figurDetail(p.n,h,190,78,i,g0,g1);p.l=l;/* auf dem Stadtplan sieht man Brille und Bart nicht */const X_=(T3.kx||0)>.5?p.t.T.filter(n=>n[0]!=='z'&&n[0]!=='b'):p.dg.length?[...p.t.T,...p.dg]:p.t.T;for(const n of[p.t.d[0],...X_]){const M=G3.M.get(n[0]==='k'&&n[1]==='_'?'k:'+n:n);if(!M)continue;if(!G3.Z.buf.has(M)){if(!G3.Z.Q.includes(M))G3.Z.Q.push(M);continue}M.R[l].push(p.z);akt.add(M)}});G3.ord=L;
- /* Reihenfolge im Puffer: je Netz und Feinheit ein Stück, danach alle mit Schattenfeld je Netz */let o=0;const I=G3.I,B_=G3.Z.buf;G3.ZL=[];for(const M of akt)for(let l=0;l<3;l++){const R=M.R[l];if(!R.length)continue;G3.ZL.push([B_.get(M)[l],o,R.length]);for(const z of R)I[o++]=z}G3.SL=[];for(const M of akt){const a=o;for(let l=0;l<3;l++)for(const z of M.R[l])if(G3.L[z].zelle<64)I[o++]=z;if(o>a)G3.SL.push([B_.get(M)[2],a,o-a])}G3.bo=o;for(let i=0;i<G3.n;i++)I[o++]=i;G3.io=o}
+ /* Reihenfolge im Puffer: je Netz und Feinheit ein Stück, danach alle mit Schattenfeld je Netz */let o=0;const I=G3.I,B_=G3.Z.buf;G3.ZL=[];G3.linien=[];G3.blendet=false;
+ // Einmal nach Entfernung sortiert. Für Modelle unter 24 Bildpunkten
+ // entfällt die zweite Geometriezeichnung der Konturen.
+ const grenze=kx?Infinity:pk*1.75/24;
+ for(const p of L)if(G3.K[p.z*256+185]<.99999){G3.blendet=true;break}
+ for(const M of akt)for(let l=0;l<3;l++){const R=M.R[l];if(!R.length)continue;const netz=B_.get(M)[l],start=o;
+  G3.ZL.push([netz,start,R.length]);
+  let linien=0;
+  for(const z of R){I[o++]=z;if(G3.L[z].di<=grenze)linien++}
+  if(linien)G3.linien.push([netz,start,linien])}G3.SL=[];for(const M of akt){const a=o;for(let l=0;l<3;l++)for(const z of M.R[l])if(G3.L[z].zelle<64)I[o++]=z;if(o>a)G3.SL.push([B_.get(M)[2],a,o-a])}G3.bo=o;for(let i=0;i<G3.n;i++)I[o++]=i;G3.io=o}
 function g3Puf(g){G3.fr++;if(!G3.n)return;const nb=[g.getParameter(g.FRAMEBUFFER_BINDING)];g3Ordnen();const Z=G3.Z;Z.kt=Z.kn[G3.fr&1];g.activeTexture(g.TEXTURE15);g.bindTexture(g.TEXTURE_2D,Z.kt);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.texSubImage2D(g.TEXTURE_2D,0,0,0,64,G3.n,g.RGBA,g.FLOAT,G3.K,0);g.bindBuffer(g.ARRAY_BUFFER,G3.Z.ib);g.bufferSubData(g.ARRAY_BUFFER,0,G3.I,0,G3.io);G3.ecken=G3.ruf=0;
  if(G3.SL.length){/* Schattenbogen */const p=Z.pr.s,u=p.u;g.bindFramebuffer(g.FRAMEBUFFER,Z.sf);g.viewport(0,0,1024,512);g.disable(g.DEPTH_TEST);g.disable(g.CULL_FACE);g.disable(g.BLEND);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.useProgram(p.p);g.uniform1i(u.KN,15);g.uniform3fv(u.cam,SUNV);g.uniform1f(u.pk,Math.hypot(SUNV[0],SUNV[2])/SUNV[1]);g3Zug(g,G3.SL);g.bindFramebuffer(g.FRAMEBUFFER,nb[0]);g.enable(g.DEPTH_TEST)}g.bindVertexArray(null)}
 const g3Zug=(g,L)=>{for(const[l,o,n]of L){g.bindVertexArray(l.va);g.bindBuffer(g.ARRAY_BUFFER,G3.Z.ib);g.vertexAttribIPointer(8,1,g.UNSIGNED_SHORT,0,o*2);g.drawElementsInstanced(g.TRIANGLES,l.m,g.UNSIGNED_SHORT,0,n);G3.ecken+=l.n*n;G3.ruf++}};
@@ -4361,8 +4387,14 @@ const g3Zug=(g,L)=>{for(const[l,o,n]of L){g.bindVertexArray(l.va);g.bindBuffer(g
 function g3Mal(g,uni,art){const Z=G3.st;if(!G3.n||!Z?.bereit||G3.Z!==Z)return;const tx=(i,ty,t)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(ty,t)};tx(15,g.TEXTURE_2D,Z.kt);
  if(art===1){const p=Z.pr.b,u=p.u;g.useProgram(p.p);uni(u);tx(14,g.TEXTURE_2D,Z.sb);g.uniform1i(u.SB,14);g.uniform1i(u.KN,15);g.uniform3fv(u.so_,SUNV);g.uniform1f(u.ks,lkAn()?.25+.6*(T3?.li?.nacht||0):0);g.enable(g.BLEND);g.blendFuncSeparate(g.ONE,g.ONE_MINUS_SRC_ALPHA,g.ZERO,g.ONE);g.depthMask(false);g.bindVertexArray(Z.bv);g.bindBuffer(g.ARRAY_BUFFER,G3.Z.ib);g.vertexAttribIPointer(8,1,g.UNSIGNED_SHORT,0,G3.bo*2);g.drawArraysInstanced(g.TRIANGLE_STRIP,0,4,G3.n);g.disable(g.BLEND);g.depthMask(true);g.bindVertexArray(null);return}
  const p=Z.pr.f,u=p.u,W=Z.w.W||g.drawingBufferWidth,H=Z.w.H||g.drawingBufferHeight;g.useProgram(p.p);uni(u);tx(14,g.TEXTURE_2D,Z.pa);tx(13,g.TEXTURE_2D_ARRAY,Z.ga);g.uniform1i(u.KN,15);g.uniform1i(u.PA,14);g.uniform1i(u.GE,13);dbWelt(Z);tx(12,g.TEXTURE_2D,Z.db.t);g.uniform1i(u.BI,12);if(window.DU3){g.uniform4fv(u.hlp,DU3.LP);g.uniform3fv(u.hlc,DU3.LC)}g.uniform2f(u.res,W,H);g.uniform1f(u.pk,G3.pk);g.uniform3fv(u.LT,G3.LT);g.uniform3fv(u.LR,G3.LR);g.uniform1f(u.spi,art===2?1:0);g.uniform1f(u.lk,lkAn()?1:0);g.uniform1f(u.gr,G3.gr||1);g.uniformMatrix3fv(u.kipp,false,G3.ki||[1,0,0,0,1,0,0,0,1]);g.uniform1f(u.lin,0);
- if(!art){g.enable(g.SAMPLE_ALPHA_TO_COVERAGE);g.colorMask(true,true,true,false)}g3Zug(g,G3.ZL);
- if(!art){/* Tuschelinie */g.uniform1f(u.lin,lkAn()?Math.max(1.1,H/844*1.2):Math.max(1.7,H/844*1.9));g.enable(g.CULL_FACE);g.cullFace(g.FRONT);g3Zug(g,G3.ZL);g.disable(g.CULL_FACE);g.cullFace(g.BACK);g.disable(g.SAMPLE_ALPHA_TO_COVERAGE);g.colorMask(true,true,true,true)}g.bindVertexArray(null)}
+ // Auf der Straße und im Spiegelbild echte Farbüberblendung statt Lochraster.
+ // Tiefe und der für den Lichtschein reservierte Alphakanal bleiben erhalten.
+ if(!art)g.colorMask(true,true,true,false);
+ if(G3.blendet){g.enable(g.BLEND);g.blendFuncSeparate(g.SRC_ALPHA,g.ONE_MINUS_SRC_ALPHA,g.ONE,g.ONE_MINUS_SRC_ALPHA)}
+ g3Zug(g,G3.ZL);
+ if(!art){/* Tuschelinie */g.uniform1f(u.lin,lkAn()?Math.max(1.1,H/844*1.2):Math.max(1.7,H/844*1.9));g.enable(g.CULL_FACE);g.cullFace(g.FRONT);g3Zug(g,G3.linien);g.disable(g.CULL_FACE);g.cullFace(g.BACK);g.colorMask(true,true,true,true)}
+ if(G3.blendet){g.disable(g.BLEND);g.blendFuncSeparate(g.ONE,g.ONE_MINUS_SRC_ALPHA,g.ZERO,g.ONE)}
+ g.bindVertexArray(null)}
 /* Licht: von schräg oben auf der Sonnenseite, immer etwas von vorn. So bleiben Gesichter lesbar wie auf den Bildkarten */
 function g3Licht(K){const r=K.ri,d=K.dir,h=Math.hypot(d[0],d[2])||1,sx=cl((SUNV[0]*r[0]+SUNV[2]*r[2])*1.5,-1,1),q=v3n([r[0]*.60*sx-d[0]/h*.60,.62,r[2]*.60*sx-d[2]/h*.60]);G3.LT=q;const s=sx<0?-1:1;G3.LR=v3n([r[0]*s,.25,r[2]*s]);{const w=G3.st.w;G3.pk=(w.H||1000)*.5/Math.tan((K.fy||(w.W<w.H?1.10:.92))/2)}
  /* Stadtplan: größer und zurückgelehnt, damit man die Leute auch von oben erkennt */const kx=T3.kx||0;G3.gr=1+kx*1.15;if(kx>0){const a=-kx*1.0,c=Math.cos(a),s_=Math.sin(a),ax=r[0],az=r[2],t=1-c;G3.ki=[t*ax*ax+c,s_*az,t*ax*az,-s_*az,c,s_*ax,t*ax*az,-s_*ax,t*az*az+c]}else G3.ki=null}
@@ -12407,6 +12439,11 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.10.4','1. Januar 2027',[
+ 'Bewohner in Hanazaka erscheinen weicher. Beim Einblenden siehst du kein Schachbrettmuster mehr, auch in Spiegelungen.',
+ 'Feinere Konturen lassen entfernten Figuren mehr Farbe. In der Nähe zeichnen Licht und Schatten Haare und Kleidung deutlicher nach.',
+ 'Bei reduzierter Bewegung erscheinen die Bewohner der Stadt sofort, sobald sie geladen sind.'
+]],
 ['0.10.1','1. Januar 2027',[
  'Die zehn Markthäuser auf den Straßen sind weg. Die lange Gasse zum Tenryu-Dom bleibt frei.',
  'Hinter sechs Torbögen liegen zwei neue Höfe. Am Café Tombo führt ein zweiter Ausgang zur Holzbrücke. Von dort kannst du durch die Lädenzeile weiter zu Kuramoto gehen.',
