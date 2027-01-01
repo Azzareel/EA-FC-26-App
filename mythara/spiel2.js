@@ -888,14 +888,43 @@ function bauTick(dt){const b=T3.bau;if(b){b.t+=dt;if(b.t<3.2){for(let i=0;i<5;i+
  for(let i=T3.rk.length-1;i>=0;i--){const r=T3.rk[i];r.y+=dt*19;funke(r.x,r.y,r.z,'#ffe9b0',.4,.09,0,{d:.5,g:1});if(r.y>r.h){T3.rk.splice(i,1);for(let k=0;k<70;k++)funke(r.x,r.y,r.z,Math.random()<.25?'#ffffff':r.c,8.5,.20,2,{d:rnd(1.1,2),g:3,k:.965});T3.bl={c:hx3(r.c),t:.5}}}}
 /* ---- Start ---- */
 const SKR=f=>new Promise((r,j)=>{const s=document.createElement('script');s.src=f;s.onload=r;s.onerror=j;document.head.append(s)});
-async function stadtStart(cv,fort){let da=0;const daten=Promise.all([['TD','stoffe.js',.2],['SD','stadtdaten.js',.12]].map(async([k,f,a])=>{if(!window[k])await SKR(f);da+=a;fort(da)}));daten.catch(()=>{});cv.addEventListener('webglcontextlost',e=>{e.preventDefault();window.SD=null;T3=null;T3l=null;C3=null;L3=0;if(page==='stadt')setTimeout(()=>{const s=$('st3');if(s){s.replaceChildren();welt()}},800)},{once:true});/* Die Grafikprogramme übersetzen schon, während die Stadt noch lädt */const w=await weltLaden(cv,x=>fort(.32+x*.6),daten,[['te',VT,FT],...SFPR(),['lh',LHV,LHF]]),g=w.g;
+// Bei Grafikverlust erst das Straßengitter und die Spielfigur wiederherstellen.
+// Danach darf kein wartender Türwechsel noch auf die neue Stadt zugreifen.
+function stadtVerlust(cv){
+ if(cv!==C3)return;
+ if(IN3&&T3){
+  T3.lv=S.lvl; // Die neue Stadt baut den aktuellen Laden beim Start.
+  ilAb();
+  rausSofort();
+ }
+ ziel=nah=null;ST3.jx=ST3.jy=0;
+ gzPause();
+ document.body.classList.remove('karte');
+ if(page==='stadt')$('st3')?.replaceChildren();
+ // Schilder, Wetter und Personen verwenden Puffer der vorigen Stadt.
+ Object.assign(wtB_,{da:null,bm:null,dn:null,BK:null,ZW:null});
+ PE.m.clear();PE.q.length=0;MG.va=MG.b=null;
+ if(DK.w===T3?.w)Object.assign(DK,{w:null,tex:null,va:null,b:null,e:null,n:0});
+ if(G3.st&&G3.st.w===T3?.w){if(G3.Z===G3.st)G3.Z=null;G3.st=null}
+ SF.e.clear();SF.q.clear();SF.qu.clear();
+ for(const k of ['w','w0','P','N','F','fb','bb','ba','ib','ia','it'])SF[k]=null;
+ AQ.G.length=0;
+ window.SD=null;T3=null;T3l=null;C3=null;L3=0;
+ if(page==='stadt')setTimeout(()=>{
+  const s=$('st3');
+  if(s&&page==='stadt'&&!C3&&!T3l){s.replaceChildren();welt()}
+ },800);
+}
+async function stadtStart(cv,fort){let da=0;const daten=Promise.all([['TD','stoffe.js',.2],['SD','stadtdaten.js',.12]].map(async([k,f,a])=>{if(!window[k])await SKR(f);da+=a;fort(da)}));daten.catch(()=>{});cv.addEventListener('webglcontextlost',e=>{e.preventDefault();stadtVerlust(cv)},{once:true});
+ /* Die Grafikprogramme übersetzen schon, während die Stadt noch lädt */const w=await weltLaden(cv,x=>fort(.32+x*.6),daten,[['te',VT,FT],...SFPR(),['lh',LHV,LHF]]),g=w.g;
+ if(cv!==C3)return;
  {w.tb=g.createBuffer();w.tv=g.createVertexArray();g.bindVertexArray(w.tv);g.bindBuffer(g.ARRAY_BUFFER,w.tb);w.td=new Float32Array(1600*10);g.bufferData(g.ARRAY_BUFFER,w.td.byteLength,g.DYNAMIC_DRAW);for(const[l,n,o]of[[0,4,0],[1,4,16],[2,2,32]]){g.enableVertexAttribArray(l);g.vertexAttribPointer(l,n,g.FLOAT,false,40,o);g.vertexAttribDivisor(l,1)}g.bindVertexArray(null)}
  T3={xs:Object.fromEntries(EXK.map(k=>[k,upL(k)>0])),xt:{},w,L:[],dl:4,rk:[],nt:0,sd:1,t:Math.random()*50,h:.12,hz:0,rs:1,B30:new Float32Array(120)};gitter();
  /* Lichtkarte des Bodens für die Figuren */
  {const m=new Float32Array(110*60*7);w.lk=m;for(const q of w.boden)for(let i=0;i<q.length;i+=8){const a=Math.floor((q[i]+110)/2),b=Math.floor((q[i+1]+24)/2);if(a<0||b<0||a>=110||b>=60)continue;const k=(b*110+a)*7;for(let c=0;c<6;c++)m[k+c]+=q[i+2+c];m[k+6]++}for(let k=0;k<m.length;k+=7)if(m[k+6])for(let c=0;c<6;c++)m[k+c]/=m[k+6];w.boden=null}
- schilder3();plakate3();await w.laden(S.lvl);SF.w0=w;sfAn();T3.h=ezLi();stBau();gitter();T3.K_=null;leuteTick(.01);
+ schilder3();plakate3();await w.laden(S.lvl);if(cv!==C3)return;SF.w0=w;sfAn();T3.h=ezLi();stBau();gitter();T3.K_=null;leuteTick(.01);
  /* Du und die Nächsten sollen gleich da sein, die anderen kommen nach */
- {const L=[...MG.A].map(n=>[porP(n.a),n.it||0,0,Math.hypot(n.x-P3.x,n.z-P3.z)]).sort((a,b)=>a[3]-b[3]).slice(0,22);await sfVor([[stadtPortrait(),0,2,-60],...L],x=>fort(.93+x*.07))}fort(1);/* spart Speicher: die gepackte Stadt braucht jetzt niemand mehr */SD.stadt=null;return T3}
+ {const L=[...MG.A].map(n=>[porP(n.a),n.it||0,0,Math.hypot(n.x-P3.x,n.z-P3.z)]).sort((a,b)=>a[3]-b[3]).slice(0,22);await sfVor([[stadtPortrait(),0,2,-60],...L],x=>fort(.93+x*.07))}if(cv!==C3)return;fort(1);/* spart Speicher: die gepackte Stadt braucht jetzt niemand mehr */SD.stadt=null;return T3}
 function schilder3(){const n=S.nm;T3.w.schild(n&&(g=>{/* eigener Ladenname auf dem Hauptschild */const h=80,w=1024,q=g.createLinearGradient(0,0,0,h);q.addColorStop(0,'#c23a52');q.addColorStop(.5,'#a3152e');q.addColorStop(1,'#7a0f22');g.save();g.beginPath();g.rect(100,8,w-200,h-16);g.clip();g.fillStyle=q;g.fillRect(0,0,w,h);const T=(t,x,W,s,f,c)=>{g.textAlign='center';g.textBaseline='middle';g.font=`900 ${s}px ${f}`;const k=Math.min(1.5,W/g.measureText(t).width);g.save();g.translate(x,h/2+2);g.scale(k,1);g.lineJoin='round';g.lineWidth=s*.22;g.strokeStyle='#38060f';g.strokeText(t,0,0);g.fillStyle=c;g.fillText(t,0,0);g.restore()};T(n,w*.42,470,54,CF,'#ffe08a');T('カードの館',w*.79,200,34,'"Hiragino Sans","Noto Sans CJK JP","Noto Sans JP",sans-serif','#ffffff');g.restore()}))}
 /* Deine wertvollsten Karten hängen an der Fassade und auf den Plakaten */
 function plakate3(){if(!T3)return;/* zuerst, was du auf der Ruhmeswand ausstellst, dann deine wertvollsten Karten, bewertete in ihrer Hülle */const T=[...ausL(),...top_(40)],L=[],se=new Set();for(const x of T)if(!se.has(x.id)&&L.length<4){se.add(x.id);L.push([x.id,x.v,x.g||0])}for(const id of[60,57,58,59,56])if(L.length<4&&!se.has(id))L.push([id,0]);const key=L.join();if(T3.pk===key)return;T3.pk=key;const mal=(g,z=1)=>L.forEach(([id,v,gr],i)=>{const H=2048/3;g.save();g.translate(i*512,0);g.beginPath();g.rect(0,0,512,H);g.clip();g.fillStyle='#14080e';g.fillRect(0,0,512,H);if(gr){const s=(H-8)/520;g.translate((512-330*s)/2,4);g.scale(s,s);drawSlab(g,card(id),v,gr)}else{const s=Math.min(506/300,(H-6)/420);g.translate((512-300*s)/2,(H-420*s)/2);g.scale(s,s);drawCard(g,card(id),v,{q:2.2*z})}g.restore()}),go=()=>{if(T3?.pk!==key)return;/* Erst eine winzige Probe: fehlen noch Bilder, bleiben die Plakate, wie sie sind */const p=cvs(64,22)[1];p.scale(1/32,1/32);const r=need(()=>mal(p,.03));if(r.length){PEND.set(go,r);return}T3.w.karten(mal)};go()}
@@ -1366,7 +1395,7 @@ const JO=`<div id="lb3"></div><div id="hu3"><button id="zi3" data-x="karte3" ari
 function welt(){const h=$('st3');if(T3err){h.innerHTML=`<div class="wrap"><h2>Die 3D-Stadt läuft hier nicht</h2><p style="margin:8px 0 14px">Dein Gerät stellt gerade kein WebGL 2 bereit. Alle Orte erreichst du trotzdem:</p>${zieleH(1)}</div>`;return}
  if(!C3){C3=document.createElement('canvas');C3.id='c3';C3.setAttribute('aria-label','Die Stadt. Ziehen zum Umsehen, tippen zum Hinlaufen.')}
  h.append(C3);h.insertAdjacentHTML('beforeend',JO);
- if(!T3){h.insertAdjacentHTML('beforeend',`<div id="la3"><h2>${STAEDTE[hier()].n}</h2><div class="bar"><i id="lz3" style="width:2%"></i></div><p>Häuser, Laternen und Leute werden aufgestellt. Beim ersten Mal dauert das etwas.</p></div>`);if(!T3l)T3l=stadtStart(C3,x=>{const e=$('lz3');if(e)e.style.width=Math.max(2,x*100)+'%'}).then(()=>{const e=$('la3');if(e){e.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'}).onfinish=()=>e.remove()}if(page==='stadt'&&$('jo3')){bind3();lauf3()}}).catch(e=>{console.error('Stadt',e);T3l=null;/* Beim ersten Mal noch einmal versuchen, oft war nur die App kurz zu */if(T3){$('la3')?.remove();if(page==='stadt'&&$('jo3')){bind3();lauf3()}return}if(!window.T3nz){window.T3nz=1;if(page==='stadt')setTimeout(()=>{const s=$('st3');if(s&&!T3){s.replaceChildren();welt()}},900);return}T3err=e;if(page==='stadt')welt()});return}
+ if(!T3){h.insertAdjacentHTML('beforeend',`<div id="la3"><h2>${STAEDTE[hier()].n}</h2><div class="bar"><i id="lz3" style="width:2%"></i></div><p>Häuser, Laternen und Leute werden aufgestellt. Beim ersten Mal dauert das etwas.</p></div>`);const cv=C3;if(!T3l)T3l=stadtStart(cv,x=>{if(cv!==C3)return;const e=$('lz3');if(e)e.style.width=Math.max(2,x*100)+'%'}).then(()=>{if(cv!==C3)return;const e=$('la3');if(e){e.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'}).onfinish=()=>e.remove()}if(page==='stadt'&&$('jo3')){bind3();lauf3()}}).catch(e=>{if(cv!==C3)return;console.error('Stadt',e);T3l=null;/* Beim ersten Mal noch einmal versuchen, oft war nur die App kurz zu */if(T3){$('la3')?.remove();if(page==='stadt'&&$('jo3')){bind3();lauf3()}return}if(!window.T3nz){window.T3nz=1;if(page==='stadt')setTimeout(()=>{const s=$('st3');if(s&&!T3){s.replaceChildren();welt()}},900);return}T3err=e;if(page==='stadt')welt()});return}
  T3.nk=null;if(T3.lv!=null&&T3.lv!==S.lvl&&!IN3)bauen(T3.lv);T3.lv=S.lvl;if(T3.sn3!==S.nm){T3.sn3=S.nm;schilder3()}plakate3();if(IN3)raumWieder();else{exNeu();gitter()}T3.sd=1;bind3();hud3();lauf3()}
 function hud3(){const f=$('fu3');if(!f||!T3)return;document.body.classList.toggle('drin',!!IN3);{const z=$('zi3')?.querySelector('span'),t=IN3?'Hinaus':T3.km?'Schließen':'Karte';if(z&&z.textContent!==t)z.textContent=t}const h=IN3?`<b>${esc(ortN(IN3.o))}</b><br>${T3.L.length+(IN3.pu||0)} ${T3.L.length+(IN3.pu||0)===1?'Person':'Leute'}`:`${FUND.length?`Noch <b>${FUND.length}</b> ${FUND.length===1?'Fund':'Funde'}`:'Alles gefunden'}`;if(f._h!==h){f._h=h;f.innerHTML=h}const m=$('mi3'),q=MI[S.mi],z=q&&(S.mi<5||q[2]())?miH():'';if(m&&m._h!==z){m._h=z;m.innerHTML=z;m._t=performance.now()}if(m)m.classList.toggle('kl',!!q&&!q[2]()&&performance.now()-(m._t||0)>(IN3?2500:7000));T3.nk=null}
 function akt3(){const e=$('ak3');if(!e)return;const b=nah;if(!b||over()){e.innerHTML='';return}if(b.o?.i3){e.innerHTML=`<div><strong>${esc(b.o.n)}</strong><small>${esc(b.o.u||'')}</small></div><button class="go" data-x="rein3">${b.o.b||'Ansehen'}</button>`;return}if(b.n){e.innerHTML=`<div><strong>${b.n.a.n}</strong><small>${esc(dealS(b.n.c.deal))}</small></div><button class="go" data-x="red3">Ansprechen</button>`;return}const o=b.o,n=LV[S.lvl+1];e.innerHTML=`<div><strong>${esc(ortN(o))}</strong><small>${ortU(o)}</small></div><button class="go" data-x="rein3">Betreten</button>`}
@@ -1376,7 +1405,11 @@ function schild3(){const L=$('lb3');if(!L)return;const K=T3.K_,W=C3.clientWidth,
  if(!km)for(const n of T3.L)if(n.c&&n.st!=='drin'){const d=Math.hypot(n.x-P3.x,n.z-P3.z);if(d>30)continue;const q=pr(n.x,2.05*n.s,n.z);if(q)U.push({k:'n'+n.a.n,q,d:d*.5,n,h:'!',c:'ruf'})}
  const M_=L._m||(L._m=new Map()),da=new Set();U.sort((a,b)=>a.d-b.d);const R=[],RN=[];for(const u of U){if(da.size>(km?17:8))break;let x=km?cl(u.q[0],58,W-58):u.q[0];let y=Math.max(km?84:$('mi3')?.firstChild?182:116,u.q[1]);if(!u.n){const eng=v=>R.some(r=>Math.abs(r[0]-x)<(km?104:92)&&Math.abs(r[1]-v)<(km?29:38));if(km&&!u.du){const q=[0,-30,30,-60,60,-90,90].find(d=>!eng(y+d)&&y+d>80);if(q==null)continue;y+=q}else if(eng(y))continue;R.push([x,y])}else{/* Rufe an der Theke liegen nie übereinander: Sie rücken zur Seite, die gewählte Seite bleibt */const v=M_.get(u.k)?._dx||0,q=[v,0,-40,40,-80,80].find(d=>x+d>22&&x+d<W-22&&!RN.some(r=>Math.abs(r[0]-x-d)<38&&Math.abs(r[1]-y)<44));if(q==null)continue;u.dx=q;x+=q;RN.push([x,y])}da.add(u.k);let e=M_.get(u.k);if(!e){e=document.createElement('button');e.className='sc3 '+u.c;L.append(e);M_.set(u.k,e);e.onclick=ev=>{ev.stopPropagation();const v=e._u;if(v.du)return karteAuf(false);v.n?zuLeut(v.n):hin(v.o,1)}}e._u=u;e._dx=u.dx||0;if(e._h!==u.h){e._h=u.h;e.innerHTML=u.h}const s=km?.86:cl(1.12-u.d/70,.62,1.05);e.style.transform=`translate(-50%,-100%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px) scale(${s.toFixed(3)})`;e.style.opacity=km?1:cl((42-u.d)/12,0,1).toFixed(2);e.style.zIndex=99-Math.round(u.d)}
  for(const[k,e]of M_)if(!da.has(k)){e.remove();M_.delete(k)}}
-function hin(o,rein){const q=freiNah(o.x,o.z);ziel={x:q[0],z:q[1],F:feld(...q),r:.8,do:rein?()=>betritt(o):null};P3.fly=0;beep('klick');if(T3.km)setTimeout(()=>{if(T3.km)karteAuf(false)},1100)}
+function karteNachZiel(){
+ const welt=T3;
+ setTimeout(()=>{if(welt===T3&&welt?.km&&page==='stadt')karteAuf(false)},1100);
+}
+function hin(o,rein){const q=freiNah(o.x,o.z);ziel={x:q[0],z:q[1],F:feld(...q),r:.8,do:rein?()=>betritt(o):null};P3.fly=0;beep('klick');if(T3.km)karteNachZiel()}
 function zuLeut(n){n.red=8;const d=Math.hypot(n.x-P3.x,n.z-P3.z);if(d<2.7)return red3(n);const q=freiNah(n.x,n.z);ziel={x:q[0],z:q[1],F:feld(...q),r:1.7,do:()=>{if(n.c&&n.st!=='drin')red3(n)}}}
 function red3(n){if(!n?.c)return;n.red=3;showDeal(n.c)}
 // Die eigene Tür, die Karte und der Möbelkatalog führen direkt zur Kasse.
@@ -1435,7 +1468,7 @@ function bind3(){const c=C3,j=$('jo3'),kn=j.firstElementChild;let id=null;const 
  if(c._b)return;c._b=1;const F=new Map();let mo=0,t0=0,pd=0;c.onpointerdown=e=>{F.set(e.pointerId,[e.clientX,e.clientY]);try{c.setPointerCapture(e.pointerId)}catch{}if(F.size===1){mo=0;t0=performance.now()}else if(F.size===2){const[a,b]=[...F.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1]);mo=99}P3.fly=Math.min(P3.fly,.3)};
  c.onpointermove=e=>{const q=F.get(e.pointerId);if(!q)return;const dx=e.clientX-q[0],dy=e.clientY-q[1];q[0]=e.clientX;q[1]=e.clientY;if(F.size===2){const[a,b]=[...F.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd&&T3.km)KM.h=cl(KM.h*pd/d,KM.mi,KM.ma);pd=d;return}if(T3.km){mo+=Math.abs(dx)+Math.abs(dy);const s=2*KM.h*1.09*Math.tan(.55)/C3.clientHeight;if(C3.clientWidth/C3.clientHeight<1.05){KM.x=cl(KM.x-dy*s*1.08,-96,80);KM.z=cl(KM.z+dx*s,-20,76)}else{KM.x=cl(KM.x+dx*s,-96,80);KM.z=cl(KM.z+dy*s*1.08,-20,76)}return}mo+=Math.abs(dx)+Math.abs(dy);if(mo>8)kmDreh(dx)};
  c.onpointerup=c.onpointercancel=e=>{const q=F.get(e.pointerId);F.delete(e.pointerId);if(q&&e.type==='pointerup'&&mo<9&&performance.now()-t0<450)tipp(e)};c.onwheel=e=>{if(T3.km)KM.h=cl(KM.h*(1+e.deltaY*.001),KM.mi,KM.ma);e.preventDefault()}}
-function tipp(e){if(!T3?.K_)return;/* noch kein Bild, zum Beispiel gleich nach einem Seitenwechsel */const r=C3.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*2-1,y=1-(e.clientY-r.top)/r.height*2,I=T3.K_.IV,E=T3.K_.eye;let q=[0,1,2,3].map(i=>I[i]*x+I[4+i]*y+I[8+i]+I[12+i]);const d=v3n([q[0]/q[3]-E[0],q[1]/q[3]-E[1],q[2]/q[3]-E[2]]);if(T3.km){const t=-E[1]/d[1];let X=E[0]+d[0]*t,Z=E[2]+d[2]*t;const o=ORT.map(o=>[Math.hypot(o.x-X,o.z-Z),o]).sort((a,b)=>a[0]-b[0])[0];if(o[0]<7)return hin(o[1],1);const f=freiNah(X,Z);ziel={x:f[0],z:f[1],F:feld(...f)};setTimeout(()=>{if(T3.km)karteAuf(false)},1100);return}let bn=null,bt=1e9;for(const n of IN3?[...T3.L,...IN3.W]:T3.L)if(n.st!=='drin'){const t=((n.x-E[0])*d[0]+(n.z-E[2])*d[2])/(d[0]*d[0]+d[2]*d[2]);if(t<0||t>40)continue;const X=E[0]+d[0]*t-n.x,Z=E[2]+d[2]*t-n.z,Y=E[1]+d[1]*t;if(X*X+Z*Z<.25&&Y>0&&Y<2&&t<bt){bt=t;bn=n}}if(bn?.npc){const o=IN3.O.find(o=>o.k==='chef'&&bn===IN3.W[0]||o.k==='chef2'&&bn===IN3.W[1]);return o?hin(o,1):IN3.o.k==='ich'?freundDlg(bn.npc):chefDlg(bn.npc)}if(bn?.c)return zuLeut(bn);if(bn&&bt<26){bn.red=5;return leutKarte(bn)}
+function tipp(e){if(!T3?.K_)return;/* noch kein Bild, zum Beispiel gleich nach einem Seitenwechsel */const r=C3.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*2-1,y=1-(e.clientY-r.top)/r.height*2,I=T3.K_.IV,E=T3.K_.eye;let q=[0,1,2,3].map(i=>I[i]*x+I[4+i]*y+I[8+i]+I[12+i]);const d=v3n([q[0]/q[3]-E[0],q[1]/q[3]-E[1],q[2]/q[3]-E[2]]);if(T3.km){const t=-E[1]/d[1];let X=E[0]+d[0]*t,Z=E[2]+d[2]*t;const o=ORT.map(o=>[Math.hypot(o.x-X,o.z-Z),o]).sort((a,b)=>a[0]-b[0])[0];if(o[0]<7)return hin(o[1],1);const f=freiNah(X,Z);ziel={x:f[0],z:f[1],F:feld(...f)};karteNachZiel();return}let bn=null,bt=1e9;for(const n of IN3?[...T3.L,...IN3.W]:T3.L)if(n.st!=='drin'){const t=((n.x-E[0])*d[0]+(n.z-E[2])*d[2])/(d[0]*d[0]+d[2]*d[2]);if(t<0||t>40)continue;const X=E[0]+d[0]*t-n.x,Z=E[2]+d[2]*t-n.z,Y=E[1]+d[1]*t;if(X*X+Z*Z<.25&&Y>0&&Y<2&&t<bt){bt=t;bn=n}}if(bn?.npc){const o=IN3.O.find(o=>o.k==='chef'&&bn===IN3.W[0]||o.k==='chef2'&&bn===IN3.W[1]);return o?hin(o,1):IN3.o.k==='ich'?freundDlg(bn.npc):chefDlg(bn.npc)}if(bn?.c)return zuLeut(bn);if(bn&&bt<26){bn.red=5;return leutKarte(bn)}
  let t=d[1]<-.01?-E[1]/d[1]:60;if(!IN3)for(let s=1;s<Math.min(t,60);s+=.3){const X=E[0]+d[0]*s,Y=E[1]+d[1]*s,Z=E[2]+d[2]*s;if(Y<9&&T3.C.some(([a,b,c,e])=>(c-a>3||e-b>3)&&X>a&&X<c&&Z>b&&Z<e&&!(a>-4&&c<4&&b>-4&&e<4&&Y>1))){t=s;break}}
  const X=E[0]+d[0]*t,Z=E[2]+d[2]*t,o=(IN3?IN3.O:ORT).map(o=>[Math.hypot((o.sx??o.x)-X,(o.sz??o.z)-Z),o]).sort((a,b)=>a[0]-b[0])[0];if(o[0]<(IN3?.95:3.4))return hin(o[1],1);if(t>=60)return;const f=freiNah(X,Z);ziel={x:f[0],z:f[1],F:feld(...f)};P3.fly=0}
 const TA3={w:'w',ArrowUp:'w',W:'w',s:'s',ArrowDown:'s',S:'s',a:'a',ArrowLeft:'a',A:'a',d:'d',ArrowRight:'d',D:'d',Shift:'r'};addEventListener('keydown',e=>{if(page!=='stadt'||over()||e.target.tagName==='INPUT')return;const k=TA3[e.key];if(k){ST3.keys[k]=1;e.preventDefault()}else if((e.key==='e'||e.key==='Enter')&&nah)act(nah.o?'rein3':'red3')});addEventListener('keyup',e=>{const k=TA3[e.key];if(k)ST3.keys[k]=0});addEventListener('blur',()=>ST3.keys={});
@@ -1518,7 +1551,15 @@ function raumSetz(o,E,neu){const R=E.R,p=P3,alt={B:T3.B,K:T3.K,C:T3.C,D:T3.D,F:T
  const K=new Uint8Array(B.length);for(let j=2;j<G0.h-2;j++)for(let i=2;i<G0.w-2;i++){let n=0;for(let b=-1;b<=1;b++)for(let a=-1;a<=1;a++)n+=B[(j+b)*G0.w+i+a];K[j*G0.w+i]=n?Math.min(5,1+n/2):0}T3.B=B;T3.K=K;T3.C=R.k;T3.D=[];T3.F=new Map();T3.L=[];
  raumOrte();const s=neu&&IN3.O.find(q=>q.k==='ausbau');p.x=s?s.x:0;p.z=s?s.z:R.D-1.7;p.a=p.ca=Math.PI;const ho=C3.clientHeight>C3.clientWidth;p.cp=ho?(R.W>20?.60:.62):.42;p.cd=Math.min(IN3.mz,ho?(R.W>20?16:R.W>12?10.6:8.9):R.W>20?13:8);p.v=0;p.tx=p.x;p.tz=p.z;p.fly=0;T3.look=0;T3.nk=null;nah=null;T3.kx=0;TE.length=0;raumLeute();for(let i=0;i<4;i++)raumTick(.1);hud3();document.body.classList.add('drin')}
 function rausSofort(){const I=IN3;if(!I)return;for(const n of T3.L)if(n.mg){n.st='drin';n.x=n.zi.x;n.z=n.zi.z;n.t=rnd(4,70);n.nah=0;n.c=null;n.v=0}const a=I.alt;Object.assign(G0,a.g);T3.B=a.B;T3.K=a.K;T3.C=a.C;T3.D=a.D;T3.F=a.F;T3.L=a.L;for(const n of T3.L)n.nah=1;ziel=null;nah=null;T3.nk=null;T3.kx=0;TE.length=0;for(const b of I.bl||[])b.e.remove();IN3=null;document.body.classList.remove('drin');const o=I.o,p=P3,al=Math.hypot(a.p.x-o.x,a.p.z-o.z)<4;const q=al?[a.p.x,a.p.z]:freiNah(o.x,o.z);p.x=q[0];p.z=q[1];let bw=0,bd=-1;for(let i=0;i<8;i++){const w=i*Math.PI/4;let d=0;while(d<12&&frei(p.x+Math.sin(w)*d,p.z+Math.cos(w)*d))d+=.5;d-=Math.abs(Math.sin(2*w))*.6;if(d>bd){bd=d;bw=w}}/* ein paar Schritte vor die Tür, damit die Kamera frei steht */{const f=freiNah(o.x+Math.sin(bw)*4.2,o.z+Math.cos(bw)*4.2);p.x=f[0];p.z=f[1]}p.a=bw;p.ca=bw+Math.PI*.80;p.cp=.40;p.cd=Math.min(11,Math.max(7.5,a.p.cd));p.tx=p.x;p.tz=p.z;p.v=0;p.fly=0;T3.sd=1;if(T3.lv!==S.lvl){const v=T3.lv;T3.lv=S.lvl;bauen(v)}}
-function raus(){if(!IN3||T3.rein)return;T3.rein=1;beep('tuer');vorhang('Draußen',async()=>{rausSofort();T3.rein=0;hud3()})}
+function raus(){
+ const welt=T3,raum=IN3;
+ if(!raum||!welt||welt.rein)return;
+ welt.rein=1;beep('tuer');
+ vorhang('Draußen',async()=>{
+  try{if(welt===T3&&raum===IN3){rausSofort();hud3()}}
+  finally{welt.rein=0}
+ });
+}
 function raumWieder(){if(IN3.o.k==='ich'&&IN3.k!=='ich'+S.lvl)hinein(IN3.o,1);else{raumLeute(1)}}
 /* ---- Wohin man im Raum gehen kann ---- */
 const geh=(a,c)=>()=>{blende(()=>{page=a;if(c)tab[a]=c;closeDlg();render(1)})};
@@ -2917,7 +2958,7 @@ const sfPuf=g=>{if(!SF.n)return;g.bindBuffer(g.ARRAY_BUFFER,SF.ib);g.bufferSubDa
 function sfMal(g,uni,art,nei=.30,gr=1){if(!SF.n||!SF.N)return;const p=SF.w.pr[art===1?'ls':'le'],u=p.u;g.useProgram(p.p);uni(u);[SF.P,SF.N,SF.F].forEach((t,i)=>{g.activeTexture(g.TEXTURE9+i);g.bindTexture(g.TEXTURE_2D_ARRAY,t.t);g.uniform1i(u['S'+i],9+i)});g.uniform1f(u.gr,gr);if(u.nei)g.uniform1f(u.nei,nei);if(u.hart)g.uniform1f(u.hart,art===2?1:0);g.bindVertexArray(SF.ia);
  if(art===1){g.enable(g.BLEND);g.blendFuncSeparate(g.ONE,g.ONE_MINUS_SRC_ALPHA,g.ZERO,g.ONE);g.depthMask(false)}else if(!art){g.enable(g.SAMPLE_ALPHA_TO_COVERAGE);g.colorMask(true,true,true,false)}g.drawArraysInstanced(g.TRIANGLE_STRIP,0,4,SF.n);if(art===1){g.disable(g.BLEND);g.depthMask(true)}else if(!art){g.disable(g.SAMPLE_ALPHA_TO_COVERAGE);g.colorMask(true,true,true,true)}}
 /* Beim Start: die Nächsten fertig malen, bevor der Vorhang aufgeht */
-async function sfVor(L,fort){const t0=performance.now();for(let i=0;i<1500;i++){/* Stadt inzwischen verlassen oder App zu: später weiter */if(!SF.P||!SF.N)break;let f=0;for(const[P,it,nah,pr]of L)if(!sfHol(P,it,nah,pr))f++;if(!f||performance.now()-t0>9000)break;fort?.(1-f/L.length);sfTakt(3);SF.w.g.flush();await luft();if(!SF.q.size||SF.last!==SF.fr)await new Promise(r=>setTimeout(r,4))}}
+async function sfVor(L,fort){const t0=performance.now(),w=SF.w;for(let i=0;i<1500&&SF.w===w;i++){/* Stadt inzwischen verlassen oder App zu: später weiter */if(!SF.P||!SF.N)break;let f=0;for(const[P,it,nah,pr]of L)if(!sfHol(P,it,nah,pr))f++;if(!f||performance.now()-t0>9000)break;fort?.(1-f/L.length);sfTakt(3);SF.w.g.flush();await luft();if(!SF.q.size||SF.last!==SF.fr)await new Promise(r=>setTimeout(r,4))}}
 
 ;
 /* stadtleben.js */
@@ -8404,7 +8445,25 @@ function pnKrone(g,X,Y,m){const Z=[[-.62,-.18],[-.74,.24],[-.36,.02],[0,.36],[.3
 let PN=null;const pnQ=()=>typeof gfx==='function'?gfx('q'):1;
 function pnBilder(f,k){if(k&&gzAn(k)){const b=gzN_(k);return gzBilder(b).map(q=>q[1])}const L=[];for(const e of'wbtdh')L.push(`w/l${f}${e}.webp`,`w/l${f}${e}_n.webp`);return L}
 const pnDa=L=>!need(()=>{for(const p of L)im(p)}).length;
-async function pnLad(k){if(gzAn(k)){/* gezeichneter Raum: nur Bild und Tiefe, die Ware kommt danach */const b=gzN_(k),t0=performance.now();let r;while(!gzDa(r=gzRaum(b))&&!gzTot(r)&&r&&performance.now()-t0<8e3)await new Promise(q=>setTimeout(q,16));if(gzDa(r))return;/* keine Zeichnung zu bekommen: der alte Raum */GZTOT.set(b,performance.now())}const L=pnBilder(pnF(k),k),t0=performance.now();while(!pnDa(L)&&performance.now()-t0<9000)await new Promise(r=>setTimeout(r,60));/* gibt es auch den nicht, führt die Tür wie früher gleich zu den Seiten */if(!im(L[0]))throw'Raum ohne Bilder'}
+async function pnLad(k){
+ const welt=T3,stand=S,da=()=>welt===T3&&stand===S&&page==='stadt';
+ if(!da())return;
+ if(gzAn(k)){
+  const b=gzN_(k),t0=performance.now();
+  // Keine bereits abgeräumten Texturen erneut anfordern, auch wenn
+  // inzwischen schon eine andere Stadt auf dem Bildschirm steht.
+  while(da()){
+   const r=gzRaum(b);if(gzDa(r))return;
+   if(!r||gzTot(r)||performance.now()-t0>=8000)break;
+   await new Promise(q=>setTimeout(q,16));
+  }
+  if(!da())return;
+  GZTOT.set(b,performance.now());
+ }
+ const L=pnBilder(pnF(k),k),t0=performance.now();
+ while(da()&&!pnDa(L)&&performance.now()-t0<9000)await new Promise(r=>setTimeout(r,60));
+ if(da()&&!im(L[0]))throw'Raum ohne Bilder';
+}
 function pnKarten(o){const k=o.k;let L=[];if(k==='ich')L=vtL().map(x=>[x.id,x.v,x.g||0]).concat(top_(9).map(x=>[x.id,x.v,x.g||0]));else if(o.riv!=null)L=[...ldS().r[o.riv].k].sort((p,q)=>kW(q)-kW(p));else if(k==='bes')L=[...(ldO(o.ld)?.k||[])].sort((p,q)=>kW(q)-kW(p));else if(k==='auk')L=(S.auc||[]).filter(a=>!a.f&&a.k==='karte').sort((a,b)=>b.w-a.w).map(a=>[a.id,a.v,a.g||0]);
  const D=[],da=new Set();for(const q of L){const i=q[0]+'_'+q[1];if(!da.has(i)&&card(q[0])){da.add(i);D.push(q)}if(D.length>8)break}if(k!=='ich'&&D.length<9){const r=rng(pH(k,997)*7+3),N=nowSets();for(let g=0;g<80&&D.length<9;g++){const m=N[Math.floor(r()*N.length)],s=setOf(m),j=Math.floor(r()*s.L.length);if(s.L[j]?.r>=2)D.push([m*100+j+1,r()<.3?2:0,k==='gra'&&r()<.7?9+Math.floor(r()*2):0])}}return D}
 function pnTint(g,T,w,h){for(const[op,c,a]of T||[]){g.globalCompositeOperation=op;g.globalAlpha=a;g.fillStyle=c;g.fillRect(0,0,w,h)}g.globalAlpha=1;g.globalCompositeOperation='source-over'}
@@ -11430,6 +11489,9 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.8.13','1. Januar 2027',[
+ 'Wenn das Handy die Stadtgrafik im Hintergrund freigibt, bleibt die Kasse bedienbar. Beim nächsten Stadtbesuch stehst du wieder draußen. Ein abgebrochener Raum lädt keine Bilder mehr nach.'
+]],
 ['0.8.12','1. Januar 2027',[
  'Wenn du schnell zwischen Kasse, Tauschecke und Galerie wechselst, gilt dein letzter Tipp. Der markierte Reiter stimmt auch nach einem Verkauf wieder mit dem sichtbaren Raum überein.'
 ]],
@@ -13057,7 +13119,7 @@ function ilAb(){document.body.classList.remove('ilf');if(IL.an!==2)return;IL.an=
 hinein=function(o,neu){
  if(o.k==='ich')return zurKasse();
  if(!T3||T3.rein)return;
- const welt=T3,da=()=>welt===T3&&page==='stadt';
+ const welt=T3,stand=S,da=()=>welt===T3&&stand===S&&page==='stadt';
  welt.rein=1;ziel=null;beep('tuer');
  // Vor der Tür auf dem Handy nur gepackte Bilder holen.
  try{const k=raumK(o);if(gzAn(k)){if(handy())gzVor(k);else gzRaum(gzN_(k))}}catch{}
@@ -13075,7 +13137,7 @@ hinein=function(o,neu){
    }
    await pnLad(k);
   }
-  welt.halt=0;if(!da())return;if(IN3)rausSofort();raumSetz(o,E,neu);await ilWarm(o,neu);/* kam kein einziges Bild zustande, dann eben der alte Raum */if(GZK.a&&IN3&&!IN3.bild&&page==='stadt'){GZTOT.set(GZK.a.b,performance.now());await pnLad(k);if(!da())return;rausSofort();raumSetz(o,E,neu);await ilWarm(o,neu)}
+  welt.halt=0;if(!da())return;if(IN3)rausSofort();raumSetz(o,E,neu);await ilWarm(o,neu);if(!da())return;/* kam kein einziges Bild zustande, dann eben der alte Raum */if(GZK.a&&IN3&&!IN3.bild&&page==='stadt'){GZTOT.set(GZK.a.b,performance.now());await pnLad(k);if(!da())return;rausSofort();raumSetz(o,E,neu);await ilWarm(o,neu)}
  }catch(e){if(!da())return;IL.an=0;welt.halt=0;console.error('Raum',e);welt.rein=0;betrittAlt(o)}
  finally{welt.rein=welt.halt=0}
  });
@@ -13535,7 +13597,7 @@ const flRuhig=()=>!flFi&&performance.now()-flTch>700&&!OP&&!(DV&&$('du'))&&!(pag
 const flWart=()=>page!=='stadt'&&(performance.now()-flTch<900||flFi||!!OP||!!(DV&&$('du')));
 const flPause=()=>new Promise(r=>{const f=()=>flWart()?setTimeout(f,220):r();setTimeout(f,220)});
 /* ===== Stadt vorbereiten, sobald es irgendwo anders ein paar Sekunden ruhig ist. Dann öffnet sie sich ohne Ladebild ===== */
-let flSt=0;setInterval(()=>{if(T3||T3l||T3err||!S||S.intro||document.hidden||page==='stadt'){flSt=0;return}if(!flRuhig()||FLQ.size||PEND.size>3){flSt=0;return}if(++flSt<5)return;flSt=0;try{if(!C3){C3=document.createElement('canvas');C3.id='c3';C3.setAttribute('aria-label','Die Stadt. Ziehen zum Umsehen, tippen zum Hinlaufen.')}const da=()=>{const e=$('la3');if(e)e.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'}).onfinish=()=>e.remove();if(page==='stadt'&&$('jo3')){bind3();lauf3()}};T3l=stadtStart(C3,x=>{const e=$('lz3');if(e)e.style.width=Math.max(2,x*100)+'%'}).then(da).catch(e=>{console.error('Stadt vorbereiten',e);T3l=null;if(!T3)C3=null;if(page==='stadt'){const s=$('st3');if(s&&!T3){s.replaceChildren();welt()}else da()}})}catch(e){console.error('Stadt vorbereiten',e);T3l=null}},1000);
+let flSt=0;setInterval(()=>{if(T3||T3l||T3err||!S||S.intro||document.hidden||page==='stadt'){flSt=0;return}if(!flRuhig()||FLQ.size||PEND.size>3){flSt=0;return}if(++flSt<5)return;flSt=0;try{if(!C3){C3=document.createElement('canvas');C3.id='c3';C3.setAttribute('aria-label','Die Stadt. Ziehen zum Umsehen, tippen zum Hinlaufen.')}const cv=C3,da=()=>{if(cv!==C3)return;const e=$('la3');if(e)e.animate([{opacity:1},{opacity:0}],{duration:600,fill:'forwards'}).onfinish=()=>e.remove();if(page==='stadt'&&$('jo3')){bind3();lauf3()}};T3l=stadtStart(cv,x=>{if(cv!==C3)return;const e=$('lz3');if(e)e.style.width=Math.max(2,x*100)+'%'}).then(da).catch(e=>{if(cv!==C3)return;console.error('Stadt vorbereiten',e);T3l=null;if(!T3)C3=null;if(page==='stadt'){const s=$('st3');if(s&&!T3){s.replaceChildren();welt()}else da()}})}catch(e){console.error('Stadt vorbereiten',e);T3l=null}},1000);
 /* ===== Von selbst anpassen =====
    Gemessen wird, wie lange Prozessor und Grafikkarte an einem Bild arbeiten, nicht der Abstand der Bilder: So zählt auch ein Gerät richtig, das im Stromsparmodus nur 30 Bilder zeigt.
    Dauert es länger als erlaubt, werden Leute und Räume in kleinen Schritten etwas weicher gezeichnet. Nach oben geht es erst, wenn lange viel Luft ist, und jeder Fehlversuch verlängert die Wartezeit */
@@ -13576,10 +13638,10 @@ function flmH(zeile){const an=!!S.mes,L=Object.entries(FLM.L).filter(x=>x[1].n>2
 document.addEventListener('click',e=>{if(!e.target.closest?.('[data-flm]')||!S)return;S.mes=S.mes?0:1;if(!S.mes)delete S.mes;else{FLM.L={};FLM.R=[];bildZeiten.length=0;flMes()}kl('klick',.6);save();einst('bild');const b=$('eib');if(b)b.scrollTop=b.scrollHeight});
 addEventListener('load',()=>{const f=()=>{if(!S)return setTimeout(f,200);if($('m')?.children.length)FLM.st=FLM.st||performance.now();else return setTimeout(f,50);if(S.mes)flMes()};f()});
 /* Was sonst im allerersten Bild der Stadt auf einmal käme, geschieht noch unter dem Ladebild: Laufkarte rechnen, einmal unsichtbar zeichnen, damit alle Grafikprogramme fertig sind */
-const flWarm=async()=>{const s=[()=>{if(KF.C!==T3.C||!KF.G)kmFeld()},()=>{T3.dt=.016;T3.li=tagLicht(T3.h);T3.nt=T3.li.nacht;const da=C3.isConnected&&C3.clientWidth>9,w=da?C3.clientWidth:innerWidth,h=da?C3.clientHeight:innerHeight-120;/* Unsichtbar nur die Programme anwärmen, beim direkten Einstieg in voller Größe zeichnen. */
+const flWarm=async welt=>{const s=[()=>{if(KF.C!==T3.C||!KF.G)kmFeld()},()=>{T3.dt=.016;T3.li=tagLicht(T3.h);T3.nt=T3.li.nacht;const da=C3.isConnected&&C3.clientWidth>9,w=da?C3.clientWidth:innerWidth,h=da?C3.clientHeight:innerHeight-120;/* Unsichtbar nur die Programme anwärmen, beim direkten Einstieg in voller Größe zeichnen. */
  stadtFormat(w,Math.max(h,1),!da);
- bild3(C3.width,C3.height);T3.sd=1;KS.neu=1}];for(const f of s){for(let i=0;i<60&&page!=='stadt'&&!flRuhig();i++)await new Promise(r=>setTimeout(r,250));await luft();if(!T3||IN3)return;try{f()}catch(e){console.error('Stadt vorwärmen',e)}}if(page!=='stadt')stadtFrei()};
-{const s0=stadtStart;stadtStart=async function(...a){const t=performance.now(),r=await s0.apply(this,a);await flWarm();FLM.sb=performance.now()-t;return r}}
+ bild3(C3.width,C3.height);T3.sd=1;KS.neu=1}];for(const f of s){for(let i=0;i<60&&page!=='stadt'&&!flRuhig();i++)await new Promise(r=>setTimeout(r,250));await luft();if(welt!==T3||IN3)return;try{f()}catch(e){console.error('Stadt vorwärmen',e)}}if(page!=='stadt')stadtFrei()};
+{const s0=stadtStart;stadtStart=async function(...a){const t=performance.now(),r=await s0.apply(this,a);if(!r||r!==T3)return;await flWarm(r);if(r!==T3)return;FLM.sb=performance.now()-t;return r}}
 {const st=document.createElement('style');st.textContent=`#flm{position:fixed;left:6px;bottom:calc(66px + env(safe-area-inset-bottom,0px));z-index:70;pointer-events:none;padding:4px 7px;border-radius:7px;font:600 11px/1.3 ui-monospace,Menlo,monospace;color:#d8ffe9;background:#000a}#flm b{font-size:13px;color:#7affd6}.flt{width:100%;border-collapse:collapse;font-size:13px;margin:4px 0 8px}.flt th,.flt td{text-align:right;padding:4px 3px;border-bottom:1px solid #ffffff1c}.flt th:first-child,.flt td:first-child{text-align:left}.flt th{color:var(--dim);font-weight:600}`;document.head.append(st)}
 
 ;
