@@ -9606,7 +9606,10 @@ function pnKomp(){if(GZK.a)return gzKomp();const I=IN3,E=I.E,o=I.o,f=E.f,d=E.k.s
 /* ---- Betreten und Verlassen ---- */
 hinein=function(o,neu){if(!T3||T3.rein)return;T3.rein=1;ziel=null;beep('tuer');vorhang(ortN(o),async()=>{try{const k=raumK(o),E=RO.get(k)||await raumBau(k);if(E.pn)await pnLad(k);if(page!=='stadt')return;if(IN3)rausSofort();raumSetz(o,E,neu)}catch(e){console.error('Raum',e);T3.rein=0;betrittAlt(o)}finally{if(T3)T3.rein=0}})};
 {const p0=dekPlan,n0=dekNeu;dekPlan=function(o,R){return R.D===PD?{stim:'std',an:[],S:[],T:{},k:[],L:[],ka:[],o}:p0(o,R)};dekNeu=function(E,D){if(!E.pn)n0(E,D)}}
-{const r0=raumSetz;raumSetz=function(o,E,neu){let De=null;if(E.pn){De=pnStuecke(o,E.k);E.R0=null;E.R=pnRaum(E.k);E.R.k.push(...(GZK.a?gzHin(gzStuecke(o)):pnHin(De.L)))}r0(o,E,neu);if(!E.pn||!IN3)return;IN3.pn=1;IN3.De=De;const p=P3,s=neu&&IN3.O.find(q=>q.k==='ausbau');p.x=p.tx=s?s.x:PNO.raus[0]+.6;p.z=p.tz=GZK.a?s?s.z:1.3:s?1.4:2.2;p.a=Math.PI/2;PN={x:cl(p.x+1.2,-6,6),v:0,frei:0,bk:null,dir:1};document.body.classList.add('pn');pnKomp();T3.w.frei?.();pnBuehne();if(!neu&&o.k==='ich'){const t=IN3.O.find(q=>q.k==='theke');if(t){const zx=PNO.theke[0]-(E.f===3?1.35:2.03);ziel={x:zx,z:2.2,F:feld(...freiNah(zx,2.2)),r:.4,do:null}}}T3.K_=pnVP()}}
+{const r0=raumSetz;raumSetz=function(o,E,neu){let De=null;if(E.pn){De=pnStuecke(o,E.k);E.R0=null;E.R=pnRaum(E.k);E.R.k.push(...(GZK.a?gzHin(gzStuecke(o)):pnHin(De.L)))}r0(o,E,neu);if(!E.pn||!IN3)return;IN3.pn=1;IN3.De=De;const p=P3,s=neu&&IN3.O.find(q=>q.k==='ausbau');p.x=p.tx=s?s.x:PNO.raus[0]+.6;p.z=p.tz=GZK.a?s?s.z:1.3:s?1.4:2.2;
+ // Neben dem Möbel in Reichweite des Ausgangs einsteigen. Die Hängelampe bleibt links neben dem Kopf.
+ if(!s&&o.k==='caf'&&GZK.a?.b==='o_caf'){p.x=p.tx=-1.07;p.z=p.tz=1.43}
+ p.a=Math.PI/2;PN={x:cl(p.x+1.2,-6,6),v:0,frei:0,bk:null,dir:1};document.body.classList.add('pn');pnKomp();T3.w.frei?.();pnBuehne();if(!neu&&o.k==='ich'){const t=IN3.O.find(q=>q.k==='theke');if(t){const zx=PNO.theke[0]-(E.f===3?1.35:2.03);ziel={x:zx,z:2.2,F:feld(...freiNah(zx,2.2)),r:.4,do:null}}}T3.K_=pnVP()}}
 {const r0=rausSofort;rausSofort=function(){const p=IN3?.pn,b=IN3?.pb;r0();if(p){if(b)for(const e of'wbtdh')if(b[e])b[e].width=0;if(PN?.bc)PN.bc.width=0;document.body.classList.remove('pn');$('pn3')?.remove();PN=null;T3.K_=null}}}
 /* ---- Kamera ---- */
 let PNW=0,PNH=0;
@@ -12818,6 +12821,11 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.10.7','1. Januar 2027',[
+ 'Das Schild am Kräuterstand hängt höher. Du kannst bis zum ersten Hochbeet gehen und an beiden Seiten der Schreintreppe näher heran.',
+ 'Im Hof von Kuramoto führt ein schmaler Weg zwischen den Kisten und der Speicherwand zum Baum.',
+ 'Im Café Tombo stehst du beim Eintreten neben der Lampe und hast freie Sicht auf deine Figur.'
+]],
 ['0.10.6','1. Januar 2027',[
  'In schmalen Gassen gibt die Kamera den Blick frei, wenn eine Hauswand dicht hinter dir steht.',
  'Am Glockenturm kannst du jetzt links und rechts der Treppe näher heran. Auch die offenen Ecken vor dem Laternenhaus sind begehbar.',
