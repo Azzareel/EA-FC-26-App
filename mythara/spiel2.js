@@ -10746,7 +10746,12 @@ void main(){vec2 w=u;vec4 c=texture(T,w);float l=max(c.r,max(c.g,c.b));if(wo>0.)
 arMV=ARH+`layout(location=0) in vec2 q;uniform mat4 VP;uniform float si;out vec2 p,u;void main(){p=vec2((q.x-.5)*6.24,.05+q.y*3.95);u=vec2(q.x,q.y);gl_Position=VP*vec4(p.x*si,.012,p.y*si,1.);}`,
 arMF=ARH+`in vec2 p,u;out vec4 O;uniform sampler2D T;uniform vec3 c,kl,ac;uniform float be[5],bt[5],t,ak,q,dr,fl,abstand,reihenZ;uniform vec4 lc;${ARN}
 float rb(vec2 a,vec2 b,float r){vec2 d=abs(a)-b+r;return length(max(d,0.))+min(max(d.x,d.y),0.)-r;}
-void main(){float y_=p.y;float v_=y_<.66?mix(.17,.300,(y_-.05)/.61):y_<2.24?mix(.300,.592,(y_-.66)/1.58):y_<2.69?mix(.592,.706,(y_-2.24)/.45):y_<3.75?mix(.706,.932,(y_-2.69)/1.06):mix(.932,1.,(y_-3.75)/.25);vec4 m=texture(T,vec2(u.x,v_));float e=rb(p-vec2(0.,2.015),vec2(3.12,1.965),.08);float a=smoothstep(.012,-.012,e);if(a<=0.)discard;vec3 k=m.rgb*mix(vec3(1.),kl,.55)*(.34+.30*ak);
+void main(){
+ // Das aufgedruckte Raster folgt der gleichen Reihentiefe wie die Karten.
+ float y_=p.y,anfang=reihenZ-.79,ende=reihenZ+.79;
+ float v_=y_<anfang?mix(.17,.300,(y_-.05)/(anfang-.05)):
+          y_<ende?mix(.300,.592,(y_-anfang)/1.58):
+          y_<2.69?mix(.592,.706,(y_-ende)/(2.69-ende)):y_<3.75?mix(.706,.932,(y_-2.69)/1.06):mix(.932,1.,(y_-3.75)/.25);vec4 m=texture(T,vec2(u.x,v_));float e=rb(p-vec2(0.,2.015),vec2(3.12,1.965),.08);float a=smoothstep(.012,-.012,e);if(a<=0.)discard;vec3 k=m.rgb*mix(vec3(1.),kl,.55)*(.34+.30*ak);
  float g=(m.r+m.g+m.b)*.333;float b=p.x*.55+p.y-mod(t*1.1,19.)+5.,gz=smoothstep(.34,.80,max(m.r,max(m.g,m.b)));k+=gz*ac*(exp(-b*b*1.6)*.55+.05)*q;
  vec3 gl=vec3(0.);float in_=0.;{float i=clamp(floor(p.x/abstand+.5),-2.,2.);float d=rb(p-vec2(i*abstand,reihenZ),vec2(.55,.79),.08),o=be[int(i+2.5)];gl+=mix(ac,c,.25+.55*o)*(smoothstep(.028,.006,abs(d))*(.05+.06*ak+.40*o)+exp(-max(d,0.)*8.)*step(0.,d)*.20*o);in_+=smoothstep(.02,-.02,d)*(.30+.22*o)+smoothstep(.07,.03,abs(d))*(1.-o)*.46;}
  {float i=clamp(floor(p.x/.88+.5),-2.,2.);float d=rb(p-vec2(i*.88,3.22),vec2(.40,.53),.06),o=bt[int(i+2.5)];gl+=mix(ac,vec3(.80,.50,1.),.55*o)*(smoothstep(.026,.006,abs(d))*(.04+.42*o)+exp(-max(d,0.)*9.)*step(0.,d)*.16*o);in_+=smoothstep(.02,-.02,d)*.16+smoothstep(.07,.03,abs(d))*(1.-o)*.40;}
@@ -11028,7 +11033,7 @@ const arK=()=>calm?0:agQ('karten',1),arFx=o=>{const F=F3;if(!F?.FX||arK()<1&&!o.
 /* Funkenstoß: n Funken von einem Punkt aus */
 const arSt=(o,c,n=26,v=2.4,x={})=>{const F=F3,k=arK();if(!F?.BU||k<1)return;n=Math.round(n*(k>1?1.5:.8));F.BU.push({o,c0:c,c1:x.c1||c.map(z=>Math.min(1,z*.6+.35)),n:Math.min(90,n),v,g:x.g??3.4,d:x.d||.9,md:x.md||10,sz:x.sz||1,t:0,off:Math.random()*160|0});if(F.BU.length>12)F.BU.shift()};
 const arMi=v=>[v.dx??arX(v.sl),v.hh*.45||1,(v.s?-1:1)*AR_.Z+.1];
-const arX=j=>(j-2)*1.2,f3Tx=sl=>(sl-2)*AR_.XT;
+const arX=j=>(j-2)*AR_.X,f3Tx=sl=>(sl-2)*AR_.XT;
 {const f0=feldSync;feldSync=function(){f0();const F=F3;if(!F?.D)return;const k=arK();for(const[u,v]of F.U)if(!v.ne){v.ne=1;v.r=u.c.r;v.co=u.c.opf?9:u.c.cost;v.gw=[1,1.06,1.16,1.3][u.c.opf||0];v.pv=F.t;if(F.tru===u.id){v.tr=1;F.tru=0}v.sw=k>0&&!u.vd&&(v.co>6||v.tr||v.r>4)?1:0;v.hh=0;v.h=2.2;if(F.evo===v.s){v.evo=1;F.evo=null}if(v.sw)v.ap=-.001;if(u.vd){v.gwv=v.gw;v.gw=1}}holoRaum.sync(F)}}
 feldTr=function(s,i,k=1){const F=F3,v=f3E(s,i);if(!v){F.sh=Math.max(F.sh,k*.5);return}v.bl=k;v.wa=k;F.sh=Math.max(F.sh,k*.55);const c=f3C(EL[F.D.kel]?.g||'#ffd9a0'),[x,y,z]=arMi(v);if(k<.9){arSt([x,y,z],c,8,1.6);return}const st=cl(v.hs_||1,.48,.85);
  // Einen abgefangenen Treffer markiert die Glaswelle anstelle der Krallen.
@@ -11066,17 +11071,17 @@ feldBild=function(n){const F=F3,g=F?.g,D=F?.D;if(!D)return;const W=F.W_,H=F.H_;i
  /* --- Zustand der Karten --- */const N=[0,0];for(const[u,v]of F.U)if(!v.de&&!u.vd)N[v.s]++;const be=[[0,0,0,0,0],[0,0,0,0,0]],bt=[[0,0,0,0,0],[0,0,0,0,0]];
  for(const[u,v]of F.U){if(v.vd&&!u.vd){v.vd=0;holoRaum.sync(F);v.ap=kq?.02:1;f3Auf(u,v)}if(v.sw>0){/* schwere Landung: erst fallen, dann schlagen */v.sf=(v.sf||0)+dt*sp/.40;v.ap=Math.min(.999,Math.max(v.ap,.55+.45*v.sf));if(v.sf>=1){v.sw=0;v.ap=1;v.la_=1;const x=v.dx??arX(v.sl),z=(v.s?-1:1)*AR_.Z,st=v.tr||v.r>5?1.35:1;F.sh=Math.max(F.sh,1.15*st);F.fk=v.c;F.fl=Math.max(F.fl,.55*st);if(v.tr){F.lw={c:v.c.map(z=>.25+z*.95)};F.lwa=.72;F.vz=Math.max(F.vz,.7)}arFx({m:8,x,y:.03,z,w:2.7*st,c:v.c,k:1.1,d:1.1,bo:1});arFx({m:4,x,y:.05,z,w:1.2,c:v.c,k:1.3,d:.6,bo:1,wa:4.2*st});arFx({m:11,x,y:3.2,z,w:2.6*st,h:6.6,c:v.c,k:1.1,d:.55});arSt([x,.1,z],[.42,.36,.36],34,3.2,{md:11,g:-.15,d:1.5,sz:1});arSt([x,.3,z],v.c,60,4.4*st,{g:4});v.sq=1;kl('wucht',v.tr?.7:.45)}}else v.ap=Math.min(1,v.ap+dt*sp*(kq?1.25:2.4));
   if(v.de){if(!v.dd){v.dd=1;v.at=null;if(!u.vd||v.op){const m=arMi(v);if(window.swTod)swTod(F,u,v);else{arSt(m,v.c,40,2.8,{g:1.6,d:1.1});arFx({m:5,x:m[0],y:m[1],z:m[2],w:3.2,c:v.c,k:1.0,d:.40});arFx({m:11,x:m[0],y:1.8,z:m[2],w:1.3,h:3.8,c:v.c.map(z=>z*.6+.25),k:.55,d:.9})}}}v.de+=dt*sp*(v.ge?2.6:kq?1.12:1.8);if(v.de>1){F.U.delete(u);holoRaum.sync(F);continue}}
-  v.bl*=Math.exp(-dt*7.5*sp);/* Der Treffer schüttelt nur kurz */if(v.wa){v.wa*=Math.exp(-dt*7*sp);if(v.wa<.03)v.wa=0}v.sq=(v.sq||0)*Math.exp(-dt*9);const x=F.raum?(v.sl-2)*F.raum.breite[v.s]:arX(v.sl);v.dx=v.dx==null?x:v.dx+(x-v.dx)*(1-Math.exp(-dt*9));v.yaw+=((u.df?Math.PI/2:0)-v.yaw)*(1-Math.exp(-dt*9));v.la+=((u.rdy||D.am!==v.s?1:0)-v.la)*(1-Math.exp(-dt*5));if(!v.de)be[v.s][v.sl]=cl(v.ap,0,1);if(v.tr&&!v.de)tl=1;
+  v.bl*=Math.exp(-dt*7.5*sp);/* Der Treffer schüttelt nur kurz */if(v.wa){v.wa*=Math.exp(-dt*7*sp);if(v.wa<.03)v.wa=0}v.sq=(v.sq||0)*Math.exp(-dt*9);v.dx=arX(v.sl);v.yaw+=((u.df?Math.PI/2:0)-v.yaw)*(1-Math.exp(-dt*9));v.la+=((u.rdy||D.am!==v.s?1:0)-v.la)*(1-Math.exp(-dt*5));if(!v.de)be[v.s][v.sl]=cl(v.ap,0,1);if(v.tr&&!v.de)tl=1;
   const f=F.TX.get(u.id),n_=N[v.s],as=f?.as||.8;v.gz=(v.gz??1)+((v.at?(v.at.sw&&!v.at.dr?.52:1):v.ap<1?.3:0)-(v.gz??1))*(1-Math.exp(-dt*(v.at?9:3.2)*sp));let hz=(kq>0?1.84:1.60)*(1+.50*v.gz)*(v.tr?1.06:1)*(v.gw||1);const platz=n_>3?1.17:n_>1?1.23:1.55,wm=(kq>0?platz:1.26)*(1+(kq>0?.76:.52)*v.gz)*(v.gw||1);if(hz*as>wm)hz=wm/as;
   // Ein breites Flügelpaar darf bei voller Reihe den Nachbarn nicht überdecken.
-  if(v.ga_&&n_>1&&!v.at)hz=Math.min(hz,(F.raum?.breite[v.s]||1.2)*(istGott(u.id)?.99:.88)/as);v.hh=v.hh?v.hh+(hz-v.hh)*(1-Math.exp(-dt*5)):hz;v.hs_=v.hh/2.6;v.h=v.hh}
+  if(v.ga_&&n_>1&&!v.at)hz=Math.min(hz,(v.freiraum?1.72:AR_.X)*(istGott(u.id)?.99:.88)/as);v.hh=v.hh?v.hh+(hz-v.hh)*(1-Math.exp(-dt*5)):hz;v.hs_=v.hh/2.6;v.h=v.hh}
  F.lwa=(F.lwa||0)+((tl?.13:0)-(F.lwa||0))*(1-Math.exp(-dt*(F.lwa>.2?.85:1.6)));
  for(const s of[0,1])for(const[c,v]of F.R[s]){v.ap=Math.min(1,v.ap+dt*sp*2.4);if(v.kl){v.kl+=dt*sp*1.05;if(v.weg&&v.kl<1.25)v.weg=.001}if(v.zt){v.zt-=dt;if(v.zt<=0){v.zt=0;v.weg=.001}}if(v.weg){v.weg+=dt*sp*1.5;if(v.weg>1){F.R[s].delete(c);continue}}bt[s][v.sl]=v.ap*(1-v.weg)}
  /* --- Umgebung --- */const U=F.u,B=F.B,C=[[.30,.90,.78],[1,.40,.30]],lc=F.lw?.c||[1,1,1],lwa=cl(F.lwa,0,.8);g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,PW,PH);g.clearColor(.03,.012,.022,1);g.clear(g.COLOR_BUFFER_BIT);g.disable(g.DEPTH_TEST);g.disable(g.CULL_FACE);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.activeTexture(g.TEXTURE0);
  let p=F.pu;const eb=(tx,va,k,wo)=>{if(!tx)return;g.useProgram(p.p);g.uniformMatrix4fv(p.u.VP,false,F.VE);g.uniform1i(p.u.T,0);g.uniform1f(p.u.t,t);g.uniform1f(p.u.dr,F.dr);g.uniform1f(p.u.fl,F.fl);g.uniform1f(p.u.wo,wo);g.uniform1f(p.u.en,F.en);g.uniform1f(p.u.ebn,k);g.uniform4f(p.u.lc,lc[0],lc[1],lc[2],lwa);g.uniform4f(p.u.sc,PW,PH,F.la.un/H,.40);g.uniform3fv(p.u.fk,F.fk);g.bindTexture(g.TEXTURE_2D,tx);g.bindVertexArray(va);g.drawElements(g.TRIANGLES,va.n,g.UNSIGNED_SHORT,0)};
  /* Hinter den Matten wird nichts gemalt */g.enable(g.SCISSOR_TEST);{const a=F.la.ob+14,b=F.la.un-14,x0=W/2-3.05*F.la.k/F.ka.w(-AR_.V);for(const[x,y,w,h]of x0>0?[[0,0,W,a],[0,b,W,H-b],[0,a,x0+2,b-a],[W-x0-2,a,x0+2,b-a]]:[[0,0,W,a],[0,b,W,H-b]]){if(h<=0||w<=0)continue;g.scissor(Math.floor(x*PW/W),Math.floor((H-y-h)*PH/H),Math.ceil(w*PW/W)+1,Math.ceil(h*PH/H)+1);eb(B.u0,F.n0,0,q>0&&!calm?U.w:0);eb(B.u1,F.n1,1,0)}}g.disable(g.SCISSOR_TEST);
  /* --- Matten --- */p=F.pm;g.useProgram(p.p);g.uniformMatrix4fv(p.u.VP,false,F.VP);g.uniform1i(p.u.T,0);g.uniform1f(p.u.t,t);g.uniform1f(p.u.q,q>0?1:0);g.uniform1f(p.u.dr,F.dr);g.uniform1f(p.u.fl,F.fl);g.uniform4f(p.u.lc,lc[0],lc[1],lc[2],lwa);g.uniform3fv(p.u.kl,U.L);g.bindVertexArray(F.va);
- for(const s of[1,0]){const M=F.m[s],tx=B[s&&F.m[1]!==F.m[0]?'m1':'m0'];if(!tx)continue;const um=a=>s?[...a].reverse():a;g.bindTexture(g.TEXTURE_2D,tx);g.uniform1f(p.u.si,s?-1:1);g.uniform3fv(p.u.c,C[s]);g.uniform3fv(p.u.ac,f3C(M.c));g.uniform1f(p.u.abstand,F.raum?.breite[s]||1.2);g.uniform1f(p.u.reihenZ,AR_.Z);g.uniform1fv(p.u.be,um(be[s]));g.uniform1fv(p.u.bt,um(bt[s]));g.uniform1f(p.u.ak,s?1-F.ak:F.ak);g.drawArrays(g.TRIANGLE_STRIP,0,4)}
+ for(const s of[1,0]){const M=F.m[s],tx=B[s&&F.m[1]!==F.m[0]?'m1':'m0'];if(!tx)continue;const um=a=>s?[...a].reverse():a;g.bindTexture(g.TEXTURE_2D,tx);g.uniform1f(p.u.si,s?-1:1);g.uniform3fv(p.u.c,C[s]);g.uniform3fv(p.u.ac,f3C(M.c));g.uniform1f(p.u.abstand,AR_.X);g.uniform1f(p.u.reihenZ,AR_.Z);g.uniform1fv(p.u.be,um(be[s]));g.uniform1fv(p.u.bt,um(bt[s]));g.uniform1f(p.u.ak,s?1-F.ak:F.ak);g.drawArrays(g.TRIANGLE_STRIP,0,4)}
  const G=F.pg,lic=(m,x,y,z,w,h,c,k,ri,up,k2=0)=>{g.uniform1i(G.u.m,m);g.uniform4f(G.u.po,x,y,z,0);g.uniform2f(G.u.gr,w,h);g.uniform4f(G.u.c,c[0],c[1],c[2],k);g.uniform1f(G.u.k,k2);g.uniform3fv(G.u.ri,ri||[1,0,0]);g.uniform3fv(G.u.up,up||[0,0,-1]);g.drawArrays(g.TRIANGLE_STRIP,0,4)},gl_=()=>{g.useProgram(G.p);g.bindVertexArray(F.va);g.uniformMatrix4fv(G.u.VP,false,F.VP);g.uniform1f(G.u.t,t)};
  gl_();{const m=C[0].map((v,i)=>v*F.ak+C[1][i]*(1-F.ak));lic(6,0,.03,0,6.6,.9,m,.85)}
  /* --- Karten auf der Matte, Stapel --- */p=F.pc;const kar=(k,x,y,z,yaw,w,h,li,gl,ga,al=1,ti=0,ki=0)=>{const uv=f3Karte(k);p=F.pc;g.useProgram(p.p);g.bindVertexArray(F.va);g.uniform1f(p.u.ki,ki);g.uniformMatrix4fv(p.u.VP,false,F.VP);g.uniform1i(p.u.T,0);g.bindTexture(g.TEXTURE_2D,F.at);g.uniform4f(p.u.po,x,y,z,yaw);g.uniform3f(p.u.gr,w,h,ti);g.uniform4fv(p.u.uv,uv);g.uniform4f(p.u.gl,gl[0],gl[1],gl[2],ga);g.uniform1f(p.u.li,li);g.uniform1f(p.u.al,al);g.drawArrays(g.TRIANGLE_STRIP,0,4)},rk=s=>'r:'+(s?D.B.A?.ru||0:S.rs||0);
@@ -11226,7 +11231,7 @@ const holoRaum=(()=>{
 const aktiv=()=>arK()===2 && agQ('q',1)>0 && typeof DecompressionStream==='function';
 function start(F){
  if(!aktiv())return;
- F.raum={teile:new Map(),ausfall:new Set(),ab:new AbortController(),breite:[1.2,1.2]};
+ F.raum={teile:new Map(),ausfall:new Set(),ab:new AbortController()};
 }
 function entsorge(g,k){
  if(k.a)g.deleteVertexArray(k.a);
@@ -11312,9 +11317,12 @@ function nummer(c){
 function sync(F){
  const d=F.raum;if(!d)return;
  const sichtbar=new Set();
- d.breite=[1.72,1.72];
+ // Nur der Körper darf den freien Nachbarraum nutzen. Die fünf
+ // aufgedruckten Felder und die Angriffspunkte bleiben ortsfest.
+ const belegt=[0,0];
+ for(const v of F.U.values())if(!v.de)belegt[v.s]|=1<<v.sl;
  for(const [u,v] of F.U){
-  if(v.sl===0||v.sl===4)d.breite[v.s]=1.2;
+  v.freiraum=v.sl>0&&v.sl<4&&!(belegt[v.s]&(5<<(v.sl-1)));
   const c=u.c;
   v.modell=u.vd?0:nummer(c);
   if(v.modell)sichtbar.add(v.modell)
@@ -11469,7 +11477,7 @@ function figur(F,d,u,v,o,k){
  g.uniformMatrix4x3fv(d.u.gelenke,false,pose);g.uniform4fv(d.u.form,r.form);
  const si=v.s?-1:1,hub=Math.max(0,o.y-.53-(v.fl?.16:0));
  const winkel=(v.s?0:Math.PI)+(v.modell===31?.28:0)+si*(v.dx*.12)+o.wy*.25;
- const gr=Math.min(1.36,(d.breite[v.s]>1.5?1.42:1.04)/k.breite)*o.gk*(u.df?.83:1);
+ const gr=Math.min(1.36,(v.freiraum?1.42:1.04)/k.breite)*o.gk*(u.df?.83:1);
  g.uniform4f(d.u.ort,o.x,.035+hub,o.z-.30,gr);
  g.uniform4f(d.u.blick,Math.cos(winkel),Math.sin(winkel),k.breite,v.modell>=1500?1:0);
  g.uniform4f(d.u.status,cl(v.ap*1.35,0,1),v.de,u.fr?1:0,cl(v.bl,0,1));
@@ -13961,6 +13969,9 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.10.21','2. Januar 2027',[
+ 'Wenn ein Wesen auf den Friedhof geht, bleiben die übrigen Karten mit Holo, Werten und Zielbereich auf ihren Feldern. Das gilt für beide Reihen.',
+ 'Einzelne Holos können freien Platz für ihre Flügel nutzen. Die Karte darunter bleibt in der Mitte ihres Feldes.']],
 ['0.10.20','2. Januar 2027',[
  'Der Duelltisch zeigt neue Porträtrahmen, Namen, Leben und Energie. Zwei Schriften und eigene Symbole für Stapel und Friedhof erleichtern das Ablesen.',
  'Schild und Wächter stehen klein über dem Lebenswert. Die Schutzkuppel leuchtet erst, wenn sie einen Treffer abfängt.',
