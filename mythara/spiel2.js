@@ -4028,7 +4028,7 @@ function start(g,x,z,a,v){g.x=x;g.z=z;g.a=a;g.om=0;g.v=v;g.vx=sin(a)*v;g.vz=cos(
 const FV=g=>mi(.345,.275,g.r),am=v=>kl(.30+.62*v,0,1.12);
 function misch(g){const r=g.r,P=g.P,G=g.G;if(r<=0){for(const k of K)P[k]=G[k];return}for(const k of K)P[k]=mi(G[k],L[k],r);P.st-=r*kl((g.v-3)*.03,0,.055);P.sp=mx(P.sp,.052)}
 /* ---- Ein Bild weiter. o: hand (0 nichts, 1 Tüte, 2 Schachtel, 3 Mappe, 4 Laterne, 6 Paket), karten, reden, schirm, sitz, sh Sitzhöhe, blick (Weltrichtung oder null), v0 Tempo beim Auftauchen, ruhig */
-function schritt(g,x,z,a,dt,o){if(g.nu)return schrittN(g,x,z,a,dt,o);const M=MA[g.f],s=g.s,F=g.F;if(!M)return;if(g.neu||abs(x-g.lx)+abs(z-g.lz)>mx(.9,dt*9)){start(g,x,z,a,o.v0||0);g.w.pa=o.hand===6?1:0;dt=mx(dt,1e-3)}if(dt<=0)return;if(dt>.12)dt=.12;g.t+=dt;
+function schritt(g,x,z,a,dt,o){if(g.nu)return schrittN(g,x,z,a,dt,o);const M=MA[g.f],s=g.s,F=g.F;if(!M)return;if(g.neu||abs(x-g.lx)+abs(z-g.lz)>mx(.9,dt*9)){start(g,x,z,a,o.v0||0);g.w.pa=o.hand===6?1:0;g.w.la=o.hand===4?1:0;dt=mx(dt,1e-3)}if(dt<=0)return;if(dt>.12)dt=.12;g.t+=dt;
  /* Sitzen: erst vor den Platz stellen und umdrehen, dann hinsetzen. x z ist der Sitzplatz */
  const wi=g.w,sz=o.sitz?1:0;let dz_=0;if(sz&&(abs(wr(a-g.a))>.5&&g.sitz<.02))g.sz=0;else g.sz=sz;{const q=g.sitz+(g.sz?dt/.85:-dt/.60);g.sitz=kl(q,0,1)}const si=ss(g.sitz);g.si=si;/* vor der Bank stehen, solange man nicht sitzt */if(sz||g.vb>.001){g.vb=(g.vb||0)+((sz?1:0)-(g.vb||0))*ex(dt,sz?.10:.12);dz_=.40*s*g.vb*(1-si)}else g.vb=0;
  {/* reißt die Richtung herum, bleibt der Körper einen Augenblick über den Füßen, statt vorauszueilen */const z_=g.drv||0,mx_=.5*(F[0].x+F[1].x)-x,mz_=.5*(F[0].z+F[1].z)-z,l_=sq(mx_*mx_+mz_*mz_)||1e-6,w_=z_*mn(.20*s,l_*.6)/l_,k_=ex(dt,z_?.09:.20);g.ox=(g.ox||0)+(mx_*w_-(g.ox||0))*k_;g.oz=(g.oz||0)+(mz_*w_-(g.oz||0))*k_}const rx=x+sin(a)*dz_+g.ox,rz=z+cos(a)*dz_+g.oz,ddx=rx-g.x,ddz=rz-g.z,ds=sq(ddx*ddx+ddz*ddz),ux=(x-g.lx)/dt,uz=(z-g.lz)/dt;g.lx=x;g.lz=z;g.x=rx;g.z=rz;
@@ -4201,7 +4201,8 @@ function haltung3(g,dt,o,M,P,S_,st,dx,dz,voll=1){const s=g.s,F=g.F,m=M.m,wg=g.wg
   /* Haltungen mit festem Griff: Ziel der Hand von der Schulter aus */const zi=(w,x,y,z,a,b,c)=>{if(w<.004)return;const e=ss(w);HX_=mi(HX_,x,e);HY=mi(HY,y,e);HZ=mi(HZ,z,e);PX=mi(PX,a,e);PY=mi(PY,b,e);PZ=mi(PZ,c,e)},R_=o.reden||0,wt=g.t*1.0+g.saat*9;
   if(wo.re>.004){const u=wt*1.15+i*1.9,b=mx(0,sin(u))*mx(0,sin(u*.37+1));zi(wo.re*mi(.55,1,b),-s_*(.02+.05*b),-.33+.12*b+.02*sin(u*3.1),.24+.08*b,s_*.6,-.7,-.5)}
   zi(wo.ka,-s_*(i?.130:.105),i?-.215+.03*mx(0,sin(wt*.9)):-.285,i?.275:.25,s_*.75,-.75,-.15);if(!i&&0)zi(1,0,0,0,0,0,0);
-  if(i)zi(wo.la,-.02*s_*1,-.40,.21,.0,-.35,-.9);
+  // Stab rechts neben dem Knie und vor dem Saum führen.
+  if(i)zi(wo.la,-.075,-.363,.287,-.29,-.62,-.72);
   // Das Lieferpaket ding6 hängt am Brustknochen. Seine halbe Breite
   // (150 mm) und seine Tiefe wachsen mit der Figur. Die Unterseite
   // bleibt 105 mm unter der Brust. Beide Handballen stützen die Ecken.
@@ -4232,7 +4233,19 @@ function haltung3(g,dt,o,M,P,S_,st,dx,dz,voll=1){const s=g.s,F=g.F,m=M.m,wg=g.wg
   qv(v3,q1,PX,PY,PZ);zwei(k,k+2,e,m.a1,m.a2,v3[0],v3[1],v3[2],-1);
   /* Hand folgt dem Unterarm, mit Nachlauf */const hk=mi(ha*.8-.13,-.35,mx(wo.ka,si*(1-wo.ka)*1.2)),q_=Q[k+2];eq(q4,-s_*(.25+.18*A_[ai+1]*freiArm),-hk+.19*nachlauf,s_*(.04+.04*nachlauf));qm(Q[7+i],q_,q4);if(HQ>.01){qm(q4,q1,HZ_);nl4(Q[7+i],Q[7+i],q4,HQ)}}
  if(FL){/* Lage des Dings für den Puffer: gegriffen, nicht schwebend */const D=g.gf||(g.gf={p:[0,0,0],q:[0,0,0,1],b:[0,0,0,1]});qv(v3,q1,RC[0],tl-.045*m.tl+RC[1],RC[2]);D.p[0]=br[0]+v3[0];D.p[1]=br[1]+v3[1];D.p[2]=br[2]+v3[2];qm(D.q,q1,RQ);eq(q4,-mi(.17,PI-.17,g.bu.f),0,0);qm(D.b,D.q,q4)}g.gw=FL?FL.w:0;
- {/* was an der rechten Hand hängt, bleibt senkrecht und pendelt */const e=W[8],q_=Q[8];qv(v3,q_,0,-.085,.012);const D_=g.di||(g.di=[0,0,0]);D_[0]=e[0]+v3[0];D_[1]=e[1]+v3[1];D_[2]=e[2]+v3[2];const p1=feder(g,32,kl(-(g.vx*sa+g.vz*ca)*.035/s-(g.ax*sa+g.az*ca)*.05/s,-.5,.4),6.2,.16,dt),p2=feder(g,34,kl((g.ax*ca-g.az*sa)*.05/s+g.vl*.4,-.4,.4),6.2,.16,dt);g.dp=p1;g.dr=p2}
+ {/* was an der rechten Hand hängt, bleibt senkrecht und pendelt */const e=W[8],q_=Q[8];qv(v3,q_,0,-.085,.012);const D_=g.di||(g.di=[0,0,0]);D_[0]=e[0]+v3[0];D_[1]=e[1]+v3[1];D_[2]=e[2]+v3[2];
+  g.laterne=o.hand===4;
+  if(g.laterne){
+   // Die Leuchte hängt rund 16,5 cm unter der Aufhängung.
+   // Bei Richtungswechseln bleibt sie hinter der Beschleunigung zurück.
+   const vor=(g.ax*sa+g.az*ca)/s,quer=(g.ax*ca-g.az*sa)/s;
+   g.dp=feder(g,32,kl(-vor*.052,-.38,.41),7.7,.51,dt);
+   g.dr=feder(g,34,kl(-quer*.049,-.36,.30),7.7,.51,dt)
+  }else{
+   g.dp=feder(g,32,kl(-(g.vx*sa+g.vz*ca)*.035/s-(g.ax*sa+g.az*ca)*.05/s,-.5,.4),6.2,.16,dt);
+   g.dr=feder(g,34,kl((g.ax*ca-g.az*sa)*.05/s+g.vl*.4,-.4,.4),6.2,.16,dt)
+  }
+ }
  /* ---- Stoff und Haar: hängen nach, schwingen aus ---- */
  if(nu){/* Neu: Rock, Umhang und Haar bleiben hinter dem Körper zurück, heben sich mit dem Tempo, schwingen beim Anhalten nach vorn aus und kommen zur Ruhe */
   const vv=(g.vx*sa+g.vz*ca)/s,vy=kl((g.y-(g.yl??g.y))/dt,-1.2,1.2),fl=mn(1,abs(vv)/3);g.yl=g.y;g.vyw=(g.vyw||0)+(vy*wg-(g.vyw||0))*ex(dt,.03);const w2=2*TA*pL;
@@ -4293,7 +4306,7 @@ function hebN(g,q,u=0){
 /* Neuanfang mitten im Gehen: beide Füße gleich an der richtigen Stelle der Kurve */
 function startN(g,x,z,a,v){start(g,x,z,a,0);g.trittZeit=0;g.tief=0;g.dv=0;g.vt=v;g.v=v;g.vx=sin(a)*v;g.vz=cos(a)*v;g.yn=0;for(const q of g.F){q.vy=0;q.dr=0;q.lang=0}if(v<=.3)return;const o=mischN(g,v,1),S_=o[0]*g.s,st=o[1],s=g.s;g.r=g.rz;misch(g);g.mo=1;g.wg=1;g.am=am(v);g.ph=(g.saat*7.3)%1;for(const i of[0,1]){const q=g.F[i],p=(g.ph+i*.5)%1,e=s*(o[2]-o[0]*mn(p,st)),X=seite(i)*g.P.sp*s;q.a=a+seite(i)*g.P.au*rd;q.x=x+sin(a)*e+cos(a)*X;q.z=z+cos(a)*e-sin(a)*X;if(p>=st){q.w=o[Pm.fs+GN];fuss(MA[g.f],q.w);q.ax=q.x+sin(q.a)*FO[0]*s;q.az=q.z+cos(q.a)*FO[0]*s;q.ay=FO[1]*s;q.vx=g.vx;q.vz=g.vz;hebN(g,q);q.neu=2;q.u=(p-st)/(1-st)}}}
 /* ---- Ein Bild weiter mit dem neuen Gang. voll 0: Zwischenschritt, nur Füße und Becken ---- */
-function schrittN(g,x,z,a,dt,o,voll=1){const M=MA[g.f],s=g.s,F=g.F;if(!M)return;const neu=g.neu||abs(x-g.lx)+abs(z-g.lz)>mx(.9,dt*9);if(neu){startN(g,x,z,a,o.v0||0);g.w.pa=o.hand===6?1:0;dt=mx(dt,1e-3)}if(dt<=0)return;if(dt>.12)dt=.12;g.t+=dt;
+function schrittN(g,x,z,a,dt,o,voll=1){const M=MA[g.f],s=g.s,F=g.F;if(!M)return;const neu=g.neu||abs(x-g.lx)+abs(z-g.lz)>mx(.9,dt*9);if(neu){startN(g,x,z,a,o.v0||0);g.w.pa=o.hand===6?1:0;g.w.la=o.hand===4?1:0;dt=mx(dt,1e-3)}if(dt<=0)return;if(dt>.12)dt=.12;g.t+=dt;
  const wi=g.w,sz=o.sitz?1:0;let dz_=0;if(sz&&(abs(wr(a-g.a))>.5&&g.sitz<.02))g.sz=0;else g.sz=sz;g.sitz=kl(g.sitz+(g.sz?dt/.85:-dt/.60),0,1);const si=ss(g.sitz);g.si=si;if(sz||g.vb>.001){g.vb=(g.vb||0)+((sz?1:0)-(g.vb||0))*ex(dt,sz?.10:.12);dz_=.40*s*g.vb*(1-si)}else g.vb=0;
  // Beim Umsetzen zählt der wirkliche Ort jedes Fußes. Der letzte
  // Abdruck des schwingenden Fußes liegt noch hinter dem Körper.
@@ -4489,7 +4502,26 @@ function untenN(g,dt,o,M,P,ca,sa,at,um,gz,pL,dx,dz){const s=g.s,F=g.F,m=M.m,pr=g
 let zS=1;const zu=g=>{let x=(g.sig=(g.sig*1103515245+12345+Math.floor(g.saat*9973))&0x7fffffff);return(x>>8)%4096/4096};
 /* Fertige Knochen in den Puffer: je Gelenk Drehung (4), Ort (3), Breite (1). Danach Knie und Knöchel des Stoffs. gr vergrößert (Stadtplan) */
 function ab(g,D,o,y0=0,gr=1,kz=1){const s=g.s*gr,a=g.a/2,sy=sin(a),cy=cos(a),ca=cos(g.a),sa=sin(g.a);for(let i=0;i<21;i++,o+=8){const q=Q[i],w=W[i];/* Weltdrehung um y davor */D[o]=cy*q[0]+sy*q[2];D[o+1]=cy*q[1]+sy*q[3];D[o+2]=cy*q[2]-sy*q[0];D[o+3]=cy*q[3]-sy*q[1];D[o+4]=g.x+(w[0]*ca+w[2]*sa)*s;D[o+5]=y0+w[1]*s;D[o+6]=g.z+(w[2]*ca-w[0]*sa)*s;D[o+7]=(i===2||i===20?kz:i===13||i===14||i===15||i===16?1:i===7||i===8?g.br*(1-.62*(g.ta?g.ta[i-7]:0)):g.br)}if(g.ta)g.ta[0]=g.ta[1]=0
- const T=g.kx;for(let i=0;i<4;i++,o+=4){const X=T[i*3],Y=T[i*3+1],Z=T[i*3+2];D[o]=g.x+(X*ca+Z*sa)*s;D[o+1]=y0+Y*s;D[o+2]=g.z+(Z*ca-X*sa)*s;D[o+3]=0}{/* Ding */const w=g.di||W[8];eq(q4,0,-(g.dp||0),g.dr||0);const p=o+16;D[p]=cy*q4[0]+sy*q4[2];D[p+1]=cy*q4[1]+sy*q4[3];D[p+2]=cy*q4[2]-sy*q4[0];D[p+3]=cy*q4[3]-sy*q4[1];D[p+4]=g.x+(w[0]*ca+w[2]*sa)*s;D[p+5]=y0+w[1]*s;D[p+6]=g.z+(w[2]*ca-w[0]*sa)*s;D[p+7]=1;const f=g.gf;for(let n=0;n<2;n++){const r=p+8+n*8,u=f?n?f.b:f.q:Q[1],x=f?f.p:W[7];D[r]=cy*u[0]+sy*u[2];D[r+1]=cy*u[1]+sy*u[3];D[r+2]=cy*u[2]-sy*u[0];D[r+3]=cy*u[3]-sy*u[1];D[r+4]=g.x+(x[0]*ca+x[2]*sa)*s;D[r+5]=y0+x[1]*s;D[r+6]=g.z+(x[2]*ca-x[0]*sa)*s;D[r+7]=1}}return o}
+ const T=g.kx;for(let i=0;i<4;i++,o+=4){const X=T[i*3],Y=T[i*3+1],Z=T[i*3+2];D[o]=g.x+(X*ca+Z*sa)*s;D[o+1]=y0+Y*s;D[o+2]=g.z+(Z*ca-X*sa)*s;D[o+3]=0}{/* Ding */const w=g.di||W[8];eq(q4,0,-(g.dp||0),g.dr||0);const p=o+16;D[p]=cy*q4[0]+sy*q4[2];D[p+1]=cy*q4[1]+sy*q4[3];D[p+2]=cy*q4[2]-sy*q4[0];D[p+3]=cy*q4[3]-sy*q4[1];D[p+4]=g.x+(w[0]*ca+w[2]*sa)*s;D[p+5]=y0+w[1]*s;D[p+6]=g.z+(w[2]*ca-w[0]*sa)*s;D[p+7]=1;const f=g.gf;for(let n=0;n<2;n++){const r=p+8+n*8,u=f?n?f.b:f.q:Q[1],x=f?f.p:W[7];D[r]=cy*u[0]+sy*u[2];D[r+1]=cy*u[1]+sy*u[3];D[r+2]=cy*u[2]-sy*u[0];D[r+3]=cy*u[3]-sy*u[1];D[r+4]=g.x+(x[0]*ca+x[2]*sa)*s;D[r+5]=y0+x[1]*s;D[r+6]=g.z+(x[2]*ca-x[0]*sa)*s;D[r+7]=1}
+ // Reihe 49.z ist frei für das Merkmal der Laterne.
+ // Beim Tragen der Laterne ist der Griffrahmen 26 frei. Dort bleibt die
+ // volle Pendeldrehung, während der Stab selbst nur leicht nachgibt.
+ D[o+14]=g.laterne?0:1;
+ if(g.laterne){
+  for(let j=0;j<4;j++)D[p+8+j]=D[p+j];
+  // Der Aufhängepunkt bleibt an der Spitze des Stabs. Der Bauch der
+  // Leuchte darunter folgt der Schwerkraft (Maße aus netz.py).
+  qv(v3,q4,0,-.165,0);
+  const dx=v3[0],dy=v3[1],dz=v3[2];
+  eq(q4,0,-.16*g.dp,.14*g.dr);
+  qv(v3,q4,0,-.020,.165);
+  const lx=v3[0]+dx,lz=v3[2]+dz;
+  D[p+12]=D[p+4]+(lx*ca+lz*sa)*s;D[p+13]=D[p+5]+(v3[1]+dy)*s;
+  D[p+14]=D[p+6]+(lz*ca-lx*sa)*s;
+  D[p]=cy*q4[0]+sy*q4[2];D[p+1]=cy*q4[1]+sy*q4[3];
+  D[p+2]=cy*q4[2]-sy*q4[0];D[p+3]=cy*q4[3]-sy*q4[1]
+ }
+ }return o}
 return{neu,schritt,geh,ab,masse,MA,A,W,Q,weite,gang,mocap:1}})();
 if(typeof module!=='undefined')module.exports=GNG;
 
@@ -4612,6 +4644,11 @@ flat out vec4 fD;flat out float fN;flat out int fStoff;out vec3 vQ;out vec3 vP,v
 void ort(vec3 nn,out vec3 P,out vec3 N){vec3 o=aP/16000.*32767.*(1./32767.);int A=int(aB.x),B=int(aB.y),ty=int(aT)&15;inn=(aT&128u)!=0u?.011:0.;vec4 I=tx(46);S=I.z;si=I.w;qa=tx(A*2);qb=tx(B*2);jb=tx(B*2+1);
  /* Dieselbe Passform im Schatten und im sichtbaren Netz. */
  fStoff=0;
+ // Nur der Aufhänger unter der Stabspitze und die Leuchte pendeln.
+ // Die oberen Enden der Schnur bleiben fest mit dem Stab verbunden.
+ if(B==25&&tx(49).z<.5&&o.y<-.045){
+  o-=vec3(0.,-.185,.165);jb=tx(53);qa=tx(52);qb=qa;fStoff=-1;
+ }
  if(tx(57).y>.5){
   if(aB.w==255u&&aB.z>=13u&&aB.z<=18u)fStoff=int(aB.z);
   else if(B==1&&aB.z==0u)fStoff=7;
@@ -4639,7 +4676,15 @@ const G3VF=roh=>G3V+`uniform vec4 hlp[3];uniform vec3 hlc[3];void main(){fD=tx(5
    w*=.58*(1.-smoothstep(.08,.56,frontal));
   }
   k.xy+=d*w*2./res*k.w;vec4 z=VP*vec4(P+normalize(P-cam)*(B==2||B==20?.0035:.0022)*S,1.);k.z=z.z/z.w*k.w;}
- gl_Position=k;vP=P;vN=N;vL=l.rgb;/* Schein der Hologramme */for(int i=0;i<3;i++){vec3 d=hlp[i].xyz-P;float q=dot(d,d);vL+=hlc[i]*(max(0.,dot(N,normalize(d+1e-4)))*.85+.15)/(1.+q*hlp[i].w);}vA=vec4(aW.y,aU,I.y,aT&64u?1.:0.);fM=fStoff>=13?uvec4(uint(I.x),0u,0u,0u):uvec4(uint(I.x),aB.z,aB.w,aT);fI=vec4(R.x,tx(49).xyz);/* steht hier die Sonne an? */vec4 e=SM*vec4(R.y,P.y+.3,R.z,1.);vec3 h=e.xyz*.5+.5;vSo=ohn==2?1.:all(lessThan(abs(h-.5),vec3(.499)))?texture(SH,vec3(h.xy,h.z-.0016)):1.;vU=vec2(aUV.x,aUV.y*3.-1.);vY=0.;if(fStoff>=13){vY=aW.y;vU=aUV;vA.x=.93;}if(aB.y==2u||aB.y==20u)vY=aP.y/16000.;}`.replace('aT&64u?1.:0.','(aT&64u)!=0u?1.:0.');
+ gl_Position=k;vP=P;vN=N;vL=l.rgb;
+ // Kurze Reichweite am Ärmel. Licht folgt dem tatsächlichen Lampenort.
+ if(tx(49).z<.5&&fStoff!=-1){
+  vec3 d=(tx(53).xyz-P)/max(.01,S);
+  float d2=dot(d,d),saum=max(.0,1.-d2*3.2);
+  float anteil=.12+.88*max(.0,dot(N,d*inversesqrt(.0001+d2)));
+  vL+=vec3(1.,.47,.13)*anteil*saum*saum*1.35;
+ }
+ /* Schein der Hologramme */for(int i=0;i<3;i++){vec3 d=hlp[i].xyz-P;float q=dot(d,d);vL+=hlc[i]*(max(0.,dot(N,normalize(d+1e-4)))*.85+.15)/(1.+q*hlp[i].w);}vA=vec4(aW.y,aU,I.y,aT&64u?1.:0.);fM=fStoff>=13?uvec4(uint(I.x),0u,0u,0u):uvec4(uint(I.x),aB.z,aB.w,aT);fI=vec4(R.x,tx(49).xyz);/* steht hier die Sonne an? */vec4 e=SM*vec4(R.y,P.y+.3,R.z,1.);vec3 h=e.xyz*.5+.5;vSo=ohn==2?1.:all(lessThan(abs(h-.5),vec3(.499)))?texture(SH,vec3(h.xy,h.z-.0016)):1.;vU=vec2(aUV.x,aUV.y*3.-1.);vY=0.;if(fStoff>=13){vY=aW.y;vU=aUV;vA.x=.93;}if(aB.y==2u||aB.y==20u)vY=aP.y/16000.;}`.replace('aT&64u?1.:0.','(aT&64u)!=0u?1.:0.');
 const G3F=roh=>`#version 300 es
 #define SPR 1
 #define SGR 0.
@@ -4760,6 +4805,30 @@ void main(){${roh?`float a=1.;
    float band=smoothstep(.10,.94,1.-abs(vU.y-.36+r*.04)*6.);
    c*=1.+(.13*r+.17*band)*saiten;
    c+=vec3(.035,.041,.058)*smoothstep(.48,.96,1.-abs(dot(n,V)))*smoothstep(-.63,.69,l);
+  }
+  if(fStoff==-1&&ty==7){
+   // Durchleuchtetes Papier zwischen dunklen Holzkappen. Die Rippen
+   // und das Blütenzeichen liegen in den lokalen Koordinaten der Lampe.
+   vec3 p=(vQ-vec3(0.,-.185,.165))/.105;
+   float px=max(.001,length(fwidth(p)));
+   float licht=clamp(1.-.78*p.y*p.y-.43*(1.-abs(dot(n,V))),0.,1.);
+   c=mix(vec3(.82,.17,.045),vec3(1.,.91,.54),licht);
+   float detail=1.-smoothstep(.14,.38,px);
+   if(detail>0.){
+    float w=atan(p.x,p.z);
+    float ring=cos(p.y*39.);
+    float rippe=.13*smoothstep(.20,.99,ring)*(1.-smoothstep(.06,.18,px));
+    float strebe=.19*smoothstep(.65,1.,-cos(12.*w));
+    c*=1.-detail*(rippe+strebe);
+    // Fünf Blütenblätter im goldenen Reif, viermal um den Bauch.
+    vec2 uv=vec2(sin(mod(w+.785398,1.570796)-.785398),p.y);
+    float r=length(uv),aa=.37*px;
+    float blatt=.235+.064*cos(5.*atan(uv.y,uv.x+.0001));
+    float blume=1.-smoothstep(blatt-aa,blatt+aa,r);
+    float rand=1.-smoothstep(.015,.033+aa,abs(r-.37));
+    float punkt=smoothstep(.047-aa,.047+aa,r);
+    c=mix(c,vec3(.65,.115,.066),detail*max(rand,blume*punkt));
+   }
   }
   if(ty==10){/* echtes Bild vom Bogen */int j=int(vA.y*255.+.5),s;vec2 u=clamp(vU,.012,.988),o,g_=vec2(96.,134.);if(j<36){int q=int(fN)*2+(j<9?0:j<18?1:j<27?2:3);s=(int(fD.x)+q*11+(j%9)*7)%20;}else if(j<110)s=int(fD.z);else if(j==120)s=int(fD.w);else if(j==121)s=29;else s=(int(fD.x)+(j-122)*3)%20;if(j>99&&j<110){g_=vec2(64.,99.);o=vec2(float(s)*64.,406.);}else o=vec2(float(s%10),float(s/10))*g_;vec2 R=vec2(1024.,512.);c=textureGrad(BI,(o+u*g_)/R,dUx*g_/R,dUy*g_/R).rgb;c=pow(c,vec3(.80))*mix(.88,1.12,st(l,-.12));
    /* Folie und Glanz wandern mit dem Blick */float w=fract(dot(n,V)*1.7+vU.x*.33+vU.y*.22+vP.x*.35);c+=(j<36||j==120?.30:.16)*smoothstep(.09,.0,abs(w-.5))*step(.1,l+.4);}
@@ -4932,7 +5001,7 @@ function g3Neu(n,P,K,o){const t=g3Teile(P);if(!G3.Z?.bereit||!g3Hol(P)){n.g3a=0;
  n.g3a=ra?(g.spieler?1:Math.min(1,(n.g3a??0)+dt*4+.02)):g3Erscheinen(n,uhr,g.spieler||calm);
  const fa=(o.fa??1)*n.g3a;q=b+184;D[q]=g3Farben(P,t.k+t.hk);D[q+1]=fa;D[q+2]=s*gr;D[q+3]=g.si||0;const li=T3?.li,kN=l&&lkFig(l,li);for(let k=0;k<3;k++)D[q+4+k]=!l?G3.rl[k]:Math.min(l[k],1.5)*li.kD[k]+Math.min(l[3+k],1.7)*kN[k]+.03;D[q+7]=n.y||0;
  q=b+224;D[q]=gd.a;D[q+1]=gd.f;D[q+2]=gd.p;D[q+3]=gd.c;D[q+4]=g.bu?.n||0;D[q+5]=t.winter?1:0;q=b+184;/* blinzeln, reden */g.bli-=dt;if(g.bli<-.13)g.bli=1.6+4.6*Math.random();const es=t.es;let mo=t.mo;if(O.reden&&Math.sin(g.t*2.1+g.saat*20)>.1&&Math.sin(g.t*13+g.saat*7)>0)mo=2;{const e=O.ge;if(e?.D.mu&&e.t>e.an*.5&&e.t<e.d-e.ab*.6)mo=e.D.mu>1||Math.sin(g.t*14+g.saat*9)>.1?2:mo}D[q+8]=t.g0+es*4+mo;D[q+9]=g.x;D[q+10]=g.z;const sch=SF.sst||0,zelle_=z<64&&di<34&&sch>.02&&!(kx>.02)?z:64;D[q+11]=zelle_;
- /* Sonne: liegt der Mensch im Schatten eines Hauses? Das prüft der Boden für den Schatten; hier reicht die Lichtkarte */D[q+12]=n.y||0;D[q+13]=g3Lidschlag(g.bli,es);D[q+14]=1;D[q+15]=sch;
+ /* Sonne: liegt der Mensch im Schatten eines Hauses? Das prüft der Boden für den Schatten; hier reicht die Lichtkarte */D[q+12]=n.y||0;D[q+13]=g3Lidschlag(g.bli,es);/* +14 setzt GNG.ab */D[q+15]=sch;
  const p=G3.L[z]||(G3.L[z]={});p.t=t;p.di=di;p.z=z;p.n=n;p.zelle=zelle_;p.dg=gd.dg;G3.n++;return 1}
 /* ---- Alle sortieren und bündeln ---- */
 const figurStufen=new WeakMap();
@@ -14196,6 +14265,9 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.10.28','2. Januar 2027',[
+ 'Die Laternen von Hanazaka pendeln beim Gehen und Bremsen an ihrer Aufhängung. Die Träger halten den Stab ruhiger und mit mehr Abstand zum Bein.',
+ 'Warmes Licht fällt auf Hände und Ärmel. Aus der Nähe sind die Rippen des Papiers und ein kleines Blütenzeichen zu sehen.']],
 ['0.10.27','2. Januar 2027',[
  'Wer ein großes Paket vor sich trägt, stützt es beim Gehen und Wenden mit beiden Händen von unten. Die Finger bleiben unter den Ecken und die Hände beim Stehen am Paket.']],
 ['0.10.26','2. Januar 2027',[
