@@ -4011,7 +4011,7 @@ function fuss(M,w){const c=cos(w),s=sin(w),k=M.m.kn,z=zeh(w);if(w>=0){/* Ferse s
 const tief=(M,w)=>{const c=cos(w),s=sin(w),k=M.m.kn,z=w<0?zeh(w)*.6:0;return c*k-mn(s*M.F,s*M.B,s*M.B+M.Z*sin(z))};
 function neu(f,s,art,saat=.5){const G=gang(art);if(f)G.sp*=.86;G.sp=mx(G.sp,f?.060:.068);if(f){G.la*=1.15;G.ab_=mx(4,G.ab_-1);G.br*=1.2;G.au*=.8}/* jeder hat seine eigene Art: etwas mehr Arm, etwas mehr Hüfte, etwas längere Schritte */{const h=n=>((saat*997*n)%1+1)%1;G.ar*=.84+.34*h(1.7);G.bg*=.85+.32*h(2.3);G.br*=.85+.32*h(3.1);G.la*=.88+.26*h(4.3);G.s*=.96+.08*h(5.9);G.bA*=.8+.45*h(6.7);G.na*=.85+.35*h(7.1);G.og*=.85+.3*h(8.9)}return{nu:GNG.mocap?1:0,lb:0,f,s,art,G,P:{...G},saat,t:saat*40,x:0,z:0,a:0,om:0,vx:0,vz:0,v:0,ax:0,az:0,r:0,am:0,ph:0,mo:0,an:0,wg:0,y:0,vy:0,lat:0,vl:0,neu:1,fort:0,war:0,sitz:0,F:[0,1].map(()=>({st:1,x:0,z:0,a:0,w:0,u:0,d:.4,h:.04,ax:0,ay:0,az:0,aw:0,vx:0,vz:0,x0:0,y0:0,z0:0,w0:0,tx:0,tz:0,ta:0,a0:0,px:0,pz:0})),
  /* Federn: Rock vor/seit/dreh, Umhang oben unten vor/seit, Haar vor/seit, Kopf dreh/neig, Rumpf dreh, Lehnen, Gewicht */
- fe:new Float64Array(40),arm:new Float64Array(16),kx:new Float64Array(12),gew:0,gz:1,gt:0,bl:0,bz:0,bt:0,w:{ka:0,tu:0,sc:0,pa:0,la:0,re:0,si:0,wi:0},nx:0,nz:0,hub:0,sig:1}}
+ fe:new Float64Array(40),arm:new Float64Array(16),kx:new Float64Array(12),gew:0,gz:1,gt:0,bl:0,bz:0,bt:0,w:{ka:0,tu:0,sc:0,sl:0,pa:0,la:0,re:0,si:0,wi:0},nx:0,nz:0,hub:0,sig:1}}
 /* gedämpfte Feder: Stelle i Wert, i+1 Tempo */
 const feder=(g,i,z,w,d,dt)=>{const F=g.fe;let n=dt>.02?Math.ceil(dt/.02):1,h=dt/n;while(n--){F[i+1]+=(w*w*(z-F[i])-2*d*w*F[i+1])*h;F[i]+=F[i+1]*h}return F[i]};
 const seite=i=>i?-1:1;/* 0 links (+x), 1 rechts */
@@ -4081,7 +4081,7 @@ function armFrei(g,wo,si,i){
  // Nur der beteiligte Arm folgt dem Griff. Die Gegenseite darf
  // auspendeln, es sei denn, eine andere Schicht belegt sie ebenfalls.
  let gebunden=mx(si,wo.ka,wo.re,wo.pa);
- if(i)gebunden=mx(gebunden,wo.sc,wo.tu,wo.la,wo.wi);
+ if(i)gebunden=mx(gebunden,wo.sc,wo.tu,wo.la,wo.wi);else gebunden=mx(gebunden,wo.sl);
  for(const l of g.LA){
   const d=l.d,aktiv=i===l.i;
   if(d&&((aktiv?d.R:d.L)||(d.fr&&(aktiv||d.fr.h===2))))gebunden=mx(gebunden,l.w)
@@ -4114,7 +4114,14 @@ const Q=Array.from({length:21},()=>[0,0,0,1]),W=Array.from({length:21},()=>[0,0,
 function zwei(i,k,e,l1,l2,px,py,pz,vz){const a=W[i];let dx=e[0]-a[0],dy=e[1]-a[1],dz=e[2]-a[2],l=sq(dx*dx+dy*dy+dz*dz)||1e-6;const lm=(l1+l2)*.9996;dx/=l;dy/=l;dz/=l;if(l>lm){l=lm;e[0]=a[0]+dx*l;e[1]=a[1]+dy*l;e[2]=a[2]+dz*l}const q=px*dx+py*dy+pz*dz;px-=dx*q;py-=dy*q;pz-=dz*q;const pl=sq(px*px+py*py+pz*pz)||1e-6;px/=pl;py/=pl;pz/=pl;const x=(l1*l1-l2*l2+l*l)/(2*l),h=sq(mx(0,l1*l1-x*x)),m=W[k];m[0]=a[0]+dx*x+px*h;m[1]=a[1]+dy*x+py*h;m[2]=a[2]+dz*x+pz*h;
  /* Scharnierachse: für beide Knochen gleich */const fx=px*vz,fy=py*vz,fz=pz*vz;let hx=-(dy*fz-dz*fy),hy=-(dz*fx-dx*fz),hz=-(dx*fy-dy*fx);for(const[j,A_,E]of[[i,a,m],[k,m,e]]){let yx=A_[0]-E[0],yy=A_[1]-E[1],yz=A_[2]-E[2];const yl=sq(yx*yx+yy*yy+yz*yz)||1e-6;yx/=yl;yy/=yl;yz/=yl;mq(Q[j],hx,hy,hz,yx,yy,yz,hy*yz-hz*yy,hz*yx-hx*yz,hx*yy-hy*yx)}}
 function haltung3(g,dt,o,M,P,S_,st,dx,dz,voll=1){const s=g.s,F=g.F,m=M.m,wg=g.wg,am_=g.am,r=g.r,ca=cos(g.a),sa=sin(g.a),wo=g.w,ts=ex(dt,.13);
- /* Mischung der Haltungen */const an=(k,z)=>wo[k]+=(z-wo[k])*ex(dt,.16),hd=o.hand||0;an('ka',o.karten?1:0);an('re',o.reden?1:0);an('sc',o.schirm||0);an('tu',hd===1||hd===2||hd===3?1:0);an('la',hd===4?1:0);an('pa',hd===6?1:0);an('wi',o.wink?1:0);
+ /* Mischung der Haltungen */const an=(k,z)=>wo[k]+=(z-wo[k])*ex(dt,.16),hd=o.hand||0;an('ka',o.karten?1:0);an('re',o.reden?1:0);
+ // Beim Aufnehmen von Gepäck die belegte Hand sofort freigeben.
+ // Nur ein tatsächlich zuklappender Schirm darf noch nachlaufen.
+ const schirm=o.schirm||0;
+ if(hd||o.tr)wo.sc=0;
+ if(hd===6||o.tr&&!o.schirmLinks)wo.sl=0;
+ an('sc',o.schirmLinks?0:schirm);an('sl',o.schirmLinks?schirm:0);
+ an('tu',hd===1||hd===2||hd===3?1:0);an('la',hd===4?1:0);an('pa',hd===6?1:0);an('wi',o.wink?1:0);
  posen(g,dt,o);if(g.last>.01){const k=g.last*(1-(g.si||0));E.ro+=.050*k;E.ne-=.018*k}const pL=((g.ph%1)+1)%1,C=cos(TA*pL),gew=g.mo;
  /* ---- Becken: Gewicht, Höhe, Drehung ---- */
  let bg,rol,bn,px,pz,kopfab;const HX=m.hb;const hoch=mi(.335,.405,r);
@@ -4170,7 +4177,8 @@ function haltung3(g,dt,o,M,P,S_,st,dx,dz,voll=1){const s=g.s,F=g.F,m=M.m,wg=g.wg
   schulter(g,i,dt,al,g.lb,at,freiArm);
   const vor=A_[ai+2],hoch_=A_[ai+3],laenge=m.sb*g.br;
   const tiefe=mi((nu?.018:.010)*sch*C*wg,0,freiArm)+laenge*sin(vor)*cos(hoch_);
-  const schX=s_*laenge*cos(vor)*cos(hoch_),schY=heb_+.014*wo.sc*i+.012*wo.ka+laenge*sin(hoch_);
+  const sc=i?wo.sc:wo.sl;
+  const schX=s_*laenge*cos(vor)*cos(hoch_),schY=heb_+.014*sc+.012*wo.ka+laenge*sin(hoch_);
   const halsY=tl-.045*m.tl,schZ=tiefe-.004;
   qv(v3,q1,schX,halsY+schY,schZ);
   S0[0]=br[0]+v3[0];S0[1]=br[1]+v3[1];S0[2]=br[2]+v3[2];
@@ -4212,7 +4220,8 @@ function haltung3(g,dt,o,M,P,S_,st,dx,dz,voll=1){const s=g.s,F=g.F,m=M.m,wg=g.wg
    // Handflächen nach oben, Finger leicht einwärts, Daumen außen.
    eq(HZ_,-s_*.22,-1.35,0);eq(q4,s_*1.57,0,0);qm(HZ_,HZ_,q4);HQ=ss(wo.pa)
   }
-  if(i){const sc=wo.sc;if(sc>.004){/* der Schirm steht fest im Raum neben der rechten Schulter */const tx=-.152,ty=1.115-.40*si,tz=.125;const c=Q[1],X=tx-S0[0],Y=ty-S0[1],Z=tz-S0[2];qv(e3,[-c[0],-c[1],-c[2],c[3]],X,Y,Z);zi(sc,e3[0],e3[1],e3[2],-.55,-.8,-.25)}zi(wo.wi,s_*.10,.19+.02*sin(g.t*3),.17,s_*.8,-.6,-.1)}
+  if(sc>.004){/* Spiegelbildlich auf der freien Seite */const tx=s_*.152,ty=1.115-.40*si,tz=.125;const c=Q[1],X=tx-S0[0],Y=ty-S0[1],Z=tz-S0[2];qv(e3,[-c[0],-c[1],-c[2],c[3]],X,Y,Z);zi(sc,e3[0],e3[1],e3[2],s_*.55,-.8,-.25)}
+  if(i)zi(wo.wi,s_*.10,.19+.02*sin(g.t*3),.17,s_*.8,-.6,-.1);
   /* Schichten: Zielpunkt der Hand von der Schulter aus, dazu Richtung des Ellbogens und der Finger */
   for(const l of g.LA){const d=l.d;if(!d||l.w<.004)continue;const e=l.w,ak=i===l.i,A=ak?d.R:d.L;if(d.fr&&(ak||d.fr.h===2)){const f=d.fr,b=g.bu;let X=s_*f.hw,Y=f.hy?f.hy[ak?0:1]:f.gy,Z=.020;if(d.buch&&i===1&&b.f>0){/* Hand führt das Blatt */const u=sin(PI*mn(1,b.f*1.02)),p=mi(.17,PI-.17,b.f);X=mi(X,-cos(p)*.175,mn(1,u*3));Z=mi(Z,-sin(p)*.175-.004,mn(1,u*3));Y=mi(Y,-.03,mn(1,u*3))}qv(e3,RQ,X,Y-.082,Z);// Das Objekt liegt im Brustrahmen, die Hand wird von der bewegten
     // Schulter aus gesteuert. Deren Pendel darf nicht zweimal einfließen.
@@ -4221,7 +4230,7 @@ function haltung3(g,dt,o,M,P,S_,st,dx,dz,voll=1){const s=g.s,F=g.F,m=M.m,wg=g.wg
      // Schulterbreite und Körpergröße ändern die Lage des Kartons nicht.
      zi(e,-s_*A[0]-schX,y-halsY-schY,A[2]-schZ+bo,s_*A[3],A[4],A[5])
     }else zi(e,-s_*(A[0]+(os?os[0]*h:0)),y,A[2]+(os?os[2]*h:0)+bo+(d.ta?.10*kl((W[11+i][2]-W[9+i][2])/m.l1,-.5,.6):0),s_*A[3],A[4],A[5]);if(A[6]){const a=A[6];eq(q4,-s_*(a[1]||0)*rd,-a[0]*rd,-s_*(a[2]||0)*rd);const w=ss(e);if(HQ<.01)for(let c=0;c<4;c++)HZ_[c]=q4[c];else nl4(HZ_,HZ_,q4,w);HQ=mx(HQ,w)}else HQ*=1-ss(e)}}
-  /* im Sitzen liegen die Hände auf den Schenkeln */if(si>.004){const l1=g.LA[1],l2=g.LA[2],kd_=(1-mx(wo.ka,wo.sc*(i?1:0),l1.d?l1.w:0,l2.d&&(l2.d.R||l2.d.L)?l2.w:0));zi(si*kd_,-s_*(m.sb-HX-.018),-.345,.215,s_*.7,-.6,-.45)}
+  /* im Sitzen liegen die Hände auf den Schenkeln */if(si>.004){const l1=g.LA[1],l2=g.LA[2],kd_=(1-mx(wo.ka,sc,l1.d?l1.w:0,l2.d&&(l2.d.R||l2.d.L)?l2.w:0));zi(si*kd_,-s_*(m.sb-HX-.018),-.345,.215,s_*.7,-.6,-.45)}
   qv(v3,q1,HX_,HY,HZ);const e=W[7+i];e[0]=S0[0]+v3[0];e[1]=S0[1]+v3[1];e[2]=S0[2]+v3[2];
   // Am Gürtel braucht die Hand Platz für den Ärmel. Die Zielposition
   // sanft seitlich führen, bevor der Ellbogen aus den Armlängen gelöst wird.
@@ -4988,7 +4997,11 @@ function g3Lidschlag(zeit,form){
 function g3Neu(n,P,K,o){const t=g3Teile(P);if(!G3.Z?.bereit||!g3Hol(P)){n.g3a=0;n.g3Seit=null;return 0}if(G3.n>=G3.ZN)return 0;let g=n.g3;const s=n.s||1;if(!g||g.P_!==P||g.nu!==(GNG.mocap?1:0)){const U=bkBau(P);g=n.g3=GNG.neu(t.f,s,g3Art(P),(bkZ(P,17,1000)+.5)/1000);g.P_=P;g.br=t.kid?.96:cl(1+(U.x-1)*.55,.92,1.16);g.eng=/^(kimono|moench)/.test(HKk(P))?1:0;g.lt=null;g.bli=1+4*Math.random();g.br*=1}g.s=s;
  const e=K.eye,dx=n.x-e[0],dz=n.z-e[2],di=Math.hypot(dx,dz);const uhr=G3.zeit??T3.t;let dt=g.lt==null?0:uhr-g.lt;if(dt<0||dt>.6){g.neu=1;dt=.001}if(g.lt==null)dt=.001;g.lt=uhr;
  const O=G3O,it=n.it||0;const ra=G3.Z.roh;O.sitz=(!ra||n.gz)&&(n.st==='sitz'||n.hock);O.hand=it===5?0:it;O.karten=n.geste&&(n.gr_?n.gr_.art!=='gruppe'&&n.gr_.art!=='turnier':1)||it===5;O.reden=!O.sitz&&(n.st==='steh'||!n.st)&&(n.gr_?.art==='gruppe'||n.gr_?.art==='turnier')&&n.v<.1?1:0;O.blick=null;if(O.reden){/* In einer Gruppe redet immer nur einer, die anderen hören zu */O.karten=0;const S_=n.gr_.S.filter(s=>s.n?.st==='steh');if(S_.length>1){const r=S_[Math.floor(Math.abs(T3.t/5.3+n.gr_.x*7.7))%S_.length].n;if(r!==n){O.reden=0;O.blick=Math.atan2(r.x-n.x,r.z-n.z)}}}O.schirm=n.ua>0?cl(n.ua*1.6,0,1):0;O.ziel=n.tx!=null&&n.v>.1&&(n.tx||n.tz)&&n.st==='geh'?Math.atan2(n.tx,n.tz):n.a_;O.a_=n.a_;O.v0=n.v||0;if(ra){if(n.bl_!=null)O.blick=n.bl_;O.karten=n.rm==='spiel';O.reden=(n.v||0)<.1&&(IN3?.bl||[]).some(b=>b.n===(n.or||n)&&b.c!=='m'&&b.c!=='g')?1:0}/* Kleine sitzen so hoch wie der Sitz ist: erst rutscht das Becken höher, den Rest baumeln die Füße */{const h=n.st==='sitz'&&!n.sh&&!ra?.47*(1-s):0,q=cl(h/s,-.03,.07);O.sh=n.sh||.555+q;n.sb=h-q*s}O.zb=n.gr_?.art==='bank'?.15:0;O.wink=0;
- const ort=ra?n.or?2:1:0;if(n.or)gsRaum(n.or,n,uhr);const gd=gsDing(n,P,O,ra,G3.Z);gsTakt(n,P,g,ort,uhr,Math.max(dt,0),O);gsMit(O,gd);if(gd.dg.length)G3.Z.bi=performance.now();
+ const ort=ra?n.or?2:1:0;if(n.or)gsRaum(n.or,n,uhr);const gd=gsDing(n,P,O,ra,G3.Z);
+ g.schirmSeite=gsSchirm(O);
+ O.schirmLinks=g.schirmSeite>0;
+ if(!g.schirmSeite)O.schirm=0;
+ gsTakt(n,P,g,ort,uhr,Math.max(dt,0),O);gsMit(O,gd);if(gd.dg.length)G3.Z.bi=performance.now();
  g.spieler=n===sfME||!!n.or&&n.or===PN?.ich;
  if(dt>0)GNG.geh(g,n.x,n.z,n.a_,dt,O);else GNG.schritt(g,n.x,n.z,n.a_,1e-4,O);
  /* Schrittgeräusch und Kamera-Takt folgen den echten Schritten */if(typeof sfME!=='undefined'&&n===sfME&&g.mo){let q=Math.floor(G3.PH||0)+(g.ph%1);if(q<(G3.PH||0)-.5)q++;G3.PH=Math.max(G3.PH||0,q);P3.ph=Math.PI*(2*G3.PH-.5)}
@@ -5093,6 +5106,12 @@ const GT={buch:{buch:1,fr:{b2:1,C:[0,-.215,.290],r:[0,.62,0],hw:.196,gy:-.045,h:
  karton:{brust:1,R:[-.330,-.103,.065,1,-.35,-.44,[45,-16,13]],ro:.02}};
 GT.faecher2.L=[.10,-.215,.265,.7,-.75,-.15,[100,30,0]];GT.faecher2.ol=[.02,.02,.03,.21];
 /* ---- Regie: wer tut wann was ---- */
+// Erst den tatsächlich gezeichneten Gegenstand bestimmen, dann die
+// freie Hand. -1 rechts, +1 links, 0 beide belegt.
+function gsSchirm(o){
+ if(o.hand===6||o.karten||o.tr&&(o.tr===GT.buch||o.tr===GT.faecher2||o.tr===GT.besen))return 0;
+ return o.hand||o.tr?1:-1
+}
 /* Je Ort eine Liste laufender Gesten. Nie zwei gleiche zugleich, nie dreimal dasselbe bei einem Menschen, dazwischen Ruhe */
 const GS={A:[],lt:new Map(),z:0};
 const gsR=(a,b)=>a+Math.random()*(b-a);
@@ -5103,7 +5122,7 @@ GS.N=[];GS.N2=[];GS.nb=0;
 function gsTakt(n,P,g,ort,uhr,dt,o){if(GS.uhr!==uhr+ort*1e6){GS.uhr=uhr+ort*1e6;GS.N=GS.N2;GS.N2=[];for(let i=GS.A.length-1;i>=0;i--)if(GS.A[i].e<performance.now())GS.A.splice(i,1)}const x=n.x,z=n.z;GS.N2.push({g,ort,x,z});
  const s=g.gs||(g.gs={ru:null,rt:0,rui:1,L:[],nx:gsR(1.5,14),ge:null,te:.8+.55*g.saat}),steht=!g.mo&&(n.v||0)<.1;
  /* Ruhehaltung wechselt nur selten */s.rt-=dt;if(s.rt<0||!s.ru){s.ru=gsRuhe(P,g,ort,x,z);s.rui=Math.random()<.5?1:0;s.rt=gsR(16,46)}
- const zwei=o.hand===6||o.tr===GT.buch||o.tr===GT.faecher2||o.schirm>.1&&o.tr,eine=o.tr||o.hand||o.schirm>.1;o.ru=eine?null:GH[s.ru];o.rui=s.rui;/* manche lassen die Hände auch im Gehen in den Taschen, auf dem Rücken oder in den Ärmeln */if(s.gg==null)s.gg=Math.random()<.5?1:0;o.rug=o.ru&&s.gg&&(s.ru==='taschen'||s.ru==='tasche'||s.ru==='hinten'||s.ru==='aermel')?1:0;
+ const zwei=o.hand===6||o.tr===GT.buch||o.tr===GT.faecher2||o.schirm>.1&&(o.tr||o.hand),eine=o.tr||o.hand||o.schirm>.1;o.ru=eine?null:GH[s.ru];o.rui=s.rui;/* manche lassen die Hände auch im Gehen in den Taschen, auf dem Rücken oder in den Ärmeln */if(s.gg==null)s.gg=Math.random()<.5?1:0;o.rug=o.ru&&s.gg&&(s.ru==='taschen'||s.ru==='tasche'||s.ru==='hinten'||s.ru==='aermel')?1:0;
  if(n.leg){const D=GEB[n.leg],d=n.leg==='legen'?1.75:n.leg==='werfen'?1.1:2.8;if(D&&!g.mo)s.ge={D,k:n.leg,t:0,d,an:D.an||.5,ab:.55,gr:1,sp:1,i:1};n.leg=null}
  if(s.ge){s.ge.t+=dt*s.ge.sp;if(s.ge.t>=s.ge.d||!steht&&s.ge.t>.3&&g.mo){s.ge=null;s.nx=gsR(6,19)/s.te}}
  else if(steht&&!o.reden){s.nx-=dt;const jz=performance.now(),nah=GS.A.filter(a=>a.ort===ort&&(ort||Math.hypot(a.x-x,a.z-z)<13)),da=GS.N.filter(q=>q.ort===ort&&(ort||Math.hypot(q.x-x,q.z-z)<13)).length;
@@ -9521,7 +9540,10 @@ void main(){
 }`,
 /* Schirme: richtige kleine Netze, damit sie auch von oben stimmen */
 USV=`#version 300 es
-precision highp float;layout(location=0) in vec4 v;layout(location=1) in vec4 n;layout(location=2) in vec4 a;layout(location=3) in vec4 b;layout(location=4) in vec4 c;uniform mat4 VP;uniform float gr;out vec3 P,N,li;out vec2 q;flat out float ix;out float te;void main(){float o=b.y,zu=1.-o;vec3 p=v.xyz;if(v.w<.5){p.xz*=mix(.13,1.,o);p.y=mix(p.y-.34*n.w,p.y,o);}p.y+=2.03;p.xz+=mix(vec2(-.20,.12),vec2(-.10,.07),clamp((p.y-1.)/1.05,0.,1.));p*=b.z*gr;float s=sin(a.w),k=cos(a.w);P=vec3(p.x*k+p.z*s,p.y,-p.x*s+p.z*k)+a.xyz;N=vec3(n.x*k+n.z*s,n.y,-n.x*s+n.z*k);q=vec2(c.w>1e8?0.:atan(v.x,v.z)/6.2832+.5,n.w);li=c.rgb;ix=b.x;te=v.w;gl_Position=o<.02?vec4(2.,2.,2.,1.):VP*vec4(P,1.);}`,
+precision highp float;layout(location=0) in vec4 v;layout(location=1) in vec4 n;layout(location=2) in vec4 a;layout(location=3) in vec4 b;layout(location=4) in vec4 c;uniform mat4 VP;uniform float gr;out vec3 P,N,li;out vec2 q;flat out float ix;out float te;void main(){float o=b.y,zu=1.-o;vec3 p=v.xyz;if(v.w<.5){p.xz*=mix(.13,1.,o);p.y=mix(p.y-.34*n.w,p.y,o);}p.y+=2.03;vec2 griff=mix(vec2(-.20,.12),vec2(-.10,.07),clamp((p.y-1.)/1.05,0.,1.));
+ // Den Griff versetzen. Die Dreiecke des Schirms bleiben gleich orientiert.
+ if(c.w>.5)griff.x=-griff.x;
+ p.xz+=griff;p*=b.z*gr;float s=sin(a.w),k=cos(a.w);P=vec3(p.x*k+p.z*s,p.y,-p.x*s+p.z*k)+a.xyz;N=vec3(n.x*k+n.z*s,n.y,-n.x*s+n.z*k);q=vec2(c.w>1e8?0.:atan(v.x,v.z)/6.2832+.5,n.w);li=c.rgb;ix=b.x;te=v.w;gl_Position=o<.02?vec4(2.,2.,2.,1.):VP*vec4(P,1.);}`,
 USF=()=>`#version 300 es
 #define SPR 1
 #define SGR 0.
@@ -9540,9 +9562,12 @@ function wtGeraet(w){const g=w.g,b=wtB_,V=[],I=[],k=16,K=5,ri=.57,ho=.23;/* v xy
  const vb=g.createBuffer(),eb=g.createBuffer();b.uv=g.createVertexArray();g.bindVertexArray(b.uv);g.bindBuffer(g.ARRAY_BUFFER,vb);g.bufferData(g.ARRAY_BUFFER,new Float32Array(V),g.STATIC_DRAW);for(const l of[0,1]){g.enableVertexAttribArray(l);g.vertexAttribPointer(l,4,g.FLOAT,false,32,l*16)}g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,eb);g.bufferData(g.ELEMENT_ARRAY_BUFFER,new Uint16Array(I),g.STATIC_DRAW);b.un=I.length;b.ub=g.createBuffer();b.ud=new Float32Array(140*12);g.bindBuffer(g.ARRAY_BUFFER,b.ub);g.bufferData(g.ARRAY_BUFFER,b.ud.byteLength,g.DYNAMIC_DRAW);for(let i=0;i<3;i++){g.enableVertexAttribArray(2+i);g.vertexAttribPointer(2+i,4,g.FLOAT,false,48,i*16);g.vertexAttribDivisor(2+i,1)}
  b.fv=g.createVertexArray();g.bindVertexArray(b.fv);b.fb=g.createBuffer();b.fd=new Float32Array(260*4);b.fi=b.fz=b.spurZeit=b.spurSchnee=0;g.bindBuffer(g.ARRAY_BUFFER,b.fb);g.bufferData(g.ARRAY_BUFFER,b.fd.byteLength,g.DYNAMIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,4,g.FLOAT,false,16,0);g.vertexAttribDivisor(0,1);g.bindVertexArray(null)}
 /* Wer zu sehen ist, meldet sich beim Einsammeln. Jeder öffnet den Schirm zu seiner Zeit */
-{const s0=sfNeu;sfNeu=function(n,P,K,o){const r=s0(n,P,K,o),b=wtB_;if(r&&(b.sr>.01||n.ua>0)&&b.u.length<138&&!IN3){n.us??=n===sfME?.12:.04+Math.random()*.96;n.uf??=n===sfME?0:Math.floor(Math.random()*12);const an=!(n.st==='sitz'&&n.gr_?.art==='cafe')&&b.sr*1.04>n.us&&!(n===sfME&&b.sch>b.reg);n.ua=n.ua==null?+an:cl(n.ua+(an?1:-1)*(T3.dt||.016)*2.2,0,1);if(n.ua>0)b.u.push([n,n.ua,o.fa??1])}return r};const m0=sfSammle;sfSammle=function(K){wtB_.u.length=0;return m0(K)};
+{const s0=sfNeu;sfNeu=function(n,P,K,o){const r=s0(n,P,K,o),b=wtB_;if(r&&(b.sr>.01||n.ua>0)&&b.u.length<138&&!IN3){// sfNeu hat die Handbelegung für diese Pose ermittelt.
+ const seite=n.g3?.schirmSeite??(n.it||n.zeig||n.kf?0:-1);
+ if(!seite){n.ua=0;return r}
+ n.us??=n===sfME?.12:.04+Math.random()*.96;n.uf??=n===sfME?0:Math.floor(Math.random()*12);const an=!(n.st==='sitz'&&n.gr_?.art==='cafe')&&b.sr*1.04>n.us&&!(n===sfME&&b.sch>b.reg);n.ua=n.ua==null?+an:cl(n.ua+(an?1:-1)*(T3.dt||.016)*2.2,0,1);if(n.ua>0)b.u.push([n,n.ua,o.fa??1,seite])}return r};const m0=sfSammle;sfSammle=function(K){wtB_.u.length=0;return m0(K)};
  const z0=sfMal;sfMal=function(g,uni,art,nei,gr=1){z0(g,uni,art,nei,gr);if(art!==1&&wtB_.u.length)wtSchirme(g,uni,gr,art)}}
-function wtSchirme(g,uni,gr,art){const b=wtB_,q=T3.w.pr.us,d=b.ud;let k=0;if(!art){for(const[n,a,fa]of b.u){if(fa<.35)continue;const o=k++*12,l=n.lk||[.6,.6,.6,.3,.3,.3],li=T3.li,si=n.st==='sitz'||n.hock;d[o]=n.x;d[o+1]=(n.y||0)-(si?.40*(n.s||1):0);d[o+2]=n.z;d[o+3]=n.a_;d[o+4]=n.uf;d[o+5]=a*a*(3-2*a);d[o+6]=n.s||1;d[o+7]=fa;for(let j=0;j<3;j++)d[o+8+j]=Math.min(l[j],1.5)*li.kD[j]+Math.min(l[3+j],1.7)*li.kN[j]+.02;d[o+11]=0}b.uk=k}else k=b.uk||0;if(!k)return;g.useProgram(q.p);uni(q.u);g.uniform1f(q.u.gr,gr);g.uniform3fv(q.u.fa,WUF.flatMap(hx3));g.bindVertexArray(b.uv);if(!art){g.bindBuffer(g.ARRAY_BUFFER,b.ub);g.bufferSubData(g.ARRAY_BUFFER,0,d,0,k*12)}g.drawElementsInstanced(g.TRIANGLES,b.un,g.UNSIGNED_SHORT,0,k)}
+function wtSchirme(g,uni,gr,art){const b=wtB_,q=T3.w.pr.us,d=b.ud;let k=0;if(!art){for(const[n,a,fa,seite]of b.u){if(fa<.35)continue;const o=k++*12,l=n.lk||[.6,.6,.6,.3,.3,.3],li=T3.li,si=n.st==='sitz'||n.hock;d[o]=n.x;d[o+1]=(n.y||0)-(si?.40*(n.s||1):0);d[o+2]=n.z;d[o+3]=n.a_;d[o+4]=n.uf;d[o+5]=a*a*(3-2*a);d[o+6]=n.s||1;d[o+7]=fa;for(let j=0;j<3;j++)d[o+8+j]=Math.min(l[j],1.5)*li.kD[j]+Math.min(l[3+j],1.7)*li.kN[j]+.02;d[o+11]=seite>0?1:0}b.uk=k}else k=b.uk||0;if(!k)return;g.useProgram(q.p);uni(q.u);g.uniform1f(q.u.gr,gr);g.uniform3fv(q.u.fa,WUF.flatMap(hx3));g.bindVertexArray(b.uv);if(!art){g.bindBuffer(g.ARRAY_BUFFER,b.ub);g.bufferSubData(g.ARRAY_BUFFER,0,d,0,k*12)}g.drawElementsInstanced(g.TRIANGLES,b.un,g.UNSIGNED_SHORT,0,k)}
 /* Spuren im Schnee: bei jedem Schritt ein Abdruck, frischer Schnee deckt sie langsam zu */
 const wtWeg=(x,z)=>{
  if(Math.abs(x)>19.5&&x<57&&Math.abs(Math.abs(z)-4)<.5)return true;
@@ -10254,7 +10279,7 @@ setInterval(()=>{try{gr3Frei()}catch{GR3.Z=null}},9e3);
 /* Fußspuren im Schnee: genau dort, wo ein Fuß aufgesetzt hat */
 {const s0=wtStapf;wtStapf=function(dt){if(!G3.an||!G3.st?.bereit)return s0(dt);if(!wtSpurenAktiv(dt))return;const b=wtB_,d=b.fd;for(const n of[sfME,...T3.L]){const g=n.g3;if(!g||!g.auf||n.st==='sitz'||g.spur===g.auf)continue;g.spur=g.auf;const F=g.F[g.zuletzt||0],x=F.x+Math.sin(F.a)*.05,z=F.z+Math.cos(F.a)*.05,w=((F.a%TAU)+TAU)%TAU,o=b.fi*4;d[o]=x;d[o+1]=wtTrittHoehe(x,z);d[o+2]=z;d[o+3]=Math.floor(w*1000)+(wtWeg(x,z)?(lkAn()?.22+.31*(T3.li?.nacht||0):.22):.94);b.fi=(b.fi+1)%260;b.fz=Math.min(260,b.fz+1)}}}
 /* Schirme drehen und gehen mit dem Körper, nicht mit der gewünschten Richtung */
-{const s0=wtSchirme;wtSchirme=function(g,uni,gr,art){const b=wtB_,u=b.u;if(!G3.an||art)return s0(g,uni,gr,art);b.u=u.map(q=>{const n=q[0],k=n.g3;return k?[{x:k.x+Math.cos(k.a)*k.lat*k.s,y:n.y,z:k.z-Math.sin(k.a)*k.lat*k.s,a_:k.a,s:n.s,lk:n.lk,st:n.st,hock:n.hock,uf:n.uf},q[1],q[2]*(n.g3a??1)]:q});try{s0(g,uni,gr,art)}finally{b.u=u}}}
+{const s0=wtSchirme;wtSchirme=function(g,uni,gr,art){const b=wtB_,u=b.u;if(!G3.an||art)return s0(g,uni,gr,art);b.u=u.map(q=>{const n=q[0],k=n.g3;return k?[{x:k.x+Math.cos(k.a)*k.lat*k.s,y:n.y,z:k.z-Math.sin(k.a)*k.lat*k.s,a_:k.a,s:n.s,lk:n.lk,st:n.st,hock:n.hock,uf:n.uf},q[1],q[2]*(n.g3a??1),q[3]]:q});try{s0(g,uni,gr,art)}finally{b.u=u}}}
 /* Vorladen: Gleich nach dem Start kommen Grundteile, dein Aussehen und dann nach und nach alle Kleider. So wechselt später niemand vor deinen Augen sein Bild */
 {let i=0;const alle=()=>KLE.flatMap(k=>[0,1].map(f=>`k_${k}_${f}`)),vor=()=>{if(!G3.an)return;let w=600;try{if(S&&!S.intro&&!document.hidden){let da=1;for(const n of['farben','kopf','haar','dinge'])if(!g3Datei(n))da=0;if(da&&(page!=='stadt'||T3?.K_&&!GR3.Z?.bereit)){const Z=gr3Welt();GR3.at=performance.now();if(!g3Klar(Z))da=0;else if(!i){const z=G3.Z;G3.Z=Z;g3Hol(stadtPortrait());G3.Z=z}}w=da?350:200;if(da){const L=alle();if(i>=L.length)return;/* immer nur eine Datei zur Zeit */if(!i||G3.la.get(L[i-1])?.ok)g3Datei(L[i++])}}}catch(e){return g3Aus(e)}setTimeout(vor,w)};setTimeout(vor,900)}
 
@@ -14265,6 +14290,8 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.10.29','2. Januar 2027',[
+ 'Wer eine Laterne, Tasche oder Mappe trägt, hält den Schirm jetzt in der freien Hand. Wer beide Hände für eine Lieferung oder ein Album braucht, trägt keinen Schirm dazu.']],
 ['0.10.28','2. Januar 2027',[
  'Die Laternen von Hanazaka pendeln beim Gehen und Bremsen an ihrer Aufhängung. Die Träger halten den Stab ruhiger und mit mehr Abstand zum Bein.',
  'Warmes Licht fällt auf Hände und Ärmel. Aus der Nähe sind die Rippen des Papiers und ein kleines Blütenzeichen zu sehen.']],
