@@ -7327,7 +7327,7 @@ function g3Neu(n,P,K,o){const t=g3Teile(P);if(!G3.Z?.bereit||!g3Hol(P)){n.g3a=0;
  // öffnet sich erst, wenn der Gegenstand an der Kasse gewechselt hat.
  const griff=n.l?.gbv;
  const halt=klein?Math.max(.35,g.gw||0):0;
- const links=O.tri===0?halt:0;
+ const links=griff?.zahl>0?.75*griff.finger:O.tri===0?halt:0;
  const rechts=griff?(griff.griff??halt):O.tri===0?(g.fuehlen||0)*.71:halt;
  const weich=g.hLinks==null?1:1-Math.exp(-dt*22);
  g.hLinks=(g.hLinks??links)+(links-(g.hLinks??links))*weich;
@@ -7510,9 +7510,9 @@ function gsDing(n,P,o,ra,Z){const D=GD;D.dg=null;D.a=0;D.f=0;D.p=0;D.c=0;o.tr=nu
  if(n.zeig==='karten'||o.karten){o.karten=0;if(!o.hand||o.hand===3||o.hand===5){o.tr=GT.faecher2;o.tri=0;L.push('d_fach');it=0}}
  else if(n.zeig==='buch'){o.tr=GT.buch;o.by=n.by||0;L.push('d_buch');it=0}
  else if(n.zeig==='besen'){o.tr=GT.besen;L.push('d_besen');it=0}
- else if(n.zeig==='pack'){o.tr=GT.schau;L.push('d_pack1');D.p=dbPlatz(Z,'p',n.zm||gsSet(q%4));it=0}
+ else if(n.zeig==='pack'){o.tr=GT.schau;L.push('d_pack1');D.p=dbPlatz(Z,'p',n.zm??gsSet(q%4));it=0}
  else if(n.zeig==='karte'){o.tr=GT.huelle;L.push('d_hulle');D.c=dbPlatz(Z,'k',n.zid,n.zv||0);it=0}
- else if(kf){it=0;if(kf.art==='karte'){o.tr=GT.huelle;L.push('d_hulle');D.c=dbPlatz(Z,'k',kf.id,kf.v||0)}else{const m=kf.n||1;D.p=dbPlatz(Z,'p',kf.m||gsSet(q%4));if(m<2){o.tr=GT.pack;L.push('d_pack1')}else if(m<5){o.tr=GT.pack;L.push('d_pack'+m)}else if(m<9){it=1;L.push('d_tuek')}else if(m<19){it=1;L.push('d_tueg')}else{o.tr=GT.karton;L.push('d_kart')}}}
+ else if(kf){it=0;if(kf.art==='karte'){o.tr=GT.huelle;L.push('d_hulle');D.c=dbPlatz(Z,'k',kf.id,kf.v||0)}else{const m=kf.n||1;D.p=dbPlatz(Z,'p',kf.m??gsSet(q%4));if(m<2){o.tr=GT.pack;L.push('d_pack1')}else if(m<5){o.tr=GT.pack;L.push('d_pack'+m)}else if(m<9){it=1;L.push('d_tuek')}else if(m<19){it=1;L.push('d_tueg')}else{o.tr=GT.karton;L.push('d_kart')}}}
  else if(it===1){D.p=dbPlatz(Z,'p',gsSet(q%5));const m=(q>>2)%8;if(m<1){it=0;o.tr=GT.pack;L.push('d_pack1')}else if(m<2){it=0;o.tr=GT.pack;L.push('d_pack'+(2+q%3))}else L.push(m<6?'d_tuek':'d_tueg')}
  else if(it===2){it=0;o.tr=GT.karton;L.push('d_kart');D.p=dbPlatz(Z,'p',gsSet(q%5))}else if(it===3)L.push('d_mappe');else if(it)L.push('ding'+it);
  o.last=L.includes('d_kart')?1:L.includes('d_tueg')?.7:L.includes('d_tuek')?.3:0;o.hand=it;return D}
@@ -12649,7 +12649,13 @@ const rwPl=d=>d?.k==='plausch';
 function rwHandel(c){for(let i=0;i<12&&rwPl(c.deal);i++)c.deal=mkDeal(c);if(rwPl(c.deal)||!c.deal){c.deal=null;c.act='schau';c.hold=0}c.be=c.act==='deal'?brOrt(c):0}
 function rwStumm(){if(!S)return;if(S.merk?.some(q=>rwPl(q.d)))S.merk=S.merk.filter(q=>!rwPl(q.d));for(const c of CU)if(rwPl(c.deal)&&c.st!=='out'&&!c.busy){c.mk=null;c.st='out';c.mood=1}}
 /* Beim Wechsel blendet das alte Bild kurz über, dazwischen wird es nie schwarz */
-let rwW=0;
+let rwW=0,rwAlt=null;
+function rwLoesen(a){
+ if(!a)return;
+ a.remove();a.width=a.height=0;
+ if(a===rwAlt)rwAlt=null
+}
+addEventListener('pagehide',()=>rwLoesen(rwAlt));
 function rwReiter(i){
  document.querySelectorAll('.brt button').forEach((b,k)=>b.classList.toggle('an',k===i));
 }
@@ -12666,22 +12672,31 @@ brGeh=function(i){
   if(page!=='laden'||!$('sc')){brS().v=i;save();return}
   if(!rwBau(i)&&performance.now()-t0<2500)return setTimeout(go,45);
   const c=$('sc'),z=$('sz');let a=null;
+  rwLoesen(rwAlt);
   if(!calm)try{
    // Nach der Bildausgabe darf WebGL den Farbpuffer verwerfen. Nur für
    // die Überblendung das alte Bild noch im selben Aufruf zeichnen und
    // kopieren. Wenn es bereits im Hintergrund steckt, genügt die Kopie.
    const lag=$('lag');
    if(lag&&!lag.classList.contains('laKopie'))drawScene(0);
-   a=cvs(c.width,c.height)[0];const b=a.getContext('2d');
-   b.drawImage(c,0,0);
-   for(const q of[$('lag'),$('sc2')])if(q&&!q.classList.contains('laKopie'))b.drawImage(q,0,0,c.width,c.height);
-   a.className='rwalt';z.querySelector('.rwalt')?.remove();c.after(a)
-  }catch{a=null}
+   // Nur das ausblendende Standbild verkleinern. Die neue Ansicht bleibt scharf.
+   const f=Math.min(1,Math.sqrt(420000/(c.width*c.height)));
+   const w=Math.max(1,Math.round(c.width*f)),h=Math.max(1,Math.round(c.height*f));
+   a=cvs(w,h)[0];const b=a.getContext('2d');
+   b.drawImage(c,0,0,w,h);
+   for(const q of[$('lag'),$('sc2')])if(q&&!q.classList.contains('laKopie'))b.drawImage(q,0,0,w,h);
+   a.className='rwalt';c.after(a);rwAlt=a
+  }catch{rwLoesen(a);a=null}
   brS().v=i;FX=[];save();
   // Während des Ladens kann ein Verkaufsereignis die ganze Leiste erneuern.
   rwReiter(i);
-  const h=document.querySelector('#m .brh');if(h&&h.closest('.wrap')){h.outerHTML=brK();hyd(document.querySelector('#m .brh').parentNode)}else if(!h&&tab.laden==='theke'){a?.remove();return render()}
- drawScene(0);if(a){requestAnimationFrame(()=>requestAnimationFrame(()=>a.style.opacity=0));setTimeout(()=>{a.remove();a.width=a.height=0},320)}};go()};
+  const h=document.querySelector('#m .brh');if(h&&h.closest('.wrap')){h.outerHTML=brK();hyd(document.querySelector('#m .brh').parentNode)}else if(!h&&tab.laden==='theke'){rwLoesen(a);return render()}
+  drawScene(0);
+  if(a){
+   requestAnimationFrame(()=>requestAnimationFrame(()=>{if(rwAlt===a)a.style.opacity=0}));
+   setTimeout(()=>{if(rwAlt===a)rwLoesen(a)},320)
+  }
+ };go()};
 addEventListener('load',()=>{const n0=newCust;newCust=function(...a){const l=CU.length,r=n0(...a);for(let i=l;i<CU.length;i++)if(rwPl(CU[i].deal))rwHandel(CU[i]);return r};rwStumm();setInterval(rwStumm,3000)});
 {const st=document.createElement('style');st.textContent='.rwalt{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;transition:opacity .22s ease-out}';document.head.append(st)}
 
@@ -17021,6 +17036,11 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.10.43','2. Januar 2027',[
+ 'Von Hand zu Hand. An der seitlichen Kasse greifen die beiden Hände nacheinander an die Karte. Kleinere Gäste bekommen sie etwas tiefer gereicht. Nach dem Kauf fällt der Blick auf die Ware.',
+ 'Die freie Hand begleitet die Zahlung mit einer kleinen geprägten Goldmünze. Beim Kartentausch wechseln nur die Karten den Besitzer. Auch beim Kauf mehrerer Packs bleibt beim Überreichen das richtige Set sichtbar.',
+ 'Der Laden räumt alte Thekenbilder früher auf und nutzt das unveränderte Bild bei kurzer Rückkehr erneut. Die Überblendung zwischen Kasse, Tauschecke und Galerie braucht weniger Speicher.'
+]],
 ['0.10.42','2. Januar 2027',[
  'Neue Deckwerkstatt. Wechsle unten zwischen deinem Deck und der Auswahl. Die Anzahl bleibt im Blick. Tippe in der Deckübersicht auf Wesen, Magie oder Fallen, um nur diese Karten zu sehen.',
  'Suche direkt im Set nach Kartennamen, Art, Element oder Fähigkeit. Auch fehlende Karten lassen sich so finden. Der Pfeil bringt dich zum Setanfang.',
@@ -18771,15 +18791,68 @@ layout(location=0) in vec2 p;layout(location=1) in vec3 q;layout(location=2) in 
 RBF_=`#version 300 es
 precision highp float;in vec2 t,P;flat in float m;in vec4 c;out vec4 O;uniform sampler2D T;uniform vec4 f;uniform float e;uniform vec2 R;${RLF_}void main(){if(m<.5){O=texture(T,t)*c;if(lx>0.&&m<.42){float z=m*10.,s=PF*R.y/(PZ-z);vec3 w=vec3(f.x+(P.x-R.x*.5)/s,PC-(P.y-PH*R.y)/s,z);O.rgb*=licht(w,vec3(0,0,1));}}else if(m>4.5&&m<5.5){vec2 q=vec2((f.x+t.x/t.y-f.y)/(f.z-f.y),(t.y-f.w)/(e-f.w));O=texture(T,q)*c;if(lx>0.)O.rgb*=licht(vec3(f.x+t.x/t.y,0.,PZ-PF*PC/t.y),vec3(0,1,0));}else if(m>5.5){float r=max(0.,1.-length(t));O=c*r*r*(.35+.65*r*r);}else if(m>3.5)O=c;else{float r=length(t);if(m<1.5)O=c*(r<.55?mix(.62,.30,r/.55):mix(.30,0.,min(1.,(r-.55)/.45)));else if(m<2.5)O=c*(1.-smoothstep(.70,1.,r));else O=c*smoothstep(.84,.90,r)*(1.-smoothstep(.94,1.,r));}}`;
 function rbNeu(g){const s=(a,q)=>{const s=g.createShader(a);g.shaderSource(s,q);g.compileShader(s);return s},p=g.createProgram();g.attachShader(p,s(g.VERTEX_SHADER,RBV_));g.attachShader(p,s(g.FRAGMENT_SHADER,RBF_));g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS)){if(!g.isContextLost()){RB.aus=1;console.error('Raumbild',g.getProgramInfoLog(p))}return 0}
+ if(RB.g&&RB.g!==g)for(const q of RB.T.keys())rbEntfernen(q);
+ clearTimeout(rbFrist);rbFrist=0;rbTisch=null;RB.n=0;
+ g.canvas.addEventListener('webglcontextlost',()=>{
+  if(RB.g!==g)return;
+  rbFrei();RB.g=null;RB.n=0;
+  if(globalThis.mytIOS)mytIOS.grafikverluste++
+ },{once:true});
  Object.assign(RB,{g,p,T:new Map(),t:null,u:Object.fromEntries(['R','T','f','e',...RLU_].map(n=>[n,g.getUniformLocation(p,n)])),va:g.createVertexArray(),vb:g.createBuffer(),an:g.getExtension('EXT_texture_filter_anisotropic')});g.bindVertexArray(RB.va);g.bindBuffer(g.ARRAY_BUFFER,RB.vb);g.bufferData(g.ARRAY_BUFFER,RB.D.byteLength,g.DYNAMIC_DRAW);[[2,0],[3,8],[4,20]].forEach(([n,o],i)=>{g.enableVertexAttribArray(i);g.vertexAttribPointer(i,n,g.FLOAT,false,36,o)});g.bindVertexArray(null);return 1}
 /* Ein gemaltes Bild in den Grafikspeicher. Danach darf die Leinwand selbst leer sein */
-function rbTex(q){if(!q)return null;let e=RB.T.get(q);if(!e){if(!(q.width>1))return null;const g=RB.g,T=g.TEXTURE_2D,t=g.createTexture();g.activeTexture(g.TEXTURE0);g.bindTexture(T,t);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);g.texImage2D(T,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,q);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.generateMipmap(T);for(const[p,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(T,p,v);if(RB.an)g.texParameterf(T,RB.an.TEXTURE_MAX_ANISOTROPY_EXT,4);RB.t=null;RB.T.set(q,e={t,mb:q.width*q.height*5.3e-6})}e.at=RB.fz;return e.t}
+function rbTex(q){
+ if(!q)return null;
+ if(q===inTC?.c){
+  rbTischPruefen();
+  clearTimeout(rbFrist);rbFrist=0;
+  if(q.width>1)rbTisch=q
+ }
+ let e=RB.T.get(q);if(!e){if(!(q.width>1))return null;const g=RB.g,T=g.TEXTURE_2D,t=g.createTexture();g.activeTexture(g.TEXTURE0);g.bindTexture(T,t);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);g.texImage2D(T,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,q);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.generateMipmap(T);for(const[p,v]of[[g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]])g.texParameteri(T,p,v);if(RB.an)g.texParameterf(T,RB.an.TEXTURE_MAX_ANISOTROPY_EXT,4);RB.t=null;RB.T.set(q,e={t,mb:q.width*q.height*5.3e-6})}e.at=RB.fz;return e.t}
 function rbLos(){const g=RB.g,n=RB.n;if(!n)return;RB.n=0;g.useProgram(RB.p);g.bindVertexArray(RB.va);g.bindBuffer(g.ARRAY_BUFFER,RB.vb);g.bufferSubData(g.ARRAY_BUFFER,0,RB.D,0,n*54);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,RB.t);g.drawArrays(g.TRIANGLES,0,n*6)}
 /* Rechteck anhängen. t null: ohne Bild, Koordinaten gehen von -1 bis 1 */
 function rbQ(t,m,x0,y0,x1,y1,r=1,g=1,b=1,a=1,u0=t?0:-1,v0=t?0:-1,u1=1,v1=1){if(t&&t!==RB.t){rbLos();RB.t=t}if(RB.n>=690)rbLos();const D=RB.D;let o=RB.n++*54;for(const i of RBI_){D[o]=i&1?x1:x0;D[o+1]=i&2?y1:y0;D[o+2]=i&1?u1:u0;D[o+3]=i&2?v1:v0;D[o+4]=m;D[o+5]=r;D[o+6]=g;D[o+7]=b;D[o+8]=a;o+=9}}
 const RBI_=[0,1,2,2,1,3];
 /* Raum verlassen oder lange woanders: Speicher zurück */
-function rbFrei(){const g=RB.g;if(g&&!g.isContextLost())for(const e of RB.T.values())g.deleteTexture(e.t);RB.T.clear();RB.t=null;const c=GR3.c;if(c?.id==='pn3g'){c.remove();c.id='';c.removeAttribute('style');c.width=c.height=16;GR3.m.clear()}}
+/* Die Tischgrafik ist ein eigener, bereits fertig gezeichneter Bildträger.
+   Bei neuer Auslage wird er ersetzt. Der alte Eintrag darf dann nicht noch
+   Hunderte Bilder neben den neuen Vitrinen im Grafikspeicher bleiben. */
+let rbTisch=null,rbFrist=0;
+function rbEntfernen(q){
+ const e=RB.T.get(q);
+ if(e){
+  if(RB.t===e.t)RB.t=null;
+  if(RB.g&&!RB.g.isContextLost())RB.g.deleteTexture(e.t);
+  RB.T.delete(q)
+ }
+ if(q===rbTisch){
+  clearTimeout(rbFrist);rbFrist=0;rbTisch=null
+ }
+}
+function rbTischPruefen(){
+ if(rbTisch&&(rbTisch!==inTC?.c||rbTisch.width<=1))rbEntfernen(rbTisch)
+}
+function rbRueckweg(){
+ // Nur eine unveränderte Theke für den direkten Rückweg aus der Straße.
+ // Weder im iOS-Schutzmodus noch bei einem Wechsel ins Hintergrundfenster.
+ const q=rbTisch,e=q&&RB.T.get(q);
+ if(!e||!RB.g||RB.g.isContextLost()||q!==inTC?.c||q.width<=1||
+    e.mb>2.05||document.hidden||page!=='stadt'||globalThis.mytIOS?.stufe)return false;
+ clearTimeout(rbFrist);
+ rbFrist=setTimeout(()=>{if(rbTisch===q&&RB.T.get(q)===e)rbEntfernen(q)},15000);
+ return true
+}
+function rbPause(){
+ if(rbFrist)rbEntfernen(rbTisch)
+}
+addEventListener('pagehide',rbPause);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)rbPause()});
+function rbFrei(kurz=false){
+ const behalten=kurz&&rbRueckweg();
+ for(const q of RB.T.keys())if(!behalten||q!==rbTisch)rbEntfernen(q);
+ RB.t=null;
+ const c=GR3.c;
+ if(c?.id==='pn3g'){c.remove();c.id='';c.removeAttribute('style');c.width=c.height=16;GR3.m.clear()}
+}
 /* ---- Ein Bild. W H Größe, D Bildpunkte je Punkt. 0: geht gerade nicht ---- */
 function rbBild(W,H,D,alle){const I=IN3,B=I.pb;if(RB.aus||!G3.an||!B)return 0;const Z=gr3Welt(),g=Z.g;if(g.isContextLost())return 0;G3.Z=Z;if(!g3Klar(Z))return 0;if(RB.g!==g&&!rbNeu(g))return 0;if(B.gl&&B.gl!==g||!B.gl&&!(B.w.width>1)){I.pb=null;return 0}
  const c=GR3.c,q=pnQ(),w=Math.round(W*D),h=Math.round(H*D),p=P3,t=T3.t,f=I.E.f,cx=PN.x;if(c.width!==w||c.height!==h){c.width=w;c.height=h}if(c.id!=='pn3g'){/* nach einem Verlust des Grafikspeichers gibt es ein neues Feld */$('pn3g')?.remove();c.id='pn3g'}const o3=$('pn3');if(o3&&o3.previousSibling!==c)o3.before(c);GR3.at=RB.at=performance.now();RB.fz++;RB.offen=0;
@@ -18800,7 +18873,7 @@ function rbBild(W,H,D,alle){const I=IN3,B=I.pb;if(RB.aus||!G3.an||!B)return 0;co
  for(const l of O)if(l.m)mo(l.m);else if(l.d)st(l.d);else{const a=l.a,s=.34*a.s/D*a.os*a.n.g3a,x=a.X/D,y=(h-a.Y)/D;rbQ(null,1,x-s,y-s*.2,x+s,y+s*.2,.02,.008,.016,1);mensch(a,0)}
  rlSchein(li,W,H,0);mo('h');for(const d of hg)st(d);rlSchein(li,W,H,1);rbLuft(W,H,t);rbLos();g.bindVertexArray(null);g.disable(g.BLEND);
  /* Alles liegt jetzt im Grafikspeicher: die gemalten Leinwände werden frei */if(!B.gl&&!RB.offen){B.gl=g;for(const e of'wbtdh')if(B[e]){rbTex(B[e]);B[e].width=1}}for(const e of'wbtdh')rbTex(B[e]);
- if(RB.fz%240===0)for(const[k,e]of RB.T)if(e.at<RB.fz-600){g.deleteTexture(e.t);RB.T.delete(k)}return 1}
+ if(RB.fz%240===0)for(const[k,e]of RB.T)if(e.at<RB.fz-600){rbEntfernen(k)}return 1}
 /* Schnee und Regen vor der Scheibe, Staub im Licht, Funken, Zielring: wie rnFall und pnLuft, nur als Flächen */
 function rbFall(x,y,w,h,t,k){const o=rnWet();if(!o||calm||!((o.fall||0)>.02))return;const f=o.fall,sn=o.art==='schnee',n=Math.round((sn?34:26)*(.4+f)*(pnQ()<1?.5:1));for(let i=0;i<n;i++){const a=(i*.618034)%1,b=(i*.754878)%1,s=.5+(i*.5698)%1;if(sn){const u=(b+t*(.045+.05*s))%1,X=x+((a+.03*Math.sin(t*.7+i*2)+(o.wind||0)*u*.25+1)%1)*w,Y=y+u*h,r=(.7+1.1*s)*k*1.15,l=Math.min(.95,.45+.4*s);if(Y>y+r&&Y<y+h-r)rbQ(null,2,X-r,Y-r,X+r,Y+r,l,l,l,l)}else{const u=(b+t*(1.1+.5*s))%1,Y=y+u*h;if(Y+8*k<y+h)rbQ(null,4,x+a*w-.35*k,Y,x+a*w+.35*k,Y+8*k,.32,.342,.38,.38)}}}
 function rbLuft(W,H,t){const P=(x,y,r,k,a,b,c)=>rbQ(null,2,x-r,y-r,x+r,y+r,k*a,k*b,k*c,0);if(!calm)for(let i=0;i<22;i++){const z=.6+(i*.618%1)*2.2,x=pnX(((i*2.77+t*.03*(i%3-1))%14.4+14.4)%14.4-7.2,z);if(x<0||x>W)continue;P(x,pnY(.4+((i*.61+t*.02*(1+i%4*.3))%1)*2.6,z),1.25+.5*(i%3),.22*(.5+.5*Math.sin(t*.8+i*2)),1,.886,.667)}
@@ -18814,7 +18887,7 @@ setInterval(()=>{if(RB.T.size&&performance.now()-RB.at>15e4){rbFrei();if(IN3?.pb
    Drei Lagen übereinander: unten #sc mit dem Raum, darüber das 3D-Feld #lag mit allem ab der ersten Person (Leute, Theke, Tische, Blasen), oben #sc2 mit Schrift, Licht und Staub.
    Alle Module malen weiter mit g wie bisher. g ist hier eine Weiche: Bilder zwischen den Leuten werden Flächen im 3D-Feld, alles andere geht nach unten oder oben */
 const LAG={b:null,t:null,c:null,n:0,ich:0,ob:0,dr:0,L:[],z(){if(!this.ich)return this.b;this.ob=this.dr=1;return this.t},
- start(c){let q=this.c;if(!q){q=this.c=document.createElement('canvas');q.id='sc2';this.t=q.getContext('2d')}if(q.width!==c.width||q.height!==c.height){q.width=c.width;q.height=c.height;this.dr=0}this.b=c.getContext('2d');this.sc=c;this.n=this.ich=this.ob=0;this.L.length=0;if(this.dr){this.t.setTransform(1,0,0,1,0,0);this.t.clearRect(0,0,q.width,q.height);this.dr=0}return this.w},
+ start(c){let q=this.c;if(!q){q=this.c=document.createElement('canvas');q.id='sc2';this.t=q.getContext('2d')}if(q.width!==c.width||q.height!==c.height){if(q.height>c.height)q.height=c.height;if(q.width!==c.width)q.width=c.width;if(q.height!==c.height)q.height=c.height;this.dr=0}this.b=c.getContext('2d');this.sc=c;this.n=this.ich=this.ob=0;this.L.length=0;if(this.dr){this.t.setTransform(1,0,0,1,0,0);this.t.clearRect(0,0,q.width,q.height);this.dr=0}return this.w},
  mensch(e){const M=this.t.getTransform();this.n++;if(e.p===S.me)this.ich=1;this.ob=0;this.L.push({e,x:e.nx*M.a+M.e,y:e.ny*M.d+M.f,k:M.a})},
  bild(a){const t=this.t,i=a[0];if(!this.n)return this.b.drawImage(...a);if(this.ob||t.shadowBlur>0&&!/^(#0{4}|#0{8}|rgba\(0, 0, 0, 0\)|transparent)$/.test(t.shadowColor)||!/^(source-over|lighter)$/.test(t.globalCompositeOperation))return this.z().drawImage(...a);const W=i.width,H=i.height;if(!(W>1))return;const M=t.getTransform(),n=a.length,[x,y,w,h]=n>5?a.slice(5):[a[1],a[2],a[3]??W,a[4]??H],u=n>5?[a[1]/W,a[2]/H,(a[1]+a[3])/W,(a[2]+a[4])/H]:[0,0,1,1];this.L.push({i,M,x,y,w,h,u,al:t.globalAlpha,li:t.globalCompositeOperation==='lighter'})}};
 {const P=CanvasRenderingContext2D.prototype,mal=/^(fill|stroke|fillRect|strokeRect|fillText|strokeText|clearRect|putImageData)$/,nur=/^(create|measureText|get|isPoint|isContextLost)/,o={};for(const k of Object.getOwnPropertyNames(P)){const d=Object.getOwnPropertyDescriptor(P,k);if(k==='constructor')continue;if(k==='canvas')Object.defineProperty(o,k,{get(){return LAG.sc}});else if(k==='drawImage')o[k]=(...a)=>LAG.bild(a);else if(typeof d.value==='function')o[k]=mal.test(k)?(...a)=>LAG.z()[k](...a):nur.test(k)?(...a)=>LAG.t[k](...a):(...a)=>{LAG.b[k](...a);return LAG.t[k](...a)};else if(d.get)Object.defineProperty(o,k,{get:()=>LAG.t[k],set:v=>{LAG.b[k]=v;LAG.t[k]=v}})}LAG.w=o}
@@ -18837,15 +18910,22 @@ function laWechselbild(c,b,W,H){
 /* f: Schärfe der Leute, wenn das Gerät nicht nachkommt (flott.js) */
 function laBild(dt,d0){const t00=performance.now();LA3.L=[];LA3.m.clear();LA3.fz=(LA3.fz||0)+1;LA3.gl=LAG;LA3.an=1;let r;LAG.sc=null;try{r=d0(dt)}finally{LA3.an=0;LA3.gl=null}if(!LAG.sc||LAG.sc!==$('sc'))return r;
  try{const Z=gr3Welt(),g=Z.g,c=GR3.c,sc=LAG.sc,W=sc.width,H=sc.height,f=flStf('laden'),w=Math.round(W*f),h=Math.round(H*f);G3.Z=Z;if(RB.g!==g&&!rbNeu(g))return r;const wechsel=c.width!==w||c.height!==h,bruecke=wechsel||c.id!=='lag'||sc.nextSibling!==c;
-  if(wechsel){if(c.width!==w)c.width=w;if(c.height!==h)c.height=h}
+  rbTischPruefen();
+  if(wechsel){
+   // Beim Drehen zuerst verkleinern, damit kein quadratischer Zwischenpuffer entsteht.
+   if(c.height>h)c.height=h;
+   if(c.width!==w)c.width=w;
+   if(c.height!==h)c.height=h
+  }
   if(c.id!=='lag'){$('lag')?.remove();c.id='lag'}if(sc.nextSibling!==c){sc.after(c);c.after(LAG.c)}GR3.at=RB.at=performance.now();GR3.m.clear();RB.fz++;
   const klar=g3Klar(Z),X=new Map();if(klar){const q0=performance.now();while(Z.Q.length&&performance.now()-q0<3){const M=Z.Q.shift();if(!Z.buf.has(M))g3Hoch(M)}const V=la3Leute(LA3.L).slice(0,30);G3.zeit=TM;G3.n=0;G3.rl=[1,1,1];const K={eye:[0,0,0]};for(const v of V){const a=v;a.s*=f;a.f=1;a.li*=lkAn()?f*.72:f;a.b+=.2;a.w=Math.ceil(a.b*a.s);a.h=Math.ceil(2.4*a.s);K.eye=[a.cx,a.cy,a.cz];G3.rl=gbLicht(a.e);const i=G3.n;a.z=g3Neu(a.n,a.P,K,{fa:1})?i:-1;X.set(a.e,a)}G3.rl=[1,1,1];if(G3.n)gr3Vor(Z);const j=performance.now();for(const[k,e]of LA3.P)if(j-e.at>6e3)LA3.P.delete(k)}
   g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,w,h);g.disable(g.SCISSOR_TEST);g.disable(g.DEPTH_TEST);g.disable(g.CULL_FACE);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.useProgram(RB.p);g.uniform2f(RB.u.R,W,H);g.uniform1i(RB.u.T,0);g.uniform1f(RB.u.lx,0);
   for(const l of LAG.L){if(l.i){const t=rbTex(l.i);if(t)rbQm(t,l.M,l.x,l.y,l.w,l.h,l.u,l.al,l.li);continue}const a=X.get(l.e);if(!a||a.z<0)continue;const q=l.e.n.s*l.e.sk*l.k,al=.34*(a.n.g3a??1);rbQ(null,2,l.x-18*q,l.y-5*q,l.x+18*q,l.y+5*q,.078*al,.024*al,.039*al,al);rbLos();const x=l.x*f-a.w/2,y=h-l.y*f-.16*a.s,fx=Math.floor(x),fy=Math.floor(y);g.useProgram(Z.pr.f.p);g.enable(g.DEPTH_TEST);g.enable(g.SCISSOR_TEST);gr3Ein(Z,a,fx,fy,[x-fx,y-fy,0]);g.disable(g.DEPTH_TEST);g.disable(g.SCISSOR_TEST);g.viewport(0,0,w,h)}
   rbLos();g.bindVertexArray(null);g.disable(g.BLEND);
+  if(GAB.L.length)gbZahlung(LAG.t,X);
   if(c.classList.contains('laKopie'))c.classList.remove('laKopie');
   if(bruecke&&LAG.L.length)laWechselbild(c,LAG.b,W,H);
-  flGut('laden',performance.now()-t00,g,22);if(RB.fz%240===0)for(const[k,e]of RB.T)if(e.at<RB.fz-600){g.deleteTexture(e.t);RB.T.delete(k)}
+  flGut('laden',performance.now()-t00,g,22);if(RB.fz%240===0)for(const[k,e]of RB.T)if(e.at<RB.fz-600){rbEntfernen(k)}
  }catch(e){LAG.aus=1;console.error('Laden im 3D-Feld',e);laWeg()}finally{G3.zeit=null}return r}
 /* zurück zum alten Weg */
 function laWeg(){const c=GR3.c;if(c?.id==='lag'){c.remove();c.id='';c.width=c.height=16}LAG.c?.remove();GR3.m.clear()}
@@ -18859,6 +18939,8 @@ function laHol(P){const z=G3.Z;try{if(GR3.Z?.bereit){G3.Z=GR3.Z;g3Hol(P)}}catch{
    erhalten. Mit einer neuen, bereits sichtbaren Kasse dürfen wir nichts machen. */
 function laPlatz(){
  if(page==='laden'||$('sc'))return;
+ if(GAB.L.length)gbEnde();
+ rwLoesen(rwAlt);
  const v=brAn()?Math.min(S.br?.v||0,brN()-1):0;
  [SBA,RBV[1],RBV[2]].forEach((a,i)=>{
   if(i===v||!a.c)return;
@@ -18871,7 +18953,7 @@ function laPlatz(){
  }
  if(GR3.c?.id==='lag'&&!GR3.c.isConnected){
   laWeg();
-  if(!IN3)rbFrei();
+  if(!IN3)rbFrei(true);
  }
  if(page==='stadt')putz();
 }
@@ -22477,26 +22559,53 @@ setInterval(()=>{try{lkSeite()}catch{}},4e3);
    Wer verkauft, hält dir seine Karte hin, du nimmst sie und siehst sie dir an. Wer kauft, bekommt sein Pack oder seine Karte gereicht. Beim Tausch geht erst die eine hin, dann die andere zurück.
    Gerechnet wird nur mit den Haltungen aus gesten.js: ein eigener Greifrahmen je Mensch, der zwischen Körper und Mitte wandert. Der Kunde bleibt so lange stehen (l.gb), alles andere läuft weiter */
 'use strict';
-const GAB={L:[],d:1.95,um:.98,an:0,S:null};
+const GAB={L:[],d:2.40,um:.98,an:0,S:null};
 const gbS=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 /* Steht er wirklich vor dir, und ist die Theke gerade zu sehen? */
 const gbDa=l=>l&&page==='laden'&&performance.now()-GAB.an<600&&l.be===brV()&&l.tu?.k==='kasse'&&!l.W&&!l.sz&&LL.me.x>0&&Math.abs(LL.me.x-l.x)<120;
 /* z 1: du gibst, 0: du bekommst. ding {zeig,zm,zid,zv} */
-function gbNeu(c,z,ding,ab=0){const l=c?.l;if(!gbDa(l)||GAB.L.length>5)return 0;GAB.L.push({l,z,ding,t:-ab});l.gb=ab+GAB.d;return 1}
+function gbNeu(c,z,ding,ab=0){const l=c?.l;if(!gbDa(l)||GAB.L.length>5)return 0;if(GAB.S!==S)gbEnde();
+ GAB.L.push({l,z,ding,t:-ab,bar:c.deal?.k!=='tausch'});l.gb=ab+GAB.d;return 1}
 // Die zweite Hand schließt vor dem Loslassen der ersten. Der kleine
 // Bogen hebt die Ware über den Rand, beide treffen sich am selben Ort.
 function gbHalt(l,r,ding,m,griff=1,kontakt=0,bogen=0){
  const h=l.gbv||(l.gbv={});
- h.r=r;h.ding=ding;h.m=m;h.griff=griff;h.kontakt=kontakt;h.bogen=bogen
+ h.r=r;h.ding=ding;h.m=m;h.griff=griff;h.kontakt=kontakt;h.bogen=bogen;
+ h.blick=h.lesen=h.nicken=h.zahl=h.finger=h.winkel=0
 }
+// Die Höhe bleibt beim Handwechsel für beide Figuren gleich. Bei kleineren
+// Gästen reicht der Händler etwas tiefer über den Tresen.
+const gbHoehe=m=>m[2]??1.16;
 function gbBewegung(G,me){
- const t=G.t,u=t-GAB.um,v=u<0,l=G.l,m=[(me.x+l.x)/2,(me.y+l.y)/2];
- const a=gbS(.04,.79,t)*(1-gbS(.095,.68,u));
- const b=gbS(.24,.90,t)*(1-gbS(.17,.95,u));
- const k=gbS(-.32,-.06,u)*(1-gbS(.06,.35,u));
- const hub=x=>calm?0:.056*4*x*(1-x);
- gbHalt(G.z?me:l,a,v?G.ding:null,m,1-gbS(-.025,.15,u),k,hub(a));
- gbHalt(G.z?l:me,b,v?null:G.ding,m,gbS(-.19,.015,u),k,hub(b));
+ const t=G.t,u=t-GAB.um,v=u<0,l=G.l;
+ const klein=cl(1-Math.min(l.s||1,me.s||1),0,.23);
+ const m=[(me.x+l.x)/2,(me.y+l.y)/2,1.16-.58*klein];
+ const aus=G.z?me:l,ein=G.z?l:me;
+ // Erst anbieten, dann entgegengreifen. Die gebende Hand löst erst,
+ // wenn der andere Daumen liegt. Die Karte bleibt bis dahin ruhig.
+ const a=gbS(.07,.81,t)*(1-gbS(.12,.71,u));
+ const b=gbS(.27,.90,t)*(1-gbS(.18,.87,u));
+ const k=gbS(-.33,-.07,u)*(1-gbS(.07,.39,u));
+ const hub=(x,w)=>calm?0:w*4*x*(1-x);
+ gbHalt(aus,a,v?G.ding:null,m,1-gbS(-.012,.17,u),k,hub(a,.052));
+ gbHalt(ein,b,v?null:G.ding,m,gbS(-.20,.012,u),k,hub(b,.077));
+ const lesen=gbS(.26,.86,u)*(1-gbS(1.09,1.41,u));
+ const blick=gbS(.04,.44,t)*(1-gbS(.04,.58,u));
+ const antwort=gbS(.76,1.05,u)*(1-gbS(1.05,1.36,u));
+ for(const p of [ein,aus]){
+  const h=p.gbv,bezahlt=ein===p;
+  h.lesen=bezahlt?lesen:0;
+  h.blick=blick;h.nicken=bezahlt?antwort:0;
+  h.zahl=G.bar?gbS(bezahlt?.13:.32,.71,u)*(1-gbS(bezahlt?.88:1,1.39,u)):0;
+  h.finger=h.zahl*(bezahlt?1-gbS(.59,.86,u):gbS(.76,.97,u));
+  h.winkel=calm?0:h.lesen*(G.ding.zeig==='pack'?.38:.54)
+ }
+}
+// Der Haltegriff darf nach dem Verlassen des Raumes weder beim nächsten
+// Kunden noch beim nächsten Spielstand stehen bleiben.
+function gbEnde(){
+ for(const {l} of GAB.L){l.gb=0;l.gbv=null}
+ GAB.L.length=0;LL.me.gbv=null;GAB.S=S
 }
 // Die Figuren werden in eigenen Kamerazellen gezeichnet. Den Mittelpunkt
 // auf dieselbe Bildschirmposition zurückrechnen, auch bei anderer Größe.
@@ -22505,7 +22614,7 @@ function gbKontakt(n,D,b){
  const q=n.l?.gbv;
  if(!q?.kontakt||!q.ding||!n.thekenU)return;
  const u=n.thekenU,k=q.kontakt;
- const px=(q.m[0]-n.thekenX)/u,py=(n.thekenY-q.m[1]+1.16*LLU(q.m[1]))/u;
+ const px=(q.m[0]-n.thekenX)/u,py=(n.thekenY-q.m[1]+gbHoehe(q.m)*LLU(q.m[1]))/u;
  const w=1-(D[b+214]-n.z)/8;
  D[b+212]+=k*(n.x+px*w-D[b+212]);
  D[b+213]+=k*(1.15+(py-1.15)*w-D[b+213]);
@@ -22516,7 +22625,7 @@ function gbKontakt(n,D,b){
  const inv=1/Math.hypot(a,c,d,e);
  D[r]=a*inv;D[r+1]=c*inv;D[r+2]=d*inv;D[r+3]=e*inv
 }
-function gbTakt(dt){const L=GAB.L;if(GAB.S!==S){GAB.S=S;L.length=0}for(const c of CU){const l=c.l,d=c.deal;if(l?.gb>0)l.gb-=dt;if(c.gbs==='queue'&&c.st==='out'&&c.hold&&d&&l&&!l.raus){const K=(id,v)=>({zeig:'karte',zid:id,zv:v||0});if(d.k==='verk')gbNeu(c,0,K(d.id,d.v));else if(d.k==='such')gbNeu(c,1,K(d.id,d.v));else if(d.k==='kiste')gbNeu(c,0,{zeig:'pack',zm:d.m});else if(d.k==='tausch'){gbNeu(c,0,K(d.id2,d.v2));if(gbNeu(c,1,K(d.id,d.v),1.5)&&!c.kf)c.kf={art:'karte',id:d.id,v:d.v||0}}}c.gbs=c.st}
+function gbTakt(dt){const L=GAB.L;if(GAB.S!==S)gbEnde();for(const c of CU){const l=c.l,d=c.deal;if(l?.gb>0)l.gb-=dt;if(c.gbs==='queue'&&c.st==='out'&&c.hold&&d&&l&&!l.raus){const K=(id,v)=>({zeig:'karte',zid:id,zv:v||0});if(d.k==='verk')gbNeu(c,0,K(d.id,d.v));else if(d.k==='such')gbNeu(c,1,K(d.id,d.v));else if(d.k==='kiste')gbNeu(c,0,{zeig:'pack',zm:d.m});else if(d.k==='tausch'){gbNeu(c,0,K(d.id2,d.v2));if(gbNeu(c,1,K(d.id,d.v),1.5)&&!c.kf)c.kf={art:'karte',id:d.id,v:d.v||0}}}c.gbs=c.st}
  const me=LL.me;let ich=0;for(let i=0;i<L.length;i++){const G=L[i],l=G.l,ab=L.some((o,j)=>j<i&&o.t<GAB.d);
   // Bei Tausch und Warteschlange nur eine Übergabe zur Zeit. Auch ein
   // langsames Bild darf die Sperre am Anfang nicht überspringen.
@@ -22528,39 +22637,119 @@ function gbTakt(dt){const L=GAB.L;if(GAB.S!==S){GAB.S=S;L.length=0}for(const c o
   else if(!G.z&&t<GAB.d+1.6&&!L.some((o,j)=>j!==i&&o.t>=0&&o.t<GAB.d)){/* noch einen Blick darauf */gbHalt(me,0,D,[me.x,me.y]);l.gbv=null;ich=1}
   else{if(l.gbv&&!L.some((o,j)=>j!==i&&o.l===l&&o.t>=0))l.gbv=null;if(t>=GAB.d+(G.z?0:1.6)){L.splice(i,1);i--}}}
  if(!ich)me.gbv=null;if(!L.length)for(const l of LL.m)l.gbv=null}
-{const r0=rnPlaetze;rnPlaetze=function(dt,so){if(so){GAB.L.length=0;LL.me.gbv=null;for(const c of CU)if(c.l){c.l.gb=0;c.l.gbv=null}}else gbTakt(dt);return r0(dt,so)}}
-{const d0=drawScene;drawScene=function(){if(page==='laden')GAB.an=performance.now();return d0.apply(this,arguments)}}
+{const r0=rnPlaetze;rnPlaetze=function(dt,so){if(so){gbEnde();for(const c of CU)if(c.l){c.l.gb=0;c.l.gbv=null}}else gbTakt(dt);return r0(dt,so)}}
+{const d0=drawScene;drawScene=function(){if(page==='laden'){
+ if(GAB.L.length&&GAB.L.some(g=>g.l.be!==brV()))gbEnde();
+ GAB.an=performance.now()
+}return d0.apply(this,arguments)}}
 /* Gekauft: über die Theke, nicht aus dem Nichts */
 for(const f of[1,2]){const b0=f<2?buyPack:buyOne,n=function(c){const v=c.kf,r=b0.apply(this,arguments),k=c.kf;if(k&&k!==v)gbNeu(c,1,k.art==='karte'?{zeig:'karte',zid:k.id,zv:k.v||0}:{zeig:'pack',zm:k.m});return r};f<2?buyPack=n:buyOne=n}
 /* ---- Haltung: der Greifrahmen wandert vom Körper zur Mitte zwischen den beiden ---- */
 const GBOffen={C:[.126,-.372,.156],r:[-.16,.48,.06],hw:.023,gy:-.058};
 function gbZiel(l,g,m){const U=LLU((l.y+m[1])/2),dx=(m[0]-l.x)/U,dz=(m[1]-l.y)*1.5/U,ca=Math.cos(g?.a??l.a),sa=Math.sin(g?.a??l.a),lx=(dx*ca-dz*sa)/l.s,lz=(dx*sa+dz*ca)/l.s;return[cl(-lx,-.16,.16),cl((1.10+(l.y-LL.me.y)/U)/l.s-1.33,-.30,.42),cl(lz-.05,.34,.50)]}/* Höhe: über der Theke und für beide am selben Punkt im Bild */
-{const d0=gsDing;gsDing=function(n,P,o,ra,Z){const l=n.l,q=l?.gbv;if(!q)return d0(n,P,o,ra,Z);const D=q.ding,kf=n.kf,lz=l.zeig,lm=l.zm,eig=l.c&&kf&&D;/* der Kunde trägt sein Gekauftes selbst */if(!eig){n.kf=null;n.zeig=l.zeig=D?D.zeig:null;n.zm=l.zm=D?.zm;n.zid=D?.zid;n.zv=D?.zv}const R=d0(n,P,o,ra,Z);l.zeig=lz;l.zm=lm;if(!eig)n.kf=kf;
+{const d0=gsDing;gsDing=function(n,P,o,ra,Z){
+  const l=n.l,q=l?.gbv;
+  if(!q)return d0(n,P,o,ra,Z);
+  // Bei mehreren Packs nur ein Exemplar überreichen. Tasche und Karton
+  // erscheinen erst beim Weggehen. Auch die Setnummer 0 ist gültig.
+  const D=q.ding,kf=n.kf,lz=l.zeig,lm=l.zm;
+  n.kf=null;n.zeig=l.zeig=D?.zeig||null;n.zm=l.zm=D?.zm;
+  n.zid=D?.zid;n.zv=D?.zv;
+  let R;
+  try{
+   R=d0(n,P,o,ra,Z);
+  }finally{l.zeig=lz;l.zm=lm;n.kf=kf}
   const T=l.gbt||(l.gbt={}),z=gbZiel(l,n.g3||n.g,q.m),B=o.tr,r=q.r,mi=(a,b)=>a+(b-a)*r;
   // Dieselbe Handführung für die leere und die belegte Hand.
   // Nur die sichtbare Ware wechselt am Kontaktpunkt den Besitzer.
-  if(B?.fr||!B&&r>.001){
+  if(B?.fr||!B&&(r>.001||q.zahl>0)){
    const F=B?.fr||GBOffen,an=q.kontakt||0;
    const C=F.C.map((x,i)=>mi(x,z[i]));
-   C[1]+=q.bogen||0;
-   T.fr={C,r:[mi(F.r[0],-.12),mi(F.r[1],.10),mi(F.r[2],0)],
+   C[1]+=(q.bogen||0)+.034*q.lesen;
+   C[2]+=.038*q.lesen;
+   // Karten zum eigenen Blick drehen, je nach Seite des Tisches gespiegelt.
+   const seite=Math.sign(q.m[0]-l.x);
+   T.fr={C,r:[mi(F.r[0],-.12)+.16*q.lesen+seite*q.winkel,
+     mi(F.r[1],.10)-.17*q.lesen,mi(F.r[2],0)-.08*q.lesen],
     hw:mi(F.hw,.023),gy:mi(F.gy,-.055),h:1};
    // Beide Hände führen an gegenüberliegende Ränder der Karte.
    // Das Handgelenk liegt um eine Handlänge unter der gemeinsamen Mitte.
    if(an>0&&n.thekenU){
     const U=n.thekenU,richtung=Math.sign(n.thekenX-q.m[0]),s=n.s||1;
-    const px=(q.m[0]-n.thekenX)/U,py=(n.thekenY-q.m[1]+1.16*LLU(q.m[1]))/U;
+    const px=(q.m[0]-n.thekenX)/U,py=(n.thekenY-q.m[1]+gbHoehe(q.m)*LLU(q.m[1]))/U;
     const tiefe=(q.m[1]-n.thekenY)*1.5/U,w=1-tiefe/8;
     T.fr.treff={x:n.x+px*w+richtung*.034*s,y:1.15+(py-1.15)*w-.117*s,z:n.z+tiefe,k:an}
    }
-   T.R=null;T.kn=mi(B?.kn??.07,.19)-.033*an;
-   T.kd=mi(B?.kd||0,0);T.ne=.105*r;T.von=B;
+   // Mit der freien Hand die Zahlung führen. Höhe und Reichweite gehen
+   // zusammen zurück, damit weder Ellbogen noch Ärmel durchs Holz laufen.
+   const links=q.zahl;
+   T.R=null;
+   T.L=links>0?[.025-.135*links,-.46+.345*links,.08+.302*links,
+    .70,-.82,-.20,[28+72*links,-34*links,12*links]]:null;
+   T.kn=mi(B?.kn??.07,.19)-.033*an+.065*q.blick+.102*q.lesen+
+    (calm?0:.092*q.nicken)+.053*links;
+   T.kd=mi(B?.kd||0,0)-.076*q.lesen+.054*links;
+   T.ne=.105*r+.048*links;T.dr=.044*links-.030*r;T.von=B;
    o.tr=T;o.tri=1;
    if(!B)o.hand=0
   }
   return R}}
 /* Wechselt nur der Rahmen, nicht die Haltung, darf die Hand nicht erst sinken */
 {const t0=gsTakt;gsTakt=function(n,P,g,ort,uhr,dt,o){const l=n.l,A=g.LA?.[1],T=l?.gbt;if(T&&A&&o.tr&&A.d!==o.tr&&(o.tr===T||A.d===T)&&(A.d||A.w<.02)){A.d=o.tr;A.i=o.tri??1}if(l?.gbv&&l.g)l.g=null;const r=t0(n,P,g,ort,uhr,dt,o);if(l?.gbv){if(o.ge)o.ge=null;if(g.gs)g.gs.ge=null}return r}}
+/* Verkaufszeichen aus der tatsächlichen linken Hand. Es ist eine kurze
+   Darstellung eines bestätigten Handels, ohne eigene Buchung, Textur oder Uhr.
+   Spiegelung und Prägerichtung folgen der Kippbewegung. */
+function gbMuenze(g,x,y,r,w,k){
+ g.save();
+ try{
+  g.translate(x,y);g.scale(r,r);
+  g.globalAlpha=k;
+  g.scale(1,.48+.41*w);
+  g.fillStyle='#66321b';g.beginPath();g.arc(0,.15,1,0,TAU);g.fill();
+  const gold=g.createLinearGradient(-.7,-1,.52,1);
+  gold.addColorStop(0,'#fff5bf');gold.addColorStop(.31,'#ffde78');
+  gold.addColorStop(.57,'#c27828');gold.addColorStop(1,'#ffdc72');
+  g.fillStyle=gold;g.strokeStyle='#ffeab0';g.lineWidth=.09;
+  g.beginPath();g.arc(0,0,1,0,TAU);g.fill();g.stroke();
+  g.lineWidth=.075;g.strokeStyle='#a46120';g.beginPath();g.arc(0,0,.76,0,TAU);g.stroke();
+  g.rotate(.22*w);g.fillStyle='#78411d';g.beginPath();
+  g.moveTo(0,-.55);g.lineTo(.41,0);g.lineTo(0,.55);g.lineTo(-.41,0);g.fill();
+  g.fillStyle='#ffea9b';g.fillRect(-.14,-.14,.28,.28);
+  g.strokeStyle='#fff9da';g.lineWidth=.16;g.beginPath();g.arc(0,0,.93,3.54,4.52);g.stroke()
+ }finally{g.restore()}
+}
+function gbZahlung(g,X){
+ if(calm)return;
+ const G=GAB.L.find(o=>o.bar&&o.t>1.17&&o.t<2.30&&o.l.be===brV());
+ if(!G)return;
+ // Auf dieselbe Ebene wie die Handgelenke projizieren. Der Kassenwinkel
+ // und die Auflösungsstufe dürfen die Münze nicht vom Griff trennen.
+ const hand=l=>{
+  for(const bild of LAG.L){
+   const e=bild.e;
+   if(e?.n.l!==l)continue;
+   const a=X.get(e);if(!a||a.z<0)continue;
+   const n=e.n,D=G3.K,b=a.z*256+60,w=1-(D[b+2]-n.z)/8;
+   if(!(w>.1))return null;
+   const s=n.thekenU*bild.k;
+   return [bild.x+s*(D[b]-n.x)/w,
+    bild.y-s*(1.15+(D[b+1]-1.15)/w),s]
+  }
+ };
+ const A=hand(G.z?G.l:LL.me),B=hand(G.z?LL.me:G.l);
+ if(!A||!B)return;
+ const t=G.t,p=gbS(1.62,1.95,t),h=4*p*(1-p),s=(A[2]+B[2])*.5;
+ const x=A[0]+(B[0]-A[0])*p,y=A[1]+(B[1]-A[1])*p-s*(.038+.016*h);
+ const k=gbS(1.17,1.36,t)*(1-gbS(2,2.30,t)),r=s*.047;
+ if(!Number.isFinite(x+y+r)||r<.6)return;
+ LAG.dr=1;g.save();
+ try{
+  g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-over';g.shadowBlur=0;
+  g.fillStyle='#ffbe56';g.globalAlpha=k*.20;
+  g.beginPath();g.ellipse(x,y+r*1.6,r*1.75,r*.35,0,0,TAU);g.fill();
+  gbMuenze(g,x,y,r,h,k)
+ }finally{g.restore()}
+}
 /* ---- Lampenlicht: Im Raum hängt die Lampe oben. Haar und Schultern bekommen eine warme Kante, abends kräftiger (figur3d.js, lk über 1) ---- */
 /* Abends steht nur im Hellen, wer nah an Theke und Lampe steht. Am Ofen glüht es rötlich */
 function gbLicht(e){
@@ -22578,7 +22767,7 @@ function gbLicht(e){
 }
 const gbLampe=()=>{if(!lkAn())return 0;return nachtS()?1.55:1.18};
 /* ---- Der Augenblick, in dem die Karte den Besitzer wechselt: Sie leuchtet warm auf, ein paar Funken steigen ---- */
-function gbSchein(g){if(!lkAn()||calm)return;for(const G of GAB.L){const t=G.t;if(t<=.25||t>GAB.d+.5)continue;const k=gbS(.25,GAB.um-.1,t)*(1-gbS(GAB.um+.35,GAB.d+.5,t));if(k<.02)continue;const me=LL.me,l=G.l,y0=(me.y+l.y)/2,U=LLU(y0),x=(me.x+l.x)/2+(t>GAB.um?(G.z?-1:1)*gbS(GAB.um,GAB.d,t)*.22*U:0),y=y0-1.24*U,r=(.62+.05*Math.sin(t*5))*U,n=nachtS()?1:.72;g.save();g.globalCompositeOperation='lighter';const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(255,206,120,${.62*k*n})`);q.addColorStop(.28,`rgba(255,170,70,${.30*k*n})`);q.addColorStop(1,'rgba(255,140,40,0)');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r);for(let i=0;i<9;i++){const u=(t*.55+i*.37)%1,a=Math.sin(u*Math.PI)*k,X=x+(Math.sin(i*2.4+t*1.3)*.26+(i%3-1)*.06)*U,Y=y+(.12-u*.62)*U,R=(.014+.012*(i%3))*U;g.fillStyle=`rgba(255,${214+i%3*14},150,${.9*a})`;g.beginPath();g.arc(X,Y,R,0,TAU);g.fill()}g.restore()}}
+function gbSchein(g){if(!lkAn()||calm)return;for(const G of GAB.L){const t=G.t;if(t<=.25||t>GAB.d+.5)continue;const k=gbS(.25,GAB.um-.1,t)*(1-gbS(GAB.um+.35,GAB.d+.5,t));if(k<.02)continue;const me=LL.me,l=G.l,y0=(me.y+l.y)/2,U=LLU(y0),x=(me.x+l.x)/2+(t>GAB.um?(G.z?-1:1)*gbS(GAB.um,GAB.d,t)*.22*U:0),y=y0-1.24*U,r=(.47+.04*Math.sin(t*5))*U,n=nachtS()?1:.72;g.save();g.globalCompositeOperation='lighter';const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(255,206,120,${.38*k*n})`);q.addColorStop(.28,`rgba(255,170,70,${.17*k*n})`);q.addColorStop(1,'rgba(255,140,40,0)');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r);for(let i=0;i<5;i++){const u=(t*.55+i*.37)%1,a=Math.sin(u*Math.PI)*k,X=x+(Math.sin(i*2.4+t*1.3)*.26+(i%3-1)*.06)*U,Y=y+(.12-u*.62)*U,R=(.014+.012*(i%3))*U;g.fillStyle=`rgba(255,${214+i%3*14},150,${.9*a})`;g.beginPath();g.arc(X,Y,R,0,TAU);g.fill()}g.restore()}}
 {const l0=ladenLuft;ladenLuft=function(g,w,dt,t){const r=l0(g,w,dt,t);try{gbSchein(g)}catch(e){if(!GAB.err){GAB.err=1;console.error('Schein',e)}}return r}}
 
 ;
@@ -22810,24 +22999,36 @@ const orB=o=>ORB[o]&&S?.kb!==0?'ort:'+ORB[o]:null;
  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
  if(!ios)return;
  const key='mythara-grafikstart-1',jetzt=Date.now();
- let stufe=0,marke='',ziel='',timer=0,bereit=0;
+ let stufe=0,marke='',ziel='',timer=0,bereit=0,vorher=null;
  try{
   const alt=JSON.parse(localStorage.getItem(key));
-  if(alt&&alt.zeit<=jetzt&&jetzt-alt.zeit<6*3600000)
+  if(alt&&alt.zeit<=jetzt&&jetzt-alt.zeit<6*3600000){
    stufe=alt.stufe===0?1:alt.stufe===1||alt.stufe===2?2:0;
+   vorher=alt.ort==='laden'?'laden':alt.ort==='stadt'?'stadt':null
+  }
  }catch{}
  // Ausschließlich für diesen Seitenaufruf. Kein Eintrag in S oder im Cloudstand.
- globalThis.mytIOS={stufe,kasse:[2,1.5,1.25][stufe],schatten:[3072,1536,1024][stufe]};
+ globalThis.mytIOS={stufe,vorher,grafikverluste:0,kasse:[2,1.5,1.25][stufe],schatten:[3072,1536,1024][stufe]};
  function fertig(){
   clearTimeout(timer);timer=0;bereit=0;
   try{if(marke&&localStorage.getItem(key)===marke)localStorage.removeItem(key)}catch{}
   marke=''
  }
+ // Eine leere Leinwand hat bereits eine Breite. Erst die fertige
+ // Kulisse und das tatsächlich sichtbare Zeichenfeld bestätigen den Eintritt.
+ function kasseDa(){
+  const sc=$('sc');
+  if(!sc||sc.width<=1||sc.isConnected===false)return false;
+  const v=brV(),a=v?RBV[v]:SBA;
+  if(!a?.gr||a.m||!(a.c?.width>1))return false;
+  const lag=$('lag');
+  return !lag||!!(GR3.Z?.bereit&&!GR3.Z.g.isContextLost())
+ }
  function pruefen(){
   if(S?.intro||ziel==='laden'&&tab.laden!=='theke')return fertig();
   const sichtbar=!document.hidden&&(
    ziel==='stadt'?T3?.K_&&C3?.isConnected&&!$('la3'):
-   $('sc')?.width>1);
+   kasseDa());
   bereit=sichtbar?bereit+1:0;
   if(bereit>=12)return fertig();
   timer=setTimeout(pruefen,1000)
@@ -22848,6 +23049,9 @@ const orB=o=>ORB[o]&&S?.kb!==0?'ort:'+ORB[o]:null;
  };
  // Ein reguläres Verlassen oder ein Neuaufruf ist kein Absturz.
  addEventListener('pagehide',()=>{fertig();ziel=''});
+ addEventListener('pageshow',e=>{
+  if(e.persisted&&S&&!S.intro)merken(page==='laden'&&tab.laden!=='theke'?'menue':page)
+ });
 })();
 
 ;
