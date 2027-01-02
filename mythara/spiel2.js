@@ -13851,6 +13851,7 @@ function arFrei(F){
  // Auch wenn WebGL schon weg ist, dürfen Beobachter und Ladeaufträge
  // keine Verbindung zur alten Partie behalten.
  elementAngriff.frei(F);
+ siegelkunst.frei(F);
  holoRaum.frei(F);
  F.ro?.disconnect();F.ro=null;F.D=null;
  const g=F.g;
@@ -13902,7 +13903,7 @@ feldKam=function(W,H,dt=.016){const F=F3,t=F.t,q=agQ('q',1),z=F.zi,l=F.la,e=1-Ma
  F.VP=mul4(P,v);F.ri=[v[0],v[4],v[8]];F.up=[v[1],v[5],v[9]];F.cw=W;F.ch=H};
 /* ===== Mithören: große Augenblicke vorbereiten ===== */
 const ARZ={glut:'炎',flut:'水',hain:'森',sturm:'嵐',fels:'岩',schatten:'闇',licht:'光',kosmos:'星',maschine:'鋼'};
-function arHor(D,e){const F=F3;if(!F||F.D!==D)return;if(e.k==='falle'){for(const[q,v]of F.R[e.s])if(q.id===e.id&&!v.kl){v.kl=.001;v.auf=1;break}F.Z={z:'罠',c:[.92,.36,1],t:0,d:2/D.sp,s:e.s};F.fk=[.9,.4,1];F.fl=Math.max(F.fl,.35)}
+function arHor(D,e){const F=F3;if(!F||F.D!==D)return;if(e.k==='falle'){for(const[q,v]of F.R[e.s])if(q.id===e.id&&(q.v||0)===(e.v||0)&&!(e.s?D.B:D.A).tr.includes(q)&&!v.kl&&!v.weg){v.kl=.001;v.auf=1;break}F.Z={z:'罠',c:[.92,.36,1],t:0,d:2/D.sp,s:e.s};F.fk=[.9,.4,1];F.fl=Math.max(F.fl,.35)}
  else if(e.k==='zauber'){const c=card(e.id);F.Z={z:c.k===0||c.k===6?'癒':c.k>17&&c.k<28?'禁':ARZ[c.el]||'術',c:f3C(EL[c.el].g),t:0,d:.95/D.sp,s:e.s,g:c.k>17&&c.k<28?1:0};F.fk=F.Z.c}
  else if(e.k==='ruf'||e.k==='evo'){if((e.s?D.B:D.A).tk===e.id&&!e.vd)F.tru=e.id;if(e.k==='evo')F.evo=e.s}
  else if(e.k==='ende')F.eno=e.w===0?1:-1}
@@ -14041,7 +14042,9 @@ feldBild=function(n){const F=F3,g=F?.g,D=F?.D;if(!D)return;const W=F.W_,H=F.H_;i
  /* --- Zeichen in der Luft --- */if(F.Z){const z=F.Z;z.t+=dt;const x=z.t/z.d;if(x>=1){if(kq>0&&!z.aus)arFx({m:4,x:0,y:.4,z:(z.s?-1:1)*1.9,w:3,c:z.c,k:1.0,d:.5,wa:6});F.Z=null}else if(kq>0||x<1){const e=arEa(x*4),a=Math.min(1,x*7)*Math.min(1,(1-x)*6),b=(z.g?4.6:3.9)*(.72+.28*e)*(1+.25*cl((x-.86)/.14,0,1));p=F.ps;g.useProgram(p.p);g.bindVertexArray(F.va);g.uniformMatrix4fv(p.u.VP,false,F.VP);g.uniform4f(p.u.po,0,.3,(z.s?-1:1)*1.9,0);g.uniform2f(p.u.gr,b,b);g.uniform3fv(p.u.ri,F.ri);g.uniform3fv(p.u.up,F.up);g.uniform4f(p.u.c,z.c[0],z.c[1],z.c[2],a*.38);g.uniform1f(p.u.t,t);g.uniform1f(p.u.k,x*1.7);g.uniform1i(p.u.T,0);g.bindTexture(g.TEXTURE_2D,arZei(F,z.z));g.drawArrays(g.TRIANGLE_STRIP,0,4)}}
  /* --- Teilchen --- */p=F.pp;g.useProgram(p.p);g.bindVertexArray(F.vp);g.uniformMatrix4fv(p.u.VP,false,F.VP);const nu=calm?0:[0,46,100,190][q]||0;if(nu){g.uniform1f(p.u.t,t);g.uniform1f(p.u.md,U.P);g.uniform1f(p.u.sz,54*dp*(F.la.k/956));g.uniform1f(p.u.g,0);g.uniform1f(p.u.v,0);g.uniform4f(p.u.o,0,0,0,0);const lk=(c,i)=>c.map((v,j)=>v*(1-lwa)+lc[j]*lwa);g.uniform3fv(p.u.c0,lk(U.C[0]));g.uniform3fv(p.u.c1,lk(U.C[1]));g.drawArrays(g.POINTS,0,nu)}
  for(let i=F.BU.length-1;i>=0;i--){const b=F.BU[i];b.t+=dt*sp;if(b.t>=b.d){F.BU.splice(i,1);continue}g.uniform1f(p.u.t,t);g.uniform1f(p.u.md,b.md);g.uniform1f(p.u.sz,66*dp*b.sz*(F.la.k/956));g.uniform1f(p.u.g,b.g);g.uniform1f(p.u.v,b.v);g.uniform4f(p.u.o,b.o[0],b.o[1],b.o[2],b.t/b.d);g.uniform3fv(p.u.c0,b.c0);g.uniform3fv(p.u.c1,b.c1);g.drawArrays(g.POINTS,b.off,Math.min(b.n,260-b.off))}
- g.bindVertexArray(null);feldOrt()};
+ g.bindVertexArray(null);
+ if(F.zeichen?.length||F.wellenuhr)siegelkunst.zeichnen(F,flugDt,dt);
+ feldOrt()};
 /* ===== Pfeil zum Ziel: ein schmaler Lichtbogen statt eines dicken Balkens ===== */
 dfxL=function(){const D=DV,c=$('dfx'),dp=Math.min(2,devicePixelRatio||1);let lt=performance.now(),leer=0,W=0,H=0;const g=c.getContext('2d'),mass=()=>{const w=D.e.clientWidth||innerWidth,h=D.e.clientHeight||innerHeight;if(w!==W||h!==H){W=w;H=h;c.width=W*dp;c.height=H*dp}};mass();const f=n=>{if(!D.e.isConnected){D.brettAus?.();c.width=c.height=1;return}requestAnimationFrame(f);if(D.P.length||D.pf)mass();const dt=Math.min(.05,(n-lt)/1000)*Math.sqrt(D.sp);lt=n;if(!D.P.length&&!D.pf){if(!leer){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,c.width,c.height);leer=1}return}leer=0;g.setTransform(dp,0,0,dp,0,0);g.clearRect(0,0,W,H);
  if(D.pf){const p=D.pf;p.t+=dt;const a=Math.min(1,p.t/.26),[x,y]=p.a,[X,Y]=p.b,L=Math.hypot(X-x,Y-y),cx=(x+X)/2+(Y-y)*.16,cy=(y+Y)/2-(X-x)*.16-Math.min(34,L*.16),P=[];for(let i=0;i<=26;i++){const t=i/26*a;P.push([(1-t)*(1-t)*x+2*t*(1-t)*cx+t*t*X,(1-t)*(1-t)*y+2*t*(1-t)*cy+t*t*Y])}
@@ -14698,7 +14701,7 @@ const tiZeig=e=>{const D=DV;return D&&!calm&&D.sp<4&&!(D.A.man&&!e.s)&&!(e.vd&&e
 /* ===== Karte in Groß: oben das Bild, darunter alles in lesbarer Schrift ===== */
 const tiText=c=>(c.txt||[]).map(t=>{const m=/^([^.:]{2,22}):\s*(.*)$/s.exec(t);return`<p>${m?`<b>${esc(m[1])}</b> ${esc(m[2])}`:esc(t)}</p>`}).join('');
 function tiK(c,v,o={}){const R=c.plan==='relikt',a=o.a??c.atk,h=o.h??c.hp;return`<div class="tik" style="--e:${EL[c.el].g}"><div class="tikb"><canvas data-c="${c.id},${v}" data-big="1"></canvas></div><div class="tikt"><div class="tikw"><span class="ko"><b>${o.co??xc({id:c.id,v})}</b>Energie</span>${R?`<span class="art">${isF(c)?'Falle':'Magie'}</span>`:`<span class="ua"><b>${a*PT}</b>Angriff</span><span class="uh"><b>${Math.max(0,h)*PT}</b>Leben</span>`}</div>${o.z?`<p class="ti_z">${o.z}</p>`:''}${tiText(c)}</div></div>`}
-gross=function(e,ms,fa){const D=DV,c=card(e.id),o=document.createElement('div');$('zb')?.remove();o.id='zb';o.className='ti_ s'+e.s+(fa?' fa':'');const u=e.k==='ruf'||e.k==='evo'?(e.s?D.B:D.A).f[e.i]:null;o.innerHTML=tiK(c,e.v,u?{a:atkOf(e.s?D.B:D.A,u),h:u.h,co:e.c}:{co:e.c});D.e.append(o);hyd(o);const y=e.s?-46:46;o.animate([{transform:`translate(-50%,calc(-50% + ${y*3}px)) scale(.5)`,opacity:0},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.14},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.86},{transform:`translate(-50%,calc(-50% + ${y}px)) scale(.42)`,opacity:0}],{duration:ms/D.sp,fill:'forwards',easing:'ease-out'}).onfinish=()=>o.remove()};
+gross=function(e,ms,fa){const D=DV,c=card(e.id),o=document.createElement('div');$('zb')?.remove();o.id='zb';o.className='ti_ s'+e.s+(fa?' fa':'');const u=e.k==='ruf'||e.k==='evo'?(e.s?D.B:D.A).f[e.i]:null;o.innerHTML=tiK(c,e.v,u?{a:atkOf(e.s?D.B:D.A,u),h:u.h,co:e.c}:{co:e.c});siegelkunst.fassung(o,e);D.e.append(o);hyd(o);const y=e.s?-46:46;o.animate(calm?[{transform:"translate(-50%,-50%)"},{transform:"translate(-50%,-50%)"}]:[{transform:`translate(-50%,calc(-50% + ${y*3}px)) scale(.5)`,opacity:0},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.14},{transform:'translate(-50%,-50%) scale(1)',opacity:1,offset:.86},{transform:`translate(-50%,calc(-50% + ${y}px)) scale(.42)`,opacity:0}],{duration:ms/D.sp,fill:'forwards',easing:'ease-out'}).onfinish=()=>o.remove()};
 /* Karte lesen. Solange sie offen ist, wartet das Duell. Ein Tippen schließt */
 function tiFigur(k,u){const b=window.LZ?.buch2?.figur?.(u);k.width=450;k.height=630;const mal=()=>{const g=k.getContext('2d');g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,450,630);if(b)return b(g,450,630);g.scale(1.5,1.5);drawCard(g,{...u.c,atk:u.c.atk,hp:u.c.hp},0,{nofoil:1})},L=need(mal);if(L.length)PEND.set(mal,L)}
 function tiLies(c,v,o){const D=DV;if(!D)return;$('tig')?.remove();dvGr();const e=document.createElement('div');e.id='tig';e.innerHTML=tiK(c,v,o);const fi=o.u&&!o.u.vd&&c.n!==card(c.id)?.n;/* Figuren einer Aufgabe leihen sich nur das Bild einer Karte: eigener Name statt der geliehenen Karte */if(fi){const k=e.querySelector('.tikb canvas');delete k.dataset.c;tiFigur(k,o.u);if(o.u.fest)e.querySelector('.ko')?.remove()}D.e.append(e);hyd(e);e.animate([{opacity:0},{opacity:1}],{duration:130});if(!D.w&&!D.pz){D.pz=1;D.tP=1}kl('klick',.4)}
@@ -17018,6 +17021,11 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.10.41','2. Januar 2027',[
+ 'Magie und Gegenwehr. Jade kennzeichnet Zauber, Kupfer und Purpur kennzeichnen Fallen. Beim Spiegel siehst du die Angriffsstärke und den tatsächlichen Schaden direkt am Tisch.',
+ 'Gift, Bann, Heilung und Änderungen der Stärke bekommen eigene Bewegungen. Bei einem Flächentreffer siehst du pro Wesen, ob es getroffen wurde oder ein Schild den Treffer abgefangen hat.',
+ 'Neue Lichtzeichen begleiten Beschwörung, Aufdecken, Opferung und den entscheidenden Treffer. Die Karten behalten ihre Werte und Regeln.'
+]],
 ['0.10.40','2. Januar 2027',[
  'Die Kunst des Sammelns. Feine Metallkanten, geprägte Rückseiten und bewegliche Lichtreflexe lassen die verschiedenen Karten und Veredelungen besser erkennen.',
  'Im Ordner kannst du deine Karten vergrößern, die Rückseite ansehen und passende Wesen mit 3D-Holo auf ihrer Karte in Bewegung erleben. Ziehe mit dem Finger, um die Ansicht zu drehen.',
@@ -21248,6 +21256,7 @@ function swZieh(s,n){const F=F3;if(!F?.D||arK()<1)return;const L=F.swk=F.swk||[]
    const c=swFa(e.el),q=e.z>=0?f3E(1-e.s,e.z):null,x=q?.dx??(v?.at?.x||0),zz=q?swZ(1-e.s):(e.s?3.55:-3.55);if(e.z>=0){feldTr(1-e.s,e.z,1);if(q)q.bl=.62;if(glas&&glas===q){glas.schutz=0;glas.bruch=1}if(e.m)setTimeout(()=>F3&&DV===D&&feldTr(e.s,e.i,.6),120/sp)}else if(arK()>0){arFx({m:5,x,y:e.s?.8:1.6,z:zz,w:st?4.8:3.6,c,k:1.3,d:.42});arSt([x,1,zz],c,st?40:26,3.4);F3.fk=c;F3.fl=Math.max(F3.fl,st?.26:.14)}F3.hs=ho*.8;F3.sh=0;
    const licht=glas?[.25,.68,1]:c;
    window.wuTreff?.(e,x,zz,licht,st);
+   siegelkunst.treffer(D,e);
    arFx({m:4,x,y:.05,z:zz,w:.8,c:licht,k:st?.55:.39,d:.42,bo:1,wa:st?4.2:3.2});
    dmgP(z,e.n?'−'+e.n*PT:'Schild',e.n?e.ad?'st':'':'sd');if(e.ub)setTimeout(()=>{if(DV!==D)return;const h=$('h'+(1-e.s));dmgP(h,'−'+e.ub*PT);arFx({m:5,x,y:e.s?.8:1.6,z:e.s?3.55:-3.55,w:3,c,k:1,d:.36})},180/sp);if(e.z>=0&&e.m)dmgP(a,'−'+e.m*PT);
    if(e.z<0){const s=e.s?D.A:D.B,h=$('h'+(1-e.s));h.querySelector('.lb b').textContent=hu(Math.max(0,s.life));h.querySelector('u').style.width=cl(s.life/(s.mlife||L0)*100,0,100)+'%'}
@@ -21261,12 +21270,11 @@ function swZieh(s,n){const F=F3;if(!F?.D||arK()<1)return;const L=F.swk=F.swk||[]
    })})})});return 1},
  tot(e){if(!swAn())return 0;const D=DV,a=slot(e.s,e.i),v=f3E(e.s,e.i);kl('tot');if(v&&!v.de){v.de=.001}a?.animate([{opacity:1},{opacity:0}],{duration:200/D.sp,fill:'forwards'});dvT(650,()=>{dvR();dvS()});return 1},
  tref(e){if(z0?.(e))return 1;const D=DV,q=swAn()&&F3.swq;if(!q||e.i<0||arK()<1)return 0;const v=f3E(e.s,e.i),sp=D.sp;if(!v)return 0;const z=swZ(e.s),x=v.dx??arX(v.sl),l=Math.hypot(x-q[0],z-q[2])||1;v.wr=[(x-q[0])/l,(z-q[2])/l];swKo(q,[x,.7,z],swFa(D.kel),.24*Math.sqrt(sp)/sp,{});dvT(230,()=>{dvR();const a=slot(e.s,e.i);e.n?klEl(D.kel,e.n>5):kl('schild');const w=f3E(e.s,e.i);if(w){w.bl=.75;w.wa=1;if(D.kel)swEl(D.kel,x,z,e.n>7?1.15:1);F3.hs=.05/Math.sqrt(sp)}dmgP(a,e.n===99?'Zerstört':e.n?'−'+e.n*PT:'Schild',e.n?'':'sd');dvT(980)});return 1},
- welle(e){if(w0?.(e))return 1;if(!swAn()||arK()<1)return 0;const D=DV,sp=D.sp,el=D.kel||'flut',c=swFa(el),z=swZ(e.s),L=[...F3.U].filter(([,v])=>v.s===e.s&&!v.de).map(([,v])=>v).sort((a,b)=>a.dx-b.dx);klEl(el,1);const q=Math.sqrt(sp);if(el==='flut')swL(3,-4.6,.8,z+.5,4.2,2.4,c,{c2:[.03,.12,.34],d:.95,k:.95,a:x=>swGl(x,0,.12)*(1-swGl(x,.85,1)),f(o,x){o.x=-4.6+9.2*x}});else swL(1,-3.4,.3,z,2.6,3.4,c,{ri:[0,0,1],up:[-1,0,0],d:.55,k:1.2,a:x=>swGl(x,0,.15)*(1-swGl(x,.85,1)),f(o,x){o.x=-3.4+6.8*x}});
-  for(const v of L){const w=(el==='flut'?.10+(v.dx+4.6)/9.2*.95:(v.dx+3.4)/6.8*.55)/q;v.wr=[1,0];setTimeout(()=>{if(F3?.D!==D||v.de)return;v.bl=.9;v.wa=.8;if(el==='flut')arSt([v.dx,.8,z],[.75,.92,1],16,2.2,{g:4.6,d:.8,sz:.8});else swEl(el,v.dx,z,.8)},w*1000)}
-  const f=[...$('f'+e.s).children].map(a=>[a,a._v?.dx??0]);dvT(el==='flut'?520:360,()=>{dvR();welZ(e);dvT(820)});return 1},
+ welle(e){if(w0?.(e))return 1;if(!swAn()||arK()<1)return 0;const D=DV,el=D.kel||'flut',c=swFa(el),z=swZ(e.s);const tempo=1/Math.sqrt(D.sp);siegelkunst.welle(D,e,el,tempo);klEl(el,1);if(el==='flut')swL(3,-4.6,.8,z+.5,4.2,2.4,c,{c2:[.03,.12,.34],d:.95*tempo,k:.95,a:x=>swGl(x,0,.12)*(1-swGl(x,.85,1)),f(o,x){o.x=-4.6+9.2*x}});else swL(1,-3.4,.3,z,2.6,3.4,c,{ri:[0,0,1],up:[-1,0,0],d:.55*tempo,k:1.2,a:x=>swGl(x,0,.15)*(1-swGl(x,.85,1)),f(o,x){o.x=-3.4+6.8*x}});
+  dvT(el==='flut'?520:360,()=>{dvR();welZ(e);dvT(820)});return 1},
  held(e){if(h0?.(e))return 1;if(!swAn()||arK()<1)return 0;const D=DV,sp=D.sp,q=F3.swq,zz=e.s?-3.6:3.6;if(e.n<0){const c=swFa(D.kel);if(!q)return 0;swKo(q,[0,.8,zz],c,.26*Math.sqrt(sp)/sp,{});dvT(250,()=>{dvR();klEl(D.kel,0,.8);arFx({m:5,x:0,y:e.s?1.6:.8,z:zz,w:3.4,c,k:1.2,d:.4});arSt([0,1,zz],c,22,3);dmgP($('h'+e.s),'−'+Math.abs(e.n)*PT);dvT(900)});return 1}
   const c=[.62,1,.76];swL(13,0,1.5,zz*.93,6.4,3.6,c,{d:.9,k:.55});arSt([-1.2,.2,zz],c,14,1.1,{g:-2,d:1.2});arSt([1.2,.2,zz],c,14,1.1,{g:-2,d:1.2});return 0},
- buff(e){if(b0?.(e))return 1;if(!swAn()||arK()<1)return 0;const c=swFa(D_kel()),L=e.i<0?[...F3.U].filter(([,v])=>v.s===e.s&&!v.de).map(([,v])=>v):[f3E(e.s,e.i)].filter(Boolean),z=swZ(e.s);for(const v of L){v.bl=Math.max(v.bl,.25);swL(13,v.dx??arX(v.sl),1.5,z,1.3,3.6,c,{d:.8,k:.8});arFx({m:4,x:v.dx??arX(v.sl),y:.05,z,w:2.2,c,k:.8,d:.55,bo:1,wa:.8});arSt([v.dx??arX(v.sl),.2,z],swHe(c),8,.9,{g:-2.4,d:1.1,sz:.8})}return 0},
+ buff(e){if(b0?.(e))return 1;if(!swAn()||arK()<1)return 0;const c=swFa(D_kel()),L=e.i<0?[]:[f3E(e.s,e.i)].filter(v=>v&&!v.vd),z=swZ(e.s);for(const v of L){v.bl=Math.max(v.bl,.25);swL(13,v.dx??arX(v.sl),1.5,z,1.3,3.6,c,{d:.8,k:.8});arFx({m:4,x:v.dx??arX(v.sl),y:.05,z,w:2.2,c,k:.8,d:.55,bo:1,wa:.8});arSt([v.dx??arX(v.sl),.2,z],swHe(c),8,.9,{g:-2.4,d:1.1,sz:.8})}return 0},
  bann(e){if(n0?.(e))return 1;if(!swAn()||arK()<1)return 0;const v=f3E(e.s,e.i);if(!v)return 0;const c=[.72,.5,1],x=v.dx??arX(v.sl),z=swZ(e.s);arFx({m:1,x,y:.08,z,w:3.2,c,k:1.3,d:.7,bo:1,wa:1.1});arFx({m:4,x,y:.9,z,w:2.8,c,k:1,d:.5,bo:1,wa:.9});v.bl=.4;return 0},
  falle(e){if(!swAn())return 0;if(F3.Z)F3.Z.aus=1;const D=DV;kl('falle');D.kel=card(e.id)?.el||D.kel;if(arK()>0)swL(1,0,.05,(e.s?-1:1)*2.4,6.2,3.4,[.92,.36,1],{bo:1,d:.6,k:.5});gross(e,1900,1);dvR();F3.swq=[0,.9,(e.s?-1:1)*.5];dvT(1900);return 1},
  zauber(e){F3&&(F3.swq=null);if(!swAn())return 0;if(F3.Z)F3.Z.aus=1;const D=DV,ich=D.A.man&&!e.s,ms=ich?1300:1900;D.kel=card(e.id)?.el;kl('magie',.85);if(D.kel)klEl(D.kel,0,.5,.35);feldZau(e.s,e.id,e.v,ms/1000/D.sp);gross(e,ms);dvR();dvT(ms);return 1},
@@ -21328,6 +21336,468 @@ window.wuFo=(F,v)=>{
 window.wuTreff=function(e,x,z,c,st){if(!wuAn())return;const F=F3;/* Licht auf dem Tisch, erst hart, dann weich */arFx({m:0,x,y:.03,z,w:st?8.5:6.5,c,k:st?.62:.42,d:.6,bo:1});arFx({m:0,x,y:.04,z,w:st?4.2:3.2,c:swHe(c),k:st?.85:.6,d:.26,bo:1});
  /* die Nachbarn bekommen Licht ab, je näher, desto mehr */for(const[,v]of F.U){if(v.de||F.wu?.L.includes(v))continue;const l=Math.hypot((v.dx??arX(v.sl))-x,swZ(v.s)-z);v.bl=Math.max(v.bl,(st?.42:.28)*Math.max(0,1-l/5))}
  F.hs*=e.z>=0&&st?1.7:st?1.5:1};
+
+;
+/* siegelkunst.js */
+/* Lichtzeichen auf dem Duelltisch. Die Darstellung liest nur öffentliche Ereignisse.
+   Ein Streifen pro Strich, Kristall oder Blüte, gemeinsam mit einem Zeichenaufruf.
+   Die Endpunkte liegen im Raum, die Strichstärken bleiben am Telefon lesbar. */
+'use strict';
+const siegelkunst=(()=>{
+ const tau=2*Math.PI,limit=896,schrittweite=12;
+ const gold=[1,.72,.30],perle=[1,.94,.75],eis=[.33,.84,1],blut=[1,.26,.23],
+       jade=[.18,1,.75],lila=[1,.31,.74],gift=[.73,1,.23],amethyst=[.67,.43,1];
+ const VS=F3S+`
+ layout(location=0) in vec4 A;
+ layout(location=1) in vec4 B;
+ layout(location=2) in vec4 tint;
+ uniform mat4 VP;
+ uniform vec2 size;
+ out vec2 uv;
+ flat out vec4 col;
+ flat out float shape;
+ flat out float aspect;
+ void main(){
+   vec4 a=VP*vec4(A.xyz,1.), b=VP*vec4(B.xyz,1.);
+   vec2 l=a.xy/a.w, r=b.xy/b.w, d=(r-l)*size;
+   float len=length(d), w=max(.85,A.w*min(size.x/390.,size.y/650.));
+   vec2 v=len>.0001?d/len:vec2(1.,0.);
+   vec2 q=vec2(float(gl_VertexID%2),float(gl_VertexID/2))*2.-1.;
+   aspect=len/(w*4.);
+   vec2 dc=v*q.x*(.5*len+2.*w)+vec2(-v.y,v.x)*q.y*2.*w;
+   gl_Position=vec4((l+r)*.5+dc/size,0.,1.);
+   uv=q;col=tint;shape=B.w;
+ }`;
+ const FS=F3S+`
+ in vec2 uv;
+ flat in vec4 col;
+ flat in float shape;
+ flat in float aspect;
+ out vec4 O;
+ void main(){
+   vec2 u=abs(uv);
+   float a=0.,hot=0.;
+   if(shape<.5){
+     // Filigran mit rundem Abschluss und weicher Außenkante.
+     float d=length(vec2(max(0.,(1.+aspect)*u.x-aspect),u.y));
+     a=.33*exp(-d*d*5.)+.72*(1.-smoothstep(.07,.38,d));
+     hot=.6*(1.-smoothstep(.0,.21,d));
+   }else if(shape<1.5){
+     float d=length(u);
+     a=.7*exp(-d*d*6.)+.91*exp(-min(u.x,u.y)*31.-d*2.);
+     hot=exp(-d*d*29.);
+   }else if(shape<2.5){
+     // Kristall mit farbigen Facetten und einer polierten Lichtkante.
+     float d=u.x+u.y;
+     float f=step(0.,uv.y)*.31+step(.0,uv.x)*.20;
+     a=(1.-smoothstep(.88,1.,d))*(.37+f)+.28*exp(-abs(d-.82)*13.);
+     hot=(.16+f)*exp(-u.y*7.)+.32*exp(-abs(d-.80)*15.);
+   }else if(shape<3.5){
+     float d=length(vec2(uv.x,uv.y+.33*(uv.x*uv.x-.4)));
+     a=(1.-smoothstep(.73,1.,d))*(.65+.32*uv.y);
+     hot=(1.-smoothstep(.62,.95,d))*exp(-abs(uv.y-.1)*8.);
+   }else{
+     float d=length(u);
+     a=(.14+.68*exp(-abs(d-.63)*10.))*(1.-smoothstep(.72,1.,d));
+     hot=exp(-30.*length(uv-vec2(-.28,.39)));
+   }
+   vec3 c=mix(col.rgb,vec3(1.,.98,.9),clamp(hot,0.,1.));
+   O=vec4(c*a*col.a,.34*a*col.a);
+ }`;
+ function neu(F){
+  const g=F.g,p=g.createProgram(),v=g.createShader(g.VERTEX_SHADER),f=g.createShader(g.FRAGMENT_SHADER);
+  let va,b;
+  try{
+   for(const [shader,src] of [[v,VS],[f,FS]]){g.shaderSource(shader,src);g.compileShader(shader);g.attachShader(p,shader)}
+   g.linkProgram(p);
+   if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getShaderInfoLog(v)+g.getShaderInfoLog(f)+g.getProgramInfoLog(p));
+   va=g.createVertexArray();b=g.createBuffer();
+   if(!va||!b)throw Error('Kein Puffer für Duellzeichen');
+   const data=new Float32Array(limit*schrittweite);
+   g.bindVertexArray(va);g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,data.byteLength,g.DYNAMIC_DRAW);
+   for(let i=0;i<3;i++){g.enableVertexAttribArray(i);g.vertexAttribPointer(i,4,g.FLOAT,false,48,16*i);g.vertexAttribDivisor(i,1)}
+   g.bindVertexArray(null);g.bindBuffer(g.ARRAY_BUFFER,null);
+   return {p,b,va,data,n:0,vp:g.getUniformLocation(p,'VP'),size:g.getUniformLocation(p,'size')}
+  }catch(err){
+   g.deleteProgram(p);if(b)g.deleteBuffer(b);if(va)g.deleteVertexArray(va);
+   if(!g.isContextLost())console.warn('Duellzeichen',err);
+   return null
+  }finally{g.deleteShader(v);g.deleteShader(f)}
+ }
+ function frei(F){
+  const g=F.g,z=F.schriftzug;
+  if(z&&g&&!g.isContextLost()){g.useProgram(null);g.deleteBuffer(z.b);g.deleteVertexArray(z.va);g.deleteProgram(z.p)}
+  F.schriftzug=undefined;F.zeichen=null;F.zauberort=null;F.rufzeichen=null;F.wellenuhr=null
+ }
+ function strich(b,x,y,z,X,Y,Z,w,typ,c,k){
+  if(k<.01||b.n>=limit)return;
+  const L=b.data;let i=b.n++*schrittweite;
+  L[i++]=x;L[i++]=y;L[i++]=z;L[i++]=w;
+  L[i++]=X;L[i++]=Y;L[i++]=Z;L[i++]=typ;
+  L[i++]=c[0];L[i++]=c[1];L[i++]=c[2];L[i]=k
+ }
+ function ring(b,x,y,z,r,c,k,start=0,bogen=tau,senkrecht=0,w=2.6,n=28){
+  const m=b.fein?n:Math.min(n,16);
+  let a=x+r*Math.cos(start),d=r*Math.sin(start);
+  for(let i=1;i<=m;i++){
+   const h=start+bogen*i/m,A=x+r*Math.cos(h),D=r*Math.sin(h);
+   strich(b,a,y+d*senkrecht,z+d*(1-senkrecht),A,y+D*senkrecht,z+D*(1-senkrecht),w,0,c,k);
+   a=A;d=D
+  }
+ }
+ function lichter(b,x,y,z,r,c,k,p,n,art=2,hoch=1){
+  const m=b.fein?n:Math.ceil(.55*n);
+  for(let i=0;i<m;i++){
+   const a=i*2.39996+p*(i%2?.54:-.58),d=r*(.54+.15*(i%4)),u=(p+i*.618)%1;
+   const X=x+d*Math.cos(a),Y=y+hoch*u,Z=z+d*Math.sin(a),l=.035+.11*(i%5)/4;
+   strich(b,X,Y,Z,X+l*Math.cos(a),Y+l,Z+.5*l*Math.sin(a),art===1?6:art===4?4.6:2.6,art,i%4?c:perle,k*Math.sin(Math.PI*u))
+  }
+ }
+ // Kein Zufall aus dem Spiel. Alle Bewegungen hängen von der jeweiligen Ereigniszeit ab.
+ function malen(b,o){
+  const {x,y,z,c,art}=o,p=cl(o.t/o.d,0,1),t=p*tau;
+  const an=swGl(p,0,.15),aus=1-swGl(p,.57,1),k=an*aus;
+  if(k<.005)return;
+  const r=.39+.33*swGl(p,0,.44);
+  switch(art){
+   case 'falle':case 'zauber':case 'bruch':{
+    const f=art!=='zauber',kaputt=art==='bruch',u=kaputt?1+p*1.35:1;
+    const h=.14+.46*an+.16*p;
+    ring(b,x,h,z,.56*u,c,k*.88,t*.14,tau,0,3);
+    for(let i=0;i<(f?4:6);i++){
+     const a=tau*i/(f?4:6)+(f?t:-t)*.11,X=Math.cos(a)*u,Z=Math.sin(a)*u;
+     strich(b,x+.35*X,h,z+.35*Z,x+.73*X,h+.16*an,z+.73*Z,3,2,i%2?gold:c,k);
+     if(!kaputt)strich(b,x+.51*X,h,z+.51*Z,x+.30*X,h+.36,z+.30*Z,2,0,c,k*.87)
+    }
+    lichter(b,x,h,z,.76*u,c,k,p,12,f?2:3,.8);break
+   }
+   case 'weg':{
+    const h=swGl(p,0,.82),m=b.fein?15:9;
+    // Der Bogen verlässt die aufgedeckte Karte und endet genau über dem Ziel.
+    let A=x,B=y,C=z;
+    for(let i=0;i<=m;i++){
+     const q=Math.max(0,h-(1-i/m)*.64),s=Math.sin(q*Math.PI),
+           X=o.von[0]*(1-q)+x*q+.39*s,Y=o.von[1]*(1-q)+y*q+.71*s,Z=o.von[2]*(1-q)+z*q;
+     if(i&&q)strich(b,A,B,C,X,Y,Z,1.3+2.7*i/m,0,c,k*i/m);
+     A=X;B=Y;C=Z
+    }
+    strich(b,A,B,C,A,B,C,13,1,c,k);break
+   }
+   case 'ruf':case 'auf':case 'evo':case 'heil':{
+    const h=art==='heil',gross=art==='evo',R=(gross?1.18:h?1.64:1)*r,n=gross?8:5;
+    ring(b,x,y,z,R,c,k*.83);
+    if(b.fein)ring(b,x,y+.05,z,R*.85,perle,k*.48,-.5*t,4.78,0,1.8);
+    for(let i=0;i<n;i++){
+     const a=tau*i/n+t*.17,X=R*Math.cos(a),Z=R*Math.sin(a);
+     strich(b,x+X*.76,y,z+Z*.76,x+X*1.18,y+.09,z+Z*1.18,2.7,2,i%2?gold:c,k);
+     if(gross||h)strich(b,x+X,y,z+Z,x+X*1.06,y+.9*an*(1-p),z+Z,3,0,c,k*.62)
+    }
+    lichter(b,x,y,z,R,c,k,p,gross?24:14,h?3:1,gross?2.16:1.55);break
+   }
+   case 'gift':{
+    for(let j=0;j<2;j++)ring(b,x,.26+j*.30,z,r*(1-.18*j),j?amethyst:c,k,t*.28+j*3,4.9,.2,3.8,18);
+    lichter(b,x,.17,z,.72,c,k,p,16,4,1.24);break
+   }
+   case 'bann':case 'deckung':case 'schild':{
+    const frost=art==='bann',bruch=art==='schild',R=r*(bruch?1+p*.71:1),n=frost?7:6;
+    for(let i=0;i<n;i++){
+     const a=tau*(i+.25)/n+(frost?.12:-.09)*t,X=R*Math.cos(a),Z=R*Math.sin(a);
+     const h=(frost?.78+.5*Math.sin(i*7.7):.53)*an;
+     strich(b,x+.83*X,.06,z+.83*Z,x+X*(bruch?1.52:1.1),.23+h,z+Z,4.1,2,i%3?c:perle,k*.94)
+    }
+    ring(b,x,.18+.14*p,z,R,c,k*.89,t*.09,tau,0,2.55,n);
+    if(frost&&b.fein)ring(b,x,.69,z,R*.99,eis,k*.7,-t*.17,tau,.21,2.2,7);
+    if(bruch)lichter(b,x,.16,z,.98,c,k,p,16,2,1.12);
+    break
+   }
+   case 'kraft':case 'schwund':{
+    const oben=art==='kraft';
+    for(let i=0;i<2;i++){
+     const h=.18+.86*(oben?p:1-p)+i*.23;
+     const a=(oben?1:-1)*t*.25+i*Math.PI;
+     ring(b,x,h,z,.56,c,k*.88,a,3.65,.18,2.8,16);
+     for(const s of [-1,1])strich(b,x+s*.16,h,z+.49,x,h+(oben?.16:-.16),z+.53,2.8,0,c,k)
+    }
+    lichter(b,x,.18,z,.56,c,k,oben?p:1-p,10,2,1);break
+   }
+   case 'opfer':{
+    const n=b.fein?14:9;
+    for(let j=0;j<3;j++){
+     let A=x,B=0,C=z;
+     for(let i=0;i<=n;i++){
+      const q=i/n,a=t*.52+q*3+j*tau/3,r=.64*(1-q)*(1-.66*p);
+      const X=x+r*Math.cos(a),Y=.16+q*(1.85*an+.42*p),Z=z+r*Math.sin(a);
+      if(i)strich(b,A,B,C,X,Y,Z,2.4,0,j?c:gold,k*.82);
+      A=X;B=Y;C=Z
+     }
+     if(!j)strich(b,A,B,C,A,B,C,16,1,perle,k)
+    }break
+   }
+   case 'tod':case 'treffer':case 'finale':case 'spiegel':{
+    const ende=art==='finale',sp=art==='spiegel',tod=art==='tod',R=(ende?1.94:sp?.95:.85)*swGl(p,0,.86);
+    const n=ende?12:tod?8:6;
+    for(let i=0;i<n;i++){
+     const a=tau*(i+.5)/n+p*.28,X=R*Math.cos(a),Z=R*Math.sin(a);
+     const h=(i%2?.67:.35)*Math.sin(Math.PI*p);
+     strich(b,x+X*.59,y+h*.6,z+Z*.59,x+X,y+h,z+Z,ende?4:2.6,tod||sp?2:0,i%3?c:perle,k*.95)
+    }
+    if(ende||sp){
+     ring(b,x,y,z,Math.max(.06,R),c,k*.9,t*.14,tau,0,3.4);
+     ring(b,x,y+.02,z,.8*R,perle,k*.72,-t*.23,tau,0,2.15,sp?4:26);
+     lichter(b,x,y,z,R,c,k,p,ende?22:14,1,1.46)
+    }
+    if(!tod)strich(b,x,y+.36,z,x,y+.36,z,ende?25:12,1,perle,k);break
+   }
+  }
+ }
+
+ function aktiv(D){return D&&D===DV&&D.f3&&F3?.D===D&&D.sp<8&&!calm&&arK()>0}
+ function zeichnen(F,dt,lichtDt){
+  if(F.wellenuhr){
+   const w=F.wellenuhr;
+   if(!aktiv(F.D)||F.D!==w.D)F.wellenuhr=null;
+   else if(!F.D.pz||window.AR_HALT){
+    w.t+=lichtDt*Math.sqrt(F.D.sp);
+    while(w.L.length&&w.L[0].zeit<=w.t){
+     const {v,n,zeit}=w.L.shift();
+     // Das Licht hat den Platz erst innerhalb dieses Bildes erreicht.
+     // Nur den Rest des Bildintervalls auf das neue Zeichen anrechnen.
+     const versatz=Math.max(0,dt*F.D.sp-(w.t-zeit)*Math.sqrt(F.D.sp));
+     if(!v.de&&w.S.f.some(u=>F.U.get(u)===v))wellentreffer(F.D,v,n,w.el,versatz)
+    }
+    if(!w.L.length)F.wellenuhr=null
+   }
+  }
+  const L=F.zeichen,g=F.g;
+  if(!L?.length)return;
+  if(!aktiv(F.D)){L.length=0;return}
+  if(F.schriftzug===undefined)F.schriftzug=neu(F);
+  const b=F.schriftzug;
+  if(!b){L.length=0;return}
+  b.n=0;b.fein=arK()>=2&&F.dq>.64&&agQ('q',1)>0;
+  let j=0;
+  for(let i=0;i<L.length;i++){
+   const o=L[i];
+   // Ein pausiertes Duell friert die Zeichen mit ein. Die Aufnahmeuhr tickt explizit.
+   if(!F.D.pz||window.AR_HALT)o.t+=dt*F.D.sp;
+   if(o.t>=o.d)continue;
+   L[j++]=o;if(o.t>=0)malen(b,o)
+  }
+  L.length=j;
+  if(!b.n)return;
+  g.useProgram(b.p);g.bindVertexArray(b.va);g.bindBuffer(g.ARRAY_BUFFER,b.b);
+  g.bufferSubData(g.ARRAY_BUFFER,0,b.data,0,b.n*schrittweite);
+  g.uniformMatrix4fv(b.vp,false,F.VP);g.uniform2f(b.size,F.cv.width,F.cv.height);
+  g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);
+  g.drawArraysInstanced(g.TRIANGLE_STRIP,0,4,b.n);
+  g.bindVertexArray(null);g.bindBuffer(g.ARRAY_BUFFER,null)
+ }
+ function zeichen(F,art,x,y,z,c,d=.84,w=0,von=null){
+  const L=F.zeichen||(F.zeichen=[]);
+  if(L.length>=16)L.shift();
+  L.push({art,x,y,z,c,d,t:-w,von})
+ }
+ function amPlatz(F,v,art,c,d,w=0){
+  if(v)zeichen(F,art,v.dx??arX(v.sl),.10,swZ(v.s),c,d,w)
+ }
+ function amSpieler(F,s,art,c,d,w=0){zeichen(F,art,0,.24,(s?-1:1)*3.27,c,d,w)}
+ // Vom Ergebnis zum Bild. Kein Rückgriff auf den gedruckten Effekt oder dessen Zahlen.
+ function treffer(D,e){
+  if(!aktiv(D)||e.k!=='angr')return;
+  const F=F3,s=e.s,ang=s?D.B:D.A,ziel=s?D.A:D.B,geg=ziel.f[e.z],u=ang.f[e.i];
+  if(geg&&!geg.vd){
+   if(!e.n)amPlatz(F,F.U.get(geg),'schild',eis,.6);
+   else if(!u?.vd&&u?.kw.gift&&geg.h<=0)amPlatz(F,F.U.get(geg),'gift',gift,.82);
+   if(e.m&&geg.kw.gift&&u&&!u.vd&&u.h<=0)amPlatz(F,F.U.get(u),'gift',gift,.74,.1)
+  }
+  if(ziel.life<=0&&(e.z<0&&e.n>0||e.ub>0))amSpieler(F,1-s,'finale',gold,.83,e.z>=0?.12:0)
+ }
+ function welle(D,e,el,tempo){
+  if(!aktiv(D))return;
+  const F=F3,z=(e.s?D.B:D.A),L=[];
+  // Die Trefferliste ist in Regelreihenfolge, die Kameraposition folgt dem festen Platz.
+  z.f.forEach((u,i)=>{
+   const n=e.b?e.b[i]:e.n,v=F.U.get(u);
+   if(n==null||!v||v.de)return;
+   const x=v.dx??arX(v.sl);
+   L.push({v,n,zeit:tempo*(el==='flut'?(x+4.6)/9.2*.95:(x+3.4)/6.8*.55)})
+  });
+  F.wellenuhr={L:L.sort((a,b)=>a.zeit-b.zeit),t:0,D,S:z,el}
+ }
+ function wellentreffer(D,v,n,el,versatz){
+  if(!aktiv(D)||v.de)return;
+  if(!n){v.wa=0;v.bl=.27;amPlatz(F3,v,'schild',eis,.52,versatz)}
+  else{
+   const x=v.dx??arX(v.sl),z=swZ(v.s);
+   v.wr=[1,0];v.bl=.9;v.wa=.8;
+   if(el==='flut')arSt([x,.8,z],[.75,.92,1],16,2.2,{g:4.6,d:.8,sz:.8});else swEl(el,x,z,.8);
+   amPlatz(F3,v,'treffer',swFa(el),.47,versatz)
+  }
+ }
+ function spiegel(e){
+  if(e.k!=='tref'||!Number.isFinite(e.spiegel))return;
+  const wert=hu(e.spiegel),ziel=e.n?hu(e.n)+' Schaden':'Schild hält';
+  tiZeile('<span class="skspiegel">Spiegel</span> '+wert+' → '+ziel)
+ }
+ function schritt(D,e){
+  spiegel(e);
+  if(!aktiv(D))return;
+  const F=F3,s=e.s,S=s?D.B:D.A,u=S.f[e.i],v=u&&F.U.get(u),k=e.k;
+  // Nur die direkte Folge eines offen ausgespielten Zaubers oder einer ausgelösten Falle.
+  const q=F.zauberort;F.zauberort=null;F.rufzeichen=null;F.wellenuhr=null;
+  if(k==='zauber'||k==='falle'||k==='bruch'){
+   const f=k!=='zauber',kaputt=k==='bruch',M=F.R[s];
+   // Eine zweite Kopie darf nicht am falschen Platz aufklappen.
+   const platz=f?[...M].find(([a,p])=>a.id===e.id&&(a.v||0)===(e.v||0)&&!S.tr.includes(a)&&!p.weg&&!p.zt)?.[1]?.sl:
+       F3O.find(i=>![...M.values()].some(p=>p.sl===i))??4;
+   const x=platz==null?0:f3Tx(platz),z=(s?-1:1)*AR_.T,c=f?lila:jade;
+   if(platz!=null)zeichen(F,k,x,.13,z,c,kaputt?.57:.83);
+   if(!kaputt)F.zauberort={von:[x,.61,z],c,s,umkehr:f&&card(e.id)?.k===14};
+   return
+  }
+  if(k==='held'){
+   const heil=e.n>0||e.nv&&e.n===0,z=(s?-1:1)*3.27;
+   if(q)zeichen(F,'weg',0,.64,z,q.c,.34,0,q.von);
+   if(heil&&e.n)amSpieler(F,s,'heil',jade,.94);
+   if(e.n<0)amSpieler(F,s,S.life<=0?'finale':'treffer',S.life<=0?gold:blut,.76,q ? .18 : 0);
+   if(q?.umkehr&&q.s===s&&e.n>=0)F.zauberort=q;
+   return
+  }
+  if(k==='tref'&&v){
+   if(q)zeichen(F,'weg',v.dx??arX(v.sl),.60,swZ(s),q.c,.30,0,q.von);
+   const spiegelung=e.spiegel!=null;
+   amPlatz(F,v,!e.n?'schild':spiegelung?'spiegel':'treffer',!e.n?eis:spiegelung?lila:swFa(D.kel),.69,q ? .19 : 0);
+   return
+  }
+  if(k==='tot'||k==='opf'){
+   // Bei "tot" fehlt das besiegte Wesen bereits im Regelarray. Nur den sichtbaren alten Platz verwenden.
+   const alt=k==='tot'?slot(s,e.i)?._v:v;
+   if(alt&&!alt.vd)amPlatz(F,alt,k==='opf'?'opfer':'tod',k==='opf'?lila:alt.c,.63);
+   return
+  }
+  if((k==='ruf'||k==='evo'||k==='auf')&&u&&!e.vd&&!u.vd){
+   // Bei einer Großansicht kommt die neue Figur erst nach der Karte aufs Brett.
+   F.rufzeichen={u,k,besonders:k==='evo'||!!e.ri||!!e.gr||u.c.r>4||u.c.opf||u.id===S.tk};
+  }
+  if(k==='bann'&&u&&!u.vd&&v){
+   amPlatz(F,v,'bann',eis,1.04);
+   if(q)zeichen(F,'weg',v.dx??arX(v.sl),.52,swZ(s),q.c,.34,0,q.von)
+  }
+ }
+ // Kontrolle erst nach feldSync. Auch bei einer Gruppe nur tatsächlich veränderte
+ // Werte markieren. Keine privaten Daten eines verdeckten Wesens ins Bild übernehmen.
+ function synchron(D){
+  if(!D?.f3||F3?.D!==D)return;
+  const F=F3,an=aktiv(D);
+  if(!an){F.rufzeichen=null;F.zauberort=null;if(F.zeichen)F.zeichen.length=0}
+  for(let s=0;s<2;s++){
+   const S=s?D.B:D.A;
+   for(const u of S.f){
+    const v=F.U.get(u);if(!v||v.de)continue;
+    if(!an||u.vd){v.siegelstand=null;continue}
+    const alt=v.siegelstand,a=atkOf(S,u),h=u.mh??u.h,deckung=!!u.df;
+    if(F.rufzeichen?.u===u){
+     const r=F.rufzeichen;
+     amPlatz(F,v,r.besonders?'evo':r.k,r.besonders?gold:v.c,.92,r.k==='auf'?.23:.08);
+     F.rufzeichen=null
+    }else if(alt&&u.h>0){
+     if(deckung&&!alt.deckung)amPlatz(F,v,'deckung',eis,.69,.07);
+     else if(a!==alt.a||h!==alt.h){
+      const gut=a>alt.a||h>alt.h;
+      amPlatz(F,v,gut?'kraft':'schwund',gut?gold:amethyst,.85)
+     }
+    }
+    v.siegelstand={a,h,deckung}
+   }
+  }
+ }
+
+ const emblem=art=>'<svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">'+(
+  art==='falle'?'<path d="M16 2 29 16 16 30 3 16Z M8 8l2 11 6 6 6-6 2-11-8 9Z"/><path fill="currentColor" d="m16 7 2 4-2 3-2-3Z"/>':
+  '<circle cx="16" cy="16" r="11"/><path d="M16 2q-1 12-13 14 12 2 13 14 1-12 13-14Q17 14 16 2Z" fill="currentColor"/><circle cx="16" cy="16" r="2" fill="#192134"/>'
+ )+'</svg>';
+ function fassung(o,e){
+  if(e.k!=='zauber'&&e.k!=='falle')return;
+  const r=o.querySelector('.tikw .art');
+  if(!r)return;
+  const f=e.k==='falle';
+  o.dataset.siegel=e.k;
+  // Die allgemeine Zeichenwarteschlange legt bei fehlenden Texturen eine
+  // Rückseite ab. Für bereits offen gespielte Karten bis zum echten Druck
+  // das passende Siegel mit dem öffentlichen Namen stehen lassen.
+  const bild=o.querySelector('.tikb'),druck=bild.querySelector('canvas');
+  const schild=document.createElement('div');schild.className='skdruck';
+  schild.innerHTML=emblem(e.k);schild.append(document.createTextNode(card(e.id).n));
+  bild.append(schild);
+  const fertig=()=>{
+   if(!o.isConnected)return;
+   if(druck.width>300&&!PEND.has(druck)&&!DQ.includes(druck)){
+    schild.remove();
+    if(!calm&&DV?.sp<4)druck.animate([{opacity:.48},{opacity:1}],{duration:120/DV.sp});
+   }else requestAnimationFrame(fertig)
+  };
+  requestAnimationFrame(fertig);
+  r.innerHTML=emblem(e.k)+'<strong>'+(f?'Falle':'Magie')+'</strong>';
+  const rahmen=document.createElement('div');rahmen.className='skrand';rahmen.setAttribute('aria-hidden','true');
+  rahmen.innerHTML='<i></i><i></i><i></i><i></i>';o.prepend(rahmen);
+  if(!calm&&DV.sp<4)rahmen.classList.add('sklicht');
+  o.style.setProperty('--skzeit',Math.round(1220/DV.sp)+'ms')
+ }
+ function zahl(el,t,c){
+  const d=document.createElement('div'),b=document.createElement('span');
+  d.className='dm skdm'+(c?' '+c:'');
+  const zahl=/^[+−]\d+$/.test(t);
+  b.textContent=zahl?t[0]+num(+t.slice(1)):t;
+  if(!zahl)d.classList.add('skwort');
+  d.append(b);el.append(d);
+  return d
+ }
+ const css=document.createElement('style');css.textContent=`
+ #du.ti #zb[data-siegel]{--sk:#7af6d7;--ska:#185955;--skb:#0a1a25;--sks:#fabf73;--skg:#1edbb584;isolation:isolate;pointer-events:none}
+ #du.ti #zb[data-siegel=falle]{--sk:#ffb7e5;--ska:#7e2855;--skb:#220e27;--sks:#ffcc91;--skg:#eb459084}
+ #du.ti #zb[data-siegel] .tik{position:relative;border-radius:12px;background:linear-gradient(165deg,var(--ska),var(--skb) 38%);box-shadow:0 0 0 1px #fff0bc,0 0 0 3px #1f101c,0 0 0 4px var(--sks),0 0 32px var(--skg),0 20px 34px #060313c9}
+ #du.ti #zb[data-siegel] .tikt{background:linear-gradient(180deg,var(--ska) -24%,var(--skb) 56%);border-top:1px solid var(--sks);padding:8px 12px 12px;line-height:1.24;font-size:clamp(14px,3.98vw,16px)}
+ #du.ti #zb[data-siegel] .tikt p{margin:6px 0 0;text-align:left;text-wrap:pretty}
+ #du.ti #zb[data-siegel] .tikt p b{color:var(--sk)}
+ #du.ti #zb[data-siegel] .tikw{align-items:center;justify-content:space-between;border-bottom:1px solid #ffdc962e;gap:4px;padding-bottom:6px}
+ #du.ti #zb[data-siegel] .tikw span{display:flex;align-items:center;flex:none;gap:4px;font-weight:600;background:none!important;border-radius:0;border:0;box-shadow:none;color:#ffefce;padding:0}
+ #du.ti #zb[data-siegel] .tikw span.ko{font-size:12px}
+ #du.ti #zb[data-siegel] .tikw .ko b{font:600 19px/1 var(--zahl);color:#fff7d8}
+ #du.ti #zb[data-siegel] .tikw .art{order:-1;color:var(--sk);font:600 16px/1 var(--titel);letter-spacing:.02em}
+ #du.ti #zb[data-siegel] .art svg{width:24px;height:24px;flex-shrink:0}
+ #du.ti #zb[data-siegel] .skdruck{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:12px;padding:12px;font:700 18px/1.2 var(--titel);text-align:center;color:#fff4ce;background:radial-gradient(circle at 50% 40%,var(--ska),var(--skb) 78%);box-shadow:inset 0 0 0 5px var(--skb),inset 0 0 0 6px var(--sks)}
+ #du.ti #zb[data-siegel] .skdruck svg{width:37%;aspect-ratio:1;color:var(--sk)}
+ #du.ti .fe .sl .bz{display:grid;grid-template-columns:none;place-content:center;position:absolute;inset:auto 0 26% auto;width:clamp(16px,4.8vw,22px);height:clamp(17px,5vw,24px);z-index:3;transform:none;margin:0;padding:0;line-height:1;font-size:clamp(11px,3vw,15px);background:linear-gradient(145deg,#2c5069,#0d1328 78%);color:#e8fdff;border:1px solid #ade7ff;border-radius:6px 2px;box-shadow:0 0 0 1px #12101c,0 1px 5px #0e112288;pointer-events:none}
+ .skrand{position:absolute;inset:-9px;pointer-events:none;z-index:2;--skl:26px}
+ .skrand i{position:absolute;width:var(--skl);height:var(--skl);border:solid var(--sks);border-width:1px 0 0 1px;border-radius:9px 0 0;box-shadow:-1px -1px 0 #120914}
+ .skrand i:after{content:"";position:absolute;inset:1px auto auto 1px;height:6px;width:6px;transform:rotate(45deg);background:var(--sk);box-shadow:0 0 0 1px #280c18,0 0 0 2px var(--sks),0 0 9px var(--skg)}
+ .skrand i:nth-child(1){top:0;left:0}.skrand i:nth-child(2){top:0;right:0;transform:rotate(90deg)}
+ .skrand i:nth-child(3){bottom:0;right:0;transform:rotate(180deg)}.skrand i:nth-child(4){bottom:0;left:0;transform:rotate(270deg)}
+ .skrand.sklicht{animation:skrahmen var(--skzeit) ease-out both}
+ @keyframes skrahmen{0%,17%{opacity:0;transform:scale(1.13)}42%,86%{opacity:1;transform:scale(1)}100%{opacity:.64}}
+ #du.ti #tizl .skspiegel{font-family:var(--titel);color:#ffbfe7;padding:0 2px}
+ #du.ti .skdm{--num:#fff0d6;--rand:#ff9164;--schatten:#682124;isolation:isolate;pointer-events:none}
+ #du.ti .skdm.sd{--num:#dbfaff;--rand:#81ddff;--schatten:#17416e}
+ #du.ti .skdm.gu{--num:#ddfff2;--rand:#71fcd1;--schatten:#0c594d}
+ #du.ti .skdm.st{--num:#fffad2;--rand:#ffde72;--schatten:#9b4611}
+ #du.ti .dm.skdm span{display:block;color:var(--num);-webkit-text-stroke:0;text-shadow:0 1px 2px #100719;font-family:var(--zahl);font-weight:600;line-height:1.12;text-align:center;white-space:nowrap;letter-spacing:0;border:1px solid var(--rand);border-radius:8px 3px;background:linear-gradient(165deg,var(--schatten),#130d1c 93%);box-shadow:0 0 0 1px #190e1c,0 2px 6px #000b;padding:.06em .23em}
+ #du.ti .fe .dm.skdm span{font-size:clamp(13px,3.8vw,17px)}
+ #du.ti.f3 .fe .sl.kurz .dm.skdm,#du.ti.f3 #f0 .sl.kurz .dm.skdm{inset:-22% 0 auto;scale:1;z-index:8}
+ #du.ti.f3 #f0 .sl.kurz .dm.skdm{inset:auto 0 -33%}
+ #du.ti .dm.skdm.skwort span{font:700 clamp(10px,2.95vw,14px)/1.24 var(--titel);padding:1px 3px}
+ #du.ti .hb .dm.skdm span{font-size:clamp(16px,5.5vw,25px)}
+ #du.ti .hb .dm.skdm{display:grid;place-items:center}
+ @media(max-height:650px){#du.ti #zb[data-siegel]{width:min(60vw,210px)}#du.ti #zb[data-siegel] .tikt{font-size:13px;padding:6px 9px 8px}}
+ @media(orientation:landscape) and (max-height:540px){
+ #du.ti #zb[data-siegel]{width:min(67vw,425px);top:50%}
+ #du.ti #zb[data-siegel] .tik{display:grid;grid-template-columns:42% 1fr;align-items:center}
+ #du.ti #zb[data-siegel] .tikt{border:0}
+ }
+ @media(prefers-reduced-motion:reduce){.skrand.sklicht{animation:none}}
+ `;document.head.append(css);
+ return {schritt,synchron,treffer,welle,zeichnen,frei,fassung,zahl}
+})();
+
 
 ;
 /* gottauf.js */
