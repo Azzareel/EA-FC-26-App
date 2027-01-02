@@ -11789,7 +11789,11 @@ const arGelenke=(()=>{
    (typ==='drache'&&(n?n===60:A.s===3));
   const [basis,hals,achse,brust,knick]=einsatz[n]||bau[typ];
   const art=typ==='schlange'?3:flug?2:typ==='krake'||typ==='geist'||typ==='pflanze'?4:1;
+  // Das Motiv prägt Takt, führende Seite und Blick. Zwei gleiche Karten
+  // behalten unabhängig davon ihre im Duell vergebene Phasenlage.
+  const nr=((c.num||0)*37+(c.m||0)*7+(c.bi||0)*13+(A.s||0)*5)%97;
   return {typ,flug,as,basis,hals,achse,brust,knick,z:tiefe*.46,
+   takt:.91+nr*.0019,seite:nr%2?1:-1,eigen:nr*.0648,
    form:new Float32Array([art,hals,achse,brust]),pose:new Float32Array(84)};
  }
  // Rotation Rz*Ry*Rx um ein Gelenk der Ruhepose, mit dem Elternknochen
@@ -11810,63 +11814,96 @@ const arGelenke=(()=>{
   }
  }
  const weich=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+ // Gemeinsame Flügelschlagphase für Schulter, Hand und Auftrieb.
+ function schlag(r,t,p){
+  return t*r.takt*(r.typ==='vogel'?4.62:3.26)+p+.23*Math.sin(t*1.57+p)
+ }
+ function schweben(r,v,t){
+  if(!r.flug)return 0;
+  const a=schlag(r,t,v.ph);
+  return (.088-.063*Math.sin(a-.84)-.013*Math.sin(2*a-.7))*(1-.63*(v.dk||0))
+ }
  function stellen(r,v,t,stufe){
   const m=r.pose,a=v.at,T=a?.T;
   // Phasen am echten Angriff ausrichten, einschließlich verkürzter Duelle.
   const los=T?weich((a.t-T[0])/Math.max(.001,T[1]-T[0])):0;
   const spannen=T?weich(a.t/Math.max(.001,T[0]))*(1-los):0;
-  const stoss=T?los*(1-weich((a.t-T[1])/Math.max(.001,T[3]-T[1]))):0;
+  const heim=T?weich((a.t-T[2])/Math.max(.001,T[3]-T[2])):0;
+  const stoss=los*(1-heim),fangen=4*heim*(1-heim);
   const k=(stufe===1?.68:1)*weich((v.ap-.25)/.7)*(1-weich((v.de||0)/.18));
   const rueck=Math.min(1,v.wa||0),wache=v.dk||0,s=r.typ,p=v.ph,si=Math.sin;
+  const haltung=1-.76*Math.min(1,stoss+spannen+rueck);
+  const schild=Math.min(1,wache+.68*(v.deckung||0));
+  const seit=r.seite,ziel=(a?.richtung||0)*(spannen+stoss);
+  const zucken=rueck*(1-.76*(v.bruch||0));
+  const dreh=(v.wr?.[0]||0)*(v.s?1:-1)*zucken;
+  // Kurzer Seitenblick mit Haltezeit und verzögert folgendem Nacken.
+  const blick=u=>Math.max(0,si(.74*u+p+r.eigen))**5*seit;
+  const auftakt=weich((v.ap-.25)/.29)*(1-weich((v.ap-.54)/.46));
+  const landen=4*heim*heim*(1-heim*heim);
+  const schritt=spannen+stoss;
+  t*=r.takt;
   const schwer=s==='golem',katze=s==='raubtier',blatt=s==='pflanze',spuk=s==='geist'||s==='krake';
-  const atem=si(t*(schwer?1.38:katze?2.45:1.88)+p),schau=si(t*1.23+p+.6);
+  const luft=t*(schwer?1.38:katze?2.45:s==='blob'?2.78:1.88)+p;
+  const atem=(si(luft)+.13*si(2*luft-.52))*haltung,schau=si(t*1.23+p+.6)*haltung;
   if(s==='schlange'){
    for(let i=0;i<7;i++){
-    const u=i/6,w=2.27*t+p-5.3*u;
-    gelenk(m,i,i-1,0,.09+.125*i,r.z,.042*k*si(w+.9)+k*(stoss-spannen)*.047,
-      k*.083*si(w-.65),k*(.064*si(w)-.035*schau+.024*rueck))
+    const u=i/6,w=2.27*t+p-5.3*u,pl=si(4.7*u-.5);
+    gelenk(m,i,i-1,0,.09+.125*i,r.z,k*(.042*si(w+.9)+
+      (.074*stoss-.091*spannen)*pl+.038*schild-.068*zucken*u),
+      k*(.083*si(w-.65)+.097*ziel+.071*blick(t)*u*haltung),
+      k*(.064*si(w)-.035*schau+.041*dreh+.04*fangen*pl*seit))
    }
    return m
   }
-  const last=spannen+.62*wache+.75*rueck+Math.min(1,v.sq||0);
+  const last=spannen+.62*schild+.5*auftakt+.31*landen+Math.min(1,v.sq||0);
+  const waffe=s==='ritter',zauber=s==='magier',horn=s==='kaefer'||s==='drache';
+  const torsion=(waffe?.34:schwer?.24:zauber?.21:.11)*(stoss-spannen)*seit;
   gelenk(m,0,-1,0,r.basis,r.z,
-    k*((schwer?.039:.078)*atem+(katze?.32:.17)*last-.12*stoss),
-    k*(.063*schau+.11*(stoss-spannen)),k*((blatt?.087:spuk?.064:.028)*schau+.04*rueck));
+    k*((schwer?.039:.078)*atem+(katze?.32:.17)*last+(horn?.28:katze?.24:.12)*stoss-(schwer?.095:.26)*zucken),
+    k*(.063*schau+.074*blick(t-.18)*haltung+torsion+.26*ziel+.15*dreh),
+    k*((blatt?.087:spuk?.064:.028)*schau-.13*dreh+seit*(.083*fangen-.056*schild)));
   // Beim Ansetzen bleibt der Blick länger auf dem Ziel.
   gelenk(m,1,0,0,r.hals,r.z*1.32,
-    k*(-.054*atem+.074*si(2.42*t+p-.83)-.15*last+.21*stoss),
-    k*(.14*si(1.37*t+p+.73)-.12*stoss),k*(.045*si(1.85*t+p)-.03*schau));
+    k*(-.054*atem+.074*si(2.42*t+p-.83)*haltung-.15*last+(horn?.055:-.15)*stoss+.15*zucken+.12*auftakt),
+    k*((.10*si(1.37*t+p+.73)+(s==='auge'?.42:.22)*blick(t))*haltung-.63*torsion+.19*ziel-.14*dreh),
+    k*(.045*si(1.85*t+p)-.03*schau+.10*dreh-.067*seit*auftakt));
   for(let i=0;i<2;i++){
    const h=i?1:-1,w=t*(schwer?1.46:s==='kaefer'?4.2:2.08)+p+h*.84;
    let hub,zur,beuge,hand;
    if(r.flug){
     // Schneller Abschlag, längere Gleitphase. Handschwingen folgen verzögert.
-    const a=t*(s==='vogel'?4.62:3.26)+p+.23*si(t*1.57+p)+h*.055;
-    const schlag=si(a)+.17*si(2*a+.5);
-    hub=.225*schlag+.20*spannen-.24*stoss-.13*rueck;
-    zur=.22*si(a-.85)+.32*stoss+.11*wache;
-    beuge=.165*si(a-1.10)-.09*stoss;
-    hand=.19*si(a-1.48)+.17*stoss
+    const a=schlag(r,t/r.takt,p)+h*.055;
+    const weite=1-.55*schritt-.38*schild;
+    hub=.275*(si(a)+.17*si(2*a+.5))*weite+.26*spannen-.26*stoss-.13*zucken+.28*fangen+.12*h*ziel;
+    zur=.25*si(a-.85)*weite+.39*stoss+.24*schild-.16*fangen;
+    beuge=.19*si(a-1.10)*weite-.13*stoss+.13*landen-.21*schild;
+    hand=.23*si(a-1.48)*weite+.21*stoss+.20*schild
    }else if(blatt||spuk||s==='auge'){
     hub=.125*si(w)+.13*spannen-.09*stoss;
     zur=.12*si(w-.42)-.15*stoss;
     beuge=.103*si(w-.87)+.09*stoss;
-    hand=.128*si(w-1.44)
+    hand=.128*si(w-1.44)+.23*schild-.21*fangen;
+    hub+=.17*auftakt+.21*schild-.16*zucken;
+    zur+=.26*si(w*.62)*fangen-.21*schild
    }else{
-    const waffe=s==='ritter'&&i===0,zauber=s==='magier';
-    hub=(schwer?.055:zauber?.13:.081)*si(w)+
-     (waffe?.31:katze?-.16:.14)*spannen+(katze?.23:waffe?-.18:.08)*stoss+.08*wache;
-    zur=.086*si(w+.9)+.13*last-.24*stoss;
-    beuge=(schwer?.054:.10)*si(w-.72)+.15*spannen-.13*stoss;
-    hand=(zauber?.18:.105)*si(w-1.12)-.16*stoss+.12*wache
+    const vorn=h===seit,schwert=waffe&&vorn;
+    hub=(schwer?.055:zauber?.13:.081)*si(w)*haltung+
+     (schwert?.48:katze?-.19:zauber?.34:.17)*spannen+
+     (katze?.28:schwert?-.21:schwer&&vorn?.28:.08)*stoss+
+     (vorn?.15:.36)*schild+.16*auftakt-.18*zucken;
+    zur=.086*si(w+.9)+.16*last-(vorn||katze||zauber?.39:-.14)*stoss-(vorn?.24:.52)*schild;
+    beuge=(schwer?.054:.10)*si(w-.72)+.21*spannen-.15*stoss+.15*fangen+.19*schild;
+    hand=(zauber?.18:.105)*si(w-1.12)-.24*stoss+.25*schild+.18*zucken
    }
    gelenk(m,2+i,0,h*r.brust*r.as,r.achse,r.z,k*.06*si(w),k*h*zur,k*h*hub);
    gelenk(m,4+i,2+i,h*.302*r.as,r.achse+r.knick,r.z*.72,0,k*h*hand,k*h*beuge)
   }
-  gelenk(m,6,-1,0,.36,r.z,k*.08*atem,k*.10*schau,k*(spuk?.14:.067)*si(2.27*t+p-1.13));
+  gelenk(m,6,-1,0,.36,r.z,k*(.08*atem-.17*stoss),k*(.10*schau-.35*ziel),
+   k*((spuk?.14:katze?.13:.067)*si(2.27*t+p-1.13)+.18*seit*fangen));
   return m
  }
- return {binden,stellen}
+ return {binden,stellen,schweben}
 })();
 
 // Gewichtung im Ruhenetz: gleiche Positionen benachbarter Dreiecke bekommen
@@ -11893,7 +11930,7 @@ mat4x3 haut(vec2 uv) {
  if(!flug)arm*=1.-smoothstep(.67,.96,y);
  float hand=smoothstep(.228,.382,a);
  if(!flug)hand=max(hand,smoothstep(.08,.32,form.z-y));
- float schwanz=(1.-rumpf)*smoothstep(.11,.35,a)*(lose?1.:.36);
+ float schwanz=(1.-rumpf)*smoothstep(.11,.35,a)*(lose?1.:.36)*smoothstep(.01,.13,y);
  mat4x3 stamm=basis*(1.-rumpf-schwanz)+gelenke[6]*schwanz+gelenke[0]*rumpf;
  stamm=stamm*(1.-kopf)+gelenke[1]*kopf;
  int j=x<0.?2:3;
@@ -11978,6 +12015,8 @@ void main(){vec2 w=u;vec4 c=texture(T,w);float l=max(c.r,max(c.g,c.b));if(wo>0.)
  float se=abs(u.x-.5)*2.;k*=smoothstep(2.4,.94,se);if(ebn<.5)k*=1.-.35*smoothstep(.12,.0,s.y);O=vec4(k,c.a);}`,
 arMV=ARH+`layout(location=0) in vec2 q;uniform mat4 VP;uniform float si;out vec2 p,u;void main(){p=vec2((q.x-.5)*6.24,.05+q.y*3.95);u=vec2(q.x,q.y);gl_Position=VP*vec4(p.x*si,.012,p.y*si,1.);}`,
 arMF=ARH+`in vec2 p,u;out vec4 O;uniform sampler2D T;uniform vec3 c,kl,ac;uniform float be[5],bt[5],t,ak,q,dr,fl,abstand,reihenZ;uniform vec4 lc;${ARN}
+uniform vec3 quelle,glut,akt;
+uniform float si;
 float rb(vec2 a,vec2 b,float r){vec2 d=abs(a)-b+r;return length(max(d,0.))+min(max(d.x,d.y),0.)-r;}
 void main(){
  // Das aufgedruckte Raster folgt der gleichen Reihentiefe wie die Karten.
@@ -11989,7 +12028,22 @@ void main(){
  vec3 gl=vec3(0.);float in_=0.;{float i=clamp(floor(p.x/abstand+.5),-2.,2.);float d=rb(p-vec2(i*abstand,reihenZ),vec2(.55,.79),.08),o=be[int(i+2.5)];gl+=mix(ac,c,.25+.55*o)*(smoothstep(.028,.006,abs(d))*(.05+.06*ak+.40*o)+exp(-max(d,0.)*8.)*step(0.,d)*.20*o);in_+=smoothstep(.02,-.02,d)*(.30+.22*o)+smoothstep(.07,.03,abs(d))*(1.-o)*.46;}
  {float i=clamp(floor(p.x/.88+.5),-2.,2.);float d=rb(p-vec2(i*.88,3.22),vec2(.40,.53),.06),o=bt[int(i+2.5)];gl+=mix(ac,vec3(.80,.50,1.),.55*o)*(smoothstep(.026,.006,abs(d))*(.04+.42*o)+exp(-max(d,0.)*9.)*step(0.,d)*.16*o);in_+=smoothstep(.02,-.02,d)*.16+smoothstep(.07,.03,abs(d))*(1.-o)*.40;}
  k*=1.-min(in_,.6);k+=gl;/* Wer dran ist, dessen Seite leuchtet ruhig vom Rand her */k+=c*ak*(.055+.02*sin(t*1.3))*(1.-min(in_,.6))+c*ak*smoothstep(.30,.0,abs(e))*.13;k*=1.-.45*smoothstep(-.22,.02,e);k+=ac*smoothstep(.030,.004,abs(e+.035))*.30;
- k=mix(k,k*vec3(1.,.66,.62)*.72,dr*.6);k=mix(k,(dot(k,vec3(.33))*1.5+.02)*lc.rgb,lc.a*.55);k*=1.+fl*.45;O=vec4(k*a,a);}`,
+ k=mix(k,k*vec3(1.,.66,.62)*.72,dr*.6);k=mix(k,(dot(k,vec3(.33))*1.5+.02)*lc.rgb,lc.a*.55);k*=1.+fl*.45;
+ if(quelle.z>.001){
+  vec2 rel=p*si-quelle.xy;
+  float fall=quelle.z/(1.+dot(rel,rel)*1.32);
+  float streif=exp(-abs(rel.x+.065*sin(rel.y*9.))*3.4);
+  k+=glut*fall*(.11+.18*m.rgb+(.21+.21*gz)*streif+.13*gl);
+ }
+ if(akt.x>0.){
+  // Das Licht läuft über die Einfassung der aktiven Hälfte, ohne
+  // jemals die Karten oder ihre Trefferflächen zu verschieben.
+  float bogen=smoothstep(.35,1.,1.-abs(p.x-(1.-2.*akt.x)*3.94));
+  float seite=.18+.82*step(.5,si*akt.y);
+  k+=mix(c,vec3(1.,.77,.35),akt.z)*seite*4.*akt.x*(1.-akt.x)*bogen*
+     (.15*gz+.59*exp(-abs(e+.06)*14.)+.25*gl);
+ }
+ O=vec4(k*a,a);}`,
 /* Hologramm: Netz aus Dreiecken, das Relief hebt sich räumlich heraus und zerspringt beim Sterben */
 arNetzV=tisch=>ARH+(tisch?arHautV:'')+`layout(location=0) in vec4 q;layout(location=1) in vec3 r;uniform mat4 VP;uniform vec4 po,gr;uniform vec3 ri,up;uniform float t,ph,de,wy,dz,sg,sq;uniform vec3 gz;uniform sampler2D N;out vec2 u;out float hy,al2,lk;
 void main(){vec2 a=q.xy,m=q.zw;u=vec2(gr.z<0.?1.-a.x:a.x,a.y);float h=textureLod(N,u,1.).a;float y=1.-a.y;hy=y;float at=sin(t*1.55+ph),b=y*y;
@@ -12014,6 +12068,8 @@ void main(){vec2 w=u;w.x+=(1.-ap)*.03*sin(u.y*60.+t*40.)*step(ap,.98)*step(.5,kq
    auch auf kleinen Displays, ohne die Farbkanäle gegeneinander zu verschieben. */
 arDuellF=ARH+`in vec3 tang,hoch;in vec2 u;in float hy,al2,lk;out vec4 O;
 uniform float ph,wy;
+uniform vec3 quelle,glut;
+uniform vec4 po;
 uniform sampler2D T,N;uniform vec3 el,ld,kl,rk;uniform float t,ap,de,bl,al,fz,fl,sp,kq,mu;
 ${ARN}
 void main(){
@@ -12061,6 +12117,8 @@ void main(){
   }
   float fuss=1.-smoothstep(.01,.24,hy);
   q+=el*(.25*fuss+.04*(1.-hy));a*=1.-.62*fuss;
+  vec2 rel=quelle.xy-po.xz;
+  q+=glut*(quelle.z/(1.+.82*dot(rel,rel)))*(.034+.26*rand+.21*s+.21*r);
  }
  q=mix(q,vec3(dot(q,vec3(.28,.61,.11)))*vec3(.51,.81,1.18),fz*.70);
  if(ap<1.){
@@ -12148,10 +12206,27 @@ void main(){float r=length(u),a=0.,w=atan(u.y,u.x),d=0.;if(m==0)a=pow(max(0.,1.-
   vec2 f=abs(dot(p,p)<dot(v,v)?p:v);
   float hex=max(f.x,dot(f,vec2(.5,.8660254)));
   float netz=smoothstep(.438,.50,hex);
-  float welle=k*(1.-smoothstep(.02,.17,abs(r-(1.-k)*1.48)));
-  a=glas*(.022+fres*(.54+.7*licht)+netz*(.045+.32*fres+.86*welle)+.44*welle);
-  a+=saum*(.54+.82*licht);
-  O=vec4((c.rgb*a+vec3(.56,.74,.92)*saum*licht)*c.a,0.);return;
+  float welle=k*(1.-smoothstep(.02,.16,abs(r-(1.-k)*1.48)));
+  float splitter=pow(max(0.,cos(w*9.+hex*.81)),16.)*k*smoothstep(.08,.38,1.-k);
+  float offen=1.-smoothstep(.04,.25,k)*smoothstep(.24,.74,1.-k)*(1.-fres);
+  a=glas*(.012+fres*(.48+.65*licht)+netz*(.036+.29*fres+.93*welle)+.31*welle);
+  a+=saum*(.52+.71*licht)+splitter*glas*(.22+.54*netz);
+  vec3 iris=mix(c.rgb,vec3(.84,.97,1.),welle);
+  O=vec4((iris*a*offen+vec3(.48,.65,.82)*saum*licht)*c.a,0.);return;
+ }
+ // Facetten begleiten die Beschwörung nach oben und fallen beim
+ // Auflösen zum Kartenfuß. Eine einzige Fläche pro Übergang.
+ if(m==15||m==16){
+  float f=m==15?k:1.-k,glanz=0.;
+  for(int i=0;i<9;i++){
+   float j=float(i),e=clamp(f*1.35-.042*j,0.,1.);
+   float winkel=j*2.39996+e*3.1;
+   vec2 ort=vec2(cos(winkel)*(.37+.44*e),.78-e*1.51+.16*sin(winkel));
+   vec2 d=u-ort;
+   float rauten=abs(d.x+.24*d.y)+abs(d.y)*(.28+.33*abs(sin(winkel)));
+   glanz+=sin(3.14159*e)*(.88*(1.-smoothstep(.009,.051,rauten))+.32*exp(-dot(d,d)*121.));
+  }
+  O=vec4((c.rgb+.21)*glanz*c.a,0.);return;
  }
  if(m==3){float q=1.-smoothstep(.90,1.,r);a=q*(.07+.80*pow(r,5.));vec2 h=u*6.;h.x+=mod(floor(h.y),2.)*.5;vec2 f=abs(fract(h)-.5);a+=q*.15*smoothstep(.40,.48,max(f.x,f.y))*(.4+.6*smoothstep(.5,-.5,abs(u.y-sin(t*.8))));}
  if(m==4)a=(smoothstep(.13,.0,abs(r-.82))+.35*smoothstep(.0,.82,r)*step(r,.82))*(1.-smoothstep(.95,1.,r));
@@ -12223,7 +12298,7 @@ function arFrei(F){
   if(F.at)g.deleteTexture(F.at)
  }
  F.B={};F.TX.clear();F.ZT={};F.at=null;F.AT.clear();
- F.U?.clear();F.R=[new Map(),new Map()];F.wu=F.swq=null;
+ F.U?.clear();F.R=[new Map(),new Map()];F.wu=F.swq=F.schein=F.eno=null;F.linsenweg=0;
  F.swl=[];F.swk=[];F.W=[];F.FX=[];F.BU=[];
  F.cv.width=F.cv.height=4;F.cv.remove()
 }
@@ -12254,7 +12329,13 @@ function arMass(F,neu){const D=F.D,w=$('bw'),b=$('brett');if(!D||!w||!b)return;c
  // einer Drehung muss die Trefferfläche dem gesamten Canvas entsprechen.
  const quer=r.width<e.width*.9&&D.e.classList.contains('ti');
  const un=r.bottom-e.top-2,ob0=(quer?o:h?h.bottom-e.top:46)+2,B_=Math.min(quer?r.width-12:e.width,560),pas=f=>{const K=atK(f*Math.PI/180),k=(B_-5)/5.96*K.w(AR_.Z),h=(K.y(-AR_.V)-K.y(AR_.V))*k;return{K,k,h}};let f=F.raum?(quer?48:43):76,q=pas(f);while(q.h>un-ob0&&f>(quer?48:58))q=pas(f-=2);if(q.h>un-ob0)q.k*=(un-ob0)/q.h;F.ka=q.K;const k=q.k,cy=un+q.K.y(AR_.V)*k,ob=cy-q.K.y(-AR_.V)*k,ke=Math.max(e.width/.424,e.height/.95);F.zi={k,cx:quer?r.left-e.left+r.width/2:e.width/2,cy,un,ob,ke,cye:.36*ke};if(neu||!F.la)F.la={...F.zi}}
-feldKam=function(W,H,dt=.016){const F=F3,t=F.t,q=agQ('q',1),z=F.zi,l=F.la,e=1-Math.exp(-dt*7);for(const k in z)l[k]+=(z[k]-l[k])*e;/* Das Spielbrett liegt fest. Früher schwenkte die Kamera bei jedem Zugwechsel und bebte bei Treffern */const ka=F.ka||(F.ka=atK(1.2)),v=look(ka.e,AT_.z,[0,1,0]),pr=(k,cx,cy)=>{const P=m4();P[0]=2*k/W;P[5]=2*k/H;P[8]=-(2*cx/W-1);P[9]=-(1-2*cy/H);P[10]=-1.01;P[11]=-1;P[14]=-1;return P},P=pr(l.k,l.cx,l.cy);F.VE=mul4(pr(l.ke,l.cx,l.cye),look([...AR_.e],[0,.3,.1],[0,1,0]));
+feldKam=function(W,H,dt=.016){const F=F3,t=F.t,q=agQ('q',1),z=F.zi,l=F.la,e=1-Math.exp(-dt*7);for(const k in z)l[k]+=(z[k]-l[k])*e;/* Das Spielbrett liegt fest. Früher schwenkte die Kamera bei jedem Zugwechsel und bebte bei Treffern */const ka=F.ka||(F.ka=atK(1.2)),v=look(ka.e,AT_.z,[0,1,0]),pr=(k,cx,cy)=>{const P=m4();P[0]=2*k/W;P[5]=2*k/H;P[8]=-(2*cx/W-1);P[9]=-(1-2*cy/H);P[10]=-1.01;P[11]=-1;P[14]=-1;return P},P=pr(l.k,l.cx,l.cy);
+ // Nur die Kulisse rückt im Angriff näher. Kartenprojektion, Zahlen
+ // und Touch-Ziele verwenden durchgehend dieselbe ruhende Kamera.
+ const aktiv=arK()===2&&q>0&&F.D?.sp<4,zug=aktiv&&F.wu;
+ const fokus=zug?wuK(zug.t/zug.d):0;
+ F.linsenweg=aktiv?(F.linsenweg||0)+(fokus-(F.linsenweg||0))*(1-Math.exp(-dt*9)):0;
+ F.VE=mul4(pr(l.ke*(1+.033*F.linsenweg),l.cx,l.cye),look([...AR_.e],[0,.3,.1],[0,1,0]));
  F.VP=mul4(P,v);F.ri=[v[0],v[4],v[8]];F.up=[v[1],v[5],v[9]];F.cw=W;F.ch=H};
 /* ===== Mithören: große Augenblicke vorbereiten ===== */
 const ARZ={glut:'炎',flut:'水',hain:'森',sturm:'嵐',fels:'岩',schatten:'闇',licht:'光',kosmos:'星',maschine:'鋼'};
@@ -12291,7 +12372,7 @@ feldOrt=function(){const F=F3,D=F?.D;if(!D||!F.VP)return;const setz=(e,x,y,w,h,b
   if(p||e._ab){
    const f=p?cl(1.06-Math.hypot((p[0]-a[0])/w,(p[1]-a[1]+10)/(w*.73)),0,1):0;
    const ab=Math.round(8*f);
-   if(ab!==(e._ab||0)){e._ab=ab;for(const b of e.querySelectorAll('.ua,.uh'))b.style.opacity=ab?String(1-ab*.055):''}
+   if(ab!==(e._ab||0)){e._ab=ab;for(const b of e.querySelectorAll('.ua,.uh'))b.style.opacity=ab?String(1-ab*.041):''}
   }
  });f.classList.toggle('eng',A.length>1);
   const t=$('t'+s),T=s?[...D.B.tr,...D.B.dz]:[...D.A.tr,...D.A.dz],zt=si*AR_.T;[...t.children].forEach((e,j)=>{if(e.classList.contains('zz')){const st=e.classList.contains('st_'),x=(st?1:-1)*si*2.36,a=f3P(x,.1,zt),b=f3P(x+.27,.1,zt);const w=cl((b[0]-a[0])*2.4,34,47);setz(e,a[0]-w/2,a[1]-11,w,22,14);return}const v=F.R[s].get(T[j]);if(!v){if(e.style.display!=='none')e.style.display='none';return}const x=f3Tx(v.sl),a=f3P(x,0,zt),b=f3P(x+.42,0,zt+.55),w=(b[0]-a[0])*2,h=(b[1]-a[1])*2;setz(e,a[0]-w/2,a[1]-h/2,w,h,12)})}};
@@ -12315,6 +12396,9 @@ feldBild=function(n){const F=F3,g=F?.g,D=F?.D;if(!D)return;const W=F.W_,H=F.H_;i
  let p=F.pu;const eb=(tx,va,k,wo)=>{if(!tx)return;g.useProgram(p.p);g.uniformMatrix4fv(p.u.VP,false,F.VE);g.uniform1i(p.u.T,0);g.uniform1f(p.u.t,t);g.uniform1f(p.u.dr,F.dr);g.uniform1f(p.u.fl,F.fl);g.uniform1f(p.u.wo,wo);g.uniform1f(p.u.en,F.en);g.uniform1f(p.u.ebn,k);g.uniform4f(p.u.lc,lc[0],lc[1],lc[2],lwa);g.uniform4f(p.u.sc,PW,PH,F.la.un/H,.40);g.uniform3fv(p.u.fk,F.fk);g.bindTexture(g.TEXTURE_2D,tx);g.bindVertexArray(va);g.drawElements(g.TRIANGLES,va.n,g.UNSIGNED_SHORT,0)};
  /* Hinter den Matten wird nichts gemalt */g.enable(g.SCISSOR_TEST);{const a=F.la.ob+14,b=F.la.un-14,x0=W/2-3.05*F.la.k/F.ka.w(-AR_.V);for(const[x,y,w,h]of x0>0?[[0,0,W,a],[0,b,W,H-b],[0,a,x0+2,b-a],[W-x0-2,a,x0+2,b-a]]:[[0,0,W,a],[0,b,W,H-b]]){if(h<=0||w<=0)continue;g.scissor(Math.floor(x*PW/W),Math.floor((H-y-h)*PH/H),Math.ceil(w*PW/W)+1,Math.ceil(h*PH/H)+1);eb(B.u0,F.n0,0,q>0&&!calm?U.w:0);eb(B.u1,F.n1,1,0)}}g.disable(g.SCISSOR_TEST);
  /* --- Matten --- */p=F.pm;g.useProgram(p.p);g.uniformMatrix4fv(p.u.VP,false,F.VP);g.uniform1i(p.u.T,0);g.uniform1f(p.u.t,t);g.uniform1f(p.u.q,q>0?1:0);g.uniform1f(p.u.dr,F.dr);g.uniform1f(p.u.fl,F.fl);g.uniform4f(p.u.lc,lc[0],lc[1],lc[2],lwa);g.uniform3fv(p.u.kl,U.L);g.bindVertexArray(F.va);
+ holoRaum.licht(F,kq,dt*sp);
+ holoRaum.beleuchten(g,p.u,F.schein);
+ g.uniform3f(p.u.akt,F.schein.welle,F.schein.seite,F.schein.phase===2?.78:.19);
  for(const s of[1,0]){const M=F.m[s],tx=B[s&&F.m[1]!==F.m[0]?'m1':'m0'];if(!tx)continue;const um=a=>s?[...a].reverse():a;g.bindTexture(g.TEXTURE_2D,tx);g.uniform1f(p.u.si,s?-1:1);g.uniform3fv(p.u.c,C[s]);g.uniform3fv(p.u.ac,f3C(M.c));g.uniform1f(p.u.abstand,AR_.X);g.uniform1f(p.u.reihenZ,AR_.Z);g.uniform1fv(p.u.be,um(be[s]));g.uniform1fv(p.u.bt,um(bt[s]));g.uniform1f(p.u.ak,s?1-F.ak:F.ak);g.drawArrays(g.TRIANGLE_STRIP,0,4)}
  const G=F.pg,lic=(m,x,y,z,w,h,c,k,ri,up,k2=0)=>{g.uniform1i(G.u.m,m);g.uniform4f(G.u.po,x,y,z,0);g.uniform2f(G.u.gr,w,h);g.uniform4f(G.u.c,c[0],c[1],c[2],k);g.uniform1f(G.u.k,k2);g.uniform3fv(G.u.ri,ri||[1,0,0]);g.uniform3fv(G.u.up,up||[0,0,-1]);g.drawArrays(g.TRIANGLE_STRIP,0,4)},gl_=()=>{g.useProgram(G.p);g.bindVertexArray(F.va);g.uniformMatrix4fv(G.u.VP,false,F.VP);g.uniform1f(G.u.t,t)};
  gl_();{const m=C[0].map((v,i)=>v*F.ak+C[1][i]*(1-F.ak));lic(6,0,.03,0,6.6,.9,m,.85)}
@@ -12350,7 +12434,9 @@ feldBild=function(n){const F=F3,g=F?.g,D=F?.D;if(!D)return;const W=F.W_,H=F.H_;i
  // analytischen Bahn. Ihr Bogen folgt dem Sprung auch bei schrägen Angriffen.
  F.flugOrt=null;
  if(kq>0)for(const[u,v,o]of P)if(v.at?.sw){
-  const h=v.hh*(u.df?.88:1),mitte=a=>[a.x+a.le*h*.2,a.y+UP[1]*h*a.gk*.49,a.z+UP[2]*h*a.gk*.49];
+  const h=v.hh*(u.df?.88:1),netz=F.raum?.teile.get(v.modell);
+  const mitte=a=>netz?[a.x,Math.max(0,a.y-.53)+.5*Math.min(1.36,(v.freiraum?1.42:1.04)/netz.breite)*a.gk,a.z-.30]:
+   [a.x+a.le*h*.2,a.y+UP[1]*h*a.gk*.49,a.z+UP[2]*h*a.gk*.49];
   const B=mitte(o);
   F.flugOrt=f3P(...B);
   if(!o.spur||F.element?.v===v)continue;
@@ -12364,16 +12450,28 @@ feldBild=function(n){const F=F3,g=F?.g,D=F?.D;if(!D)return;const W=F.W_,H=F.H_;i
   lic(13,...c,w,l,v.c,k*cl(l/.70,0,1),rechts,hoch,cl(2*knick/w,-.43,.43))
  }
  /* --- Hologramme --- */g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);const Hh=F.ph,lx=Math.sin(t*.45)*.7-.35;g.useProgram(Hh.p);g.uniformMatrix4fv(Hh.u.VP,false,F.VP);g.uniform3fv(Hh.u.ri,F.ri);g.uniform1f(Hh.u.t,t);g.uniform3f(Hh.u.ld,lx,.75,.70);g.uniform3fv(Hh.u.kl,U.L.map((v,i)=>v*(1-lwa)+lc[i]*1.25*lwa));g.uniform3fv(Hh.u.rk,U.A.map((v,i)=>v*(1-lwa)+lc[i]*lwa));g.uniform1f(Hh.u.kq,kq);g.uniform1i(Hh.u.T,0);g.uniform1i(Hh.u.N,1);g.bindVertexArray(F.vm);
+ holoRaum.beleuchten(g,Hh.u,F.schein);
  holoRaum.zeichnen(F,P,hol,kq);
  if(F.element)elementAngriff.zeichnen(F,P,kq);
- /* --- Schilde, Wächter, Einschläge --- */g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);gl_();for(const[u,v,o]of P){if(v.de)continue;if(v.schutz>0)v.schutz=Math.max(0,v.schutz-dt);
+ /* --- Schilde, Wächter, Einschläge --- */g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);gl_();for(const[u,v,o]of P){
+  if(kq===2&&q>0&&F.dq>.64&&!v.ge&&!v.gH&&(v.de>0||v.ap<1)){
+   const weg=v.de>0,b=weg?cl(v.de/.74,0,1):cl(v.ap,0,1);
+   if(b>0&&b<1){
+    const h=Math.min(1.95,v.hh*1.09);
+    lic(weg?16:15,o.x,.05+UP[1]*h*.5,o.z+UP[2]*h*.5,1.34,h,v.c,.81,F.ri,UP,b)
+   }
+  }
+  if(v.de)continue;if(v.schutz>0)v.schutz=Math.max(0,v.schutz-dt);
   if(v.bruch>0)v.bruch=Math.max(0,v.bruch-dt*sp/.36);
   // Die große Schutzkuppel erscheint nur beim Abfangen eines Treffers.
   if(v.schutz>0||v.bruch>0){
-   const h=v.hh*o.gk*(u.df?.88:1),b=h*(F.TX.get(u.id)?.as||.85),puls=v.bruch||0;
-   const weit=1+.22*(1-puls)*(puls>0?1:0),kraft=(u.sh||v.schutz>0)?1:Math.min(1,puls*1.65);
-   lic(12,o.x+o.le*h*.28,o.y+UP[1]*h*.49,o.z+UP[2]*h*.49,
-    Math.min(v.at||N[v.s]<2?2.65:1.26,b*1.14)*weit,h*1.19*weit,[.32,.76,1],.58*cl(v.ap,0,1)*kraft,F.ri,UP,puls)
+   const netz=F.raum?.teile.get(v.modell),puls=v.bruch||0;
+   const h=netz?Math.min(1.36,(v.freiraum?1.42:1.04)/netz.breite)*o.gk:v.hh*o.gk*(u.df?.88:1);
+   const b=h*(netz?.breite||F.TX.get(u.id)?.as||.85);
+   const weit=puls>0?1+.22*(1-puls):.78+.22*(v.deckung||0);
+   const kraft=puls>0?Math.min(1,puls*1.65):v.deckung||0;
+   lic(12,o.x+o.le*h*.28,netz?v.mitte??h*.5:o.y+UP[1]*h*.49,netz?o.z-.30:o.z+UP[2]*h*.49,
+    Math.min(v.at||N[v.s]<2?2.65:1.26,Math.max(.98,b*1.19))*weit,Math.max(.96,h*1.19)*weit,[.32,.76,1],.63*cl(v.ap,0,1)*kraft,F.ri,netz?F.up:UP,puls)
   }if(u.kw.wacht)0;if(v.ap<1&&v.ap>0&&!v.sw)lic(0,v.dx,v.hh*(.02+.9*v.ap),o.z+.05,2.4,1.0,v.c,(1-v.ap)*.95,F.ri,UP)}
  for(let i=F.FX.length-1;i>=0;i--){const o=F.FX[i];if(!o.bo){const x=o.t/o.d;lic(o.m,o.x,o.y,o.z,o.w*(o.fx||1),o.h,o.c,o.k*(o.m===11?(1-x)*(1-x):1),F.ri,F.up,o.m===5||o.m===10||o.m===14?x:o.s)}o.t+=dt*sp;if(o.t>=o.d)F.FX.splice(i,1)}
  window.swLicht?.(F,dt*sp,UP,0,hol);
@@ -12466,7 +12564,7 @@ const holoRaum=(()=>{
 const aktiv=()=>arK()===2 && agQ('q',1)>0 && typeof DecompressionStream==='function';
 function start(F){
  if(!aktiv())return;
- F.raum={teile:new Map(),ausfall:new Set(),ab:new AbortController()};
+ F.raum={teile:new Map(),ausfall:new Set(),ab:new AbortController(),spiegel:new Float32Array(10)};
 }
 function entsorge(g,k){
  if(k.a)g.deleteVertexArray(k.a);
@@ -12559,12 +12657,45 @@ function sync(F){
  for(const [u,v] of F.U){
   v.freiraum=v.sl>0&&v.sl<4&&!(belegt[v.s]&(5<<(v.sl-1)));
   const c=u.c;
+  v.koerper=c.plan;
   v.modell=u.vd?0:nummer(c);
   if(v.modell)sichtbar.add(v.modell)
  }
  for(const [id,k] of d.teile)if(!sichtbar.has(id)){entsorge(F.g,k);d.teile.delete(id)}
  d.aktiv=sichtbar;d.liste=[...sichtbar].filter(n=>!d.teile.has(n)&&!d.ausfall.has(n));
  if(d.liste.length)nachladen(F,d)
+}
+// Eine gemeinsame Lichtquelle für Brett, Körper und Projektionen. Die
+// Flugzeit kommt aus dem Angriff, die Rückblende aus dem echten Treffer.
+function licht(F,k,dt){
+ const l=F.schein??={x:0,z:0,p:0,c:[1,1,1],welle:0,seite:0,phase:0,ende:0};
+ const s=F.D.am?-1:1,phase=F.D.am?0:tiPN;
+ if(s!==l.seite||phase!==l.phase||l.ende!==F.eno){
+  l.welle=l.seite!==0?1:0;l.seite=s;l.phase=phase;l.ende=F.eno
+ }
+ l.welle=k&&F.D.sp<4?Math.max(0,l.welle-dt*1.35):0;
+ l.p=0;
+ if(!k||F.D.sp>=8)return;
+ const a=F.element;
+ if(a&&a.t0!==null){
+  const b=cl((F.t-a.t0)/a.d,0,1);
+  l.x=a.x;l.z=a.z;l.p=(a.stark?1.13:.88)*(1-b)*(1-b);l.c=a.farbe
+ }else if(a&&a.v.at===a.flug){
+  const b=cl(a.flug.t/a.flug.T[1],0,1),t=swGl(b,.60,1);
+  l.x=a.v.dx+(a.x-a.v.dx)*t;l.z=swZ(a.v.s)*(1-t)+a.z*t;
+  l.p=.61*swGl(b,.01,.58)+.21*t;l.c=a.farbe
+ }
+ for(const [u,v] of F.U){
+  if(u.vd||v.gH)continue;
+  const ein=cl(v.ap,0,1),r=v.bruch||0;
+  const kraft=r||((v.ga_?.78:v.tr?.57:.34)*Math.sin(Math.PI*ein)**2*(1-v.de));
+  if(kraft<=l.p)continue;
+  l.x=v.dx;l.z=swZ(v.s);l.p=kraft;l.c=r?[.24,.71,1]:v.c
+ }
+}
+function beleuchten(g,U,l){
+ g.uniform3f(U.quelle,l.x,l.z,l.p);
+ g.uniform3fv(U.glut,l.c)
 }
 const r3Vertex=ARH+arHautV+`
 layout(location=0) in vec3 position;
@@ -12573,16 +12704,30 @@ layout(location=2) in vec3 farbe;
 layout(location=3) in vec3 werkstoff;
 uniform mat4 VP;
 uniform vec4 ort;
-uniform vec4 blick;
+uniform vec4 blick,status,pose;
 out vec3 N,C,P,M;
 void main(){
  vec3 v=position/16000.;
  mat4x3 hautM=haut(vec2(.5+v.x/blick.z,1.-v.y));
  vec3 k=hautM*vec4(v,1.);
+ // Das Paar Füße bleibt auf der Grundfläche. Oberkörper und Kopf
+ // folgen der Kurvenneigung und federn beim Aufsetzen kurz nach.
+ float neigung=pose.x*smoothstep(.03,.78,v.y);
+ k.x+=neigung*k.y;
+ k.y*=1.-pose.y*.105;
+ k.z+=pose.y*.086*v.y;
+ if(status.y>0.){
+  float loesen=smoothstep(.045,.65,status.y);
+  float drift=loesen*smoothstep(.04,.77,v.y);
+  k.xz*=1.-.56*drift;
+  k.y+=drift*.19;
+ }
  mat3 R=mat3(blick.x,0.,-blick.y,0.,1.,0.,blick.y,0.,blick.x);
  vec3 welt=ort.xyz+R*k*ort.w;
  gl_Position=VP*vec4(welt,1.);
- N=normalize(R*mat3(hautM)*normal);
+ vec3 n=mat3(hautM)*normal;
+ n.y-=neigung*n.x;
+ N=normalize(R*n);
  C=farbe*farbe;
  P=k;
  M=werkstoff;
@@ -12593,13 +12738,14 @@ in vec3 N,C,P,M;
 uniform float t;
 uniform vec3 el;
 uniform vec3 auge;
-uniform vec4 status,blick;
+uniform vec4 status,blick,ort,pose;
+uniform vec3 quelle,glut;
 out vec4 O;
 void main(){
- vec3 n=normalize(N),V=normalize(auge);
+ vec3 n=normalize(N),V=normalize(auge-ort.xyz);
  if(dot(V,n)<0.)n=-n;
  vec3 L=normalize(vec3(-.69,.55,.42)),H=normalize(V+L);
- float nd=dot(n,L),rim=pow(1.-abs(dot(n,V)),3.);
+ float nd=dot(n,L),rim=pow(max(0.,1.-abs(dot(n,V))),3.);
  vec3 licht=.22*vec3(.6,.65,1.)+vec3(1.,.88,.75)*clamp(nd*1.35+.3,0.,1.4);
  float glitz=pow(clamp(dot(n,H),.0,1.),mix(110.,15.,M.y));
  vec3 gegen=normalize(vec3(.64,.62,-.51));
@@ -12616,16 +12762,40 @@ void main(){
   f+=rim*mix(el,vec3(.95,.94,1.),.13)*(.06+.16*P.y);
   f+=grund*M.z*.85;
  }else f+=C*M.z*4.5;
+ // Gebürstete Metalle spiegeln zwei schmale, wandernde Linien, raue
+ // Stoffe nehmen einen breiten, gedämpften Reflex auf.
+ vec3 refl=reflect(-V,n);
+ float band=abs(refl.y-.27+.15*refl.x+.075*sin(t*.71+pose.w));
+ float lack=(1.-smoothstep(.012,.065+M.y*.23,band))+
+             .46*(1.-smoothstep(.004,.028+M.y*.08,abs(band-.135)));
+ vec3 pigment=mix(vec3(.95,.83,.68),C+.05,M.x);
+ f+=pigment*lack*(.038+.38*M.x)*(1.-.76*M.y)*(1.-.8*blick.w);
+ if(quelle.z>.001){
+  vec3 rel=vec3(quelle.x-ort.x,.27,quelle.y-ort.z);
+  float fall=quelle.z/(1.+dot(rel,rel)*.74);
+  float kante=max(0.,dot(n,normalize(rel)));
+  f+=glut*fall*(.044+.52*kante*(.18+C)+.46*rim);
+ }
+ f*=1.-.41*pose.z;
  f+=el*pow(max(1.-P.y*3.,0.),2.)*.11;
  float b=abs(fract(.46*P.y+.24*P.x-t*.13)-.5);
  f+=(el+.14)*(.006+.23*rim)*exp(-b*b*370.);
  f=pow(clamp((f*(2.51*f+.03))/(f*(2.43*f+.59)+.14),0.,1.),vec3(.455));
  f=clamp(f*vec3(1.,.945,.907)+vec3(.018,.014,.025),0.,1.);
- float flimmer=fract(sin(dot(floor(P.xy*82.),vec2(12.78,78.233)))*43758.5453);
- if(status.y>0. && status.y*1.2>flimmer*.35+P.y*.8)discard;
- if(status.x<1. && status.x*1.28<flimmer*.18+P.y)discard;
+ if(status.y>0.||status.x<1.){
+  // Facetten bleiben im lokalen Raum stabil, auch wenn die Kamera dreht.
+  vec2 feld=floor(vec2(P.x+.47*P.y,P.y-.32*P.x)*21.);
+  float facette=fract(sin(dot(feld,vec2(12.78,78.233)))*43758.5453);
+  float bruch=P.y*.72+.24*facette+.045-status.y*1.44;
+  float ruf=status.x*1.19-P.y-.06*facette-.06;
+  float rand=min(status.y>0.?bruch:2.,status.x<1.?ruf:2.);
+  if(rand<0.)discard;
+  float saum=1.-smoothstep(.001,.071,rand);
+  f=mix(f,mix(el,vec3(1.,.98,.83),.54+.34*saum),saum);
+ }
  if(status.z>.5)f=mix(f,vec3(.39,.75,.98)*(.45+length(f)*.55),.71);
- f=mix(f,vec3(1.,.96,.79),status.w*.65);
+ float impuls=1.-smoothstep(.015,.20,abs(P.y-(1.-status.w)));
+ f=mix(f,vec3(1.,.96,.79),status.w*(.23+.46*rim+.27*impuls));
  O=vec4(f,1.);
 }
 `;
@@ -12639,18 +12809,43 @@ const r3LichtFragment=ARH+`
 in vec2 uv;
 uniform sampler2D tafel;
 uniform vec2 pixel;
+uniform vec3 reihe[2];
+uniform float deckung[10];
 out vec4 O;
 void main(){
  vec4 grund=texture(tafel,uv),nahe=vec4(0.),halo=vec4(0.),rand=vec4(0.);
- float tief=0.;
- for(int i=0;i<8;i++){
-   vec2 q=vec2(cos(.78539816*float(i)),sin(.78539816*float(i)))*pixel;
-   vec4 n=textureLod(tafel,uv+q*.75,0.);
-   nahe+=n;rand+=textureLod(tafel,uv+q*1.6,1.);
-   halo+=textureLod(tafel,uv+q*4.,2.)*.62+textureLod(tafel,uv+q*8.,3.)*.38;
-   tief+=textureLod(tafel,uv+q*3.+vec2(0.,6.)*pixel,2.).a;
+ // Das gefilterte Modellbild liefert uns gleichzeitig sein Spiegelbild.
+ // Nur innerhalb der Karte abtasten. Unter dem Fuß nimmt der Glanz zu,
+ // am unteren Kartenrand verschwindet er vor der Wertetafel.
+ vec4 boden=vec4(0.);
+ for(int i=0;i<2;i++){
+  vec3 q=reihe[i];
+  float hoehe=q.z*pixel.y/pixel.x;
+  float dy=(q.y-uv.y)/hoehe;
+  if(dy<-.16||dy>.34)continue;
+  float f=(uv.x-q.x)/q.z,slot=floor(f+.5);
+  if(abs(slot)>2.)continue;
+  float k=deckung[i*5+int(slot+2.)];
+  if(k<=.001)continue;
+  float dist=abs(f-slot);
+  vec2 sch=vec2((f-slot-.042)*2.46,(dy+.005)*10.);
+  float kern=exp(-dot(sch,sch)*1.6);
+  float maske=(1.-smoothstep(.31,.48,dist))*(1.-smoothstep(.10,.34,dy));
+  float spiegel=max(dy,0.)*1.44;
+  vec4 bild=textureLod(tafel,vec2(uv.x,q.y+hoehe*(spiegel+.025)),1.18+dy*3.2);
+  float reflex=maske*smoothstep(-.012,.042,dy)*.34;
+  boden=k*vec4(bild.rgb*vec3(.86,.95,1.)*reflex,kern*.51+bild.a*reflex*.66);
  }
- nahe*=.125;halo*=.125;rand*=.125;tief*=.125;
+ // Vier gedrehte Abtastungen je Stufe. Die Mip-Kette übernimmt die
+ // Flächenfilterung, eine zusätzliche Vollbildtextur entfällt.
+ for(int i=0;i<4;i++){
+   vec2 q=vec2(cos(1.57079633*float(i)+.33),sin(1.57079633*float(i)+.33))*pixel;
+   nahe+=textureLod(tafel,uv+q*.81,0.);
+   rand+=textureLod(tafel,uv+q*1.61,1.);
+   halo+=textureLod(tafel,uv+q*3.8,2.)*.62+textureLod(tafel,uv+q*7.7,3.)*.38;
+ }
+ nahe*=.25;halo*=.25;rand*=.25;
+ float tief=textureLod(tafel,uv+vec2(-1.,4.)*pixel,3.).a;
  vec3 hell=halo.rgb/(.05+halo.a);
  float a=grund.a, relief=max(0.,a-nahe.a);
  vec3 licht=grund.rgb*.86+nahe.rgb*.14;
@@ -12659,7 +12854,7 @@ void main(){
  licht+=hell*halo.a*(1.-a)*.79;
  licht+=(.32*hell+.55*rand.rgb+.065)*rand.a*(1.-a);
  float alpha=clamp(a+.38*rand.a*(1.-a)+.55*tief*(1.-a),0.,1.);
- O=vec4(licht,alpha);
+ O=vec4(licht,alpha)+boden*(1.-alpha);
 }`;
 function programm(g,vs,fs){
  const p=g.createProgram();
@@ -12677,11 +12872,13 @@ function projektor(F,d){
  if(!d.p){
   d.p=programm(g,r3Vertex,r3Fragment);
   d.licht=programm(g,r3LichtVertex,r3LichtFragment);
-  d.u=Object.fromEntries(['ort','blick','VP','t','auge','el','gelenke','form','status'].map(n=>[n,g.getUniformLocation(d.p,n)]));
+  d.u=Object.fromEntries(['ort','blick','VP','t','auge','el','gelenke','form','status','pose','quelle','glut'].map(n=>[n,g.getUniformLocation(d.p,n)]));
   d.fbo=g.createFramebuffer();d.tex=g.createTexture();d.z=g.createRenderbuffer();
   if(!d.fbo||!d.tex||!d.z)throw Error('Grafikspeicher');
   g.useProgram(d.licht);g.uniform1i(g.getUniformLocation(d.licht,'tafel'),0);
-  d.pixel=g.getUniformLocation(d.licht,'pixel')
+  d.pixel=g.getUniformLocation(d.licht,'pixel');
+  d.abdruck=g.getUniformLocation(d.licht,'deckung[0]');
+  d.reihe=[0,1].map(s=>g.getUniformLocation(d.licht,'reihe['+s+']'))
  }
  const f=Math.min(1,Math.sqrt(1320000/(F.cv.width*F.cv.height)));
  const w=Math.max(8,Math.round(F.cv.width*f)),h=Math.max(8,Math.round(F.cv.height*f));
@@ -12704,18 +12901,32 @@ function projektor(F,d){
  g.bindTexture(g.TEXTURE_2D,null);g.viewport(0,0,w,h);g.clearColor(0,0,0,0);
  g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);
  g.useProgram(d.p);g.uniformMatrix4fv(d.u.VP,false,F.VP);g.uniform3fv(d.u.auge,F.ka.e);g.uniform1f(d.u.t,F.t)
+ beleuchten(g,d.u,F.schein);
+ d.spiegel.fill(0)
 }
 function figur(F,d,u,v,o,k){
- const g=F.g,r=k.rig||(k.rig=arGelenke.binden(u.c,artOf(u.c),k.breite,0));
+ // Zwei Karten können dasselbe Netz, aber einen anderen Atemrhythmus
+ // oder eine andere Führhand haben. Die Pose gehört der Spielfigur.
+ const g=F.g,r=v.rig||(v.rig=arGelenke.binden(u.c,artOf(u.c),k.breite,0));
  if(!r)return;
- const pose=arGelenke.stellen(r,v,u.fr?0:F.t,2);
+ k.rig=r;
+ const t=u.fr?0:F.t,pose=arGelenke.stellen(r,v,t,2);
  g.uniformMatrix4x3fv(d.u.gelenke,false,pose);g.uniform4fv(d.u.form,r.form);
- const si=v.s?-1:1,hub=Math.max(0,o.y-.53-(v.fl?.16:0));
- const winkel=(v.s?0:Math.PI)+(v.modell===31?.28:0)+si*(v.dx*.12)+o.wy*.25;
- const gr=Math.min(1.36,(v.freiraum?1.42:1.04)/k.breite)*o.gk*(u.df?.83:1);
+ const si=v.s?-1:1,luft=arGelenke.schweben(r,v,t);
+ const hub=Math.max(0,o.y-.53-(v.fl?.16:0)-.046*Math.sin(F.t*1.1+v.ph)-(v.fl?.09*Math.sin(F.t*1.3+v.ph):0))+
+   (r.flug?luft:v.fl?.075+.043*Math.sin(t*1.71+v.ph):0);
+ const winkel=(v.s?0:Math.PI)+(v.modell===31?.28:0)+si*(v.dx*.12)+o.wy*.43;
+ const gr=Math.min(1.36,(v.freiraum?1.42:1.04)/k.breite)*o.gk*(u.df?.88:1);
+ const aktiv=cl((v.ap-.04)*1.24,0,1);
+ const vor=window.wuFo?.(F,v)||0;
+ const neigung=cl(o.le*.72+(v.at?.richtung||0)*.05*Math.sin(Math.PI*cl(v.at?.t/(v.at?.T?.[3]||1)||0,0,1)),-.25,.25);
+ const druck=Math.min(1,(v.sq||0)+.46*(v.dk||0)+.31*(v.wa||0));
+ v.mitte=.035+hub+.5*gr*(1-.105*druck);
+ g.uniform4f(d.u.pose,neigung,druck,vor,v.ph);
+ if(!v.at&&!v.sw)d.spiegel[v.sl+v.s*5]=aktiv*(1-cl(v.de*1.7,0,1))*(1-Math.min(.85,hub*2.7));
  g.uniform4f(d.u.ort,o.x,.035+hub,o.z-.30,gr);
  g.uniform4f(d.u.blick,Math.cos(winkel),Math.sin(winkel),k.breite,v.modell>=1500?1:0);
- g.uniform4f(d.u.status,cl(v.ap*1.35,0,1),v.de,u.fr?1:0,cl(v.bl,0,1));
+ g.uniform4f(d.u.status,aktiv,v.de,u.fr?1:0,cl(v.bl,0,1));
  g.uniform3fv(d.u.el,v.c);g.bindVertexArray(k.a);
  g.drawElements(g.TRIANGLES,k.count,k.typ,0)
 }
@@ -12733,6 +12944,11 @@ function zeichnen(F,P,hol,kq){
   g.disable(g.DEPTH_TEST);g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,F.cv.width,F.cv.height);
   g.bindTexture(g.TEXTURE_2D,d.tex);g.generateMipmap(g.TEXTURE_2D);
   g.useProgram(d.licht);g.uniform2f(d.pixel,1/F.W_,1/F.H_);
+  for(let s=0;s<2;s++){
+   const z=swZ(s)+.14,p=f3P(0,.035,z),w=f3P(AR_.X,.035,z)[0]-p[0];
+   g.uniform3f(d.reihe[s],p[0]/F.cw,1-p[1]/F.ch,w/F.cw)
+  }
+  g.uniform1fv(d.abdruck,d.spiegel);
   g.bindVertexArray(null);g.drawArrays(g.TRIANGLES,0,3);
  }catch(e){
   frei(F);fallback=true
@@ -12757,6 +12973,7 @@ void main(){
 const kroneF=ARH+`
 in vec2 uv;
 uniform vec4 info;
+uniform vec2 impuls;
 uniform vec3 farbe,licht;
 out vec4 O;
 float linie(float d,float s,float w){return 1.-smoothstep(max(0.,s-w),s+w,abs(d));}
@@ -12764,6 +12981,10 @@ void main(){
  float r=length(uv),t=info.x,art=info.y,k=info.z;
  if(r>.995||r<.18)discard;
  float a=atan(uv.x,uv.y),gott=1.-step(.5,k),w=clamp(fwidth(r)*.62,.002,.025);
+ // Der innere Reif zündet zuerst. Beim Angriff löst sich der äußere
+ // Kranz. Jeder der fünf Nachkommen hält nur seinen eigenen Sektor.
+ float aus=impuls.x,zugabe=impuls.y;
+ a+=aus*(art<.5?.24:art<1.5?-.56:.12);
  float z=6.+k,phase=t*.19+k*1.257,wind=sin(3.*a+phase),hel=0.,saum=0.;
  float gold=.7+.3*cos(a*3.+t*.55);
  float strich=linie(r-.66,.006,w)*(.56+.44*smoothstep(-.8,.4,sin(a*6.-phase)));
@@ -12800,6 +13021,12 @@ void main(){
  saum+=strich+gott*(linie(r-.605,.006,w)+linie(r-.815,.005,w)*smoothstep(-.66,.25,cos(6.*a+phase)));
  float flamme=exp(-abs(r-.65)*8.)*(.14+.16*gold)+.08*(1.-smoothstep(.24,.89,r));
  float h=(.32+.68*smoothstep(-.75,.05,uv.y))*(1.-smoothstep(.92,.995,r))*info.w;
+ float puls=linie(r-.51-.41*aus,.014,w)*sin(3.141593*aus);
+ float tor=pow(max(0.,cos((a+t*.19)*(gott>.5?3.:1.)-k*1.257)),8.);
+ float spur=linie(r-.82-.042*sin(5.*a-phase),.009,w)*tor;
+ funken+=spur*(.66+.48*zugabe);
+ saum+=puls*(.46+.44*gott)+.73*zugabe*tor*linie(r-.715,.032,w);
+ hel*=1.+.21*zugabe;
  vec3 c=farbe*(flamme+hel)+mix(licht,vec3(1.,.845,.52),.26)*saum*gold+vec3(1.,.95,.79)*funken;
  O=vec4(c*h,min(.64,(flamme+hel+saum+funken)*.52)*h);
 }`;
@@ -12808,13 +13035,16 @@ function krone(F,u,v,o,UP,ho,b){
  if(!F.krone){
   try{
    const p=programm(g,kroneV,kroneF);
-   F.krone={p,u:Object.fromEntries(['VP','mitte','rechts','oben','info','farbe','licht'].map(n=>[n,g.getUniformLocation(p,n)]))}
+   F.krone={p,u:Object.fromEntries(['VP','mitte','rechts','oben','info','farbe','licht','impuls'].map(n=>[n,g.getUniformLocation(p,n)]))}
   }catch(e){F.krone={fehlt:true};return}
  }
  const K=F.krone;if(!K.p)return;
  const W=gtWer(u.id),C=gaC[W.g],gross=W.h===null,U=K.u;
  const auftritt=F.ga?.u===u;
- const t=u.fr?0:F.t,r=ho*cl(b,.99,1.34)*(gross?.77:.66)*(.994+.012*Math.sin(1.05*t));
+ const a=v.at,schub=a?.T?swGl(a.t,0,a.T[1])*(1-swGl(a.t,a.T[2],a.T[3])):0;
+ const ein=swGl(v.ap,.08,1);
+ const t=u.fr?0:F.t,r=ho*cl(b,.99,1.34)*(gross?.77:.66)*
+   (.994+.012*Math.sin(1.05*t)+.09*schub-.19*(1-ein));
  const kraft=(gross?1.04:.75)*cl((v.ap-.08)*1.5,0,1)*(1-cl(v.de*2,0,1))*(auftritt?1.12:1)*(u.fr?.37:1);
  const y=ho*(gross?.58:.62);
  g.useProgram(K.p);g.bindVertexArray(F.va);g.uniformMatrix4fv(U.VP,false,F.VP);
@@ -12822,11 +13052,12 @@ function krone(F,u,v,o,UP,ho,b){
  g.uniform3f(U.rechts,F.ri[0]*r,F.ri[1]*r,F.ri[2]*r);
  g.uniform3f(U.oben,UP[0]*r,UP[1]*r,UP[2]*r);
  g.uniform4f(U.info,t,W.g,gross?0:W.h+1,kraft);
+ g.uniform2f(U.impuls,a?.T?swGl(a.t,0,a.T[3]):ein,schub+Math.sin(Math.PI*ein));
  g.uniform3fv(U.farbe,C.c);g.uniform3fv(U.licht,C.c2);
  g.drawArrays(g.TRIANGLE_STRIP,0,4);
  g.useProgram(F.ph.p);g.bindVertexArray(F.vm)
 }
-return {start,sync,frei,zeichnen,krone,nummer,programm};
+return {start,sync,frei,zeichnen,krone,nummer,programm,licht,beleuchten};
 })();
 
 ;
@@ -13207,6 +13438,22 @@ document.addEventListener('contextmenu',e=>{if(tiEl()?.e.contains(e.target))e.pr
 window.LZ=window.LZ||{};LZ.tisch={stand:()=>({selbst:!!S.hd})};
 
 document.head.insertAdjacentHTML('beforeend',`<style>#du.ti #tizl{display:flex;align-items:center;justify-content:center;padding:0 4px;box-sizing:border-box}#du.ti #tizl>span{flex:0 1 auto;min-width:0}#tizl[data-ph]:not([data-ph=""])::before{content:attr(data-ph);flex:none;display:inline-block;margin-right:8px;padding:1px 18px;font:600 13px/1.3 var(--titel);letter-spacing:.55px;color:#ffe4a8;background:linear-gradient(90deg,transparent,#211527 20% 80%,transparent);vertical-align:1px}#tizl[data-ph="Kampf"]::before{color:#ffcca2}#du.ti #dwt.zk{--knopf:linear-gradient(#c76947,#8e342b 38%,#522125 80%,#923d32)}#du>.tibn{position:absolute!important;left:50%;top:39%;z-index:21;pointer-events:none;padding:9px 34px 11px;font:700 30px/1.1 Georgia,serif;letter-spacing:.04em;color:#ffe9c0;background:linear-gradient(90deg,#0000,#2a0a0ee6 22% 78%,#0000);text-shadow:0 2px 10px #000}</style>`);
+
+/* Die Phasenmarke wechselt ihre Lichtkante im Takt der aktiven Matte.
+   Der Text behält seinen Platz, auch während der Spieler ein Ziel wählt. */
+document.head.insertAdjacentHTML('beforeend',`<style>
+#du.ti #tizl{background:linear-gradient(90deg,transparent 1%,#0a0814db 23% 77%,transparent 99%)}
+#du.ti #tizl[data-ph]:not([data-ph=""])::before{
+ color:#b9ffef;background:linear-gradient(90deg,transparent,#153439 21% 79%,transparent);
+ text-shadow:0 1px 2px #050818,0 0 7px #5fe0cd63;
+ box-shadow:inset 0 1px 0 #8ad2bf52,inset 0 -1px 0 #345b6260;
+ transition:color .26s,box-shadow .26s}
+#du.ti #tizl[data-ph][data-ph="Kampf"]::before{
+ color:#ffe2a8;background:linear-gradient(90deg,transparent,#431d27 21% 79%,transparent);
+ text-shadow:0 1px 2px #10050d,0 0 7px #e9924266;
+ box-shadow:inset 0 1px 0 #eeb37880,inset 0 -1px 0 #bc704367}
+@media (prefers-reduced-motion:reduce){#du.ti #tizl[data-ph]:not([data-ph=""])::before{transition:none}}
+</style>`);
 
 ;
 /* geld.js */
@@ -15204,6 +15451,11 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.10.36','2. Januar 2027',[
+ 'Im Duell drehen sich die Wesen zum Ziel. Flügelschlag und Auftrieb greifen ineinander. Schwere Körper bleiben näher am Boden und federn beim Aufsetzen nach.',
+ 'Alle neun Elemente sind schon beim Ausholen zu erkennen. Die Richtung des Angriffs bestimmt den Lichtstoß. Ein Schild fängt den Rückstoß ab.',
+ 'Die Hologramme spiegeln sich auf den Karten. Licht wandert über Metall, Figuren und Tisch. Beim Erscheinen steigen kleine Facetten auf, beim Abschied sinken sie zur Karte zurück.',
+ 'Die drei Götter und ihre fünfzehn Halbgötter tragen bewegte Lichtzeichen. Beim Kampf rückt die Kulisse näher. Spielfeld und Werte bleiben an ihrem Platz.']],
 ['0.10.35','2. Januar 2027',[
  'In Hanazaka nehmen Figuren mit einer Gewichtsverlagerung Platz. Beim Aufstehen lehnen sie sich zuerst vor.',
  'In der Nähe haben die Hände einzeln ausgeformte Finger. Beim Betrachten der Karten kippt der Fächer, und die freie Hand kommt kurz zur Hilfe.',
@@ -18614,7 +18866,7 @@ const elementAngriff=(()=>{
   const folge=F.eFolge??=Object.create(null),variante=folge[e.el]??(e.n>5?1:0);
   folge[e.el]=1-variante;
   const ziel=e.z>=0?f3E(1-e.s,e.z):null;
-  F.element={art:e.el,variante,v,ziel,flug:v.at,t0:null,stark:e.n>5,
+  F.element={art:e.el,variante,v,ziel,flug:v.at,t0:null,stark:e.n>5,farbe:farben[e.el][0],
     x:ziel?.dx??v.at.x,z:ziel?swZ(1-e.s):(e.s?3.55:-3.55)}
  }
  function treffer(F,v,glas){
@@ -18634,7 +18886,8 @@ const elementAngriff=(()=>{
   a.n=0;if(b<=.001)return;
   const fig=P.find(z=>z[1]===(hit?a.ziel:a.v));
   const o=fig?.[2],v=fig?.[1],ding=v&&F.raum?.teile.get(v.modell);
-  const hoehe=ding?max(0,o.y-.53-(v.fl?.16:0))+.5*min(1.36,(v.freiraum?1.42:1.04)/ding.breite)*o.gk:
+  const hoehe=ding&&v.mitte!=null?v.mitte:
+   ding?max(0,o.y-.53-(v.fl?.16:0))+.5*min(1.36,(v.freiraum?1.42:1.04)/ding.breite)*o.gk:
    o?o.y+v.hh*o.gk*.26:.54;
   const O=[o?.x??a.x,hoehe,o?o.z-.30:a.z],R=F.ri,U=F.up;
   const dx=a.x-a.v.dx,dz=a.z-swZ(a.v.s),wx=dx*R[0]+dz*R[2],wy=dx*U[0]+dz*U[2];
@@ -18699,6 +18952,36 @@ const elementAngriff=(()=>{
    const zeit=min(1,t),r=.42+.33*b-.18*flug,k=K*(1-flug);
    const lauf=(x,y)=>[x*ey+y*ex,-x*ex+y*ey];
    if(k>.01){
+    // Element schon beim Ausholen lesbar machen. Die freien Enden
+    // sammeln sich auf der dem Ziel zugewandten Seite.
+    const z=zeit*4.45*j,impuls=k*(.43+.46*zeit);
+    if(voll)for(let i=0;i<5;i++){
+     const w=z+kreis*i/5,[x,y]=pol(w,r*.92),y0=y*.78;
+     switch(a.art){
+      case 'glut':{
+       const h=.29+.18*sin(zeit*13.+i);
+       viereck(x,y0,x-.09*j,y0+h,.086,.001,0,c,impuls);
+       fleck(x,y0,.11,hell,impuls);break
+      }
+      case 'flut':
+       bogen(w,r+.075*sin(w+zeit*7),.97,.071,hell,impuls,.79);
+       fleck(x,y0,.105,c,impuls);break;
+      case 'sturm':
+       band(6,u=>pol(w+.2*u,r*(.58+.59*u+.14*sin(23*u+i))),u=>.057*(1-.64*u),hell,impuls);break;
+      case 'fels':blatt(x,y0,-w,.21,c,impuls);blatt(x,y0,1.3-w,.15,hell,impuls*.7);break;
+      case 'hain':blatt(x,y0,w+1.8,.26,i%2?hell:c,impuls);break;
+      case 'schatten':
+       bogen(w,r*1.03,-1.23,.21,dunkel,impuls,.79);
+       bogen(w,r*1.11,-.94,.04,hell,impuls,.79);break;
+      case 'kosmos':{
+       const [X,Y]=pol(w+2*kreis/5,r*.92);
+       viereck(x,y0,X,Y*.78,.019,.019,0,hell,.54*impuls);
+       stern(x,y0,.13,hell,impuls,w);break
+      }
+      case 'licht':stern(x,y0,.21,hell,impuls,w);break;
+      case 'maschine':viereck(x,y0,x*1.28,y0*1.28,.074,.061,4,hell,impuls,.65*impuls);break
+     }
+    }
     for(let i=0;i<2+alt;i++){
      const w=zeit*5.2*j+i*kreis/(2+alt);
      bogen(w,r,j*(alt?1.84:2.88),.083,c,k*.87,.64);
@@ -18732,7 +19015,26 @@ const elementAngriff=(()=>{
    const p=1-(1-h)**3,S=K*(alt?1.12:1),r=(.42+1.01*p)*(a.stark?1.10:1);
    const w0=j*(alt?.56:0)+h*.7;
    // Der helle Kern ist kurz. Der äußere Saum trägt die Bewegung weiter.
-   fleck(0,0,1.08,c,.39*K*(1-p));
+   fleck(0,0,1.08,c,.29*K*(1-p));
+   // Die kurz aufgerissene Kontur liegt quer zur echten Flugrichtung.
+   // Die erste Hälfte wird vom Stoß erfasst, die zweite zieht nach.
+   if(voll&&h<.59){
+    const druck=(1-swGl(h,.12,.59))*K,weit=.25+.92*p;
+    for(let i=0;i<2;i++){
+     const vor=i===0?1:-1;
+     band(14,u=>{
+      const seit=(u-.5)*2*weit;
+      const weg=vor*(.08+weit*(1.-4*(u-.5)**2)*.52);
+      return [ex*weg+ey*seit,ey*weg-ex*seit]
+     },u=>.091*sin(PI*u),i===0?hell:c,druck*(i===0?.85:.58));
+    }
+    // Strahlen folgen der Stoßrichtung, mit einer Lücke um die Bildmitte.
+    for(let i=0;i<9;i++){
+     const quer=(rand(i+9)-.5)*1.6,weg=.26+rand(i+8)*.62+1.32*p;
+     const dx=ex+quer*ey,dy=ey-quer*ex;
+     viereck(dx*weg,dy*weg,dx*(weg+.08+.24*rand(i)),dy*(weg+.08+.24*rand(i)),.036,.001,0,i%3?hell:c,druck*.78)
+    }
+   }
    switch(a.art){
     case 'glut':{
      for(let i=0;i<(alt?5:3);i++){
@@ -18924,21 +19226,27 @@ function swEl(el,x,z,g=1){const c=swFa(el),F=F3,y0=.06;switch(el){
    T markiert Ende des Ausholens, Kontakt, Rückstoß und Landung. */
 function swFlug(o,q,t){
  const T=q.T,dx=q.x-o.x,dz=q.z-o.z,l=Math.hypot(dx,dz)||1;
+ const hub=q.hub??1,kurve=q.kurve||0;
+ // Der seitliche Bogen steht senkrecht zur Angriffsachse. An beiden
+ // Enden verschwinden sowohl sein Versatz als auch seine Geschwindigkeit.
+ let versatz=0;
  let w,h,s,le,bank=0;
  if(t<T[0]){
   const e=swGl(t,0,T[0]);
-  w=-.12*e;h=.12*e;s=.06*e;le=-.060*e
+  w=-.12*e;h=.12*e*hub;s=.06*e;le=-.060*e
  }else if(t<T[1]){
   const p=(t-T[0])/(T[1]-T[0]),e=p*p*(2.-p),bogen=16*p*p*(1-p)*(1-p);
-  w=-.12+1.12*e;h=.12*(1-e)+bogen*(q.dr?.50:.34);s=.06+.06*e+.082*bogen;le=-.060+.16*e+.084*bogen;bank=.16*bogen
+  w=-.12+1.12*e;h=(.12*(1-e)+bogen*(q.dr?.50:.34))*hub;s=.06+.06*e+.082*bogen;le=-.060+.16*e+.084*bogen;bank=.16*bogen;
+  versatz=kurve*bogen
  }else if(t<T[2]){
   const e=swGl(t,T[1],T[2]);
   w=1-.065*e;h=.066*e;s=.12-.075*e;le=.10-.14*e
  }else{
   const e=swGl(t,T[2],T[3]),bogen=4*e*(1-e);
-  w=.935*(1-e);h=.066*(1-e)+.28*bogen;s=.045*(1-e)-.030*bogen;le=-.04*(1-e)-.045*bogen;bank=-.11*bogen
+  w=.935*(1-e);h=.066*(1-e)+.28*bogen*hub;s=.045*(1-e)-.030*bogen;le=-.04*(1-e)-.045*bogen;bank=-.11*bogen;
+  versatz=-kurve*.76*bogen
  }
- return {x:o.x+dx*w,z:o.z+dz*w,y:o.y+h,gk:o.gk*(1+s),le:o.le+dx/l*le*1.4,
+ return {x:o.x+dx*w-dz/l*versatz,z:o.z+dz*w+dx/l*versatz,y:o.y+h,gk:o.gk*(1+s),le:o.le+dx/l*le*1.4+versatz*.24,
   wy:o.wy*(1-Math.min(1,Math.abs(w)*2))+cl(dx*.24,-.5,.5)*Math.max(0,w)+dx/l*bank}
 }
 function swSprung(o,q,spur){
@@ -18950,7 +19258,16 @@ function swSprung(o,q,spur){
  return ziel
 }
 window.swLage=function(F,v,u,o,dt){const si=v.s?-1:1;/* Verteidigung: weich kleiner */const stand=u.df?1:0;v.dk=stand+((v.dk??stand)-stand)*Math.exp(-dt*9);o.gk*=(1-.12*v.dk)/(u.df?.88:1);
- /* Getroffen: vom Angreifer weg gedrückt und zurück, ohne Zittern */if(v.wa){const w=v.wa,r=v.wr||[0,si];o.x+=r[0]*.34*w;o.z+=r[1]*.42*w;o.le+=r[0]*.10*w;o.wy+=r[1]*.20*w;o.gk*=1-.05*w}
+ // Die Wucht verschiebt nur den Körper. Der Schild fängt den Großteil ab.
+ // wa ist bereits zeitabhängig gedämpft, w endet ohne Sprung am Ruheort.
+ const decken=(v.schutz>0?1:0);
+ v.deckung=decken+((v.deckung||0)-decken)*Math.exp(-dt*13);
+ if(v.wa){
+  const w=v.wa*swGl(v.wa,.03,.20)*(1-.82*(v.bruch||0))*(1-.32*v.dk),r=v.wr||[0,si];
+  const feder=w*(1-.7*Math.cos(4.5*Math.min(1,1-v.wa)));
+  o.x+=r[0]*.32*feder;o.z+=r[1]*.37*feder;o.le+=r[0]*.15*w;
+  o.wy+=r[1]*.22*w;o.gk*=1-.065*w
+ }
  const q=v.at;if(q?.sw){o=swSprung(o,q,arK()>1);if(q.t>=q.T[3]){v.at=null;if(arK()>0)arFx({m:4,x:v.dx,y:.05,z:swZ(v.s),w:.9,c:v.c,k:.55,d:.4,bo:1,wa:2.1})}}
  return o};
 /* Der Körper bremst am zugewandten Rand des Ziels. Die Höhe der
@@ -18966,6 +19283,10 @@ function swAng(s,i,z,ta,tb,tc,td){
  const q=z<0?null:f3E(1-s,z),zz=swZ(s),x=v.dx??arX(v.sl);
  const ziel=q?swKontakt(s,x,q.dx??arX(q.sl),AR_.Z):[x*.25,s?3.7:-3.7];
  v.at={t:0,sw:1,d:9,T:[ta,ta+tb,ta+tb+tc,ta+tb+tc+td],dr:!q,x:ziel[0],z:ziel[1]};
+ const typ=v.koerper,fliegt=v.fl||typ==='vogel';
+ v.at.hub=fliegt?1.54:typ==='golem'?.46:typ==='schlange'?.65:typ==='raubtier'?1.21:1;
+ v.at.kurve=(fliegt?.29:typ==='schlange'?.22:typ==='magier'?.12:0)*(x>0?-1:1)*(s?-1:1);
+ v.at.richtung=cl((ziel[0]-x)/Math.max(1,Math.abs(ziel[1]-zz-.44)),-1,1)*(s?1:-1);
  if(q){const a=ziel[0]-x,b=ziel[1]-zz-.44,l=Math.hypot(a,b)||1;q.wr=[a/l,b/l]}
  if(arK()>0){/* Kraft sammelt sich unter dem Wesen */const c=v.c;swL(4,v.dx,.07,zz,2.6,2.6,c,{bo:1,d:(ta+tb*.6)*Math.sqrt(DV.sp),k:.75,a:x=>swGl(x,0,.5)*(1-swGl(x,.8,1)),f(o,x){o.b=o.h=2.7-1.2*x}})}return v}
 /* ===== Karten: klappen, drehen, in den Friedhof wandern ===== */
@@ -19011,7 +19332,7 @@ function swZieh(s,n){const F=F3;if(!F?.D||arK()<1)return;const L=F.swk=F.swk||[]
   /* hurt hat den Schild in der Spielrechnung schon verbraucht. Im Bild
      hält er bis zum Kontakt. Die Frist räumt auch abgebrochene Angriffe auf. */
   const glas=e.z>=0&&!e.n&&arK()>0?f3E(1-e.s,e.z):null;
-  if(glas)glas.schutz=1.20/sp;
+  if(glas){glas.schutz=1.20/sp;glas.deckung=0}
   /* Nach Grafikverlust geht das laufende Duell auf dem normalen Brett weiter.
      Verzögerte Treffer dürfen keine gelöschten Figuren mehr berühren. */
   const ohneFeld=()=>{
