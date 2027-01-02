@@ -4176,6 +4176,15 @@ function haltung3(g,dt,o,M,P,S_,st,dx,dz,voll=1){const s=g.s,F=g.F,m=M.m,wg=g.wg
  const offen=nu?mn(links,rechts)*(1-si):0;
  const stil=g.P_?.al||30,kind=1-ss((stil-10)/9),alter=ss((stil-50)/30);
  const atem=(1-wg)*offen*at*(1+.25*kind);
+ // Beim Abbremsen fängt zuerst die Brust das Gewicht ab. Die
+ // Kopfkorrektur kommt später, der Blick bleibt auf dem Ziel.
+ const freiGang=offen*(o.ruhig?.24:1);
+ const kraft=kl(-av*.066,0,1)*freiGang;
+ g.abfangen=mi(g.abfangen||0,kraft,ex(dt,.066));
+ g.ausgleich=mi(g.ausgleich||0,g.abfangen,ex(dt,.14));
+ const bremse=(g.abfangen-.78*g.ausgleich)*freiGang;
+ const schrittArt=(.024*(g.saat-.5)+.011*kind-.007*alter)*freiGang*wg;
+ const versatz=schrittArt*sin(TA*(pL-.083));
  const kreis=feder(g,40,kl(-g.om*.071-as*.016,-.36,.36),10,.70,dt);
  const halt=feder(g,42,kl(av*.019,-.11,.115),12,.69,dt);
  const wiege=feder(g,44,kl(-as*.018-g.om*.036,-.23,.23),8,.52,dt);
@@ -4211,27 +4220,36 @@ function haltung3(g,dt,o,M,P,S_,st,dx,dz,voll=1){const s=g.s,F=g.F,m=M.m,wg=g.wg
  const reaktion=o.regung||0,freude=mx(0,reaktion),bedauern=mx(0,-reaktion);
  const staunen=o.staunen||0;
  const neigung=vorlehnen+.053*zuwenden+.035*wort+.047*bedauern-.033*freude-.06*staunen;
- const phase=(g.t/(o.reden?2.45:4.7)+g.saat)%1;
+ // Beim Sprecherwechsel folgen Blick, Hinwenden und Nicken zeitversetzt.
+ const hoert=dialog&&!o.reden&&!o.karten;
+ if(!hoert)g.zuhoeren=0;
+ else g.zuhoeren=mn(2,(g.zuhoeren||0)+dt);
+ const antwort=hoert?impuls(g.zuhoeren-.13-.29*g.saat,.53+.26*g.saat)*ruhig:0;
+ const phase=(g.t/(o.reden?2.45:4.24+.92*g.saat)+g.saat)%1;
  const nick=dialog&&!o.karten?sin(PI*mn(1,phase*5.2))**2:0;
- A_[10]+=(nick*(o.reden?.056:.089)*(1-wg)-A_[10])*ex(dt,.066);
+ A_[10]+=(mx(nick*(o.reden?.056:.089)*ruhig,.101*antwort)*(1-wg)-A_[10])*ex(dt,.066);
  const zielBlick=o.karten||si>.8&&!dialog?0:kl(um_+g.om*.055,-.78,.78);
  A_[11]+=(zielBlick-A_[11])*ex(dt,.049);
  g.blickSeit=A_[11];
  const kd=feder(g,8,kl(ku*.82+E.kd,-1.3,1.3),abs(ku)>.4?9:6,.95,dt),rd_=feder(g,10,kl(um_*.34+(1-wg)*seitenblick*.10,-.45,.45),6.5,.95,dt),kn_=feder(g,16,(o.karten?.24:0)+(o.hand===6?.05:0),6,1,dt);
  const og=(nu?pr[X+3]*cos(TA*(pL-.045)):P.og*cos(TA*(pL-.03))*am_)*rd*wg*(1-.45*(g.last||0))*(o.rug&&!g.spieler?.6:1),ne=(nu?mi(P.ne*.5+.6,pr[X+5]+1.1*cos(2*TA*(pL-.05)),wg):mi(P.ne*.55,P.ne+1.4*cos(2*TA*(pL-.2))*am_,wg))*rd,ru=P.ru*rd,oz=nu?-pr[X+4]*rd*sin(TA*(pL+.05))*wg-(1-wg)*(1-si)*g.lb*1.25:-P.oz*rd*sin(TA*(pL-.05))*am_*wg+(1-wg)*g.lat*1.9;
- eq(Q[1],og+rd_+E.dr+.052*(wort-.7*echo)*seiteWort+.39*A_[9]-.19*kreis*offen+(nu?(1-wg)*(1-si)*g.lb*1.4:0),ne+ru*.55+le-si*.02+(nu?.011:.006)*at*(1-wg)-wo.pa*.05+E.ne+neigung+offen*(.17*halt+alter*.044-kind*.012),oz+ls+E.ro+.052*wiege*offen);
- const q0=Q[0],q1=Q[1];qv(v3,q0,0,.16,0);const br=W[1];br[0]=px+v3[0];br[1]=g.y+v3[1]+.004*atem;br[2]=pz+v3[2];const tl=m.tl-.16;
+ eq(Q[1],og+rd_+E.dr+.052*(wort-.7*echo)*seiteWort+.39*A_[9]-.19*kreis*offen+versatz+(nu?(1-wg)*(1-si)*g.lb*1.4:0),ne+ru*.55+le-si*.02+(nu?.011:.006)*at*(1-wg)-wo.pa*.05+E.ne+neigung+.096*bremse+offen*(.17*halt+alter*.044-kind*.012),oz+ls+E.ro+.052*wiege*offen-.38*versatz-.047*kreis*wg*freiGang);
+ const q0=Q[0],q1=Q[1];qv(v3,q0,0,.16,0);const br=W[1];br[0]=px+v3[0];br[1]=g.y+v3[1]+.004*atem-.012*mx(0,bremse);br[2]=pz+v3[2];const tl=m.tl-.16;
  qv(v3,q1,0,tl,0);const hx=br[0]+v3[0],hy=br[1]+v3[1],hz=br[2]+v3[2];/* Umhang hängt am Hals */W[18][0]=W[19][0]=hx;W[18][1]=W[19][1]=hy;W[18][2]=W[19][2]=hz;W[17][0]=px;W[17][1]=g.y;W[17][2]=pz;
- {/* Hals und Kopf: der Blick bleibt ruhig */eq(Q[2],kl(kd+A_[8],-1.3,1.3),(P.ko-2)*rd+ru*.35+kn_+E.kn+E.ne*.35+A_[10]-.50*vorlehnen+.038*(wort-echo)+.133*bedauern-.057*staunen+offen*(.23*halt+alter*.028)+.007*atem+.012*at*(1-wg)-si*.02,rol*-.12-ls*.4+.038*seiteWort*(zuwenden-echo)+.047*bedauern);qv(v3,q1,0,.035,.002);const nx=ru*.05;W[2][0]=hx+v3[0];W[2][1]=hy+v3[1]-kopfab;W[2][2]=hz+v3[2]+nx}
+ {/* Hals und Kopf: der Blick bleibt ruhig */eq(Q[2],kl(kd+A_[8],-1.3,1.3),(P.ko-2)*rd+ru*.35+kn_+E.kn+E.ne*.35+A_[10]-.50*vorlehnen+.038*(wort-echo)+.133*bedauern-.057*staunen+offen*(.23*halt+alter*.028)+.007*atem+.012*at*(1-wg)-si*.02-.041*bremse,rol*-.12-ls*.4+.038*seiteWort*(zuwenden-echo)+.047*bedauern);qv(v3,q1,0,.021+.004*kind,.003);const nx=ru*.05;W[2][0]=hx+v3[0];W[2][1]=hy+v3[1]-kopfab;W[2][2]=hz+v3[2]+nx}
  /* ---- Arme ---- */
  const heb_=P.sch*cos(2*TA*(pL-hoch-.03))*wg+mn(0,P.sch)*2+.004*at*(1-wg);
  let FL=null;for(const l of g.LA)if(l.d?.fr&&l.w>.02)FL=l;// Beim Sortieren der Karten kippen Fächer und Hand um denselben
  // Drehpunkt. Die freie Hand unterstützt die vordere Kante.
  const lesen=!!FL?.d.fr.fach,wahl=lesen?ruhig*(1-wg)*FL.w:0;
- const tasten=wahl*impuls((g.t+g.saat*3.6)%3.6-.42,1.28);
+ const wahlzeit=(g.t+g.saat*3.6)%3.6;
+ const tasten=wahl*impuls(wahlzeit-.42,1.28);
+ // Der ganze Griffrahmen kippt mit dem Daumen. Beide Hände und
+ // der Fächer erhalten denselben Drehpunkt, auch beim Zurücklegen.
+ const drehen=wahl*(impuls(wahlzeit-.62,.84)-.43*impuls(wahlzeit-1.31,.68));
  g.fuehlen=tasten;
- if(FL){/* Greifrahmen: liegt fest in der Hand. x nach links, y an der Seite hoch, -z zum Gesicht */const f=FL.d.fr,S=FL.i?-1:1,gw=f.Cg?wg:0,c=RC,z=(a,b)=>mi(a,b,gw);c[0]=S*z(f.C[0],f.Cg?.[0]??0)*g.br;c[1]=z(f.C[1],f.Cg?.[1]??0)+.006*at;c[2]=z(f.C[2],f.Cg?.[2]??0);if(lesen){c[1]+=.019*tasten;c[2]-=.013*tasten}
- const r=f.r,rg=f.rg||r;eq(RQ,.095*tasten+(S*z(r[0],rg[0]))+(f.b2?(o.by||0):0),z(r[1],rg[1])+.079*tasten,S*z(r[2],rg[2])-.073*tasten+(f.sw?f.sw[0]*sin(TA*f.sw[1]*FL.t):0))}
+ if(FL){/* Greifrahmen: liegt fest in der Hand. x nach links, y an der Seite hoch, -z zum Gesicht */const f=FL.d.fr,S=FL.i?-1:1,gw=f.Cg?wg:0,c=RC,z=(a,b)=>mi(a,b,gw);c[0]=S*z(f.C[0],f.Cg?.[0]??0)*g.br;c[1]=z(f.C[1],f.Cg?.[1]??0)+.006*at;c[2]=z(f.C[2],f.Cg?.[2]??0);if(lesen){c[0]+=.011*S*drehen;c[1]+=.019*tasten;c[2]-=.013*tasten+.004*drehen}
+ const r=f.r,rg=f.rg||r;eq(RQ,.095*tasten+.106*S*drehen+(S*z(r[0],rg[0]))+(f.b2?(o.by||0):0),z(r[1],rg[1])+.079*tasten+.036*drehen,S*z(r[2],rg[2])-.073*tasten+(f.sw?f.sw[0]*sin(TA*f.sw[1]*FL.t):0))}
  if(nu)g.eb=g.eb==null||g.t<.2?pr[X+8]:g.eb+(pr[X+8]-g.eb)*ex(dt,.15);/* Arme winkeln sich beim Loslaufen allmählich an */
  for(const i of[0,1]){const s_=seite(i),k=3+i,sch=-s_,S0=W[k];let HQ=0;
   const tr_=i?mx(wo.tu,wo.la):0,ar=P.ar*am_*mi(1,.32,tr_),w0_=TA*(pL-.02),al=nu?(mi(2.5+P.a0*.6+s_*g.lb*90*(1-si)+.8*at,mi(pr[X+7],pr[X+7]*.5+4,tr_)+sch*pr[X+6]*mi(1,.32,tr_)*(cos(w0_)+.10*cos(2*w0_)*sch),wg)*rd-le*.6+feder(g,i?36:6,kl(-av*(i?.013:.022),-.13,.11)*(1-tr_*.6),i?7:6.2,.42,dt)):mi(P.a0*.6+(i?-2:2)+.9*at,P.a0+sch*ar*cos(TA*(pL-.035)),wg)*rd+le*-.8,vo=.5+.5*sch*cos(TA*(pL-.035-P.na)),be=(nu?mi(P.be*.5+9+(i?5:0)*g.saat-s_*g.lb*110*(1-si)+1.2*at,g.eb+pr[X+9]*sch*cos(TA*(pL-.085)),wg):mi(P.be*.7+5+1.5*at,P.be*mi(.75+.25*am_,1,r)+P.bA*(vo*2-1)*am_,wg))*rd*mi(1,.35,tr_*(1-r)),ha=mi(4,P.ha*sch*cos(TA*(pL-.035-2*P.na)),wg)*rd,ab=((nu&&P.ab_>8?8+(P.ab_-8)*.5:P.ab_)*mi(1,1.15,wg)+(g.br-1)*24)*rd+abs(ls)*.3,ein=(nu?P.ein+wg*(vo*8-4):P.ein)*rd;
@@ -4583,6 +4601,12 @@ function untenN(g,dt,o,M,P,ca,sa,at,um,gz,pL,dx,dz){const s=g.s,F=g.F,m=M.m,pr=g
    /* Beim Abheben knicken die Zehen stärker ein als in der freien Fußkurve.
       Nur die fehlende Bodenfreiheit der tatsächlich gezeichneten Spitze ergänzen. */
    if(l.z_<0)l.y=mx(l.y,cos(l.w)*kn-sin(l.w)*M.B-sin(l.z_)*M.Z);
+   // Der Zusatzbogen verschwindet samt Steigung beim Abheben und
+   // Aufsetzen, auch wenn mitten im Schritt ein neues Ziel gewählt wird.
+   if(g.mo){
+    const bogen=4*w*(1-w);
+    l.y+=bogen*bogen*(.006+.004*g.r+.002*g.saat)*g.wg;
+   }
    /* außen am Standbein vorbei, und nie weiter zur Seite, als ein Bein reicht. Weich, damit nichts springt */{const o_=LF[1-i],b=ss(u/.25)*(1-ss((u-.72)/.28)),x_=l.x*s_;let e=(kl(x_,-.05,.27)-x_)*b;if(F[1-i].st){const D=x_+e-o_.x*s_,Zd=(l.z-o_.z)/.34,be=abs(Zd)<1?(.118+.010*sin(PI*u))*sq(1-Zd*Zd):0,f_=be-D;if(f_>-.03)e+=ss(u/.22)*(1-ss((u-.86)/.14))*(f_>0?f_+.0075:(f_+.03)*(f_+.03)/.12)}if(q.sx==null)q.sx=0;q.sx+=(e-q.sx)*ex(dt,.018);
     // Beim Abbiegen den Ausweichbogen bereits nach der Schrittmitte
     // abbauen. Die seitliche Korrektur verdeckt sonst den Anflug und
@@ -4893,6 +4917,16 @@ function g3Straehnen(fr,L){
    const y=knoten?-39-fr%5*11:falte?-81:fr===7?-14:-23;
    strahl([s*38,104,28],[s*70,91,112],[s*94,36,65],[s*76,y,75],19,11,.58);
    if(stufe<2)strahl([s*47,92,42],[s*88,69,67],[s*69,24,95],[s*66,y+13,94],7,5,.82);
+   // Vom Scheitel hinter das Ohr und zur freien Spitze im Nacken.
+   // Die vorderen feinen Haare enden außerhalb des Augenfeldes.
+   if(stufe<2){
+    const tief=knoten?-49:falte?-108:-54-(fr%4)*7;
+    strahl([s*50,86,5],[s*103,57,-1],[s*96,-17,-44],[s*(64+fr%5*3),tief,-64],16,10,.81);
+    if(!stufe){
+     strahl([s*52,80,59],[s*74,54,112],[s*57,-6,101],[s*72,y-14-7*m*s,83],4,2,.95);
+     strahl([s*44,80,-17],[s*82,39,-64],[s*104,-22,-28],[s*72,tief-9,-49],6,4,.96);
+    }
+   }
    // Zwei Bahnen teilen sich den Scheitel. Im Profil ragt nur die
    // lose Spitze über den Bogen der Stirn hinaus.
    strahl([scheitel+s*8,110,18],[scheitel+s*20,122,118],[s*69,68,124],[s*75,15,84],27,14,.32);
@@ -5048,7 +5082,12 @@ void ort(vec3 nn,out vec3 P,out vec3 N){vec3 o=aP/16000.*32767.*(1./32767.);int 
   float wange=smoothstep(.003,.035,-y)*(1.-smoothstep(.035,.078,-y));
   float wangenbogen=smoothstep(.011,.083,-y);
   float untermKinn=1.-smoothstep(.030,.068,o.z);
-  o.x*=1.+(.108*zug.x-.064)*kiefer+.042*zug.z*wange-.065*wangenbogen*seite;
+  // Vollere Wangenknochen und ein fließender Übergang zum Unterkiefer.
+  float kontur=seite*smoothstep(.015,.072,o.z);
+  o.x*=1.+(.083*zug.x-.037)*kiefer+.034*zug.z*wange-.037*wangenbogen*seite;
+  o.x+=sign(o.x)*kontur*(.0026+.0017*jung)*wange;
+  o.y+=(.0054-.002*alter)*kiefer;
+  o.z+=vorn*.0028*kiefer*(1.-seite);
   o.y+=.004*wangenbogen*untermKinn;
   o.z+=vorn*((.005*zug.y+.004*alter-.004*mund)*kiefer+.004*zug.z*wange);
   o.y-=(.0037*zug.z+.0068*mund+.0025*alter)*kiefer;
@@ -5058,7 +5097,9 @@ void ort(vec3 nn,out vec3 P,out vec3 N){vec3 o=aP/16000.*32767.*(1./32767.);int 
  if(B==20&&aB.z==7u&&aT==32u){
   // Federn der Bänder liefern die Richtung der Verzögerung.
   vec3 b=tx(58).xyz;
-  o.x+=aW.x*(b.x+.4*b.z);
+  float zug=tx(63).w;
+  o.x+=aW.x*(1.18*b.x+.55*b.z+.106*zug);
+  o.y+=aW.x*(.018*abs(zug)+.21*abs(b.x));
   o.z+=aW.x*(.52*b.y+abs(b.z));
  }
  vec4 band=tx(58);
@@ -5080,7 +5121,11 @@ void ort(vec3 nn,out vec3 P,out vec3 N){vec3 o=aP/16000.*32767.*(1./32767.);int 
   if(B==17&&ty==1){
    if(band.w<5.5&&aB.z==0u)fStoff=int(band.w);
    float flug=aU*aU*(1.-si);
-   o.x+=band.x*.27*flug;
+   float drift=.29*band.x+.028*tx(63).w;
+   float falte=band.z*clamp(o.x*6.,-1.,1.);
+   o.x+=drift*flug;
+   o.y+=flug*(abs(drift)*.16+falte*.21);
+   nn.y-=flug*nn.x*drift*2.2;
    o.z-=max(0.,band.y)*.32*flug*(1.-smoothstep(-.16,.05,o.z));
   }else if(B==1&&aB.z==0u&&band.w<5.5){
    fStoff=6;
@@ -5089,10 +5134,18 @@ void ort(vec3 nn,out vec3 P,out vec3 N){vec3 o=aP/16000.*32767.*(1./32767.);int 
   // Die Ärmelkugel folgt dem Oberarm ohne scharfen Absatz.
   if((B==5||B==6)&&aB.z<=2u){
    o.y-=.014*smoothstep(.226,.289,o.y)*smoothstep(.01,.064,abs(o.x));
-   o.z-=.007*smoothstep(.025,.205,-o.y);
+   // Zwischen Ellbogen und Saum nachschwingen, die Hand bleibt fest.
+   float falte=smoothstep(-.19,.013,o.y)*(1.-smoothstep(.013,.233,o.y));
+   float zug=band.x*.081+tx(63).w*.006;
+   o.z-=.007*smoothstep(.025,.205,-o.y)+falte*(.069*band.y+.003);
+   o.x+=falte*zug;
+   nn.x+=falte*(zug*5.5+(B==5?.067:-.067));
   }
   if(B==1&&aB.z<4u){
    o.y-=.013*smoothstep(.242,.325,o.y)*smoothstep(.10,.19,abs(o.x));
+   float schulter=smoothstep(.081,.238,o.y)*smoothstep(.063,.173,abs(o.x));
+   o.x*=1.+(.028+.015*tx(61).z)*schulter;
+   o.y+=.004*schulter;
    o.z*=1.+.014*tx(59).x*smoothstep(.05,.25,o.y);
   }
  }
@@ -5110,7 +5163,7 @@ void ort(vec3 nn,out vec3 P,out vec3 N){vec3 o=aP/16000.*32767.*(1./32767.);int 
  }
  if(A==1&&B==2&&aB.z==6u&&aT==0u&&o.y<.15){
   fStoff=-4;
-  o.xz*=.95+.05*smoothstep(.03,.085,-o.y);
+  o.xz*=1.045+.045*smoothstep(.16,.50,tx(59).z)+.072*smoothstep(.03,.085,-o.y);
  }
  if(ty==0){vec4 q=nl(qa,qb,aW.x);if(B==2||B==20)o*=jb.w;else o.xz*=jb.w;P=jb.xyz+rot(q,o*S);N=rot(q,nn);}
  else{if(ty==1){for(int i=0;i<2;i++){Be[i]=tx((9+i)*2+1).xyz;Be[2+i]=tx((11+i)*2+1).xyz;Be[4+i]=tx((13+i)*2+1).xyz;Be[6+i]=tx(42+i).xyz;Be[8+i]=tx(44+i).xyz;}if(si>.001){oT=nl(tx(18),tx(20),.5);oS=nl(tx(22),tx(24),.5);}}else for(int i=0;i<2;i++){Be[i]=tx((3+i)*2+1).xyz;Be[2+i]=tx((5+i)*2+1).xyz;Be[4+i]=tx((7+i)*2+1).xyz;Be[6+i]=tx((11+i)*2+1).xyz;Be[8+i]=tx((13+i)*2+1).xyz;}
@@ -5136,7 +5189,7 @@ const G3VF=roh=>G3V(roh)+`uniform vec4 hlp[3];uniform vec3 hlc[3];uniform vec3 L
  }
  /* Schein der Hologramme */for(int i=0;i<3;i++){vec3 d=hlp[i].xyz-P;float q=dot(d,d);vL+=hlc[i]*(max(0.,dot(N,normalize(d+1e-4)))*.85+.15)/(1.+q*hlp[i].w);}vA=vec4(aW.y,aU,I.y,aT&64u?1.:0.);fM=fStoff>=13?uvec4(uint(I.x),0u,0u,0u):uvec4(uint(I.x),aB.z,aB.w,aT);fI=vec4(R.x,tx(49).xyz);/* steht hier die Sonne an? */vec4 e=SM*vec4(R.y,P.y+.3,R.z,1.);vec3 h=e.xyz*.5+.5;vSo=ohn==2?1.:all(lessThan(abs(h-.5),vec3(.499)))?texture(SH,vec3(h.xy,h.z-.0016)):1.;vU=vec2(aUV.x,aUV.y*3.-1.);vY=0.;if(fStoff>=13){vY=aW.y;vU=aUV;vA.x=.93;}if(aB.y==2u||aB.y==20u)vY=aP.y/16000.;
  // Die Gesichtsfläche braucht keine lokalen Stoffkoordinaten.
- fZug=vec4(0.);
+ fZug=tx(63).yzwx;
  if((aT&64u)!=0u){
   vQ=tx(59).yzw;
   // Die Kopfpolygone benötigen keine Daten über Gegenstände.
@@ -5167,6 +5220,32 @@ float g3Faden(float d,float w,float e){
    Iris und Reflexe drehen sich gemeinsam hinter der Lidöffnung. */
 float g3Fleck(vec2 p){
  return max(0.,1.-dot(p,p));
+}
+// In Spielgröße teilen sich Lid und Iris oft nur zwei Bildzeilen.
+// Wenige weich gefilterte Formen erhalten Blick, Mimik und Hautton.
+vec3 g3Blick(vec3 haut,vec2 p,float px,float l,float s){
+ float a=abs(p.x),e=.58*px;
+ float form=mod(floor(fI.x*.25),4.),zu=form==3.?1.:mix(fI.z,1.,.28*max(0.,fI.w));
+ float x=(a-33.9-1.85*fZug.y)/22.,w=max(0.,1.-x*x);
+ vec3 c=mix(haut,ton(reihe(6u),2.),.60);
+ c*=.93+.095*smoothstep(-.52,.62,l);
+ c*=1.-vec3(.11,.18,.16)*(smoothstep(31.,60.,p.y)+.72*smoothstep(46.,75.,a));
+ c+=vec3(.056,-.049,-.028)*g3Fleck(vec2((a-42.)/30.,(p.y+21.)/27.));
+ vec3 tinte=vec3(.115,.062,.1);
+ if(w>0.){
+  float y=p.y-x*(1.4+fZug.w)+2.4*fD.w;
+  float k=1.-zu,h=(9.+3.*fI.y+fD.z-2.*fD.w+fZug.z)*w;
+  float lid=mix(form==3.?4.:-2.,h+1.,k);
+  c=mix(c,vec3(.95,.903,.852),g3Faden(y-2.,8.*w,e)*k);
+  vec2 r=vec2(22.*x-sign(p.x)*vQ.x*10.,y-2.);
+  c=mix(c,tinte,g3Faden(length(r),11.4,e)*k);
+  c=mix(c,tinte,g3Faden(y-lid,4.4,e)*smoothstep(0.,.39,w));
+  c=mix(c,tinte,.87*g3Faden(y-23.-4.*w-fD.z*5.-3.*fI.y,3.8,e)*w);
+ }
+ float u=a/19.,v=max(0.,1.-u*u);
+ float mund=g3Faden(p.y+62.-5.7*fD.y*u*u,3.3+5.6*vQ.z,e);
+ c=mix(c,vec3(.33,.087,.113),mund*v);
+ return mix(haut,c,s);
 }
 vec3 g3Miene(vec3 haut,vec2 p,float px,float l,float s){
  float a=abs(p.x),y=p.y,e=max(.56,.59*px);
@@ -5222,12 +5301,12 @@ vec3 g3Miene(vec3 haut,vec2 p,float px,float l,float s){
  c=mix(c,braun,.60*nase*detail)+vec3(.105,.092,.057)*nasenlicht*detail;
  c=mix(c,braun,.18*detail*g3Fleck(vec2((nX+5.)/3.,(y+41.+fZug.x)/2.)));
  if(y> -36.&&y<55.){
-  float b=20.3+1.5*kind+.6*frau+1.3*fZug.x;
+  float b=21.4+1.45*kind+.85*frau+1.3*fZug.x;
   float mitteA=33.9+1.85*fZug.y;
   float x=(a-mitteA)/b,k=min(1.,abs(x)),kurve=max(0.,1.-x*x);
   float zu=form==3.?1.:mix(fI.z,1.,.28*glueck);
   float schief=(form==1.?2.:streng>0.?3.2:.69)+.54*frau-1.2*reif+1.08*fZug.w;
-  float h=(form==0.?12.2:form==1.?9.9:8.1)+1.2*frau+kind*1.5-1.2*reif;
+  float h=(form==0.?13.1:form==1.?11.2:9.1)+1.4*frau+kind*1.5-1.4*reif;
   h+=3.1*staunen-1.2*sorge+1.35*horch-3.1*lesen+1.5*fZug.z+.56*klein;
   float w=y-schief*x+.84*lesen;
   float oben=h*kurve*(1.+x*.20)+2.3;
@@ -5246,7 +5325,7 @@ vec3 g3Miene(vec3 haut,vec2 p,float px,float l,float s){
    vec3 weiss=mix(vec3(.64,.61,.72),vec3(1.,.966,.913),smoothstep(0.,7.8,deckel-w));
    vec2 r=vec2(p.x-sign(p.x)*(mitteA-1.05-.9*lesen)-vQ.x*10.,
                y-(4.4+.68*kind-.96*reif-5.3*lesen+.70*horch));
-   float rad=10.55+.79*frau+1.31*kind-.63*reif+.53*fZug.z;
+   float rad=11.35+.84*frau+1.33*kind-.84*reif+.53*fZug.z;
    float d=length(r*vec2(1.,.87));
    vec3 farbe=ton(reihe(12u),2.);
    vec3 iris=mix(tinte,farbe*.94+.096,smoothstep(-2.2,6.7,-r.y));
@@ -5255,11 +5334,13 @@ vec3 g3Miene(vec3 haut,vec2 p,float px,float l,float s){
    iris=mix(iris,tinte,smoothstep(rad-2.9-e,rad-.8+e,d));
    // Heller Irisrand unter der Pupille und Reflex zum Licht.
    float sichel=g3Faden(d-rad*.65,1.55,e)*smoothstep(-.8,6.6,-r.y);
-   iris+=detail*sichel*(.13*farbe+vec3(.061,.047,.03));
+   iris+=detail*sichel*(.21*farbe+vec3(.135,.095,.052));
+   float fenster=g3Fleck((r-vec2(-3.8*seite,4.7))*vec2(.097,.33));
+   iris+=vec3(.11,.165,.228)*fenster*detail;
    vec2 spiegel=vec2(3.4+2.35*seite,3.8-.45*lesen);
    float glanz=1.-smoothstep(2.37-e,3.14+e,length(r-spiegel));
    float punkt=1.-smoothstep(1.15-e,1.6+e,length(r+vec2(4.,4.)));
-   iris=mix(iris,vec3(1.,.987,.935),detail*max(glanz,.82*punkt));
+   iris=mix(iris,vec3(1.,.987,.935),(.31+.69*detail)*max(glanz,.82*punkt));
    vec3 auge=mix(weiss,iris,1.-smoothstep(rad-e,rad+e,d));
    auge*=1.-vec3(.26,.26,.23)*(1.-smoothstep(.25,5.1,deckel-w));
    auge=mix(auge,vec3(.99,.961,.94),.65*detail*punkt);
@@ -5268,16 +5349,16 @@ vec3 g3Miene(vec3 haut,vec2 p,float px,float l,float s){
   // Außen kräftiger Lidstrich, innen eine auslaufende Haarlinie.
   float dicht=smoothstep(-1.13,-.41,x)*(1.-smoothstep(.94,1.30+.09*frau,x));
   float fluegel=max(0.,x-.97)*(8.+6.*frau);
-  float strich=g3Faden(w-deckel-fluegel-.64,(1.87+.57*frau+.65*streng)*(1.+.22*x),e);
+  float strich=g3Faden(w-deckel-fluegel-.64,(2.04+.68*frau+.59*streng+.61*klein)*(.96+.28*x),e);
   c=mix(c,tinte,min(1.,dicht*strich*1.14));
   float wimper=g3Faden(w-deckel-6.7*(x-.77),.79,e)*smoothstep(.64,.86,x)*(1.-smoothstep(.87,1.07,x));
   c=mix(c,tinte,detail*frau*.69*wimper);
   float unterlid=g3Faden(w-grund+1.0,1.3,e)*(1.-smoothstep(.61,1.,abs(x)));
   c=mix(c,braun,(1.-zu)*.39*unterlid);
   // Brauenfarbe vom Haar übernehmen, aber auch bei hellem Haar lesbar.
-  float bogen=24.8+1.7*kind-2.*reif+1.35*laecheln+3.86*(1.-k*k)+(1.8*streng-2.)*x+3.8*streng*x;
+  float bogen=26.2+1.7*kind-2.*reif+1.35*laecheln+3.86*(1.-k*k)+(1.8*streng-2.)*x+3.8*streng*x;
   bogen+=sorge*(1.9-4.1*x)+3.6*staunen+horch*(5.2-2.8*x)-1.9*lesen+2.8*fZug.w*(.51-x);
-  float staerke=(2.47-.66*frau+.57*streng+.42*fZug.x+.53*klein)*max(.20,1.-.43*x-.56*k*k);
+  float staerke=(2.47-.66*frau+.57*streng+.42*fZug.x+.87*klein)*max(.20,1.-.38*x-.57*k*k);
   float braue=g3Faden(y-bogen,staerke,e)*smoothstep(-1.14,-.78,x)*(1.-smoothstep(.76,1.27,x));
   c=mix(c,mix(tinte,ton(reihe(13u),1.),.43),braue*.94);
   float linie=g3Faden(y+17.5-2.8*x*x,.82,e)*smoothstep(.49,1.08,x)*(1.-smoothstep(1.10,1.42,x));
@@ -5295,9 +5376,9 @@ vec3 g3Miene(vec3 haut,vec2 p,float px,float l,float s){
   // Gezeichnete Oberlippe, Mundraum, Zahnkante und Lichtsaum werden
   // gemeinsam gerundet. Die Mundwinkel bleiben am Gesicht verankert.
   float offen=clamp(vQ.z,0.,1.),rund=fD.x;
-  float breite=16.5+3.4*laecheln+1.4*reif+1.7*fZug.x-6.4*rund;
+  float breite=17.7+4.4*laecheln+1.4*reif+1.7*fZug.x-6.4*rund;
   float x=a/breite,innen=max(0.,1.-x*x);
-  float q=y+64.-2.4*kind-1.1*frau+1.6*fZug.z-laecheln*5.7*x*x+.031*p.x*fZug.w;
+  float q=y+62.3-2.4*kind-1.1*frau+1.6*fZug.z-laecheln*5.7*x*x+.031*p.x*fZug.w;
   float form=1.-smoothstep(.76,1.12,x);
   float bogen=.52*g3Fleck(vec2((x-.29)/.29,0.))-.37*(1.-smoothstep(0.,.26,x));
   float oben=(2.8+1.4*rund)*offen*innen+.68*detail*bogen;
@@ -5312,7 +5393,10 @@ vec3 g3Miene(vec3 haut,vec2 p,float px,float l,float s){
   c=mix(c,rosa,.55*detail*g3Faden(q-oben-1.55,1.67,e)*form);
   c=mix(c,rosa,.69*detail*g3Faden(q-unten+1.83,2.4,e)*innen);
   c=mix(c,kern,um*form*smoothstep(.02,.26,offen));
-  float rand=g3Faden(q-oben,1.14+.26*streng+.29*klein,e)*form;
+  float rand=g3Faden(q-oben,1.25+.26*streng+.67*klein,e)*form;
+  float winkel=g3Fleck(vec2((x-.94)*5.,q/3.5));
+  c=mix(c,samt,.55*winkel*detail);
+  c+=vec3(.045,.022,.018)*g3Fleck(vec2((a-18.)/13.,(q+7.)/4.))*detail;
   c=mix(c,mix(samt,tinte,.62),rand);
   c=mix(c,braun,.49*g3Faden(q-unten,.86,e)*form*offen);
   c+=vec3(.19,.132,.124)*detail*g3Fleck(vec2((p.x-1.)/7.,(q-unten+2.6)/1.8));
@@ -5511,6 +5595,11 @@ void main(){${roh?`float a=1.;
    float rand=smoothstep(.60,.97,1.-abs(dot(n,V)));
    if(fStoff==7||fStoff==8||fStoff==10||fStoff==11||(fStoff>=13&&fStoff<=18))c=g3Stick(c,vQ,e,l,rand,fStoff);
    else c=g3Gewand(c,vQ,e,l,rand,fStoff);
+   // Webrichtung am Körper, breite Reflexe entlang der Falten.
+   float glanz=smoothstep(.22,.91,l)*(.38+.62*rand);
+   float seide=1.-smoothstep(.012,.036,e);
+   float zug=1.-abs(n.y-.25*V.y);
+   c+=glanz*seide*zug*zug*mix(vec3(.056,.067,.102),vec3(.119,.084,.051),smoothstep(.1,.8,n.y));
   }else if(ty==1&&lk>0.&&!rk){
    // Strähnen folgen den vorhandenen Haar-UVs, auch bei abrupten Drehungen.
    float w=vU.x+.14*sin(vU.y*3.+vU.x);
@@ -5518,6 +5607,8 @@ void main(){${roh?`float a=1.;
    float r=.54*sin(w*19.)+.24*sin(w*41.+.7)+.22*sin(w*5.);
    float band=smoothstep(.10,.94,1.-abs(vU.y-.36+r*.04)*6.);
    c*=1.+(.13*r+.17*band)*saiten;
+   float schimmer=g3Faden(dot(n,V)-.63+.06*r,.105,.07+.22*(1.-saiten));
+   c+=vec3(.082,.069,.089)*schimmer*saiten*smoothstep(-.29,.57,l);
    if(T==32u){
     float strich=abs(vU.x-.5);
     float glanz=.5+.5*cos(30.*vU.x+vU.y*.67);
@@ -5563,8 +5654,27 @@ void main(){${roh?`float a=1.;
     c=mix(c,vec3(.65,.115,.066),detail*max(rand,blume*punkt));
    }
   }
+  // Nur Haare und Kleidung im Freien. Dem Himmel zugewandte
+  // Flächen fangen Schnee, die Schatten bleiben stofffarben.
+  if((fStoff>0||ty==1)&&vA.w<.5&&fZug.x+fZug.y>.003){
+   float offen=smoothstep(-.16,.83,n.y);
+   float nass=fZug.x*(.30+.7*offen);
+   float glanz=smoothstep(.43,.96,dot(n,V)) * smoothstep(.1,.87,l);
+   c=c*(1.-.15*nass)+vec3(.19,.21,.24)*nass*glanz;
+   float schnee=fZug.y*offen*offen*smoothstep(.51,1.04,vP.y);
+   c=mix(c,vec3(.76,.819,.94)*(.83+.17*offen),.65*schnee);
+  }
   if(ty==10){/* echtes Bild vom Bogen */int j=int(vA.y*255.+.5),s;vec2 u=clamp(vU,.012,.988),o,g_=vec2(96.,134.);if(j<36){int q=int(fN)*2+(j<9?0:j<18?1:j<27?2:3);s=(int(fD.x)+q*11+(j%9)*7)%20;}else if(j<110)s=int(fD.z);else if(j==120)s=int(fD.w);else if(j==121)s=29;else s=(int(fD.x)+(j-122)*3)%20;if(j>99&&j<110){g_=vec2(64.,99.);o=vec2(float(s)*64.,406.);}else o=vec2(float(s%10),float(s/10))*g_;vec2 R=vec2(1024.,512.);c=textureGrad(BI,(o+u*g_)/R,dUx*g_/R,dUy*g_/R).rgb;c=pow(c,vec3(.80))*mix(.88,1.12,st(l,-.12));
-   /* Folie und Glanz wandern mit dem Blick */float w=fract(dot(n,V)*1.7+vU.x*.33+vU.y*.22+vP.x*.35);c+=(j<36||j==120?.30:.16)*smoothstep(.09,.0,abs(w-.5))*step(.1,l+.4);}
+   // Die Folie bleibt auf der Karte. Nur ihr Winkel zum Auge
+   // verändert den Verlauf, auch wenn Person und Kamera gemeinsam gehen.
+   float folie=dot(n,V)*1.72+vU.x*.40+vU.y*.29;
+   float streif=fract(folie)-.5;
+   float e=max(.008,.22*length(dUx)+.18*length(dUy));
+   float spur=g3Faden(streif-.093,.012,e);
+   vec3 perle=mix(vec3(.44,.77,1.),vec3(1.,.78,.41),smoothstep(-.09,.08,streif));
+   float staerke=(j<36||j==120?.37:.21)*smoothstep(-.53,.39,l);
+   c+=staerke*(perle*g3Faden(streif,.067,e+.043)+vec3(.64,.59,.47)*spur)*(1.-.65*c);
+  }
   if(vA.w>.5&&vA.y>.35&&(!rk||(T&96u)==96u)){
    // Der Augenmittelpunkt liegt 34,5 mm neben der Mitte des
    // Gesichtsfelds (200 x 190 mm, siehe netz.py und haupt.py).
@@ -5574,11 +5684,10 @@ void main(){${roh?`float a=1.;
 
    float m=st(vA.y,.6);
    vec3 haut=c;
-   if(pixel<20.){
-    vec2 kopf=vec2((u.x-.5)*200.,ort.y);
-    c=g3Miene(c,kopf,pixel,l,m);
-   }
-   if(pixel>12.){
+   vec2 kopf=vec2((u.x-.5)*200.,ort.y);
+   if(pixel<10.)c=g3Miene(haut,kopf,pixel,l,m);
+   if(pixel>7.&&pixel<21.)c=mix(c,g3Blick(haut,kopf,pixel,l,m),smoothstep(7.,10.,pixel));
+   if(pixel>16.){
     // Kleine Köpfe in der Ferne verwenden die vorgefilterte Farbfläche.
     vec2 du=dUx*vec2(1.,-1.),dv=dUy*vec2(1.,-1.);
     vec4 p=textureGrad(GE,vec3(u,fI.x),du,dv),q=textureGrad(GE,vec3(u,fI.x+64.),du,dv);
@@ -5586,7 +5695,7 @@ void main(){${roh?`float a=1.;
     int i=reihe(12u);
     vec3 fern=haut*r+vec3(.108,.065,.09)*p.x+vec3(.95,.918,.912)*p.y+vec3(.68,.70,.81)*p.z
       +ton(i,2.)*p.w+ton(i,1.)*q.x+ton(i,3.)*q.y+ton(reihe(13u),2.)*q.z+ton(reihe(6u),1.)*q.w;
-    c=mix(c,mix(haut,fern,m),smoothstep(12.,20.,pixel));
+    c=mix(c,mix(haut,fern,m),smoothstep(16.,21.,pixel));
    }
   }
  }
@@ -5604,7 +5713,9 @@ ${roh?` if(lk>=2.){
    float hoehe=smoothstep(.05,1.35,vP.y);
    c*=mix(vec3(.80,.77,.89),vec3(1.02,1.,1.),hoehe);
    c+=licht*(.13+.48*saum)*(.52+.48*hoehe)*(1.-clamp(c,0.,1.));
-   c+=vec3(.036,.039,.08)*saum*(1.-seite)*hoehe;
+   c+=vec3(.046,.052,.098)*saum*(1.-seite)*hoehe;
+   // Warmer Rückwurf vom Tresen, ausgespart an dunklen Tuschlinien.
+   c+=vec3(.083,.043,.027)*smoothstep(.19,.69,c.r)*vA.w*(1.-seite)*nah;
   }
  }else if(lk>1.&&lin<=0.){/* im Raum hängt die Lampe oben: Schultern und Haar bekommen eine warme Kante, nach unten wird es dunkler */float w=lk-1.,ri=1.-abs(dot(n,V));c*=mix(1.-.28*w,1.,smoothstep(.1,1.25,vP.y));c+=vec3(1.,.56,.22)*w*st(ri,.50)*st(n.y,.22)*.62;}O=vec4(min(c,vec3(1.))*vL*a,a);
  // Nur der in der Zeichnung wirklich sichtbare Teil des Spielers markiert
@@ -5627,6 +5738,7 @@ ${roh?` if(lk>=2.){
   float oben=smoothstep(-.41,.63,n.y)*smoothstep(.42,.91,hy);
   o+=fern*(.46+.54*streif)*oben*vec3(.056,.067,.088)*clamp(vL+.24,.24,1.);
   o+=fern*K*.15*(.25+.75*hy);
+  o+=vec3(.041,.062,.104)*fern*streif*streif*oben*(1.-seite);
  }if(glu)o=max(o,K*1.25);O=vec4(aus(nebel(o,vP),0.).rgb,a);}`}`;
 /* Schatten: jeder bekommt ein Feld auf einem kleinen Bogen, gesehen von der Sonne und flach auf den Boden gelegt */
 const G3SV=G3V(false)+`void main(){vec3 P,N;ort(aN,P,N);vec4 R=tx(48);vec3 f=vec3(R.y,tx(47).w,R.z);vec2 D=-normalize(cam.xz);float h=max(P.y-f.y,0.);vec2 q=P.xz-f.xz+D*h*pk;vec2 k=vec2(dot(q,D),dot(q,vec2(D.y,-D.x)))/S;/* so lang, wie die Sonne den Schatten zieht: sonst liefe er in das Feld des Nächsten */float z=R.w,kl=max(3.,2.05*pk+.9);vec2 c=(vec2(mod(z,8.),floor(z/8.))+clamp(vec2((k.x+.62)/kl,k.y/1.5+.5),.012,.988))/8.;gl_Position=vec4(c*2.-1.,0.,1.);}`;
@@ -5797,9 +5909,20 @@ function g3Ausdruck(g,t,o,dt,lesen,ruhig,D,b){
  // Der Kopf dreht bereits zum Gegenüber. Nur die Restbewegung geht
  // auf die Pupillen. Eine Karte wandert im Blick von oben nach unten.
  const blick=Math.max(-.68,Math.min(.68,(g.blickSeit||0)*.62));
- const lesenX=lesen?w*.09*Math.sin(zeit*3.1+s[0]):0;
- const fokus=lesen?lesenX:blick;
- if(lesen)tief+=w*.07*Math.sin(zeit*2.15);
+ // Kurze Fixationen zwischen den Zeilen. Beim Zuwenden treffen die
+ // Augen zuerst ein, die Reaktion des Gegenübers folgt leicht versetzt.
+ let fokus=blick;
+ if(lesen){
+  const u=(zeit*.61+.5+.45*s[0])%1,wahl=g.fuehlen||0;
+  fokus=w*(u<.36?-.157:u<.68?.106:-.021)+.105*wahl;
+  tief+=w*(u<.36?-.095:u<.68?.027:.078)-.136*wahl;
+ }else if(!ruhig&&(zu||spricht)){
+  const u=(zeit+.34*s[0]+2.1)%(2.1+.36*s[1]);
+  if(u<.28)fokus+=.068*(spricht?1:-.39)*(s[3]<0?-1:1);
+  fokus=Math.min(.68,Math.max(-.68,fokus));
+ }
+ if(zu)lachen+=Math.max(0,heb-.15)*.15;
+ if(!ruhig&&freude>.01)heb+=freude*.12*(1-staunen);
  const langsam=neu?1:1-Math.exp(-dt*11),rasch=neu?1:1-Math.exp(-dt*32);
  d[0]+=(offen-d[0])*rasch;
  d[1]+=(rund-d[1])*rasch;
@@ -5815,6 +5938,26 @@ function g3Ausdruck(g,t,o,dt,lesen,ruhig,D,b){
  D[b+248]=d[5];
  // Die alte, verkleinerte Textur hat nur vier Mundformen.
  return d[0]>.46?2:t.mo
+}
+// Letzte drei freie Komponenten der Pose. Nässe und Schnee liegen
+// getrennt an, Wind wirkt quer zum Körper und wird an der Wurzel gedämpft.
+function g3Wetter(g,w,schirm,ruhig,dt,D,b){
+ let nass=0,schnee=0,wind=0;
+ if(w){
+  const frei=1-.93*schirm;
+  nass=(w.reg||0)*frei;
+  schnee=(w.sch||0)*frei;
+  if(!ruhig&&w.wind>.001){
+   wind=((w.wx||0)*Math.cos(g.a)-(w.wz||0)*Math.sin(g.a))*(1-.48*schirm);
+  }
+  const f=g.wetterAktiv?1-Math.exp(-dt*5.2):1;
+  wind=(g.seitenwind||0)*(1-f)+wind*f;
+  nass=(g.nass||0)*(1-f)+nass*f;
+  schnee=(g.schnee||0)*(1-f)+schnee*f;
+ }
+ g.wetterAktiv=!!w;
+ D[b+253]=g.nass=nass;D[b+254]=g.schnee=schnee;
+ D[b+255]=g.seitenwind=ruhig?0:wind
 }
 function g3Neu(n,P,K,o){const t=g3Teile(P);if(!G3.Z?.bereit||!g3Hol(P)){n.g3a=0;n.g3Seit=null;return 0}if(G3.n>=G3.ZN)return 0;let g=n.g3;const s=n.s||1;if(!g||g.P_!==P||g.nu!==(GNG.mocap?1:0)){const U=bkBau(P);g=n.g3=GNG.neu(t.f,s,g3Art(P),(bkZ(P,17,1000)+.5)/1000);g.P_=P;g.br=t.kid?.96:cl(1+(U.x-1)*.55,.92,1.16);g.eng=/^(kimono|moench)/.test(HKk(P))?1:0;g.lt=null;g.bli=1+4*Math.random();g.br*=1}g.s=s;
  const e=K.eye,dx=n.x-e[0],dz=n.z-e[2],di=Math.hypot(dx,dz);const uhr=G3.zeit??T3.t;let dt=g.lt==null?0:uhr-g.lt;if(dt<0||dt>.6){g.neu=1;dt=.001}if(g.lt==null)dt=.001;g.lt=uhr;
@@ -5834,6 +5977,7 @@ function g3Neu(n,P,K,o){const t=g3Teile(P);if(!G3.Z?.bereit||!g3Hol(P)){n.g3a=0;
   if(n.l?.gbv)gbKontakt(n,D,b)
  }
  D[b+251]=O.regung;D[b+252]=O.staunen;
+ g3Wetter(g,!ra&&typeof wtB_!=='undefined'?wtB_:null,O.schirm,calm,dt,D,b);
  // Zeile der endgültigen Haltung. Beim Schirm den Griff von derselben
  // Hand ableiten, die auch für die sichtbare Figur gezeichnet wird.
  g.schirmZeile=z;
@@ -5873,7 +6017,33 @@ function figurDetail(n,h,nah,fern,rang=0,maxNah=Infinity,maxFern=Infinity){
   rang<maxFern+(mittel?2:0)&&h>fern*(mittel?.9:1)?1:2;
  figurStufen.set(n,l);return l;
 }
-function g3Ordnen(){for(const M of G3.akt||[])for(const r of M.R)r.length=0;const L=G3.L.slice(0,G3.n).sort((a,b)=>a.di-b.di),q=sfQ(),kx=(T3.kx||0)>.02,g0=[6,10,13,15][q],g1=[14,24,34,40][q],pk=G3.pk||1500;const akt=G3.akt=new Set();L.forEach((p,i)=>{const h=pk*1.75/Math.max(1,p.di);let l=kx?2:q===3&&p.n===sfME?0:figurDetail(p.n,h,190,78,i,g0,g1);p.l=l;/* auf dem Stadtplan sieht man Brille und Bart nicht */const X_=(T3.kx||0)>.5?p.t.T.filter(n=>n[0]!=='z'&&n[0]!=='b'):p.dg.length?[...p.t.T,...p.dg]:p.t.T;for(const n of[p.t.d[0],...X_]){const M=G3.M.get(n[0]==='k'&&n[1]==='_'?'k:'+n:n);if(!M)continue;if(!G3.Z.buf.has(M)){if(!G3.Z.Q.includes(M))G3.Z.Q.push(M);continue}M.R[l].push(p.z);akt.add(M)}});G3.ord=L;
+function g3Ordnen(){
+ // Eine wiederverwendbare Reihenfolge. G3.L bleibt im Indexraum der
+ // Gelenke. Nur die aktive Menge wird nach Abstand sortiert.
+ const akt=G3.akt||(G3.akt=new Set()),L=G3.ord||(G3.ord=[]);
+ for(const M of akt)for(const r of M.R)r.length=0;
+ akt.clear();
+ L.length=G3.n;
+ for(let i=0;i<G3.n;i++)L[i]=G3.L[i];
+ L.sort((a,b)=>a.di-b.di);
+ const q=sfQ(),kx=(T3.kx||0)>.02,g0=[6,10,13,15][q],g1=[14,24,34,40][q],pk=G3.pk||1500;
+ function eintragen(n,p,l){
+  const M=G3.M.get(n[0]==='k'&&n[1]==='_'?'k:'+n:n);
+  if(!M)return;
+  if(!G3.Z.buf.has(M)){
+   if(!G3.Z.Q.includes(M))G3.Z.Q.push(M);
+   return
+  }
+  M.R[l].push(p.z);akt.add(M)
+ }
+ const plan=(T3.kx||0)>.5;
+ for(let i=0;i<L.length;i++){
+  const p=L[i];
+  const h=pk*1.75/Math.max(1,p.di);let l=kx?2:q===3&&p.n===sfME?0:figurDetail(p.n,h,190,78,i,g0,g1);p.l=l;
+  eintragen(p.t.d[0],p,l);
+  for(const n of p.t.T)if(!plan||n[0]!=='z'&&n[0]!=='b')eintragen(n,p,l);
+  if(!plan)for(const n of p.dg)eintragen(n,p,l)
+ }
  /* Reihenfolge im Puffer: je Netz und Feinheit ein Stück, danach alle mit Schattenfeld je Netz */let o=0;const I=G3.I,B_=G3.Z.buf;G3.ZL=[];G3.linien=[];G3.blendet=false;
  // Einmal nach Entfernung sortiert. Für Modelle unter 24 Bildpunkten
  // entfällt die zweite Geometriezeichnung der Konturen.
@@ -15451,6 +15621,11 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.10.37','2. Januar 2027',[
+ 'Hanazaka hat neue Gesichter. Wangen, Kinn und Haarsträhnen sind feiner geformt. In Gesprächen wandert der Blick, Zuhörer nicken zeitversetzt und Kunden zeigen ihre Stimmung.',
+ 'Beim Gehen heben sich die Füße sanfter. In Kurven und beim Anhalten folgen Schultern, Ärmel und Gewand dem Körper. Wind, Regen und Schnee hinterlassen ihre Spuren auf Haar und Stoff.',
+ 'Beim Betrachten einer Karte wandert ein Lichtstreifen mit der Hand über die Folie. Im warmen Licht der Geschäfte treten Gesichter deutlicher hervor. Auch auf der Straße bleiben die Augen länger erkennbar.'
+]],
 ['0.10.36','2. Januar 2027',[
  'Im Duell drehen sich die Wesen zum Ziel. Flügelschlag und Auftrieb greifen ineinander. Schwere Körper bleiben näher am Boden und federn beim Aufsetzen nach.',
  'Alle neun Elemente sind schon beim Ausholen zu erkennen. Die Richtung des Angriffs bestimmt den Lichtstoß. Ein Schild fängt den Rückstoß ab.',
