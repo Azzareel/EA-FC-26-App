@@ -4074,10 +4074,17 @@ function posen(g,dt,o){for(const k of EK)E[k]=0;const LA=g.LA||(g.LA=[{d:null,w:
    Der Gegenarm öffnet die Schulter beim Rückschwung. Ellbogen und
    Handgelenk folgen zeitversetzt. Nur für freie Arme, damit Buch, Schirm
    und feste Griffe im selben Bezugsrahmen wie bisher bleiben. */
-function freieArme(g,wo,si){
- let gebunden=mx(si,wo.ka,wo.re,wo.sc,wo.tu,wo.la,wo.pa,wo.wi);
- for(const l of g.LA)if(l.d&&(l.d.R||l.d.L||l.d.fr))gebunden=mx(gebunden,l.w);
- return g.nu?1-ss(gebunden):0
+function armFrei(g,wo,si,i){
+ if(!g.nu)return 0;
+ // Nur der beteiligte Arm folgt dem Griff. Die Gegenseite darf
+ // auspendeln, es sei denn, eine andere Schicht belegt sie ebenfalls.
+ let gebunden=mx(si,wo.ka,wo.re,wo.pa);
+ if(i)gebunden=mx(gebunden,wo.sc,wo.tu,wo.la,wo.wi);
+ for(const l of g.LA){
+  const d=l.d,aktiv=i===l.i;
+  if(d&&((aktiv?d.R:d.L)||(d.fr&&(aktiv||d.fr.h===2))))gebunden=mx(gebunden,l.w)
+ }
+ return 1-ss(gebunden)
 }
 function schulter(g,i,dt,al,gewicht,at,teil){
  const M=g.arm,k=4*i;
@@ -4141,8 +4148,8 @@ function haltung3(g,dt,o,M,P,S_,st,dx,dz,voll=1){const s=g.s,F=g.F,m=M.m,wg=g.wg
   ku=um_+seitenblick*(1-si*.4)*(1-wg);
  // Der Blick führt die Kurve. Schon vor der Brust reagiert der Kopf auf
  // die Drehung. Explizite Blickziele und Gesten haben Vorrang.
- const freiArm=freieArme(g,wo,si),A_=g.arm;
- const drehZiel=o.blick==null&&nu?kl(g.om*.077,-.32,.32)*freiArm:0;
+ const links=armFrei(g,wo,si,0),rechts=armFrei(g,wo,si,1),A_=g.arm;
+ const drehZiel=o.blick==null&&nu?kl(g.om*.077,-.32,.32)*mn(links,rechts):0;
  A_[8]+=(drehZiel-A_[8])*ex(dt,.047);
  A_[9]+=(A_[8]-A_[9])*ex(dt,.080);
  const kd=feder(g,8,kl(ku*.82+E.kd,-1.3,1.3),abs(ku)>.4?9:6,.95,dt),rd_=feder(g,10,kl(um_*.34+(1-wg)*seitenblick*.10,-.45,.45),6.5,.95,dt),kn_=feder(g,16,(o.karten?.24:0)+(o.hand===6?.05:0),6,1,dt);
@@ -4157,7 +4164,7 @@ function haltung3(g,dt,o,M,P,S_,st,dx,dz,voll=1){const s=g.s,F=g.F,m=M.m,wg=g.wg
  if(nu)g.eb=g.eb==null||g.t<.2?pr[X+8]:g.eb+(pr[X+8]-g.eb)*ex(dt,.15);/* Arme winkeln sich beim Loslaufen allmählich an */
  for(const i of[0,1]){const s_=seite(i),k=3+i,sch=-s_,S0=W[k];let HQ=0;
   const tr_=i?mx(wo.tu,wo.la):0,ar=P.ar*am_*mi(1,.32,tr_),w0_=TA*(pL-.02),al=nu?(mi(2.5+P.a0*.6+s_*g.lb*90*(1-si)+.8*at,mi(pr[X+7],pr[X+7]*.5+4,tr_)+sch*pr[X+6]*mi(1,.32,tr_)*(cos(w0_)+.10*cos(2*w0_)*sch),wg)*rd-le*.6+feder(g,i?36:6,kl(-av*(i?.013:.022),-.13,.11)*(1-tr_*.6),i?7:6.2,.42,dt)):mi(P.a0*.6+(i?-2:2)+.9*at,P.a0+sch*ar*cos(TA*(pL-.035)),wg)*rd+le*-.8,vo=.5+.5*sch*cos(TA*(pL-.035-P.na)),be=(nu?mi(P.be*.5+9+(i?5:0)*g.saat-s_*g.lb*110*(1-si)+1.2*at,g.eb+pr[X+9]*sch*cos(TA*(pL-.085)),wg):mi(P.be*.7+5+1.5*at,P.be*mi(.75+.25*am_,1,r)+P.bA*(vo*2-1)*am_,wg))*rd*mi(1,.35,tr_*(1-r)),ha=mi(4,P.ha*sch*cos(TA*(pL-.035-2*P.na)),wg)*rd,ab=((nu&&P.ab_>8?8+(P.ab_-8)*.5:P.ab_)*mi(1,1.15,wg)+(g.br-1)*24)*rd+abs(ls)*.3,ein=(nu?P.ein+wg*(vo*8-4):P.ein)*rd;
-  const ai=4*i;
+  const ai=4*i,freiArm=i?rechts:links;
   schulter(g,i,dt,al,g.lb,at,freiArm);
   const vor=A_[ai+2],hoch_=A_[ai+3],laenge=m.sb*g.br;
   const tiefe=mi((nu?.018:.010)*sch*C*wg,0,freiArm)+laenge*sin(vor)*cos(hoch_);
@@ -4269,7 +4276,18 @@ function startN(g,x,z,a,v){start(g,x,z,a,0);g.trittZeit=0;g.tief=0;g.dv=0;g.vt=v
 /* ---- Ein Bild weiter mit dem neuen Gang. voll 0: Zwischenschritt, nur Füße und Becken ---- */
 function schrittN(g,x,z,a,dt,o,voll=1){const M=MA[g.f],s=g.s,F=g.F;if(!M)return;const neu=g.neu||abs(x-g.lx)+abs(z-g.lz)>mx(.9,dt*9);if(neu){startN(g,x,z,a,o.v0||0);dt=mx(dt,1e-3)}if(dt<=0)return;if(dt>.12)dt=.12;g.t+=dt;
  const wi=g.w,sz=o.sitz?1:0;let dz_=0;if(sz&&(abs(wr(a-g.a))>.5&&g.sitz<.02))g.sz=0;else g.sz=sz;g.sitz=kl(g.sitz+(g.sz?dt/.85:-dt/.60),0,1);const si=ss(g.sitz);g.si=si;if(sz||g.vb>.001){g.vb=(g.vb||0)+((sz?1:0)-(g.vb||0))*ex(dt,sz?.10:.12);dz_=.40*s*g.vb*(1-si)}else g.vb=0;
- {const z_=g.drv||0,mx_=.5*(F[0].x+F[1].x)-x,mz_=.5*(F[0].z+F[1].z)-z,l_=sq(mx_*mx_+mz_*mz_)||1e-6,w_=z_*mn(.20*s,l_*.6)/l_,k_=ex(dt,z_?.09:.20);g.ox=(g.ox||0)+(mx_*w_-(g.ox||0))*k_;g.oz=(g.oz||0)+(mz_*w_-(g.oz||0))*k_}
+ // Beim Umsetzen zählt der wirkliche Ort jedes Fußes. Der letzte
+ // Abdruck des schwingenden Fußes liegt noch hinter dem Körper.
+ // Beim Wiederanlaufen die Gewichtsverlagerung allmählich ausblenden.
+ {
+  const l=F[0],r=F[1],seit=!!g.drv;
+  const X=.5*((l.st?l.x:l.ax)+(r.st?r.x:r.ax))-x;
+  const Z=.5*((l.st?l.z:l.az)+(r.st?r.z:r.az))-z;
+  const anteil=seit?1-ss(((o.v0||0)-.12)/.70):0;
+  const faktor=anteil*mn(.48,.085*s/(sq(X*X+Z*Z)||1)),k=ex(dt,seit?.09:.20);
+  g.ox=(g.ox||0)+(X*faktor-(g.ox||0))*k;
+  g.oz=(g.oz||0)+(Z*faktor-(g.oz||0))*k
+ }
  const rx=x+sin(a)*dz_+g.ox,rz=z+cos(a)*dz_+g.oz,ddx=rx-g.x,ddz=rz-g.z,ds=sq(ddx*ddx+ddz*ddz);g.lx=x;g.lz=z;g.x=rx;g.z=rz;
  // Beim ersten Bild liegt noch keine Wegdifferenz vor. Das Starttempo
  // beibehalten, damit eine laufende Figur nicht für ein Bild abrupt bremst.
@@ -4291,19 +4309,40 @@ function schrittN(g,x,z,a,dt,o,voll=1){const M=MA[g.f],s=g.s,F=g.F;if(!M)return;
     fehlt dem gefilterten Tempo ein halber Abschnitt Beschleunigung. Das
     beeinflusst nur die Wahl der Schrittlänge, nie den Weg der Figur. */
  const takt=1/60,vorlauf=mx(0,takt-dt),tempo=mx(0,v+.5*vorlauf*kl((v-v0)/dt,-7,7));
- g.vt=(g.vt||0)+(tempo-(g.vt||0))*ex(dt,v>g.vt?.17:.11);const pr=mischN(g,g.vt,1/(1+.30*g.kv*(1-.5*g.r)+.13*g.last));g.r+=(g.rz-g.r)*ex(dt,.10);if(g.r<.002)g.r=0;if(g.r!==g.rm){misch(g);g.rm=g.r}const P=g.P,S_=pr[0]*s,st=pr[1],dx=v>.05?v1x/v:sin(g.a),dz=v>.05?v1z/v:cos(g.a);
+ g.vt=(g.vt||0)+(tempo-(g.vt||0))*ex(dt,v>g.vt?.17:.11);
+ // Beim erneuten Beschleunigen aus einer Kehre folgen die Schritte dem
+ // tatsächlichen Weg. Ein zu kurzer Doppelschritt zieht den Fuß ruckartig vor.
+ const wende=g.spieler?ss(g.kv/1.7):0;
+ const plan=g.vt+wende*.74*mx(0,tempo-g.vt);
+ const pr=mischN(g,plan,1/(1+(.30-.195*wende)*g.kv*(1-.5*g.r)+.13*g.last));g.r+=(g.rz-g.r)*ex(dt,.10);if(g.r<.002)g.r=0;if(g.r!==g.rm){misch(g);g.rm=g.r}const P=g.P,S_=pr[0]*s,st=pr[1],dx=v>.05?v1x/v:sin(g.a),dz=v>.05?v1z/v:cos(g.a);
  /* so weit rollt der Körper noch aus, wenn er gerade bremst */const br=g.dv<-.6?1:0,rw=br?v*v/-g.dv:9,stop_=br&&v+.16*g.dv<.18;
  /* Beim Drehen im Stand kurze Schritte setzen, bevor der Oberkörper die Füße mitzieht. */
  g.drv=0;const rest=wr(a-g.a),dreht=g.spieler&&v<.65&&abs(g.om)>.4,dreh=v<2.2&&(dreht||abs(rest)>(g.mo?1.05:.55))&&(g.drv=1),quer=dreh||v>.05&&v<1.05&&abs(wr(Math.atan2(dx,dz)-a))>.95;
  for(const i of[0,1]){const q=F[i];if(!q.st)continue;const s_=seite(i),re=s_*wr(q.a-g.a),zi=kl(re,-.12,.50);if(re!==zi){const n=wr(g.a+s_*zi),b=M.B*s;q.x+=(sin(q.a)-sin(n))*b;q.z+=(cos(q.a)-cos(n))*b;q.a=n;q.pv=1}else q.pv=(q.pv||0)*(1-ex(dt,.07));
-  const c=cos(g.a),n=sin(g.a),X=q.x-g.x,Z=q.z-g.z,lx=(X*c-Z*n)*s_/s,lz=(X*n+Z*c)/s,kx=kl(lx,-.085,.30),kz=kl(lz,-.60-.10*mn(v,3),.62);if(kx!==lx||kz!==lz){const e=(kx-lx)*s_*s,d=(kz-lz)*s;q.x+=c*e+n*d;q.z+=c*d-n*e}}
+  const c=cos(g.a),n=sin(g.a),X=q.x-g.x,Z=q.z-g.z,lx=(X*c-Z*n)*s_/s,lz=(X*n+Z*c)/s;
+  // In der Kehre darf die Ferse um den Ballen drehen. Einen kleinen
+  // seitlichen Überstand nur allmählich ausgleichen. Bei stark gekreuzten
+  // Beinen hat die Reichweite des Beins Vorrang.
+  const spiel=g.spieler?ss(g.kv/1.6):0,normal=kl(lx,-.085,.30);
+  const kx=kl(mi(normal,lx+kl(normal-lx,-.22*dt,.22*dt),spiel),-.085-.14*spiel,.30+.14*spiel),
+   kz=kl(lz,-.60-.10*mn(v,3),.62);if(kx!==lx||kz!==lz){const e=(kx-lx)*s_*s,d=(kz-lz)*s;q.x+=c*e+n*d;q.z+=c*d-n*e}}
  /* Nur die Entscheidung, welcher Fuß beim Wenden oder Antritt trägt,
     hat einen festen Takt. Schwung, Gelenke und Abrollen rechnen jedes Bild.
     Die kleine Toleranz fängt gerundete Zeitstempel ab. */
  const zeit=g.trittZeit+dt,einsatz=zeit>=takt-.00025;
  g.trittZeit=dt>=takt?0:einsatz?mx(0,zeit-takt):zeit;
  if(g.mo===0){let f0=F[0].st?F[1].st?null:F[1]:F[0];if(!F[0].st&&!F[1].st){const q=F[1];q.u+=dt/q.d;if(q.u>=1){stell(g,q);q.dr=0}}
-  if(f0){if(dreht)f0.d=mn(f0.d,.18);f0.u+=dt/f0.d;const and=F[f0===F[0]?1:0];if(v>.40&&!stop_&&g.dv>-1&&!g.sz&&!quer&&(!f0.dr||f0.u>.40&&and.st)){f0.dr=0;g.mo=1;const i=f0===F[0]?0:1,u=kl(f0.u*.8,0,.9);g.ph=(st+u*(1-st)-i*.5+1)%1;hebN(g,f0,u)}
+  if(f0){
+   const and=F[f0===F[0]?1:0];
+   if(dreht)f0.d=mn(f0.d,.18);
+   // Lastwechsel vorziehen, wenn der Standfuß beim Wenden sonst
+   // quer unter den Körper geraten würde.
+   if(g.spieler&&and.st&&abs(g.om)>2.5){
+    const abstand=Math.hypot(and.x-g.x,and.z-g.z)/s;
+    f0.d=mn(f0.d,mi(.18,.115,ss((abstand-.25)/.25)))
+   }
+   f0.u+=dt/f0.d;
+   if(and.st&&v>.40&&!stop_&&g.dv>-1&&!g.sz&&!quer&&(!f0.dr||f0.u>.40)){f0.dr=0;g.mo=1;const i=f0===F[0]?0:1,u=kl(f0.u*.8,0,.62);g.ph=(st+u*(1-st)-i*.5+1)%1;hebN(g,f0,u)}
    else if(f0.u>=1){
     if(einsatz){
      stell(g,f0);
@@ -4320,7 +4359,21 @@ function schrittN(g,x,z,a,dt,o,voll=1){const M=MA[g.f],s=g.s,F=g.F;if(!M)return;
   const voraus=vorlauf*(v+vj)*.5/S_;
   for(const i of[0,1]){const q=F[i],p=(g.ph+i*.5)%1;if(q.st&&p<mn(.5,st)){const e=(pr[2]-((q.x-g.x)*dx+(q.z-g.z)*dz)/s)/pr[0]-p+voraus;if(abs(e)<.35)dp=mx(dp*.35,dp+kl(e,-.12,.12)*ex(dt,.06)*mx(0,1-abs(g.om)*.5))}}dp=mn(dp,mx(ds/S_,dt*mi(1.25,1.6,g.r)/sq(s)));g.ph+=dp;const halt=stop_||v<.20&&vj<.17||g.sz&&v<.5||quer;
   for(const i of[0,1]){const q=F[i],p=(g.ph+i*.5)%1;if(q.st){if(p>=st&&p<.96||q.lang&&p>st*.84&&p<st)hebN(g,q)}else if(p<st&&p<.5&&(q.u>.3||p<.1)){q.st=1;q.x=q.tx;q.z=q.tz;q.a=q.ta;q.w=pr[Pm.fs];g.auf=(g.auf||0)+1;g.zuletzt=i}if(!q.st)q.u=mx(q.u,kl((p-st)/(1-st),0,1))}
-  if(halt){g.mo=0;g.fort=1;g.war=0;const q=F[0].st?F[1].st?null:F[1]:F[0];if(q){const r=1-q.u;hebN(g,q);q.dr=0;q.d=quer?.22:kl(.08+.27*r,.12,.30);q.h=.012+.05*r;g.vorn=q===F[0]?0:1}else if(g.zuletzt!=null)g.vorn=g.zuletzt}}
+  if(halt){
+   g.mo=0;g.fort=1;g.war=0;
+   // Im Sprint können beide Füße frei sein. Beide brauchen eine neue
+   // Bahn ab ihrer jetzigen Position, der weiter fortgeschrittene landet zuerst.
+   const flug=!F[0].st&&!F[1].st;
+   if(g.zuletzt!=null)g.vorn=g.zuletzt;
+   for(let i=0;i<2;i++){
+    const q=F[i];if(q.st)continue;
+    const r=1-q.u;
+    hebN(g,q);q.dr=0;
+    q.d=flug?kl(.075+.21*r,.10,.26):quer?.22:kl(.08+.27*r,.12,.30);
+    q.h=.012+.05*r;
+    if(!flug||i===0||q.d<F[0].d)g.vorn=i
+   }
+  }}
  g.am+=((g.mo?am(v):.25)-g.am)*ex(dt,.12);g.wg+=((g.mo?1:0)-g.wg)*ex(dt,g.mo?.11:.13);
  for(const i of[0,1]){const q=F[i];if(q.st)continue;const s_=seite(i);if(g.mo){const ze=pr[2]*s,tm=(1-q.u)*(1-st)*S_/mx(v,.25),tl=tm+ze/mx(v,.25),om=kl(g.om*tl*.75+rest*.35,-1.15,1.15),A_=g.a+om,vr=om*.5,sc=abs(vr)<.05?1:sin(vr)/vr,c=cos(vr)*sc,n=sin(vr)*sc,D=mx(0,v*tm+.35*kl(g.dv,-7,7)*mn(tm,.45)*mn(tm,.45)),sp=s_*P.sp*s,cx=cos(A_),sx=sin(A_),hx=dx*c+dz*n,hz=dz*c-dx*n,bx=g.x+hx*D,bz=g.z+hz*D;let TX=bx+hx*ze+cx*sp,TZ=bz+hz*ze-sx*sp;{const o=F[1-i],e=(TX-o.x)*cx-(TZ-o.z)*sx,d=1.75*P.sp*s-e*s_;if(d>0){TX+=cx*d*s_;TZ-=sx*d*s_}}const TA_=A_+s_*P.au*rd,kk=q.neu?1:ex(dt,q.u<.7?.04:.09);q.tx+=(TX-q.tx)*kk;q.tz+=(TZ-q.tz)*kk;q.ta+=wr(TA_-q.ta)*kk;q.px=bx;q.pz=bz;q.pa=g.a+kl(g.om*tm,-1,1)}
   else{const r=q.d*(1-q.u),vo=mn(quer?r+.11:r+.05,rw/mx(v,.05)),X=g.x+v1x*vo,Z=g.z+v1z*vo;ruhe(g,i,X,Z,g.a+kl(g.om*(r+(dreh?.12:0)),-.95,.95),HI);{const o=F[1-i],w=HI.ta-s_*.16,cx=cos(w),sx=sin(w),e=(HI.tx-o.x)*cx-(HI.tz-o.z)*sx;let d=.125*s-e*s_;
@@ -4388,14 +4441,29 @@ function untenN(g,dt,o,M,P,ca,sa,at,um,gz,pL,dx,dz){const s=g.s,F=g.F,m=M.m,pr=g
   else{const u=q.u,w=kl((u-q.u0)/(1-q.u0),0,1),h0=1-ss(w*(g.mo?1.3:1)),h1=w*(1-w)*(1-w),T=(1-q.u0)*(g.mo?mn(Tw,.6):q.d);let X,Y,Z;
    if(g.mo){const fh=kl((g.G.fr-.026)*5,-.05,.22)*(1-.5*g.r)*sin(PI*u),spx=s_*P.sp,fw=kurv(pr,Pm.f,u);const B_=(u,z)=>{beinN(m,pr,u,z);const bz=hf[2]+FB[0];X=g.x+(spx*ca+bz*sa)*s;Z=g.z+(bz*ca-spx*sa)*s;Y=(hf[1]+FB[1])*s};
     if(q.neu===1){/* Abstand und Tempo gegen die Kurve merken */B_(u+.04,0);const X1=X,Y1=Y,Z1=Z;B_(u,0);const f=1/(.04*mx(Tw,.12));q.cx=q.x0+q.v0x*dt-X;q.cy=q.y0+q.v0y*dt-Y;q.cz=q.z0+q.v0z*dt-Z;q.cw=q.w0-fw;const L_=.10*s;q.dx=kl((q.v0x-g.vx-(X1-X)*f)*T,-L_,L_);q.dy=kl((q.v0y-(Y1-Y)*f)*T,-L_,L_);q.dz=kl((q.v0z-g.vz-(Z1-Z)*f)*T,-L_,L_);q.neu=0}else if(q.neu===2){q.cx=q.cy=q.cz=q.cw=q.dx=q.dy=q.dz=0;q.neu=0}
-    B_(u,fh);const wf=pr[Pm.f+GN];fuss(M,wf);const lz=(HX*sin(pr[e+1]*rd)-pr[e+10]*.37),a1=cos(q.pa),n1=sin(q.pa);const hz=lz;beinN(m,pr,1,0);const bz=hz+FB[0],T1=q.tx+sin(q.ta)*FO[0]*s-(q.px+(spx*a1+bz*n1)*s),T2=q.tz+cos(q.ta)*FO[0]*s-(q.pz+(bz*a1-spx*n1)*s),k=ss(u),kb=ss((u-.82)/.18);X+=q.cx*h0+q.dx*h1+T1*k;Z+=q.cz*h0+q.dz*h1+T2*k;/* zuletzt genau auf den Platz */if(u>.93){const b=(u-.93)/.07;X+=(q.tx+sin(q.ta)*FO[0]*s-X)*b*b;Z+=(q.tz+cos(q.ta)*FO[0]*s-Z)*b*b}Y+=q.cy*h0+q.dy*h1;if(u>.88){const b=(u-.88)/.12;Y+=(FO[1]*s-Y)*b*b}q.w=mx(-1.47,fw+q.cw*h0);
+    B_(u,fh);const wf=pr[Pm.f+GN];fuss(M,wf);const lz=(HX*sin(pr[e+1]*rd)-pr[e+10]*.37),a1=cos(q.pa),n1=sin(q.pa);const hz=lz;beinN(m,pr,1,0);const bz=hz+FB[0],T1=q.tx+sin(q.ta)*FO[0]*s-(q.px+(spx*a1+bz*n1)*s),T2=q.tz+cos(q.ta)*FO[0]*s-(q.pz+(bz*a1-spx*n1)*s),k=ss(w),kb=ss((u-.82)/.18);X+=q.cx*h0+q.dx*h1+T1*k;Z+=q.cz*h0+q.dz*h1+T2*k;
+    // Nach dem Umsetzen beginnt die Korrektur bei der aktuellen Pose.
+    // In der Kehre den Zielpunkt früher ansteuern, damit der Knöchel
+    // im letzten Bild nicht seitlich zum nächsten Abdruck springt.
+    const kurve=g.spieler?ss(g.kv/1.6):0;
+    if(w>.60){
+     const ende=mx(0,(w-.93)/.07),b=mi(ende*ende,ss((w-.60)/.40),kurve);
+     X+=(q.tx+sin(q.ta)*FO[0]*s-X)*b;
+     Z+=(q.tz+cos(q.ta)*FO[0]*s-Z)*b
+    }
+    Y+=q.cy*h0+q.dy*h1;if(u>.88){const b=(u-.88)/.12;Y+=(FO[1]*s-Y)*b*b}q.w=mx(-1.47,fw+q.cw*h0);
     const bo=(tief(M,q.w)+.034*u*(1-u)*(1-kb))*s;if(Y<bo+.012*s){const d=(bo+.012*s-Y)/(.024*s);Y=d>=1?bo:Y+.012*s*d*d}}
    else{const w1=0,A1=sin(q.ta),A2=cos(q.ta);fuss(M,w1);const e1=1-h0,X1=q.tx+A1*FO[0]*s,Z1=q.tz+A2*FO[0]*s,y1=FO[1]*s;if(q.neu)q.neu=0;const hy=w*w*(3-2*w);X=q.x0+(X1-q.x0)*hy+q.v0x*T*h1;Z=q.z0+(Z1-q.z0)*hy+q.v0z*T*h1;/* erst hebt sich die Ferse, dann schwingt der Fuß, die Spitze zuletzt */const wh=q.h*sin(PI*mn(1,w*1.06)),sp_=-.55*mn(1,q.h*13)*sin(PI*mn(1,w*1.5))*(w<.667?1:0);q.w=q.w0*(1-ss(w*1.7))+sp_*(1-kl(-q.w0,0,1));const Yh=y1+(q.y0-y1)*(1-ss(w*1.15));Y=mx(Yh+wh*s,(tief(M,q.w)+.4*wh)*s)}
    const fa=q.a0+wr(q.ta-q.a0)*ss(w*1.06),X_=X-g.x,Z_=Z-g.z;l.x=(X_*ca-Z_*sa)*k1;l.z=(X_*sa+Z_*ca)*k1;l.y=Y*k1;l.a=s_*kl(s_*wr(fa-g.a),-.22,.62);l.w=q.w;l.z_=q.w<0?zeh(q.w)*.6*(1-ss(u*1.4))+zeh(q.w)*.25:0;q.a=g.a+l.a;
    /* Beim Abheben knicken die Zehen stärker ein als in der freien Fußkurve.
       Nur die fehlende Bodenfreiheit der tatsächlich gezeichneten Spitze ergänzen. */
    if(l.z_<0)l.y=mx(l.y,cos(l.w)*kn-sin(l.w)*M.B-sin(l.z_)*M.Z);
-   /* außen am Standbein vorbei, und nie weiter zur Seite, als ein Bein reicht. Weich, damit nichts springt */{const o_=LF[1-i],b=ss(u/.25)*(1-ss((u-.72)/.28)),x_=l.x*s_;let e=(kl(x_,-.05,.27)-x_)*b;if(F[1-i].st){const D=x_+e-o_.x*s_,Zd=(l.z-o_.z)/.34,be=abs(Zd)<1?(.118+.010*sin(PI*u))*sq(1-Zd*Zd):0,f_=be-D;if(f_>-.03)e+=ss(u/.22)*(1-ss((u-.86)/.14))*(f_>0?f_+.0075:(f_+.03)*(f_+.03)/.12)}if(q.sx==null)q.sx=0;q.sx+=(e-q.sx)*ex(dt,.018);l.x+=q.sx*s_*(1-ss((u-.90)/.10))}}
+   /* außen am Standbein vorbei, und nie weiter zur Seite, als ein Bein reicht. Weich, damit nichts springt */{const o_=LF[1-i],b=ss(u/.25)*(1-ss((u-.72)/.28)),x_=l.x*s_;let e=(kl(x_,-.05,.27)-x_)*b;if(F[1-i].st){const D=x_+e-o_.x*s_,Zd=(l.z-o_.z)/.34,be=abs(Zd)<1?(.118+.010*sin(PI*u))*sq(1-Zd*Zd):0,f_=be-D;if(f_>-.03)e+=ss(u/.22)*(1-ss((u-.86)/.14))*(f_>0?f_+.0075:(f_+.03)*(f_+.03)/.12)}if(q.sx==null)q.sx=0;q.sx+=(e-q.sx)*ex(dt,.018);
+    // Beim Abbiegen den Ausweichbogen bereits nach der Schrittmitte
+    // abbauen. Die seitliche Korrektur verdeckt sonst den Anflug und
+    // verschwindet schlagartig beim Bodenkontakt.
+    const beginn=g.spieler?.90-.32*ss(g.kv/1.6):.90;
+    l.x+=q.sx*s_*(1-ss((u-beginn)/(1-beginn)))}}
   const e_=W[13+i];e_[0]=l.x;e_[1]=l.y;e_[2]=l.z;const kw=l.a*.6+s_*(P.kn*rd+.03+(1-wg)*kl(-s_*g.lat*2.5,0,.09));zwei(9+i,11+i,e_,m.l1,m.l2,sin(kw),0,cos(kw),1);eq(Q[13+i],l.a,-l.w,0);eq(Q[15+i],l.a,-(l.w<0?l.z_:l.w),0);qv(v3,Q[13+i],0,-kn,M.B);qv(e3,Q[15+i],0,.02,0);const T_=W[15+i];T_[0]=e_[0]+v3[0]+e3[0];T_[1]=e_[1]+v3[1]+e3[1];T_[2]=e_[2]+v3[2]+e3[2];
   const wx=g.x+(l.x*ca+l.z*sa)*s,wz=g.z+(l.z*ca-l.x*sa)*s,k=ex(dt,.012);q.vx=mi(q.vx,(wx-q.ax)/dt,k);q.vz=mi(q.vz,(wz-q.az)/dt,k);q.vy=mi(q.vy||0,(l.y*s-q.ay)/dt,k);q.ax=wx;q.az=wz;q.ay=l.y*s}
  UN.bg=bg;UN.rol=rol;UN.bn=bn;UN.px=px;UN.pz=pz;UN.hp=(g.y-pr[Pm.y])*wg;g.y=gerade}
@@ -14046,6 +14114,9 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.10.24','2. Januar 2027',[
+ 'Beim Abbremsen aus dem Sprint setzen beide Füße weicher auf. Bei einer schnellen Kehrtwende bleibt der Standfuß ruhiger am Boden.',
+ 'Trägst du eine Kiste, ein Pack oder einen Schirm in einer Hand, schwingt der freie Arm beim Laufen mit. Beim Album bleiben beide Hände am Buch.']],
 ['0.10.23','2. Januar 2027',[
  'In Hanazaka führen Blick und Schultern die Kurve an. Freie Arme schwingen aus der Schulter, Ellbogen und Handgelenke folgen der Bewegung.',
  'Beim Loslaufen lösen sich die Hände früher von der Hüfte. Nach dem Bremsen pendeln die Arme aus, bevor die Figur wieder eine Ruhehaltung einnimmt.']],
