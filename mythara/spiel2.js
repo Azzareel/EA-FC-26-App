@@ -4553,7 +4553,7 @@ function g3Datei(n){let e=G3.la.get(n);if(e)return e.ok?1:0;G3.la.set(n,e={ok:0}
 /* Ein Netz in drei Feinheiten: Bytes entwirren, 24 Byte je Ecke */
 function g3Aus1(k,q,b,o){const L=[];for(let l=0;l<q.length;l+=2){const n=q[l],m=q[l+1],V=new Uint8Array(n*24),I=new Int16Array(V.buffer),X=new Uint16Array(m);for(let c=0;c<3;c++){let a=0;for(let i=0;i<n;i++){const u=b[o+i]|b[o+n+i]<<8;a=(a+((u>>1)^-(u&1)))|0;I[i*12+c]=a}o+=2*n}for(const z of[8,9,6,10,11,15,7,19,12,13,14,16,17,18,20,21]){let a=0;for(let i=0;i<n;i++){a=(a+b[o+i])&255;V[i*24+z]=a}o+=n}let h=0;for(let i=0;i<m;i++){const x=h-(b[o+i]|b[o+m+i]<<8);X[i]=x;if(x+1>h)h=x+1}o+=2*m;L.push({V,X,n,m})}G3.M.set(k,{k,L,at:0,R:[[],[],[]]})}
 /* auf die Grafikkarte, eins je Bild. Jede Grafikwelt (Stadt, Räume) hat ihre eigenen Puffer */
-function g3Hoch(M){const Z=G3.Z,g=Z.g;Z.buf.set(M,M.L.map(q=>{const l={V:q.V,X:q.X,n:q.n,m:q.m};l.va=g.createVertexArray();g.bindVertexArray(l.va);l.b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,l.b);g.bufferData(g.ARRAY_BUFFER,l.V,g.STATIC_DRAW);const f=(i,n,t,z,o)=>{g.enableVertexAttribArray(i);g.vertexAttribPointer(i,n,t,z,24,o)},u=(i,n,o)=>{g.enableVertexAttribArray(i);g.vertexAttribIPointer(i,n,g.UNSIGNED_BYTE,24,o)};f(0,3,g.SHORT,false,0);f(1,2,g.UNSIGNED_BYTE,true,6);u(2,4,8);f(3,3,g.BYTE,true,12);u(4,1,15);f(5,3,g.BYTE,true,16);f(6,1,g.UNSIGNED_BYTE,true,19);f(7,2,g.UNSIGNED_BYTE,true,20);l.e=g.createBuffer();g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,l.e);g.bufferData(g.ELEMENT_ARRAY_BUFFER,l.X,g.STATIC_DRAW);g.enableVertexAttribArray(8);g.vertexAttribDivisor(8,1);g.bindVertexArray(null);Z.mb+=l.V.length+l.X.length*2;l.V=l.X=null;return l}))}
+function g3Hoch(M){const Z=G3.Z,g=Z.g;Z.buf.set(M,M.L.map(q=>{const l={V:q.V,X:q.X,n:q.n,m:q.m};l.va=g.createVertexArray();g.bindVertexArray(l.va);l.b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,l.b);g.bufferData(g.ARRAY_BUFFER,l.V,g.STATIC_DRAW);const f=(i,n,t,z,o)=>{g.enableVertexAttribArray(i);g.vertexAttribPointer(i,n,t,z,24,o)},u=(i,n,o)=>{g.enableVertexAttribArray(i);g.vertexAttribIPointer(i,n,g.UNSIGNED_BYTE,24,o)};f(0,3,g.SHORT,false,0);f(1,2,g.UNSIGNED_BYTE,true,6);u(2,4,8);f(3,3,g.BYTE,true,12);u(4,1,15);f(5,3,g.BYTE,true,16);f(6,1,g.UNSIGNED_BYTE,true,19);f(7,2,g.UNSIGNED_BYTE,true,20);l.e=g.createBuffer();g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,l.e);g.bufferData(g.ELEMENT_ARRAY_BUFFER,l.X,g.STATIC_DRAW);if(!Z.roh){g.enableVertexAttribArray(8);g.vertexAttribDivisor(8,1)}g.bindVertexArray(null);Z.mb+=l.V.length+l.X.length*2;l.V=l.X=null;return l}))}
 /* Gürtel, Tasche, Kragen und Stiefelschäfte des Winter-Hoodies aus
    playcanvas/src/held/winter.js. Ein einziges Zusatznetz je Detailstufe,
    dieselben Gelenke und Puffer wie die übrige Kleidung. */
@@ -4631,11 +4631,13 @@ function g3Winter(){
  G3.M.set('wintergurt',{k:'wintergurt',L,at:0,R:[[],[],[]]})
 }
 /* ---- Grafikprogramme ---- */
-const G3V=`#version 300 es
+// In der Stadt teilen sich viele Instanzen ein Netz. Im Raum werden alle
+// Teile einer Person nacheinander gezeichnet, mit derselben Haltung.
+const G3V=roh=>`#version 300 es
 precision highp float;precision highp int;precision highp sampler2D;precision highp sampler2DShadow;
-layout(location=0) in vec3 aP;layout(location=1) in vec2 aW;layout(location=2) in uvec4 aB;layout(location=3) in vec3 aN;layout(location=4) in uint aT;layout(location=5) in vec3 aH;layout(location=6) in float aU;layout(location=7) in vec2 aUV;layout(location=8) in uint aI;
-uniform sampler2D KN;uniform mat4 VP;uniform vec3 cam;uniform vec2 res;uniform highp sampler2DShadow SH;uniform mat4 SM;uniform int ohn;uniform float pk,lin;uniform mat3 kipp;uniform float gr;
-vec4 tx(int i){return texelFetch(KN,ivec2(i,int(aI)),0);}
+layout(location=0) in vec3 aP;layout(location=1) in vec2 aW;layout(location=2) in uvec4 aB;layout(location=3) in vec3 aN;layout(location=4) in uint aT;layout(location=5) in vec3 aH;layout(location=6) in float aU;layout(location=7) in vec2 aUV;${roh?'uniform vec4 haltung[64];':'layout(location=8) in uint aI;uniform sampler2D KN;'}
+uniform mat4 VP;uniform vec3 cam;uniform vec2 res;uniform highp sampler2DShadow SH;uniform mat4 SM;uniform int ohn;uniform float pk,lin;uniform mat3 kipp;uniform float gr;
+vec4 tx(int i){return ${roh?'haltung[i]':'texelFetch(KN,ivec2(i,int(aI)),0)'};}
 vec3 rot(vec4 q,vec3 v){return v+2.*cross(q.xyz,cross(q.xyz,v)+q.w*v);}
 vec4 nl(vec4 a,vec4 b,float t){return normalize(mix(dot(a,b)<0.?-a:a,b,t));}
 float S;vec4 qa,qb,jb;vec3 Be[10];float si;vec4 oT,oS;
@@ -4675,7 +4677,7 @@ void ort(vec3 nn,out vec3 P,out vec3 N){vec3 o=aP/16000.*32767.*(1./32767.);int 
   float w=aW.x;P=stoff(o,aU,ty,w);vec3 n=normalize(nn+1e-5),a=normalize(cross(n,abs(n.y)<.8?vec3(0.,1.,0.):vec3(1.,0.,0.))),b=cross(n,a);const float e=.022;vec3 p1=stoff(o+a*e,clamp(aU-a.y*e*1.6,0.,1.),ty,w),p2=stoff(o+b*e,clamp(aU-b.y*e*1.6,0.,1.),ty,w);N=normalize(cross(p1-P,p2-P)+1e-6);}}
 `;
 /* Flächen und Linie teilen sich ein Programmpaar. lin>0: Linie */
-const G3VF=roh=>G3V+`uniform vec4 hlp[3];uniform vec3 hlc[3];void main(){fD=tx(56);fN=tx(57).x;vec3 P,N;ort(lin>0.?aH:aN,P,N);vQ=aP/16000.;vec4 R=tx(48);if(gr>1.001){vec3 f=vec3(R.y,tx(47).w,R.z);P=f+kipp*(P-f);N=kipp*N;}vec4 k=VP*vec4(P,1.),I=tx(46),l=tx(47);
+const G3VF=roh=>G3V(roh)+`uniform vec4 hlp[3];uniform vec3 hlc[3];void main(){fD=tx(56);fN=tx(57).x;vec3 P,N;ort(lin>0.?aH:aN,P,N);vQ=aP/16000.;vec4 R=tx(48);if(gr>1.001){vec3 f=vec3(R.y,tx(47).w,R.z);P=f+kipp*(P-f);N=kipp*N;}vec4 k=VP*vec4(P,1.),I=tx(46),l=tx(47);
  if(lin>0.){vec4 m=VP*vec4(N,0.);vec2 d=(m.xy-k.xy/k.w*m.w)*res;float L=length(d);d/=max(L,1e-5);int B=int(aB.y);float w=clamp((B==2||B==20?.0080:.0118)*pk/k.w,.8,lin)*step(.2,dot(aH,aH));${roh?'':`// Die feinen Außenlinien sollen entfernte Gesichter und Hände nicht ausfüllen.
   w*=mix(.37,1.,smoothstep(27.,116.,1.75*pk/max(.05,k.w)));`}
   // Kopf (64) und scharfe Nasenflächen (32). Nur die Innenlinien
@@ -4924,7 +4926,7 @@ ${roh?` if(lk>=2.){
   o+=licht*(streif*streif)*nah*(.22+.78*hy)*clamp(vL+.20,.20,1.);
  }if(glu)o=max(o,K*1.25);O=vec4(aus(nebel(o,vP),0.).rgb,a);}`}`;
 /* Schatten: jeder bekommt ein Feld auf einem kleinen Bogen, gesehen von der Sonne und flach auf den Boden gelegt */
-const G3SV=G3V+`void main(){vec3 P,N;ort(aN,P,N);vec4 R=tx(48);vec3 f=vec3(R.y,tx(47).w,R.z);vec2 D=-normalize(cam.xz);float h=max(P.y-f.y,0.);vec2 q=P.xz-f.xz+D*h*pk;vec2 k=vec2(dot(q,D),dot(q,vec2(D.y,-D.x)))/S;/* so lang, wie die Sonne den Schatten zieht: sonst liefe er in das Feld des Nächsten */float z=R.w,kl=max(3.,2.05*pk+.9);vec2 c=(vec2(mod(z,8.),floor(z/8.))+clamp(vec2((k.x+.62)/kl,k.y/1.5+.5),.012,.988))/8.;gl_Position=vec4(c*2.-1.,0.,1.);}`;
+const G3SV=G3V(false)+`void main(){vec3 P,N;ort(aN,P,N);vec4 R=tx(48);vec3 f=vec3(R.y,tx(47).w,R.z);vec2 D=-normalize(cam.xz);float h=max(P.y-f.y,0.);vec2 q=P.xz-f.xz+D*h*pk;vec2 k=vec2(dot(q,D),dot(q,vec2(D.y,-D.x)))/S;/* so lang, wie die Sonne den Schatten zieht: sonst liefe er in das Feld des Nächsten */float z=R.w,kl=max(3.,2.05*pk+.9);vec2 c=(vec2(mod(z,8.),floor(z/8.))+clamp(vec2((k.x+.62)/kl,k.y/1.5+.5),.012,.988))/8.;gl_Position=vec4(c*2.-1.,0.,1.);}`;
 const G3SF=`#version 300 es
 precision mediump float;out vec4 O;void main(){O=vec4(1.);}`;
 const G3BV=`#version 300 es
@@ -4938,8 +4940,8 @@ const g3Prog=(g,v,f)=>{const mk=(t,s)=>{const x=g.createShader(t);g.shaderSource
 /* ---- Einmal je Grafikwelt. roh: für die Räume, ohne Licht und Nebel der Stadt ---- */
 function g3Welt(g,roh){const z=t=>t.replaceAll('@@S@@',SUNV.map(x=>x.toFixed(4)).join()),Z={g,roh,bereit:0,mb:0,pal:new Map(),buf:new Map(),Q:[],pr:{f:g3Prog(g,z(G3VF(roh)),z(roh?G3F(1):G3F()))}};if(!roh){Z.pr.s=g3Prog(g,G3SV,G3SF);Z.pr.b=g3Prog(g,G3BV,G3BF)}
  const tex=(ty,a)=>{const t=g.createTexture();g.activeTexture(g.TEXTURE15);g.bindTexture(ty,t);for(const[p,v]of a)g.texParameteri(ty,p,v);return t},T=g.TEXTURE_2D,NE=[[g.TEXTURE_MIN_FILTER,g.NEAREST],[g.TEXTURE_MAG_FILTER,g.NEAREST],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]],LI=[[g.TEXTURE_MIN_FILTER,g.LINEAR],[g.TEXTURE_MAG_FILTER,g.LINEAR],[g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE],[g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE]];
- Z.kn=[0,1].map(()=>{const t=tex(T,NE);g.texStorage2D(T,1,g.RGBA32F,64,roh?32:G3.ZN);return t});Z.pa=tex(T,NE);g.texStorage2D(T,1,g.RGBA8,8,64+16*G3.PN);if(!roh){Z.sb=tex(T,LI);g.texStorage2D(T,1,g.R8,1024,512);Z.sf=g.createFramebuffer();const f0=g.getParameter(g.FRAMEBUFFER_BINDING);g.bindFramebuffer(g.FRAMEBUFFER,Z.sf);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,T,Z.sb,0);g.bindFramebuffer(g.FRAMEBUFFER,f0)}
- Z.ib=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,Z.ib);g.bufferData(g.ARRAY_BUFFER,4096*2,g.DYNAMIC_DRAW);if(!roh){Z.bv=g.createVertexArray();g.bindVertexArray(Z.bv);g.enableVertexAttribArray(8);g.vertexAttribIPointer(8,1,g.UNSIGNED_SHORT,0,0);g.vertexAttribDivisor(8,1);g.bindVertexArray(null)}return Z}
+ if(!roh)Z.kn=[0,1].map(()=>{const t=tex(T,NE);g.texStorage2D(T,1,g.RGBA32F,64,G3.ZN);return t});Z.pa=tex(T,NE);g.texStorage2D(T,1,g.RGBA8,8,64+16*G3.PN);if(!roh){Z.sb=tex(T,LI);g.texStorage2D(T,1,g.R8,1024,512);Z.sf=g.createFramebuffer();const f0=g.getParameter(g.FRAMEBUFFER_BINDING);g.bindFramebuffer(g.FRAMEBUFFER,Z.sf);g.framebufferTexture2D(g.FRAMEBUFFER,g.COLOR_ATTACHMENT0,T,Z.sb,0);g.bindFramebuffer(g.FRAMEBUFFER,f0)}
+ if(!roh){Z.ib=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,Z.ib);g.bufferData(g.ARRAY_BUFFER,4096*2,g.DYNAMIC_DRAW);Z.bv=g.createVertexArray();g.bindVertexArray(Z.bv);g.enableVertexAttribArray(8);g.vertexAttribIPointer(8,1,g.UNSIGNED_SHORT,0,0);g.vertexAttribDivisor(8,1);g.bindVertexArray(null)}return Z}
 G3.PN=96;G3.K=new Float32Array(64*4*176);G3.I=new Uint16Array(4096);
 /* Grunddateien, Programme, Gesichter: gibt 1 zurück, wenn alles bereitsteht */
 function g3Klar(Z){if(Z.bereit)return 1;let ok=1;for(const n of['farben','kopf','haar','dinge'])if(!g3Datei(n))ok=0;if(!ok)return 0;const g=Z.g;for(const k in Z.pr)if(!Z.pr[k].u){const e=Z.px||(Z.px=g.getExtension('KHR_parallel_shader_compile')||{});if(e.COMPLETION_STATUS_KHR&&!g.getProgramParameter(Z.pr[k].p,e.COMPLETION_STATUS_KHR))return 0;g3Fertig(g,Z.pr[k])}
@@ -5040,7 +5042,23 @@ function g3Ordnen(){for(const M of G3.akt||[])for(const r of M.R)r.length=0;cons
   if(linien)G3.linien.push([netz,start,linien])}G3.SL=[];for(const M of akt){const a=o;for(let l=0;l<3;l++)for(const z of M.R[l])if(G3.L[z].zelle<64)I[o++]=z;if(o>a)G3.SL.push([B_.get(M)[2],a,o-a])}G3.bo=o;for(let i=0;i<G3.n;i++)I[o++]=i;G3.io=o}
 function g3Puf(g){G3.fr++;if(!G3.n)return;const nb=[g.getParameter(g.FRAMEBUFFER_BINDING)];g3Ordnen();const Z=G3.Z;Z.kt=Z.kn[G3.fr&1];g.activeTexture(g.TEXTURE15);g.bindTexture(g.TEXTURE_2D,Z.kt);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.texSubImage2D(g.TEXTURE_2D,0,0,0,64,G3.n,g.RGBA,g.FLOAT,G3.K,0);g.bindBuffer(g.ARRAY_BUFFER,G3.Z.ib);g.bufferSubData(g.ARRAY_BUFFER,0,G3.I,0,G3.io);G3.ecken=G3.ruf=0;
  if(G3.SL.length){/* Schattenbogen */const p=Z.pr.s,u=p.u;g.bindFramebuffer(g.FRAMEBUFFER,Z.sf);g.viewport(0,0,1024,512);g.disable(g.DEPTH_TEST);g.disable(g.CULL_FACE);g.disable(g.BLEND);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.useProgram(p.p);g.uniform1i(u.KN,15);g.uniform3fv(u.cam,SUNV);g.uniform1f(u.pk,Math.hypot(SUNV[0],SUNV[2])/SUNV[1]);g3Zug(g,G3.SL);g.bindFramebuffer(g.FRAMEBUFFER,nb[0]);g.enable(g.DEPTH_TEST)}g.bindVertexArray(null)}
-const g3Zug=(g,L)=>{for(const[l,o,n]of L){g.bindVertexArray(l.va);g.bindBuffer(g.ARRAY_BUFFER,G3.Z.ib);g.vertexAttribIPointer(8,1,g.UNSIGNED_SHORT,0,o*2);g.drawElementsInstanced(g.TRIANGLES,l.m,g.UNSIGNED_SHORT,0,n);G3.ecken+=l.n*n;G3.ruf++}};
+const g3Zug=(g,L)=>{
+ const Z=G3.Z;
+ if(Z.roh){
+  // 64 vec4 je Person. Auch beim Wechsel zwischen Tiefen-, Farb- und
+  // Konturpass muss die Zeile zur gerade gezeichneten Person gehören.
+  for(const [l,o] of L){
+   if(Z.zeile!==o){
+    g.uniform4fv(Z.pr.f.u.haltung,G3.K,o*256,256);
+    Z.zeile=o
+   }
+   g.bindVertexArray(l.va);
+   g.drawElements(g.TRIANGLES,l.m,g.UNSIGNED_SHORT,0);
+   G3.ecken+=l.n;G3.ruf++
+  }
+  return
+ }
+ for(const[l,o,n]of L){g.bindVertexArray(l.va);g.bindBuffer(g.ARRAY_BUFFER,G3.Z.ib);g.vertexAttribIPointer(8,1,g.UNSIGNED_SHORT,0,o*2);g.drawElementsInstanced(g.TRIANGLES,l.m,g.UNSIGNED_SHORT,0,n);G3.ecken+=l.n*n;G3.ruf++}};
 /* Malen. art 0 Leute, 1 Schatten, 2 Spiegelbild */
 function g3Mal(g,uni,art){const Z=G3.st;if(!G3.n||!Z?.bereit||G3.Z!==Z)return;const tx=(i,ty,t)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(ty,t)};tx(15,g.TEXTURE_2D,Z.kt);
  if(art===1){const p=Z.pr.b,u=p.u;g.useProgram(p.p);uni(u);tx(14,g.TEXTURE_2D,Z.sb);g.uniform1i(u.SB,14);g.uniform1i(u.KN,15);g.uniform3fv(u.so_,SUNV);g.uniform1f(u.ks,lkAn()?.25+.6*(T3?.li?.nacht||0):0);g.enable(g.BLEND);g.blendFuncSeparate(g.ONE,g.ONE_MINUS_SRC_ALPHA,g.ZERO,g.ONE);g.depthMask(false);g.bindVertexArray(Z.bv);g.bindBuffer(g.ARRAY_BUFFER,G3.Z.ib);g.vertexAttribIPointer(8,1,g.UNSIGNED_SHORT,0,G3.bo*2);g.drawArraysInstanced(g.TRIANGLE_STRIP,0,4,G3.n);g.disable(g.BLEND);g.depthMask(true);g.bindVertexArray(null);return}
@@ -10240,7 +10258,7 @@ brGeh=function(i){
   if(n!==rwW||stand!==S||i>=brN())return;
   if(page!=='laden'||!$('sc')){brS().v=i;save();return}
   if(!rwBau(i)&&performance.now()-t0<2500)return setTimeout(go,45);
-  const c=$('sc'),z=$('sz');let a=null;if(!calm)try{a=cvs(c.width,c.height)[0];const b=a.getContext('2d');if(LA3.gl)drawScene(0);b.drawImage(c,0,0);for(const q of[$('lag'),$('sc2')])if(q)b.drawImage(q,0,0,c.width,c.height);a.className='rwalt';z.querySelector('.rwalt')?.remove();c.after(a)}catch{a=null}
+  const c=$('sc'),z=$('sz');let a=null;if(!calm)try{a=cvs(c.width,c.height)[0];const b=a.getContext('2d');if(LA3.gl)drawScene(0);b.drawImage(c,0,0);for(const q of[$('lag'),$('sc2')])if(q&&!q.classList.contains('laKopie'))b.drawImage(q,0,0,c.width,c.height);a.className='rwalt';z.querySelector('.rwalt')?.remove();c.after(a)}catch{a=null}
   brS().v=i;FX=[];save();
   // Während des Ladens kann ein Verkaufsereignis die ganze Leiste erneuern.
   rwReiter(i);
@@ -10263,8 +10281,10 @@ function gr3Welt(){if(GR3.Z)return GR3.Z;const c=document.createElement('canvas'
 /* Eine Weile niemand zu zeichnen: der große Bildspeicher geht zurück, die kleinen Netze bleiben, damit es beim nächsten Mal sofort losgeht */
 function gr3Frei(){if(!GR3.Z||GR3.c.width<=16||performance.now()-GR3.at<2e4)return;GR3.m.clear();GR3.c.width=GR3.c.height=16;if(GR3.s)GR3.s.width=GR3.s.height=16}
 /* Alle Leute dieses Bildes hochladen und das Programm einrichten */
-function gr3Vor(Z){const g=Z.g;G3.fr++;dbTakt(Z,performance.now()-(Z.bi||-1e9)<3e3);const T=g.TEXTURE_2D,tx=(i,ty,t)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(ty,t)};Z.kt=Z.kn[G3.fr&1];tx(15,T,Z.kt);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.texSubImage2D(T,0,0,0,64,G3.n,g.RGBA,g.FLOAT,G3.K,0);const I=G3.I;for(let i=0;i<G3.n;i++)I[i]=i;g.bindBuffer(g.ARRAY_BUFFER,Z.ib);g.bufferSubData(g.ARRAY_BUFFER,0,I,0,G3.n);
- g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.disable(g.BLEND);const p=Z.pr.f,u=p.u;g.useProgram(p.p);tx(14,T,Z.pa);tx(13,g.TEXTURE_2D_ARRAY,Z.ga);g.uniform1i(u.KN,15);g.uniform1i(u.PA,14);g.uniform1i(u.GE,13);dbWelt(Z);tx(12,T,Z.db.t);g.uniform1i(u.BI,12);if(u.SH){g.uniform1i(u.SH,3);g.uniform1i(u.ohn,2)}g.uniform1f(u.spi,0);g.uniform1f(u.lk,gbLampe());g.uniform1f(u.gr,1);g.uniformMatrix3fv(u.kipp,false,[1,0,0,0,1,0,0,0,1]);g.uniform3fv(u.LT,v3n([-.52,.60,.62]));g.uniform3fv(u.LR,v3n([-1,.25,0]));}
+function gr3Vor(Z){const g=Z.g;G3.fr++;dbTakt(Z,performance.now()-(Z.bi||-1e9)<3e3);const T=g.TEXTURE_2D,tx=(i,ty,t)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(ty,t)};// Neue Gelenkpositionen auch dann übernehmen, wenn die erste
+ // Person dieselbe Zeile hat wie die letzte im vorigen Bild.
+ Z.zeile=-1;g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);
+ g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.disable(g.BLEND);const p=Z.pr.f,u=p.u;g.useProgram(p.p);tx(14,T,Z.pa);tx(13,g.TEXTURE_2D_ARRAY,Z.ga);g.uniform1i(u.PA,14);g.uniform1i(u.GE,13);dbWelt(Z);tx(12,T,Z.db.t);g.uniform1i(u.BI,12);if(u.SH){g.uniform1i(u.SH,3);g.uniform1i(u.ohn,2)}g.uniform1f(u.spi,0);g.uniform1f(u.lk,gbLampe());g.uniform1f(u.gr,1);g.uniformMatrix3fv(u.kipp,false,[1,0,0,0,1,0,0,0,1]);g.uniform3fv(u.LT,v3n([-.52,.60,.62]));g.uniform3fv(u.LR,v3n([-1,.25,0]));}
 /* Eine Person a in das Feld ab X Y (von unten) zeichnen. dr: direkt ins fertige Raumbild [Rest x, Rest y, Spiegelbild] statt auf den Bogen */
 function gr3Ein(Z,a,X,Y,dr){const g=Z.g,u=Z.pr.f.u,n=a.n,s=a.s,d=a.cz-n.z,kx=2*s/a.w,ky=2*s/a.h,oy=2*.16*s/a.h-1,M=new Float32Array(16);g.viewport(X,Y,a.w,a.h);g.scissor(X,Y,a.w,a.h);if(dr)g.clear(g.DEPTH_BUFFER_BIT);else{g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT)}
   /* w = (cz-Z)/d, dazu Verschiebung in die Zelle: gleiche Perspektive wie das Bild dahinter */const wz=-1/d,w0=a.cz/d,px=n.x-a.cx;M[0]=kx;M[8]=-px*kx*wz;M[12]=(-a.cx-px*w0)*kx;M[5]=ky;M[9]=(a.cy*ky+oy)*wz;M[13]=-a.cy*ky+(a.cy*ky+oy)*w0;M[10]=4*wz;M[14]=4*w0-4;M[11]=wz;M[15]=w0;
@@ -14329,6 +14349,9 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.10.31','2. Januar 2027',[
+ 'Wenn sich die Grafikauflösung im Laden anpasst, bleiben die Gäste und die Theke auch im ersten Bild sichtbar.',
+ 'An der Kasse und in den Innenräumen nutzen Körper, Kleidung und Konturen dieselben Bewegungsdaten. So muss die Grafik bei vielen Gästen weniger Arbeit pro Bild erledigen.']],
 ['0.10.30','2. Januar 2027',[
  'Wenn es in Hanazaka anfängt zu regnen, hebt die Hand den Schirm und spannt ihn über dem Kopf auf. Auch beim Schließen bleibt der Griff in der Hand.']],
 ['0.10.29','2. Januar 2027',[
@@ -16073,19 +16096,37 @@ const LAG={b:null,t:null,c:null,n:0,ich:0,ob:0,dr:0,L:[],z(){if(!this.ich)return
 const laAn=()=>{if(RB.aus||LAG.aus)return 0;try{return!gr3Welt().g.isContextLost()}catch{LAG.aus=1;return 0}};
 /* Viereck mit beliebiger Lage: linke obere Ecke x y, Kanten über die Matrix */
 function rbQm(t,M,x,y,w,h,u,al,li){if(t!==RB.t){rbLos();RB.t=t}if(RB.n>=690)rbLos();const D=RB.D;let o=RB.n++*54;for(const i of RBI_){const X=i&1?x+w:x,Y=i&2?y+h:y;D[o]=M.a*X+M.c*Y+M.e;D[o+1]=M.b*X+M.d*Y+M.f;D[o+2]=i&1?u[2]:u[0];D[o+3]=i&2?u[3]:u[1];D[o+4]=0;D[o+5]=D[o+6]=D[o+7]=al;D[o+8]=li?0:al;o+=9}}
+/* WebKit zeigt nach einer Größenänderung gelegentlich erst das zweite
+   WebGL-Bild an. Nur für diesen Wechsel das bereits fertige Bild vor dem
+   Puffertausch auf den Hintergrund legen. Schrift und Licht bleiben oben.
+   Die normale nächste Zeichnung erneuert den Hintergrund vollständig. */
+function laWechselbild(c,b,W,H){
+ b.save();
+ try{
+  b.setTransform(1,0,0,1,0,0);b.globalAlpha=1;b.globalCompositeOperation='source-over';
+  b.shadowColor='transparent';
+  b.drawImage(c,0,0,W,H);
+  c.classList.add('laKopie')
+ }catch{}finally{b.restore()}
+}
 /* f: Schärfe der Leute, wenn das Gerät nicht nachkommt (flott.js) */
 function laBild(dt,d0){const t00=performance.now();LA3.L=[];LA3.m.clear();LA3.fz=(LA3.fz||0)+1;LA3.gl=LAG;LA3.an=1;let r;LAG.sc=null;try{r=d0(dt)}finally{LA3.an=0;LA3.gl=null}if(!LAG.sc||LAG.sc!==$('sc'))return r;
- try{const Z=gr3Welt(),g=Z.g,c=GR3.c,sc=LAG.sc,W=sc.width,H=sc.height,f=flStf('laden'),w=Math.round(W*f),h=Math.round(H*f);G3.Z=Z;if(RB.g!==g&&!rbNeu(g))return r;if(c.width!==w||c.height!==h){c.width=w;c.height=h}if(c.id!=='lag'){$('lag')?.remove();c.id='lag'}if(sc.nextSibling!==c){sc.after(c);c.after(LAG.c)}GR3.at=RB.at=performance.now();GR3.m.clear();RB.fz++;
+ try{const Z=gr3Welt(),g=Z.g,c=GR3.c,sc=LAG.sc,W=sc.width,H=sc.height,f=flStf('laden'),w=Math.round(W*f),h=Math.round(H*f);G3.Z=Z;if(RB.g!==g&&!rbNeu(g))return r;const wechsel=c.width!==w||c.height!==h,bruecke=wechsel||c.id!=='lag'||sc.nextSibling!==c;
+  if(wechsel){if(c.width!==w)c.width=w;if(c.height!==h)c.height=h}
+  if(c.id!=='lag'){$('lag')?.remove();c.id='lag'}if(sc.nextSibling!==c){sc.after(c);c.after(LAG.c)}GR3.at=RB.at=performance.now();GR3.m.clear();RB.fz++;
   const klar=g3Klar(Z),X=new Map();if(klar){const q0=performance.now();while(Z.Q.length&&performance.now()-q0<3){const M=Z.Q.shift();if(!Z.buf.has(M))g3Hoch(M)}const V=la3Leute(LA3.L).slice(0,30);G3.zeit=TM;G3.n=0;G3.rl=[1,1,1];const K={eye:[0,0,0]};for(const v of V){const a=v;a.s*=f;a.f=1;a.li*=lkAn()?f*.72:f;a.b+=.2;a.w=Math.ceil(a.b*a.s);a.h=Math.ceil(2.4*a.s);K.eye=[a.cx,a.cy,a.cz];G3.rl=gbLicht(a.e);const i=G3.n;a.z=g3Neu(a.n,a.P,K,{fa:1})?i:-1;X.set(a.e,a)}G3.rl=[1,1,1];if(G3.n)gr3Vor(Z);const j=performance.now();for(const[k,e]of LA3.P)if(j-e.at>6e3)LA3.P.delete(k)}
   g.bindFramebuffer(g.FRAMEBUFFER,null);g.viewport(0,0,w,h);g.disable(g.SCISSOR_TEST);g.disable(g.DEPTH_TEST);g.disable(g.CULL_FACE);g.enable(g.BLEND);g.blendFunc(g.ONE,g.ONE_MINUS_SRC_ALPHA);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT);g.useProgram(RB.p);g.uniform2f(RB.u.R,W,H);g.uniform1i(RB.u.T,0);g.uniform1f(RB.u.lx,0);
   for(const l of LAG.L){if(l.i){const t=rbTex(l.i);if(t)rbQm(t,l.M,l.x,l.y,l.w,l.h,l.u,l.al,l.li);continue}const a=X.get(l.e);if(!a||a.z<0)continue;const q=l.e.n.s*l.e.sk*l.k,al=.34*(a.n.g3a??1);rbQ(null,2,l.x-18*q,l.y-5*q,l.x+18*q,l.y+5*q,.078*al,.024*al,.039*al,al);rbLos();const x=l.x*f-a.w/2,y=h-l.y*f-.16*a.s,fx=Math.floor(x),fy=Math.floor(y);g.useProgram(Z.pr.f.p);g.enable(g.DEPTH_TEST);g.enable(g.SCISSOR_TEST);gr3Ein(Z,a,fx,fy,[x-fx,y-fy,0]);g.disable(g.DEPTH_TEST);g.disable(g.SCISSOR_TEST);g.viewport(0,0,w,h)}
-  rbLos();g.bindVertexArray(null);g.disable(g.BLEND);flGut('laden',performance.now()-t00,g,22);if(RB.fz%240===0)for(const[k,e]of RB.T)if(e.at<RB.fz-600){g.deleteTexture(e.t);RB.T.delete(k)}
+  rbLos();g.bindVertexArray(null);g.disable(g.BLEND);
+  if(c.classList.contains('laKopie'))c.classList.remove('laKopie');
+  if(bruecke&&LAG.L.length)laWechselbild(c,LAG.b,W,H);
+  flGut('laden',performance.now()-t00,g,22);if(RB.fz%240===0)for(const[k,e]of RB.T)if(e.at<RB.fz-600){g.deleteTexture(e.t);RB.T.delete(k)}
  }catch(e){LAG.aus=1;console.error('Laden im 3D-Feld',e);laWeg()}finally{G3.zeit=null}return r}
 /* zurück zum alten Weg */
 function laWeg(){const c=GR3.c;if(c?.id==='lag'){c.remove();c.id='';c.width=c.height=16}LAG.c?.remove();GR3.m.clear()}
 /* Tische am Abend: ihre Bilder gehören zwischen die Leute, nicht über alle */
 {const l0=ladenLuft;ladenLuft=function(...a){LAG.ob=0;return l0.apply(this,a)}}
-{const st=document.createElement('style');st.textContent='#sz>#lag,#sz>#sc2{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}';document.head.append(st)}
+{const st=document.createElement('style');st.textContent='#sz>#lag.laKopie{opacity:0}#sz>#lag,#sz>#sc2{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}';document.head.append(st)}
 /* Leute der Nebenräume: ihre Kleider liegen schon bereit, bevor man hinübergeht */
 function laHol(P){const z=G3.Z;try{if(GR3.Z?.bereit){G3.Z=GR3.Z;g3Hol(P)}}catch{}finally{G3.Z=z}return 1}
 
