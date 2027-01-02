@@ -4220,7 +4220,7 @@ function haltung3(g,dt,o,M,P,S_,st,dx,dz,voll=1){const s=g.s,F=g.F,m=M.m,wg=g.wg
    // Handflächen nach oben, Finger leicht einwärts, Daumen außen.
    eq(HZ_,-s_*.22,-1.35,0);eq(q4,s_*1.57,0,0);qm(HZ_,HZ_,q4);HQ=ss(wo.pa)
   }
-  if(sc>.004){/* Spiegelbildlich auf der freien Seite */const tx=s_*.152,ty=1.115-.40*si,tz=.125;const c=Q[1],X=tx-S0[0],Y=ty-S0[1],Z=tz-S0[2];qv(e3,[-c[0],-c[1],-c[2],c[3]],X,Y,Z);zi(sc,e3[0],e3[1],e3[2],s_*.55,-.8,-.25)}
+  if(sc>.004){/* Spiegelbildlich auf der freien Seite */const tx=s_*.236,ty=1.165-.40*si,tz=.170;const c=Q[1],X=tx-S0[0],Y=ty-S0[1],Z=tz-S0[2];qv(e3,[-c[0],-c[1],-c[2],c[3]],X,Y,Z);zi(sc,e3[0],e3[1],e3[2],s_*.55,-.8,-.25)}
   if(i)zi(wo.wi,s_*.10,.19+.02*sin(g.t*3),.17,s_*.8,-.6,-.1);
   /* Schichten: Zielpunkt der Hand von der Schulter aus, dazu Richtung des Ellbogens und der Finger */
   for(const l of g.LA){const d=l.d;if(!d||l.w<.004)continue;const e=l.w,ak=i===l.i,A=ak?d.R:d.L;if(d.fr&&(ak||d.fr.h===2)){const f=d.fr,b=g.bu;let X=s_*f.hw,Y=f.hy?f.hy[ak?0:1]:f.gy,Z=.020;if(d.buch&&i===1&&b.f>0){/* Hand führt das Blatt */const u=sin(PI*mn(1,b.f*1.02)),p=mi(.17,PI-.17,b.f);X=mi(X,-cos(p)*.175,mn(1,u*3));Z=mi(Z,-sin(p)*.175-.004,mn(1,u*3));Y=mi(Y,-.03,mn(1,u*3))}qv(e3,RQ,X,Y-.082,Z);// Das Objekt liegt im Brustrahmen, die Hand wird von der bewegten
@@ -5006,6 +5006,9 @@ function g3Neu(n,P,K,o){const t=g3Teile(P);if(!G3.Z?.bereit||!g3Hol(P)){n.g3a=0;
  if(dt>0)GNG.geh(g,n.x,n.z,n.a_,dt,O);else GNG.schritt(g,n.x,n.z,n.a_,1e-4,O);
  /* Schrittgeräusch und Kamera-Takt folgen den echten Schritten */if(typeof sfME!=='undefined'&&n===sfME&&g.mo){let q=Math.floor(G3.PH||0)+(g.ph%1);if(q<(G3.PH||0)-.5)q++;G3.PH=Math.max(G3.PH||0,q);P3.ph=Math.PI*(2*G3.PH-.5)}
  const D=G3.K,z=G3.n,b=z*256,kx=T3?.kx||0,gr=G3.Z.roh?1:G3.gr||1;let q=GNG.ab(g,D,b,(n.y||0)+(n.sb||0)*(g.si||0),gr,t.kz);/* 21*8+16=184: Reihe 46 */
+ // Zeile der endgültigen Haltung. Beim Schirm den Griff von derselben
+ // Hand ableiten, die auch für die sichtbare Figur gezeichnet wird.
+ g.schirmZeile=z;
  // Eine etwas kräftigere Silhouette bei unveränderten Gelenkpositionen.
  if(t.look)for(let i=0;i<20;i++)if(i!==2&&(i<7||(i>8&&i<13)||i>=17))D[b+8*i+7]*=1.038;
  // Das eigene Modell erscheint vollständig, sobald es geladen ist. Die
@@ -9540,10 +9543,16 @@ void main(){
 }`,
 /* Schirme: richtige kleine Netze, damit sie auch von oben stimmen */
 USV=`#version 300 es
-precision highp float;layout(location=0) in vec4 v;layout(location=1) in vec4 n;layout(location=2) in vec4 a;layout(location=3) in vec4 b;layout(location=4) in vec4 c;uniform mat4 VP;uniform float gr;out vec3 P,N,li;out vec2 q;flat out float ix;out float te;void main(){float o=b.y,zu=1.-o;vec3 p=v.xyz;if(v.w<.5){p.xz*=mix(.13,1.,o);p.y=mix(p.y-.34*n.w,p.y,o);}p.y+=2.03;vec2 griff=mix(vec2(-.20,.12),vec2(-.10,.07),clamp((p.y-1.)/1.05,0.,1.));
- // Den Griff versetzen. Die Dreiecke des Schirms bleiben gleich orientiert.
- if(c.w>.5)griff.x=-griff.x;
- p.xz+=griff;p*=b.z*gr;float s=sin(a.w),k=cos(a.w);P=vec3(p.x*k+p.z*s,p.y,-p.x*s+p.z*k)+a.xyz;N=vec3(n.x*k+n.z*s,n.y,-n.x*s+n.z*k);q=vec2(c.w>1e8?0.:atan(v.x,v.z)/6.2832+.5,n.w);li=c.rgb;ix=b.x;te=v.w;gl_Position=o<.02?vec4(2.,2.,2.,1.):VP*vec4(P,1.);}`,
+precision highp float;layout(location=0) in vec4 v;layout(location=1) in vec4 n;layout(location=2) in vec4 a;layout(location=3) in vec4 b;layout(location=4) in vec4 c;uniform mat4 VP;uniform float gr;out vec3 P,N,li;out vec2 q;flat out float ix;out float te;void main(){float o=b.y,zu=1.-o;vec3 p=v.xyz;if(v.w<.5){p.xz*=mix(.13,1.,o);p.y=mix(p.y-.22*n.w,p.y,o);}// Der Griff liegt bei y = -.94. Beim Anheben zuerst seitlich am
+ // Kopf vorbeiführen. Eine reine Drehung hält Stab und Rippen zusammen.
+ float seite=c.w>.5?1.:-1.;
+ vec3 achse=normalize(vec3(seite*mix(-.045,.52,zu),1.,mix(-.055,.19,zu)));
+ vec3 quer=normalize(vec3(achse.y,-achse.x,0.));
+ mat3 dreh=mat3(quer,achse,cross(quer,achse));
+ p=dreh*(p+vec3(0.,.94,0.));
+ if(b.w<.5)p+=vec3(.19*seite,1.115,.115);
+ vec3 norm=dreh*n.xyz;
+ p*=b.z*gr;float s=sin(a.w),k=cos(a.w);P=vec3(p.x*k+p.z*s,p.y,-p.x*s+p.z*k)+a.xyz;N=vec3(norm.x*k+norm.z*s,norm.y,-norm.x*s+norm.z*k);q=vec2(c.w>1e8?0.:atan(v.x,v.z)/6.2832+.5,n.w);li=c.rgb;ix=b.x;te=v.w;gl_Position=o<.02?vec4(2.,2.,2.,1.):VP*vec4(P,1.);}`,
 USF=()=>`#version 300 es
 #define SPR 1
 #define SGR 0.
@@ -9558,7 +9567,7 @@ precision highp float;in vec2 u;flat in float k;in float d;out vec4 O;uniform ve
 {const w0=weltLaden;weltLaden=async function(cv,fort,daten,mehr){return w0(cv,fort,daten,[...(mehr||[]),['wr',WRV,WRF],['us',USV,USF()],['fu',FUV,FUF]])}}
 const WUF=['#8a1426','#22365e','#cdb88a','#2a5a4c','#55285e','#b8662a','#20202a','#9a3448'];
 function wtGeraet(w){const g=w.g,b=wtB_,V=[],I=[],k=16,K=5,ri=.57,ho=.23;/* v xyz und Teil, n xyz und Abstand von der Spitze */for(let j=0;j<=K;j++)for(let i=0;i<=k;i++){const a=(i/k-.5)*TAU,t=j/K,r=ri*Math.sin(t*1.32)/Math.sin(1.32),y=ho*(Math.cos(t*1.32)-Math.cos(1.32))/(1-Math.cos(1.32)),z=.86*Math.sin(t*1.25);V.push(Math.sin(a)*r,y,Math.cos(a)*r,0,Math.sin(a)*z,Math.sqrt(1-z*z),Math.cos(a)*z,t)}for(let j=0;j<K;j++)for(let i=0;i<k;i++){const o=j*(k+1)+i;I.push(o,o+k+1,o+1,o+1,o+k+1,o+k+2)}
- const st=(y0,y1,r)=>{const o=V.length/8;for(const y of[y0,y1])for(let i=0;i<=5;i++){const a=i/5*TAU;V.push(Math.sin(a)*r,y,Math.cos(a)*r,1,Math.sin(a),0,Math.cos(a),0)}for(let i=0;i<5;i++)I.push(o+i,o+i+1,o+i+6,o+i+1,o+i+7,o+i+6)};st(-1.10,ho+.07,.013);st(-1.14,-.98,.021);
+ const st=(y0,y1,r)=>{const o=V.length/8;for(const y of[y0,y1])for(let i=0;i<=5;i++){const a=i/5*TAU;V.push(Math.sin(a)*r,y,Math.cos(a)*r,1,Math.sin(a),0,Math.cos(a),0)}for(let i=0;i<5;i++)I.push(o+i,o+i+1,o+i+6,o+i+1,o+i+7,o+i+6)};st(-1.,ho+.07,.013);st(-1.02,-.86,.021);
  const vb=g.createBuffer(),eb=g.createBuffer();b.uv=g.createVertexArray();g.bindVertexArray(b.uv);g.bindBuffer(g.ARRAY_BUFFER,vb);g.bufferData(g.ARRAY_BUFFER,new Float32Array(V),g.STATIC_DRAW);for(const l of[0,1]){g.enableVertexAttribArray(l);g.vertexAttribPointer(l,4,g.FLOAT,false,32,l*16)}g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,eb);g.bufferData(g.ELEMENT_ARRAY_BUFFER,new Uint16Array(I),g.STATIC_DRAW);b.un=I.length;b.ub=g.createBuffer();b.ud=new Float32Array(140*12);g.bindBuffer(g.ARRAY_BUFFER,b.ub);g.bufferData(g.ARRAY_BUFFER,b.ud.byteLength,g.DYNAMIC_DRAW);for(let i=0;i<3;i++){g.enableVertexAttribArray(2+i);g.vertexAttribPointer(2+i,4,g.FLOAT,false,48,i*16);g.vertexAttribDivisor(2+i,1)}
  b.fv=g.createVertexArray();g.bindVertexArray(b.fv);b.fb=g.createBuffer();b.fd=new Float32Array(260*4);b.fi=b.fz=b.spurZeit=b.spurSchnee=0;g.bindBuffer(g.ARRAY_BUFFER,b.fb);g.bufferData(g.ARRAY_BUFFER,b.fd.byteLength,g.DYNAMIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,4,g.FLOAT,false,16,0);g.vertexAttribDivisor(0,1);g.bindVertexArray(null)}
 /* Wer zu sehen ist, meldet sich beim Einsammeln. Jeder öffnet den Schirm zu seiner Zeit */
@@ -9567,7 +9576,19 @@ function wtGeraet(w){const g=w.g,b=wtB_,V=[],I=[],k=16,K=5,ri=.57,ho=.23;/* v xy
  if(!seite){n.ua=0;return r}
  n.us??=n===sfME?.12:.04+Math.random()*.96;n.uf??=n===sfME?0:Math.floor(Math.random()*12);const an=!(n.st==='sitz'&&n.gr_?.art==='cafe')&&b.sr*1.04>n.us&&!(n===sfME&&b.sch>b.reg);n.ua=n.ua==null?+an:cl(n.ua+(an?1:-1)*(T3.dt||.016)*2.2,0,1);if(n.ua>0)b.u.push([n,n.ua,o.fa??1,seite])}return r};const m0=sfSammle;sfSammle=function(K){wtB_.u.length=0;return m0(K)};
  const z0=sfMal;sfMal=function(g,uni,art,nei,gr=1){z0(g,uni,art,nei,gr);if(art!==1&&wtB_.u.length)wtSchirme(g,uni,gr,art)}}
-function wtSchirme(g,uni,gr,art){const b=wtB_,q=T3.w.pr.us,d=b.ud;let k=0;if(!art){for(const[n,a,fa,seite]of b.u){if(fa<.35)continue;const o=k++*12,l=n.lk||[.6,.6,.6,.3,.3,.3],li=T3.li,si=n.st==='sitz'||n.hock;d[o]=n.x;d[o+1]=(n.y||0)-(si?.40*(n.s||1):0);d[o+2]=n.z;d[o+3]=n.a_;d[o+4]=n.uf;d[o+5]=a*a*(3-2*a);d[o+6]=n.s||1;d[o+7]=fa;for(let j=0;j<3;j++)d[o+8+j]=Math.min(l[j],1.5)*li.kD[j]+Math.min(l[3+j],1.7)*li.kN[j]+.02;d[o+11]=seite>0?1:0}b.uk=k}else k=b.uk||0;if(!k)return;g.useProgram(q.p);uni(q.u);g.uniform1f(q.u.gr,gr);g.uniform3fv(q.u.fa,WUF.flatMap(hx3));g.bindVertexArray(b.uv);if(!art){g.bindBuffer(g.ARRAY_BUFFER,b.ub);g.bufferSubData(g.ARRAY_BUFFER,0,d,0,k*12)}g.drawElementsInstanced(g.TRIANGLES,b.un,g.UNSIGNED_SHORT,0,k)}
+function wtSchirme(g,uni,gr,art){const b=wtB_,q=T3.w.pr.us,d=b.ud;let k=0;if(!art){for(const[n,a,fa,seite]of b.u){const f=fa*(G3.an?(n.g3a??1):1);
+ if(f<.35)continue;
+ const o=k++*12,l=n.lk||[.6,.6,.6,.3,.3,.3],li=T3.li;
+ const hand=g3SchirmGriff(n,seite,d,o);
+ if(!hand){
+  d[o]=n.x;d[o+1]=(n.y||0)-((n.st==='sitz'||n.hock)?.40*(n.s||1):0);
+  d[o+2]=n.z;d[o+3]=n.a_
+ }
+ // Die Bespannung erst über dem Kopf öffnen. Beim Zuklappen bleibt
+ // das Wetter maßgebend, während sich der Arm noch senkt.
+ const t=hand?Math.min(a,seite>0?n.g3.w.sl:n.g3.w.sc):a;
+ d[o+4]=n.uf;d[o+5]=t*t*(3-2*t);d[o+6]=n.s||1;d[o+7]=hand?1:0;
+ for(let j=0;j<3;j++)d[o+8+j]=Math.min(l[j],1.5)*li.kD[j]+Math.min(l[3+j],1.7)*li.kN[j]+.02;d[o+11]=seite>0?1:0}b.uk=k}else k=b.uk||0;if(!k)return;g.useProgram(q.p);uni(q.u);g.uniform1f(q.u.gr,gr);g.uniform3fv(q.u.fa,WUF.flatMap(hx3));g.bindVertexArray(b.uv);if(!art){g.bindBuffer(g.ARRAY_BUFFER,b.ub);g.bufferSubData(g.ARRAY_BUFFER,0,d,0,k*12)}g.drawElementsInstanced(g.TRIANGLES,b.un,g.UNSIGNED_SHORT,0,k)}
 /* Spuren im Schnee: bei jedem Schritt ein Abdruck, frischer Schnee deckt sie langsam zu */
 const wtWeg=(x,z)=>{
  if(Math.abs(x)>19.5&&x<57&&Math.abs(Math.abs(z)-4)<.5)return true;
@@ -10278,8 +10299,26 @@ function la3Leute(L){const V=[];LA3.C.clear();for(const c of CU)LA3.C.set(c.p,c)
 setInterval(()=>{try{gr3Frei()}catch{GR3.Z=null}},9e3);
 /* Fußspuren im Schnee: genau dort, wo ein Fuß aufgesetzt hat */
 {const s0=wtStapf;wtStapf=function(dt){if(!G3.an||!G3.st?.bereit)return s0(dt);if(!wtSpurenAktiv(dt))return;const b=wtB_,d=b.fd;for(const n of[sfME,...T3.L]){const g=n.g3;if(!g||!g.auf||n.st==='sitz'||g.spur===g.auf)continue;g.spur=g.auf;const F=g.F[g.zuletzt||0],x=F.x+Math.sin(F.a)*.05,z=F.z+Math.cos(F.a)*.05,w=((F.a%TAU)+TAU)%TAU,o=b.fi*4;d[o]=x;d[o+1]=wtTrittHoehe(x,z);d[o+2]=z;d[o+3]=Math.floor(w*1000)+(wtWeg(x,z)?(lkAn()?.22+.31*(T3.li?.nacht||0):.22):.94);b.fi=(b.fi+1)%260;b.fz=Math.min(260,b.fz+1)}}}
-/* Schirme drehen und gehen mit dem Körper, nicht mit der gewünschten Richtung */
-{const s0=wtSchirme;wtSchirme=function(g,uni,gr,art){const b=wtB_,u=b.u;if(!G3.an||art)return s0(g,uni,gr,art);b.u=u.map(q=>{const n=q[0],k=n.g3;return k?[{x:k.x+Math.cos(k.a)*k.lat*k.s,y:n.y,z:k.z-Math.sin(k.a)*k.lat*k.s,a_:k.a,s:n.s,lk:n.lk,st:n.st,hock:n.hock,uf:n.uf},q[1],q[2]*(n.g3a??1),q[3]]:q});try{s0(g,uni,gr,art)}finally{b.u=u}}}
+/* Handmitte am Handknochen der aktuellen Figur. Der Schirm wird nach dem
+   Sammeln gezeichnet, die laufenden Arbeitsvektoren gehören dann schon
+   jemand anderem. Hier die endgültigen Gelenke aus dem Figurenpuffer lesen. */
+function g3SchirmGriff(n,seite,d,o){
+ const k=n.g3,i=k?.schirmZeile;
+ if(!G3.an||!(i>=0&&i<G3.n)||G3.L[i].n!==n)return false;
+ const K=G3.K,b=i*256,h=b+(seite>0?7:8)*8,s=K[b+186];
+ const x=K[h],y=K[h+1],z=K[h+2],w=K[h+3],l=-.070*s;
+ // Drehung des lokalen Handpunkts (0, -70 mm, 0) mit dem Handgelenk.
+ let X=K[h+4]+2*l*(x*y-z*w),Y=K[h+5]+l*(1-2*(x*x+z*z)),Z=K[h+6]+2*l*(y*z+x*w);
+ const m=G3.ki;
+ if(m&&G3.gr>1.001){
+  const ax=K[b+193],ay=K[b+191],az=K[b+194],dx=X-ax,dy=Y-ay,dz=Z-az;
+  X=ax+m[0]*dx+m[3]*dy+m[6]*dz;
+  Y=ay+m[1]*dx+m[4]*dy+m[7]*dz;
+  Z=az+m[2]*dx+m[5]*dy+m[8]*dz
+ }
+ d[o]=X;d[o+1]=Y;d[o+2]=Z;d[o+3]=k.a;
+ return true
+}
 /* Vorladen: Gleich nach dem Start kommen Grundteile, dein Aussehen und dann nach und nach alle Kleider. So wechselt später niemand vor deinen Augen sein Bild */
 {let i=0;const alle=()=>KLE.flatMap(k=>[0,1].map(f=>`k_${k}_${f}`)),vor=()=>{if(!G3.an)return;let w=600;try{if(S&&!S.intro&&!document.hidden){let da=1;for(const n of['farben','kopf','haar','dinge'])if(!g3Datei(n))da=0;if(da&&(page!=='stadt'||T3?.K_&&!GR3.Z?.bereit)){const Z=gr3Welt();GR3.at=performance.now();if(!g3Klar(Z))da=0;else if(!i){const z=G3.Z;G3.Z=Z;g3Hol(stadtPortrait());G3.Z=z}}w=da?350:200;if(da){const L=alle();if(i>=L.length)return;/* immer nur eine Datei zur Zeit */if(!i||G3.la.get(L[i-1])?.ok)g3Datei(L[i++])}}}catch(e){return g3Aus(e)}setTimeout(vor,w)};setTimeout(vor,900)}
 
@@ -14290,6 +14329,8 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.10.30','2. Januar 2027',[
+ 'Wenn es in Hanazaka anfängt zu regnen, hebt die Hand den Schirm und spannt ihn über dem Kopf auf. Auch beim Schließen bleibt der Griff in der Hand.']],
 ['0.10.29','2. Januar 2027',[
  'Wer eine Laterne, Tasche oder Mappe trägt, hält den Schirm jetzt in der freien Hand. Wer beide Hände für eine Lieferung oder ein Album braucht, trägt keinen Schirm dazu.']],
 ['0.10.28','2. Januar 2027',[
