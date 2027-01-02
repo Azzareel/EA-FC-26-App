@@ -4020,17 +4020,27 @@ function ruhe(g,i,x,z,a,O){const s=seite(i),G=g.G,b=mx(.070,G.sp*1.15)*(g.weit||
 function stell(g,F){F.st=1;F.x=F.tx;F.z=F.tz;F.a=F.ta;F.w=0}
 /* Fuß löst sich: Knöchel, Winkel und Tempo merken, damit der Schwung ohne Ruck beginnt */
 function heb(g,F,vk){F.st=0;F.u=0;F.x0=F.ax;F.y0=F.ay;F.z0=F.az;F.w0=F.w;F.a0=F.a;F.tx=F.x;F.tz=F.z;F.ta=F.a;const m=1.6;F.v0x=kl(F.vx*vk,-m,m);F.v0z=kl(F.vz*vk,-m,m)}
+// Erst vor die Sitzfläche treten, dann absenken. Zwei aufeinander
+// folgende Filter tragen beim Abbrechen den bisherigen Schwung weiter.
+// Die Sitzhöhe, die Fußziele und die Zeiten beider Gangarten bleiben gleich.
+function sitzBahn(g,sz,si,dt){
+ if(!sz&&!(g.vb>.0001)&&!(g.anBank>.0001)){g.vb=g.anBank=0;return 0}
+ const h=dt/(sz?.061:.096),p=Math.exp(-h),vor=(g.anBank||0)-sz;
+ g.vb=sz+((g.vb||0)-sz+h*vor)*p;
+ g.anBank=sz+vor*p;
+ return .40*g.s*g.vb*(1-si)
+}
 /* Neuanfang: Person taucht auf oder ist gesprungen */
 // Beim Erscheinen oder Wiederkehren ist das Paket schon sichtbar.
 // Die Griffhaltung daher bei beiden Gangvarianten sofort setzen.
-function start(g,x,z,a,v){g.x=x;g.z=z;g.a=a;g.om=0;g.v=v;g.vx=sin(a)*v;g.vz=cos(a)*v;g.ax=g.az=0;g.r=lauf(v);g.neu=0;g.vorn=g.saat<.5?0:1;g.mo=0;g.am=g.wg=0;g.y=0;g.vy=0;g.fe.fill(0);g.arm.fill(0);g.standZeit=0;g.lx=x;g.lz=z;const M=MA[g.f];for(const i of[0,1]){const F=g.F[i];ruhe(g,i,x,z,a,F);stell(g,F);F.ax=F.x;F.az=F.z;F.ay=M.m.kn*g.s;F.vx=F.vz=0}
+function start(g,x,z,a,v){g.x=x;g.z=z;g.a=a;g.om=0;g.v=v;g.vx=sin(a)*v;g.vz=cos(a)*v;g.ax=g.az=0;g.r=lauf(v);g.neu=0;g.vorn=g.saat<.5?0:1;g.mo=0;g.am=g.wg=0;g.y=0;g.vy=0;g.fe.fill(0);g.arm.fill(0);g.vb=g.anBank=g.sitz>0?1:0;g.redeZeit=0;g.standZeit=0;g.lx=x;g.lz=z;const M=MA[g.f];for(const i of[0,1]){const F=g.F[i];ruhe(g,i,x,z,a,F);stell(g,F);F.ax=F.x;F.az=F.z;F.ay=M.m.kn*g.s;F.vx=F.vz=0}
  if(v>.3){misch(g);g.mo=1;g.wg=1;g.am=am(v);const S_=weite(g,v),st=g.P.st,ph=(g.saat*7.3)%1;g.ph=ph;const dx=sin(a),dz=cos(a);for(const i of[0,1]){const F=g.F[i],p=(ph+i*.5)%1,s=seite(i)*g.P.sp*g.s,c=cos(a),n=sin(a);const o=S_*(st*FV(g)-mn(p,st));F.x=x+dx*o+c*s;F.z=z+dz*o-n*s;F.a=a+seite(i)*g.P.au*rd;if(p>=st){const q=S_*(p-st);F.x-=dx*q;F.z-=dz*q;F.w=-g.P.ab*rd*g.am;fuss(M,F.w);F.ax=F.x+sin(F.a)*FO[0]*g.s;F.az=F.z+cos(F.a)*FO[0]*g.s;F.ay=FO[1]*g.s;heb(g,F,0)}}}}
 const FV=g=>mi(.345,.275,g.r),am=v=>kl(.30+.62*v,0,1.12);
 function misch(g){const r=g.r,P=g.P,G=g.G;if(r<=0){for(const k of K)P[k]=G[k];return}for(const k of K)P[k]=mi(G[k],L[k],r);P.st-=r*kl((g.v-3)*.03,0,.055);P.sp=mx(P.sp,.052)}
 /* ---- Ein Bild weiter. o: hand (0 nichts, 1 Tüte, 2 Schachtel, 3 Mappe, 4 Laterne, 6 Paket), karten, reden, schirm, sitz, sh Sitzhöhe, blick (Weltrichtung oder null), v0 Tempo beim Auftauchen, ruhig */
 function schritt(g,x,z,a,dt,o){if(g.nu)return schrittN(g,x,z,a,dt,o);const M=MA[g.f],s=g.s,F=g.F;if(!M)return;if(g.neu||abs(x-g.lx)+abs(z-g.lz)>mx(.9,dt*9)){start(g,x,z,a,o.v0||0);g.w.pa=o.hand===6?1:0;g.w.la=o.hand===4?1:0;dt=mx(dt,1e-3)}if(dt<=0)return;if(dt>.12)dt=.12;g.t+=dt;
  /* Sitzen: erst vor den Platz stellen und umdrehen, dann hinsetzen. x z ist der Sitzplatz */
- const wi=g.w,sz=o.sitz?1:0;let dz_=0;if(sz&&(abs(wr(a-g.a))>.5&&g.sitz<.02))g.sz=0;else g.sz=sz;{const q=g.sitz+(g.sz?dt/.85:-dt/.60);g.sitz=kl(q,0,1)}const si=ss(g.sitz);g.si=si;/* vor der Bank stehen, solange man nicht sitzt */if(sz||g.vb>.001){g.vb=(g.vb||0)+((sz?1:0)-(g.vb||0))*ex(dt,sz?.10:.12);dz_=.40*s*g.vb*(1-si)}else g.vb=0;
+ const wi=g.w,sz=o.sitz?1:0;let dz_=0;if(sz&&(abs(wr(a-g.a))>.5&&g.sitz<.02))g.sz=0;else g.sz=sz;{const q=g.sitz+(g.sz?dt/.85:-dt/.60);g.sitz=kl(q,0,1)}const si=ss(g.sitz);g.si=si;/* vor der Bank stehen, solange man nicht sitzt */dz_=sitzBahn(g,sz,si,dt);
  {/* reißt die Richtung herum, bleibt der Körper einen Augenblick über den Füßen, statt vorauszueilen */const z_=g.drv||0,mx_=.5*(F[0].x+F[1].x)-x,mz_=.5*(F[0].z+F[1].z)-z,l_=sq(mx_*mx_+mz_*mz_)||1e-6,w_=z_*mn(.20*s,l_*.6)/l_,k_=ex(dt,z_?.09:.20);g.ox=(g.ox||0)+(mx_*w_-(g.ox||0))*k_;g.oz=(g.oz||0)+(mz_*w_-(g.oz||0))*k_}const rx=x+sin(a)*dz_+g.ox,rz=z+cos(a)*dz_+g.oz,ddx=rx-g.x,ddz=rz-g.z,ds=sq(ddx*ddx+ddz*ddz),ux=(x-g.lx)/dt,uz=(z-g.lz)/dt;g.lx=x;g.lz=z;g.x=rx;g.z=rz;
  /* Tempo, beruhigt */const k=ex(dt,.085),v1x=mi(g.vx,ddx/dt,k),v1z=mi(g.vz,ddz/dt,k),ka=ex(dt,.16);g.ax=mi(g.ax,(v1x-g.vx)/dt,ka);g.az=mi(g.az,(v1z-g.vz)/dt,ka);g.vx=v1x;g.vz=v1z;const v=g.v=sq(v1x*v1x+v1z*v1z),vj=ds/dt;
  /* Drehen: im Gehen sofort, im Stand ruhig */{const d=wr(a-g.a),ge=v>.45||g.spieler&&abs(d)>.09,z_=kl(d*(ge?12:5.5),ge?-6.4:-2.9,ge?6.4:2.9);g.om+=(z_-g.om)*ex(dt,ge?.055:.11);g.a=wr(g.a+g.om*dt)}
@@ -4179,6 +4189,28 @@ function haltung3(g,dt,o,M,P,S_,st,dx,dz,voll=1){const s=g.s,F=g.F,m=M.m,wg=g.wg
  // Beim Zuhören zum Gesprächspartner blicken. Eine kurze Bestätigung
  // geht nur durch Kopf und Nacken. Kein Eingriff in Hände und Schritt.
  const dialog=o.blick!=null||o.reden;
+ // Die Hände tragen bei freier Haltung kurz das Gewicht mit. Beim
+ // Aufstehen führt die Brust, bis der Körperschwerpunkt über den Füßen ist.
+ const wechseln=4*si*(1-si),locker=!o.tr&&!o.hand&&!o.schirm&&!o.ge;
+ A_[12]+=((o.sitz?.126:.186)*wechseln-A_[12])*ex(dt,.072);
+ const vorlehnen=A_[12]*(o.ruhig?.5:1);
+ // Der Einsatz beginnt mit der jeweiligen Wortmeldung. Die zweite Hand
+ // antwortet mit etwas Abstand, ein Zuhörer verlagert nur sein Gewicht.
+ if(!o.reden||!g.sprach)g.redeZeit=0;
+ else g.redeZeit+=dt;
+ g.sprach=!!o.reden;
+ const satz=(g.redeZeit*(.94+.14*g.saat))%2.46;
+ const impuls=(x,d)=>x>0&&x<d?sin(PI*x/d)**2:0;
+ const druck=impuls(satz,.64)+.77*impuls(satz-.76,.78)+.43*impuls(satz-1.6,.52);
+ const ruhig=o.ruhig?.33:1;
+ const freiRed=locker&&dialog&&!g.mo?(1-wg)*(1-wechseln)*ruhig:0;
+ A_[13]+=((o.reden?druck:.0)*freiRed-A_[13])*ex(dt,.068);
+ A_[14]+=(A_[13]-A_[14])*ex(dt,.126);
+ A_[15]+=((o.reden?1:dialog?.55:0)*freiRed-A_[15])*ex(dt,.139);
+ const wort=A_[13],echo=A_[14],zuwenden=A_[15],seiteWort=g.saat>.46?1:-1;
+ const reaktion=o.regung||0,freude=mx(0,reaktion),bedauern=mx(0,-reaktion);
+ const staunen=o.staunen||0;
+ const neigung=vorlehnen+.053*zuwenden+.035*wort+.047*bedauern-.033*freude-.06*staunen;
  const phase=(g.t/(o.reden?2.45:4.7)+g.saat)%1;
  const nick=dialog&&!o.karten?sin(PI*mn(1,phase*5.2))**2:0;
  A_[10]+=(nick*(o.reden?.056:.089)*(1-wg)-A_[10])*ex(dt,.066);
@@ -4187,20 +4219,26 @@ function haltung3(g,dt,o,M,P,S_,st,dx,dz,voll=1){const s=g.s,F=g.F,m=M.m,wg=g.wg
  g.blickSeit=A_[11];
  const kd=feder(g,8,kl(ku*.82+E.kd,-1.3,1.3),abs(ku)>.4?9:6,.95,dt),rd_=feder(g,10,kl(um_*.34+(1-wg)*seitenblick*.10,-.45,.45),6.5,.95,dt),kn_=feder(g,16,(o.karten?.24:0)+(o.hand===6?.05:0),6,1,dt);
  const og=(nu?pr[X+3]*cos(TA*(pL-.045)):P.og*cos(TA*(pL-.03))*am_)*rd*wg*(1-.45*(g.last||0))*(o.rug&&!g.spieler?.6:1),ne=(nu?mi(P.ne*.5+.6,pr[X+5]+1.1*cos(2*TA*(pL-.05)),wg):mi(P.ne*.55,P.ne+1.4*cos(2*TA*(pL-.2))*am_,wg))*rd,ru=P.ru*rd,oz=nu?-pr[X+4]*rd*sin(TA*(pL+.05))*wg-(1-wg)*(1-si)*g.lb*1.25:-P.oz*rd*sin(TA*(pL-.05))*am_*wg+(1-wg)*g.lat*1.9;
- eq(Q[1],og+rd_+E.dr+.39*A_[9]-.19*kreis*offen+(nu?(1-wg)*(1-si)*g.lb*1.4:0),ne+ru*.55+le-si*.02+(nu?.011:.006)*at*(1-wg)-wo.pa*.05+E.ne+offen*(.17*halt+alter*.044-kind*.012),oz+ls+E.ro+.052*wiege*offen);
+ eq(Q[1],og+rd_+E.dr+.052*(wort-.7*echo)*seiteWort+.39*A_[9]-.19*kreis*offen+(nu?(1-wg)*(1-si)*g.lb*1.4:0),ne+ru*.55+le-si*.02+(nu?.011:.006)*at*(1-wg)-wo.pa*.05+E.ne+neigung+offen*(.17*halt+alter*.044-kind*.012),oz+ls+E.ro+.052*wiege*offen);
  const q0=Q[0],q1=Q[1];qv(v3,q0,0,.16,0);const br=W[1];br[0]=px+v3[0];br[1]=g.y+v3[1]+.004*atem;br[2]=pz+v3[2];const tl=m.tl-.16;
  qv(v3,q1,0,tl,0);const hx=br[0]+v3[0],hy=br[1]+v3[1],hz=br[2]+v3[2];/* Umhang hängt am Hals */W[18][0]=W[19][0]=hx;W[18][1]=W[19][1]=hy;W[18][2]=W[19][2]=hz;W[17][0]=px;W[17][1]=g.y;W[17][2]=pz;
- {/* Hals und Kopf: der Blick bleibt ruhig */eq(Q[2],kl(kd+A_[8],-1.3,1.3),(P.ko-2)*rd+ru*.35+kn_+E.kn+E.ne*.35+A_[10]+offen*(.23*halt+alter*.028)+.007*atem+.012*at*(1-wg)-si*.02,rol*-.12-ls*.4);qv(v3,q1,0,.035,.002);const nx=ru*.05;W[2][0]=hx+v3[0];W[2][1]=hy+v3[1]-kopfab;W[2][2]=hz+v3[2]+nx}
+ {/* Hals und Kopf: der Blick bleibt ruhig */eq(Q[2],kl(kd+A_[8],-1.3,1.3),(P.ko-2)*rd+ru*.35+kn_+E.kn+E.ne*.35+A_[10]-.50*vorlehnen+.038*(wort-echo)+.133*bedauern-.057*staunen+offen*(.23*halt+alter*.028)+.007*atem+.012*at*(1-wg)-si*.02,rol*-.12-ls*.4+.038*seiteWort*(zuwenden-echo)+.047*bedauern);qv(v3,q1,0,.035,.002);const nx=ru*.05;W[2][0]=hx+v3[0];W[2][1]=hy+v3[1]-kopfab;W[2][2]=hz+v3[2]+nx}
  /* ---- Arme ---- */
  const heb_=P.sch*cos(2*TA*(pL-hoch-.03))*wg+mn(0,P.sch)*2+.004*at*(1-wg);
- let FL=null;for(const l of g.LA)if(l.d?.fr&&l.w>.02)FL=l;if(FL){/* Greifrahmen: liegt fest in der Hand. x nach links, y an der Seite hoch, -z zum Gesicht */const f=FL.d.fr,S=FL.i?-1:1,gw=f.Cg?wg:0,c=RC,z=(a,b)=>mi(a,b,gw);c[0]=S*z(f.C[0],f.Cg?.[0]??0)*g.br;c[1]=z(f.C[1],f.Cg?.[1]??0)+.006*at;c[2]=z(f.C[2],f.Cg?.[2]??0);const r=f.r,rg=f.rg||r;eq(RQ,(S*z(r[0],rg[0]))+(f.b2?(o.by||0):0),z(r[1],rg[1]),S*z(r[2],rg[2])+(f.sw?f.sw[0]*sin(TA*f.sw[1]*FL.t):0))}
+ let FL=null;for(const l of g.LA)if(l.d?.fr&&l.w>.02)FL=l;// Beim Sortieren der Karten kippen Fächer und Hand um denselben
+ // Drehpunkt. Die freie Hand unterstützt die vordere Kante.
+ const lesen=!!FL?.d.fr.fach,wahl=lesen?ruhig*(1-wg)*FL.w:0;
+ const tasten=wahl*impuls((g.t+g.saat*3.6)%3.6-.42,1.28);
+ g.fuehlen=tasten;
+ if(FL){/* Greifrahmen: liegt fest in der Hand. x nach links, y an der Seite hoch, -z zum Gesicht */const f=FL.d.fr,S=FL.i?-1:1,gw=f.Cg?wg:0,c=RC,z=(a,b)=>mi(a,b,gw);c[0]=S*z(f.C[0],f.Cg?.[0]??0)*g.br;c[1]=z(f.C[1],f.Cg?.[1]??0)+.006*at;c[2]=z(f.C[2],f.Cg?.[2]??0);if(lesen){c[1]+=.019*tasten;c[2]-=.013*tasten}
+ const r=f.r,rg=f.rg||r;eq(RQ,.095*tasten+(S*z(r[0],rg[0]))+(f.b2?(o.by||0):0),z(r[1],rg[1])+.079*tasten,S*z(r[2],rg[2])-.073*tasten+(f.sw?f.sw[0]*sin(TA*f.sw[1]*FL.t):0))}
  if(nu)g.eb=g.eb==null||g.t<.2?pr[X+8]:g.eb+(pr[X+8]-g.eb)*ex(dt,.15);/* Arme winkeln sich beim Loslaufen allmählich an */
  for(const i of[0,1]){const s_=seite(i),k=3+i,sch=-s_,S0=W[k];let HQ=0;
   const tr_=i?mx(wo.tu,wo.la):0,ar=P.ar*am_*mi(1,.32,tr_),w0_=TA*(pL-.02),al=nu?(mi(2.5+P.a0*.6+s_*g.lb*90*(1-si)+.8*at,mi(pr[X+7],pr[X+7]*.5+4,tr_)+sch*pr[X+6]*mi(1,.32,tr_)*(cos(w0_)+.10*cos(2*w0_)*sch),wg)*rd-le*.6+feder(g,i?36:6,kl(-av*(i?.013:.022),-.13,.11)*(1-tr_*.6),i?7:6.2,.42,dt)):mi(P.a0*.6+(i?-2:2)+.9*at,P.a0+sch*ar*cos(TA*(pL-.035)),wg)*rd+le*-.8,vo=.5+.5*sch*cos(TA*(pL-.035-P.na)),be=(nu?mi(P.be*.5+9+(i?5:0)*g.saat-s_*g.lb*110*(1-si)+1.2*at,g.eb+pr[X+9]*sch*cos(TA*(pL-.085)),wg):mi(P.be*.7+5+1.5*at,P.be*mi(.75+.25*am_,1,r)+P.bA*(vo*2-1)*am_,wg))*rd*mi(1,.35,tr_*(1-r)),ha=mi(4,P.ha*sch*cos(TA*(pL-.035-2*P.na)),wg)*rd,ab=((nu&&P.ab_>8?8+(P.ab_-8)*.5:P.ab_)*mi(1,1.15,wg)+(g.br-1)*24)*rd+abs(ls)*.3,ein=(nu?P.ein+wg*(vo*8-4):P.ein)*rd;
   const ai=4*i,freiArm=i?rechts:links;
   schulter(g,i,dt,al,g.lb,at,freiArm);
   const vor=A_[ai+2]+freiArm*(.12*kreis+.034*halt),
-        hoch_=A_[ai+3]+freiArm*(.013*atem-.09*halt-.045*alter),laenge=m.sb*g.br;
+        hoch_=A_[ai+3]+.025*(freude-bedauern)+.038*(s_===seiteWort?wort:echo)+freiArm*(.013*atem-.09*halt-.045*alter),laenge=m.sb*g.br;
   const tiefe=mi((nu?.018:.010)*sch*C*wg,0,freiArm)+laenge*sin(vor)*cos(hoch_);
   const sc=i?wo.sc:wo.sl;
   const schX=s_*laenge*cos(vor)*cos(hoch_),schY=heb_+.014*sc+.012*wo.ka+laenge*sin(hoch_);
@@ -4235,7 +4273,11 @@ function haltung3(g,dt,o,M,P,S_,st,dx,dz,voll=1){const s=g.s,F=g.F,m=M.m,wg=g.wg
   const beuge=be-.155*nachlauf,cb=cos(beuge),sb=sin(beuge);
   /* Ellbogen und Hand aus dem Pendel, im Brustrahmen */let EX=D0*m.a1,EY=D1*m.a1,EZ=D2*m.a1,HX_=EX+(D0*cb+V0*sb)*m.a2,HY=EY+(D1*cb+V1*sb)*m.a2,HZ=EZ+(D2*cb+V2*sb)*m.a2,PX=D0*-.0-V0,PY=-V1,PZ=-V2;
   /* Haltungen mit festem Griff: Ziel der Hand von der Schulter aus */const zi=(w,x,y,z,a,b,c)=>{if(w<.004)return;const e=ss(w);HX_=mi(HX_,x,e);HY=mi(HY,y,e);HZ=mi(HZ,z,e);PX=mi(PX,a,e);PY=mi(PY,b,e);PZ=mi(PZ,c,e)},R_=o.reden||0,wt=g.t*1.0+g.saat*9;
-  if(wo.re>.004){const u=wt*1.15+i*1.9,b=mx(0,sin(u))*mx(0,sin(u*.37+1));zi(wo.re*mi(.55,1,b),-s_*(.02+.05*b),-.33+.12*b+.02*sin(u*3.1),.24+.08*b,s_*.6,-.7,-.5)}
+  if(wo.re>.004&&locker){
+   const haupt=s_===seiteWort,b=haupt?wort:echo*.62;
+   zi(wo.re*(haupt?.91:.71),-s_*(.026+.062*b),-.32+.162*b+.015*sin(wt*1.6),.228+.116*b,s_*.61,-.7,-.5);
+   eq(HZ_,-s_*(.23+.40*b),-1.17-.52*b,s_*(.34+.42*b));HQ=ss(wo.re)*(.49+.42*b)
+  }
   zi(wo.ka,-s_*(i?.130:.105),i?-.215+.03*mx(0,sin(wt*.9)):-.285,i?.275:.25,s_*.75,-.75,-.15);if(!i&&0)zi(1,0,0,0,0,0,0);
   // Stab rechts neben dem Knie und vor dem Saum führen.
   if(i)zi(wo.la,-.075,-.363,.287,-.29,-.62,-.72);
@@ -4253,12 +4295,26 @@ function haltung3(g,dt,o,M,P,S_,st,dx,dz,voll=1){const s=g.s,F=g.F,m=M.m,wg=g.wg
   /* Schichten: Zielpunkt der Hand von der Schulter aus, dazu Richtung des Ellbogens und der Finger */
   for(const l of g.LA){const d=l.d;if(!d||l.w<.004)continue;const e=l.w,ak=i===l.i,A=ak?d.R:d.L;if(d.fr&&(ak||d.fr.h===2)){const f=d.fr,b=g.bu;let X=s_*f.hw,Y=f.hy?f.hy[ak?0:1]:f.gy,Z=.020;if(d.buch&&i===1&&b.f>0){/* Hand führt das Blatt */const u=sin(PI*mn(1,b.f*1.02)),p=mi(.17,PI-.17,b.f);X=mi(X,-cos(p)*.175,mn(1,u*3));Z=mi(Z,-sin(p)*.175-.004,mn(1,u*3));Y=mi(Y,-.03,mn(1,u*3))}qv(e3,RQ,X,Y-.082,Z);// Das Objekt liegt im Brustrahmen, die Hand wird von der bewegten
     // Schulter aus gesteuert. Deren Pendel darf nicht zweimal einfließen.
-    zi(e,RC[0]+e3[0]-schX,RC[1]+e3[1]-schY,RC[2]+e3[2]-schZ,s_*.62,-.78,-.25);HQ=ss(e);qm(HZ_,RQ,X180)}
+    zi(e,RC[0]+e3[0]-schX,RC[1]+e3[1]-schY,RC[2]+e3[2]-schZ,s_*.62,-.78,-.25);
+    if(f.treff){
+     const u=f.treff,x=(u.x-g.x)/s,z=(u.z-g.z)/s;
+     q4[0]=-q1[0];q4[1]=-q1[1];q4[2]=-q1[2];q4[3]=q1[3];
+     qv(e3,q4,x*ca-z*sa-S0[0],u.y/s-S0[1],x*sa+z*ca-S0[2]);
+     zi(u.k*e,e3[0],e3[1],e3[2],s_*.62,-.78,-.25)
+    }
+    HQ=ss(e);qm(HZ_,RQ,X180)}
    else if(A){if(d.ta){const ta=g.ta||(g.ta=[0,0]);ta[i]=mx(ta[i],ss(e))}const os=ak?d.os:d.ol,h=os?sin(TA*os[3]*l.t*l.sp)*l.gr:0,y=A[1]+(os?os[1]*h:0),bo=4*e*(1-e)*.20*mn(1,abs(y-HY)/.5);if(d.brust){
      // Schulterbreite und Körpergröße ändern die Lage des Kartons nicht.
      zi(e,-s_*A[0]-schX,y-halsY-schY,A[2]-schZ+bo,s_*A[3],A[4],A[5])
     }else zi(e,-s_*(A[0]+(os?os[0]*h:0)),y,A[2]+(os?os[2]*h:0)+bo+(d.ta?.10*kl((W[11+i][2]-W[9+i][2])/m.l1,-.5,.6):0),s_*A[3],A[4],A[5]);if(A[6]){const a=A[6];eq(q4,-s_*(a[1]||0)*rd,-a[0]*rd,-s_*(a[2]||0)*rd);const w=ss(e);if(HQ<.01)for(let c=0;c<4;c++)HZ_[c]=q4[c];else nl4(HZ_,HZ_,q4,w);HQ=mx(HQ,w)}else HQ*=1-ss(e)}}
-  /* im Sitzen liegen die Hände auf den Schenkeln */if(si>.004){const l1=g.LA[1],l2=g.LA[2],kd_=(1-mx(wo.ka,sc,l1.d?l1.w:0,l2.d&&(l2.d.R||l2.d.L)?l2.w:0));zi(si*kd_,-s_*(m.sb-HX-.018),-.345,.215,s_*.7,-.6,-.45)}
+  if(tasten>.001&&i!==FL.i&&!sc&&!o.ge){
+   qv(e3,RQ,s_*.056,-.071-.005*tasten,.024);
+   zi(tasten,RC[0]+e3[0]-schX,RC[1]+e3[1]-schY,RC[2]+e3[2]-schZ,s_*.65,-.77,-.27);
+   qm(HZ_,RQ,X180);HQ=ss(tasten)
+  }
+  /* im Sitzen liegen die Hände auf den Schenkeln */if(si>.004){const l1=g.LA[1],l2=g.LA[2],kd_=(1-mx(wo.ka,sc,l1.d?l1.w:0,l2.d&&(l2.d.R||l2.d.L)?l2.w:0));const stuetz=locker?kd_*wechseln:0;
+   zi(stuetz,-s_*.036,-.372,.173,s_*.61,-.69,-.32);
+   zi(si*kd_*(1-.83*wo.re),-s_*(m.sb-HX-.018),-.345,.215,s_*.7,-.6,-.45)}
   qv(v3,q1,HX_,HY,HZ);const e=W[7+i];e[0]=S0[0]+v3[0];e[1]=S0[1]+v3[1];e[2]=S0[2]+v3[2];
   // Am Gürtel braucht die Hand Platz für den Ärmel. Die Zielposition
   // sanft seitlich führen, bevor der Ellbogen aus den Armlängen gelöst wird.
@@ -4344,7 +4400,7 @@ function hebN(g,q,u=0){
 function startN(g,x,z,a,v){start(g,x,z,a,0);g.trittZeit=0;g.tief=0;g.dv=0;g.vt=v;g.v=v;g.vx=sin(a)*v;g.vz=cos(a)*v;g.yn=0;for(const q of g.F){q.vy=0;q.dr=0;q.lang=0}if(v<=.3)return;const o=mischN(g,v,1),S_=o[0]*g.s,st=o[1],s=g.s;g.r=g.rz;misch(g);g.mo=1;g.wg=1;g.am=am(v);g.ph=(g.saat*7.3)%1;for(const i of[0,1]){const q=g.F[i],p=(g.ph+i*.5)%1,e=s*(o[2]-o[0]*mn(p,st)),X=seite(i)*g.P.sp*s;q.a=a+seite(i)*g.P.au*rd;q.x=x+sin(a)*e+cos(a)*X;q.z=z+cos(a)*e-sin(a)*X;if(p>=st){q.w=o[Pm.fs+GN];fuss(MA[g.f],q.w);q.ax=q.x+sin(q.a)*FO[0]*s;q.az=q.z+cos(q.a)*FO[0]*s;q.ay=FO[1]*s;q.vx=g.vx;q.vz=g.vz;hebN(g,q);q.neu=2;q.u=(p-st)/(1-st)}}}
 /* ---- Ein Bild weiter mit dem neuen Gang. voll 0: Zwischenschritt, nur Füße und Becken ---- */
 function schrittN(g,x,z,a,dt,o,voll=1){const M=MA[g.f],s=g.s,F=g.F;if(!M)return;const neu=g.neu||abs(x-g.lx)+abs(z-g.lz)>mx(.9,dt*9);if(neu){startN(g,x,z,a,o.v0||0);g.w.pa=o.hand===6?1:0;g.w.la=o.hand===4?1:0;dt=mx(dt,1e-3)}if(dt<=0)return;if(dt>.12)dt=.12;g.t+=dt;
- const wi=g.w,sz=o.sitz?1:0;let dz_=0;if(sz&&(abs(wr(a-g.a))>.5&&g.sitz<.02))g.sz=0;else g.sz=sz;g.sitz=kl(g.sitz+(g.sz?dt/.85:-dt/.60),0,1);const si=ss(g.sitz);g.si=si;if(sz||g.vb>.001){g.vb=(g.vb||0)+((sz?1:0)-(g.vb||0))*ex(dt,sz?.10:.12);dz_=.40*s*g.vb*(1-si)}else g.vb=0;
+ const wi=g.w,sz=o.sitz?1:0;let dz_=0;if(sz&&(abs(wr(a-g.a))>.5&&g.sitz<.02))g.sz=0;else g.sz=sz;g.sitz=kl(g.sitz+(g.sz?dt/.85:-dt/.60),0,1);const si=ss(g.sitz);g.si=si;dz_=sitzBahn(g,sz,si,dt);
  // Beim Umsetzen zählt der wirkliche Ort jedes Fußes. Der letzte
  // Abdruck des schwingenden Fußes liegt noch hinter dem Körper.
  // Beim Wiederanlaufen die Gewichtsverlagerung allmählich ausblenden.
@@ -4581,7 +4637,82 @@ function g3Datei(n){let e=G3.la.get(n);if(e)return e.ok?1:0;G3.la.set(n,e={ok:0}
 /* Ein Netz in drei Feinheiten: Bytes entwirren, 24 Byte je Ecke */
 function g3Aus1(k,q,b,o){const L=[];for(let l=0;l<q.length;l+=2){const n=q[l],m=q[l+1],V=new Uint8Array(n*24),I=new Int16Array(V.buffer),X=new Uint16Array(m);for(let c=0;c<3;c++){let a=0;for(let i=0;i<n;i++){const u=b[o+i]|b[o+n+i]<<8;a=(a+((u>>1)^-(u&1)))|0;I[i*12+c]=a}o+=2*n}for(const z of[8,9,6,10,11,15,7,19,12,13,14,16,17,18,20,21]){let a=0;for(let i=0;i<n;i++){a=(a+b[o+i])&255;V[i*24+z]=a}o+=n}let h=0;for(let i=0;i<m;i++){const x=h-(b[o+i]|b[o+m+i]<<8);X[i]=x;if(x+1>h)h=x+1}o+=2*m;L.push({V,X,n,m})}g3Schneidern(k,L);G3.M.set(k,{k,L,at:0,R:[[],[],[]]})}
 /* auf die Grafikkarte, eins je Bild. Jede Grafikwelt (Stadt, Räume) hat ihre eigenen Puffer */
-function g3Hoch(M){const Z=G3.Z,g=Z.g;Z.buf.set(M,M.L.map(q=>{const l={V:q.V,X:q.X,n:q.n,m:q.m};l.va=g.createVertexArray();g.bindVertexArray(l.va);l.b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,l.b);g.bufferData(g.ARRAY_BUFFER,l.V,g.STATIC_DRAW);const f=(i,n,t,z,o)=>{g.enableVertexAttribArray(i);g.vertexAttribPointer(i,n,t,z,24,o)},u=(i,n,o)=>{g.enableVertexAttribArray(i);g.vertexAttribIPointer(i,n,g.UNSIGNED_BYTE,24,o)};f(0,3,g.SHORT,false,0);f(1,2,g.UNSIGNED_BYTE,true,6);u(2,4,8);f(3,3,g.BYTE,true,12);u(4,1,15);f(5,3,g.BYTE,true,16);f(6,1,g.UNSIGNED_BYTE,true,19);f(7,2,g.UNSIGNED_BYTE,true,20);l.e=g.createBuffer();g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,l.e);g.bufferData(g.ELEMENT_ARRAY_BUFFER,l.X,g.STATIC_DRAW);if(!Z.roh){g.enableVertexAttribArray(8);g.vertexAttribDivisor(8,1)}g.bindVertexArray(null);Z.mb+=l.V.length+l.X.length*2;l.V=l.X=null;return l}))}
+/* Eigene Fingerglieder im Nahmodell. Die Kleidung liefert das Handgelenk
+   und die Hautfarbe. Beide Endlagen liegen im selben Netz. Die zweite Lage
+   ist als lokaler Versatz in halben Millimetern in den freien UV-Feldern
+   der Hand gespeichert. Der Schatten folgt der gleichen Bewegung. */
+function g3Handwerk(netz,f){
+ const {V,X,n}=netz;
+ if(netz.haende||n+600>=65536)return;
+ const hand=i=>V[24*i+8]===V[24*i+9]&&(V[24*i+9]===7||V[24*i+9]===8)&&
+  (V[24*i+10]===6||V[24*i+10]===32)&&V[24*i+15]===0;
+ const index=[],punkte=[],haut=[0,0];
+ for(let i=0;i<X.length;i+=3){
+  const a=X[i],b=X[i+1],c=X[i+2];
+  if(hand(a)&&hand(b)&&hand(c)&&V[24*a+9]===V[24*b+9]&&V[24*b+9]===V[24*c+9]){
+   haut[V[24*a+9]-7]++;continue
+  }
+  index.push(a,b,c)
+ }
+ if(!haut[0]||!haut[1])return;
+ // Ein Ring pro Gelenk, weiche Enden. Durchgehende Normale am Handballen.
+ for(const B of [7,8]){
+  const s=B===7?1:-1;
+  function form(profil,anz,licht){
+   const start=n+punkte.length;
+   for(let j=0;j<profil.length;j++){
+    const [y,x,z,rx,rz,dx,dz,dy=0]=profil[j];
+    for(let i=0;i<anz;i++){
+     const a=2*Math.PI*i/anz,c=Math.cos(a),r=Math.sin(a);
+     const ny=j===0?.97:j===profil.length-1?-.98:j===profil.length-2?-.37:0;
+     const w=Math.sqrt(1-ny*ny);
+     punkte.push([B,s*x+rx*c,y,z+rz*r,c*w,ny,r*w,s*(dx-x),dy,dz-z,licht]);
+     if(j){
+      const h=start+(j-1)*anz,k=h+i,l=h+(i+1)%anz;
+      index.push(k,l,k+anz,l,l+anz,k+anz)
+     }
+    }
+   }
+   const end=start+(profil.length-1)*anz;
+   for(let i=1;i<anz-1;i++)index.push(start,start+i+1,start+i,end,end+i,end+i+1)
+  }
+  form([[12,0,-3,19,19,0,-3],[-13,0,-3,19,25,0,-3],[-44,-1,-3,19,35,-1,-4],
+   [-70,-3,-4,18,37,-3,-5],[-86,-6,-5,15,34,-5,-5],[-94,-9,-5,8,25,-6,-4]],10,163);
+  // Zeige-, Mittel-, Ring- und kleiner Finger. Beim Greifen liegt die
+  // Fingerkuppe gegenüber dem Daumen an der unteren Kante der Hülle.
+  for(let i=0;i<4;i++){
+   const z=22-i*17.6,r=[9.4,9.3,8.7,7.9][i],l=[76,81,75,60][i];
+   const p=[],tief=[6,0,-7,-15][i];
+   for(const [t,h] of [[0,1.10],[.24,1],[.51,.94],[.77,.84],[.93,.7],[1,.27]]){
+    const x=-4-t*(7+i)-t*t*(16+i*2),y=-79-l*t+10*t*t;
+    const z0=z+(1.35-i)*2.4*t;
+    const an=t*t*(3-2*t);
+    const zielX=-4-(21-8*i)*an,zielZ=z+(tief-z)*an;
+    p.push([y,x,z0,r*h,r*h,zielX,zielZ,-(4-i)*an])
+   }
+   form(p,6,168-i*4)
+  }
+  form([[-15,4,16,14,13,4,16],[-36,-1,30,15,14,-4,30],
+   [-56,-7,42,13,13,-13,36,-4],[-76,-12,49,12,11,-25,38,-12],
+   [-92,-18,47,10,9,-30,35,-18],[-98,-19,45,5,4,-32,34,-21]],7,168)
+ }
+ const W=new Uint8Array((n+punkte.length)*24),P=new Int16Array(W.buffer),N=new Int8Array(W.buffer);
+ W.set(V);
+ const gr=f?.90:1;
+ for(const [i,[b,x,y,z,nx,ny,nz,u,v,w,l]] of punkte.entries()){
+  const a=24*(n+i);
+  P[a/2]=Math.round(x*16*gr);P[a/2+1]=Math.round(y*16*gr);P[a/2+2]=Math.round(z*16*gr);
+  W[a+6]=255;W[a+7]=l;W[a+8]=W[a+9]=b;W[a+10]=W[a+11]=6;
+  for(const k of [12,16]){
+   N[a+k]=Math.round(127*nx);N[a+k+1]=Math.round(127*ny);N[a+k+2]=Math.round(127*nz)
+  }
+  W[a+19]=128+Math.round(u*2*gr);W[a+20]=128+Math.round(v*2*gr);W[a+21]=128+Math.round(w*2*gr)
+ }
+ Object.assign(netz,{X:new Uint16Array(index),V:W,n:W.length/24,m:index.length,haende:true})
+}
+function g3Hoch(M){
+ if(/^k:k_.+_[01]$/.test(M.k))g3Handwerk(M.L[0],M.k.endsWith('_1'));
+ const Z=G3.Z,g=Z.g;Z.buf.set(M,M.L.map(q=>{const l={V:q.V,X:q.X,n:q.n,m:q.m};l.va=g.createVertexArray();g.bindVertexArray(l.va);l.b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,l.b);g.bufferData(g.ARRAY_BUFFER,l.V,g.STATIC_DRAW);const f=(i,n,t,z,o)=>{g.enableVertexAttribArray(i);g.vertexAttribPointer(i,n,t,z,24,o)},u=(i,n,o)=>{g.enableVertexAttribArray(i);g.vertexAttribIPointer(i,n,g.UNSIGNED_BYTE,24,o)};f(0,3,g.SHORT,false,0);f(1,2,g.UNSIGNED_BYTE,true,6);u(2,4,8);f(3,3,g.BYTE,true,12);u(4,1,15);f(5,3,g.BYTE,true,16);f(6,1,g.UNSIGNED_BYTE,true,19);f(7,2,g.UNSIGNED_BYTE,true,20);l.e=g.createBuffer();g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,l.e);g.bufferData(g.ELEMENT_ARRAY_BUFFER,l.X,g.STATIC_DRAW);if(!Z.roh){g.enableVertexAttribArray(8);g.vertexAttribDivisor(8,1)}g.bindVertexArray(null);Z.mb+=l.V.length+l.X.length*2;l.V=l.X=null;return l}))}
 /* Gürtel, Tasche, Kragen und Stiefelschäfte des Winter-Hoodies aus
    playcanvas/src/held/winter.js. Ein einziges Zusatznetz je Detailstufe,
    dieselben Gelenke und Puffer wie die übrige Kleidung. */
@@ -4879,6 +5010,12 @@ flat out vec4 fD,fZug;flat out float fN;flat out int fStoff;out vec3 vQ;out vec3
 void ort(vec3 nn,out vec3 P,out vec3 N){vec3 o=aP/16000.*32767.*(1./32767.);int A=int(aB.x),B=int(aB.y),ty=int(aT)&15;inn=(aT&128u)!=0u?.011:0.;vec4 I=tx(46);S=I.z;si=I.w;qa=tx(A*2);qb=tx(B*2);jb=tx(B*2+1);
  /* Dieselbe Passform im Schatten und im sichtbaren Netz. */
  fStoff=0;
+ // Gelenke beider Hände teilen sich den Kontaktwert der Griffpose.
+ if((B==7||B==8)&&A==B&&aB.z==6u&&aU>.06){
+  vec4 finger=tx(62);
+  float greif=B==7?finger.y:finger.z;
+  o+=(vec3(aU,aUV)*255.-128.)*(.0005*greif);
+ }
  // Nur der Aufhänger unter der Stabspitze und die Leuchte pendeln.
  // Die oberen Enden der Schnur bleiben fest mit dem Stab verbunden.
  if(B==25&&tx(49).z<.5&&o.y<-.045){
@@ -4986,7 +5123,7 @@ const G3VF=roh=>G3V(roh)+`uniform vec4 hlp[3];uniform vec3 hlc[3];uniform vec3 L
   // Die rückwärtigen Dreiecke am Nasenrücken würden innen einen
   // dunklen Keil zeichnen. Die Profilkante entsteht am Kopf selbst.
   if((aT&96u)==96u){gl_Position=vec4(0.,0.,-2.,1.);return;}
-  if(B==20&&aT==32u)w*=.54;
+  if(B==7||B==8)w*=.38;else if(B==20&&aT==32u)w*=.54;
   else if(B==2)w*=.76;
   k.xy+=d*w*2./res*k.w;vec4 z=VP*vec4(P+normalize(P-cam)*(B==2||B==20?.0035:.0022)*S,1.);k.z=z.z/z.w*k.w;}
  gl_Position=k;vP=P;vN=N;vL=l.rgb;
@@ -5003,7 +5140,7 @@ const G3VF=roh=>G3V(roh)+`uniform vec4 hlp[3];uniform vec3 hlc[3];uniform vec3 L
  if((aT&64u)!=0u){
   vQ=tx(59).yzw;
   // Die Kopfpolygone benötigen keine Daten über Gegenstände.
-  fD=tx(60);fZug=tx(61);fN=tx(62).x;
+  fD=tx(60);fZug=tx(61);fN=tx(62).x;fI.w=tx(62).w;fI.y=tx(63).x;
   if(aU>.35)vY=dot(rot(tx(4),vec3(1.,0.,0.)),LT);
  }
 }`.replace('aT&64u?1.:0.','(aT&64u)!=0u?1.:0.');
@@ -5039,6 +5176,7 @@ vec3 g3Miene(vec3 haut,vec2 p,float px,float l,float s){
  float frau=step(32.,fI.x),form=mod(floor(fI.x*.25),4.);
  float streng=step(1.5,form)*(1.-step(2.5,form));
  float laecheln=fD.y;
+ float glueck=max(0.,fI.w),sorge=max(0.,-fI.w),staunen=fI.y;
  float horch=fD.z+sign(p.x)*fN,lesen=fD.w;
  float seite=clamp(vY,-1.,1.);
  float klein=smoothstep(3.,11.,px);
@@ -5087,10 +5225,10 @@ vec3 g3Miene(vec3 haut,vec2 p,float px,float l,float s){
   float b=20.3+1.5*kind+.6*frau+1.3*fZug.x;
   float mitteA=33.9+1.85*fZug.y;
   float x=(a-mitteA)/b,k=min(1.,abs(x)),kurve=max(0.,1.-x*x);
-  float zu=form==3.?1.:fI.z;
+  float zu=form==3.?1.:mix(fI.z,1.,.28*glueck);
   float schief=(form==1.?2.:streng>0.?3.2:.69)+.54*frau-1.2*reif+1.08*fZug.w;
   float h=(form==0.?12.2:form==1.?9.9:8.1)+1.2*frau+kind*1.5-1.2*reif;
-  h+=1.35*horch-3.1*lesen+1.5*fZug.z+.56*klein;
+  h+=3.1*staunen-1.2*sorge+1.35*horch-3.1*lesen+1.5*fZug.z+.56*klein;
   float w=y-schief*x+.84*lesen;
   float oben=h*kurve*(1.+x*.20)+2.3;
   float unten=-(6.8+1.5*kind-1.6*reif-1.45*laecheln+klein)*kurve+1.46;
@@ -5138,12 +5276,13 @@ vec3 g3Miene(vec3 haut,vec2 p,float px,float l,float s){
   c=mix(c,braun,(1.-zu)*.39*unterlid);
   // Brauenfarbe vom Haar übernehmen, aber auch bei hellem Haar lesbar.
   float bogen=24.8+1.7*kind-2.*reif+1.35*laecheln+3.86*(1.-k*k)+(1.8*streng-2.)*x+3.8*streng*x;
-  bogen+=horch*(5.2-2.8*x)-1.9*lesen+2.8*fZug.w*(.51-x);
+  bogen+=sorge*(1.9-4.1*x)+3.6*staunen+horch*(5.2-2.8*x)-1.9*lesen+2.8*fZug.w*(.51-x);
   float staerke=(2.47-.66*frau+.57*streng+.42*fZug.x+.53*klein)*max(.20,1.-.43*x-.56*k*k);
   float braue=g3Faden(y-bogen,staerke,e)*smoothstep(-1.14,-.78,x)*(1.-smoothstep(.76,1.27,x));
   c=mix(c,mix(tinte,ton(reihe(13u),1.),.43),braue*.94);
   float linie=g3Faden(y+17.5-2.8*x*x,.82,e)*smoothstep(.49,1.08,x)*(1.-smoothstep(1.10,1.42,x));
   c=mix(c,braun,detail*reif*.42*linie);
+  c=mix(c,vec3(.86,.31,.25),.16*glueck*g3Fleck(vec2(x*.74,(y+18.)/10.)));
   float augeAlt=g3Faden(y+15.-4.*x*x,1.15,e)*kurve;
   c=mix(c,braun,detail*reif*augeAlt*.62);
  }
@@ -5575,6 +5714,42 @@ function g3Profil(P){
 /* Die Sprechblasen haben keine Tonspur. Bogen, Rundung und Öffnung
    bilden kurze Sprechgruppen mit Atempausen. Ein Blick auf Karten
    bleibt unabhängig von der Geste erhalten, die die Karten festhält. */
+// Erst auf das tatsächlich abgeschlossene Geschäft reagieren. Die
+// Anzeige liest nur den Kundenstatus. Sie ändert weder Preis noch Ergebnis.
+// Beim Anheben ist der Arm erst auf dem Weg zum Griffziel. Den
+// Gegenstand in diesen Bildern aus der tatsächlichen Handlage ableiten.
+// Um 180 Grad um die Handachse drehen, dann den Griffpunkt zurückrechnen.
+function g3Anheben(D,b,F,i,s){
+ const j=b+8*(7+i),a=b+208;
+ const x=D[j+3],y=D[j+2],z=-D[j+1],w=-D[j];
+ const u=(i?1:-1)*F.hw*s,v=(.082-F.gy)*s,h=-.020*s;
+ const X=2*(y*h-z*v),Y=2*(z*u-x*h),Z=2*(x*v-y*u);
+ D[a]=x;D[a+1]=y;D[a+2]=z;D[a+3]=w;
+ D[a+4]=D[j+4]+u+w*X+y*Z-z*Y;
+ D[a+5]=D[j+5]+v+w*Y+z*X-x*Z;
+ D[a+6]=D[j+6]+h+w*Z+x*Y-y*X
+}
+function g3Regung(n,g,o,dt,ruhig){
+ const c=n.l?.c||n.or?.cu,ge=o.ge;
+ const ende=c?.st==='out';
+ if(ende&&!g.ausgang){
+  g.gefuehl=c.hold||c.mood>0?1:c.mood<=0?-1:0;
+  g.freuZeit=0
+ }
+ g.ausgang=ende;
+ const sanft=x=>{x=Math.max(0,Math.min(x,1));return x*x*(3-2*x)};
+ const t=g.freuZeit=(g.freuZeit||0)+dt;
+ const aktion=ge?sanft(ge.t/(ge.an||.38))*sanft((ge.d-ge.t)/(ge.ab||.45)):0;
+ const faktor=ruhig?.40:1;
+ const wert=ende?(g.gefuehl||0)*(1-sanft((t-1.42)/.88)):0;
+ const lachen=ge?.k==='lachen'?aktion:ge?.k==='winken'?.48*aktion:0;
+ const blick=ge?.k==='ll_staun'?aktion:0;
+ const antwort=wert||lachen;
+ const w=1-Math.exp(-dt*(antwort?10:5.7));
+ g.regung=(g.regung||0)+(antwort*faktor-(g.regung||0))*w;
+ g.staunen=(g.staunen||0)+(blick*faktor-(g.staunen||0))*(1-Math.exp(-dt*13));
+ o.regung=g.regung;o.staunen=g.staunen;o.ruhig=ruhig
+}
 function g3Ausdruck(g,t,o,dt,lesen,ruhig,D,b){
  const neu=!g.mimik,d=g.mimik||(g.mimik=new Float32Array(7));
  const zeit=g.t,s=t.zuege,w=ruhig?.32:1;
@@ -5608,6 +5783,17 @@ function g3Ausdruck(g,t,o,dt,lesen,ruhig,D,b){
  }else if(lesen){
   tief=.92;heb=-.22*w;lachen*=.6;
  }
+ // Eine erfolglose Suche senkt die Mundwinkel. Beim Staunen bleibt
+ // der Mund rund, beim Lachen hebt sich die Wange statt der ganzen Braue.
+ const gefuehl=o.regung||0,staunen=o.staunen||0;
+ const freude=Math.max(0,gefuehl),enttaeuscht=Math.max(0,-gefuehl);
+ lachen+=(1.08-lachen)*freude+(-.93-lachen)*enttaeuscht;
+ lachen+=(.01-lachen)*staunen;
+ heb+=.21*freude+.085*enttaeuscht+staunen;
+ quer+=s[3]*(.10*enttaeuscht+.14*freude);
+ offen+=(.73-offen)*staunen;
+ rund+=(.78-rund)*staunen;
+ if(!lesen)tief+=enttaeuscht*.53;
  // Der Kopf dreht bereits zum Gegenüber. Nur die Restbewegung geht
  // auf die Pupillen. Eine Karte wandert im Blick von oben nach unten.
  const blick=Math.max(-.68,Math.min(.68,(g.blickSeit||0)*.62));
@@ -5637,11 +5823,17 @@ function g3Neu(n,P,K,o){const t=g3Teile(P);if(!G3.Z?.bereit||!g3Hol(P)){n.g3a=0;
  g.schirmSeite=gsSchirm(O);
  O.schirmLinks=g.schirmSeite>0;
  if(!g.schirmSeite)O.schirm=0;
- gsTakt(n,P,g,ort,uhr,Math.max(dt,0),O);gsMit(O,gd);if(gd.dg.length)G3.Z.bi=performance.now();
+ gsTakt(n,P,g,ort,uhr,Math.max(dt,0),O);gsMit(O,gd);g3Regung(n,g,O,dt,calm);if(gd.dg.length)G3.Z.bi=performance.now();
  g.spieler=n===sfME||!!n.or&&n.or===PN?.ich;
  if(dt>0)GNG.geh(g,n.x,n.z,n.a_,dt,O);else GNG.schritt(g,n.x,n.z,n.a_,1e-4,O);
  /* Schrittgeräusch und Kamera-Takt folgen den echten Schritten */if(typeof sfME!=='undefined'&&n===sfME&&g.mo){let q=Math.floor(G3.PH||0)+(g.ph%1);if(q<(G3.PH||0)-.5)q++;G3.PH=Math.max(G3.PH||0,q);P3.ph=Math.PI*(2*G3.PH-.5)}
  const D=G3.K,z=G3.n,b=z*256,kx=T3?.kx||0,gr=G3.Z.roh?1:G3.gr||1;let q=GNG.ab(g,D,b,(n.y||0)+(n.sb||0)*(g.si||0),gr,t.kz);/* 21*8+16=184: Reihe 46 */
+ const klein=gd.dg.some(k=>k==='d_hulle'||k==='d_fach'||k.startsWith('d_pack'));
+ if(klein&&O.tr?.fr?.h===1){
+  if(g.gw<1||g.LA[1].d!==O.tr)g3Anheben(D,b,O.tr.fr,O.tri??1,g.s*gr);
+  if(n.l?.gbv)gbKontakt(n,D,b)
+ }
+ D[b+251]=O.regung;D[b+252]=O.staunen;
  // Zeile der endgültigen Haltung. Beim Schirm den Griff von derselben
  // Hand ableiten, die auch für die sichtbare Figur gezeichnet wird.
  g.schirmZeile=z;
@@ -5660,6 +5852,16 @@ function g3Neu(n,P,K,o){const t=g3Teile(P);if(!G3.Z?.bereit||!g3Hol(P)){n.g3a=0;
  // verwandelt. Hier die wirklich sichtbare Ware berücksichtigen.
  const lesen=!!O.karten||gd.dg.includes('d_fach')||gd.dg.includes('d_buch')||gd.dg.includes('d_hulle');
  const mo=g3Ausdruck(g,t,O,dt,lesen,calm,D,b);
+ // Die freie Hand führt beim Sortieren kurz zum Fächer. Die führende
+ // öffnet sich erst, wenn der Gegenstand an der Kasse gewechselt hat.
+ const griff=n.l?.gbv;
+ const halt=klein?Math.max(.35,g.gw||0):0;
+ const links=O.tri===0?halt:0;
+ const rechts=griff?(griff.griff??halt):O.tri===0?(g.fuehlen||0)*.71:halt;
+ const weich=g.hLinks==null?1:1-Math.exp(-dt*22);
+ g.hLinks=(g.hLinks??links)+(links-(g.hLinks??links))*weich;
+ g.hRechts=(g.hRechts??rechts)+(rechts-(g.hRechts??rechts))*weich;
+ D[b+249]=g.hLinks;D[b+250]=g.hRechts;
  D[q+8]=t.g0+es*4+mo;D[q+9]=g.x;D[q+10]=g.z;const sch=SF.sst||0,zelle_=z<64&&di<34&&sch>.02&&!(kx>.02)?z:64;D[q+11]=zelle_;
  /* Sonne: liegt der Mensch im Schatten eines Hauses? Das prüft der Boden für den Schatten; hier reicht die Lichtkarte */D[q+12]=n.y||0;D[q+13]=g3Lidschlag(g.bli,es);/* +14 setzt GNG.ab */D[q+15]=sch;
  const p=G3.L[z]||(G3.L[z]={});p.t=t;p.di=di;p.z=z;p.n=n;p.zelle=zelle_;p.dg=gd.dg;G3.n++;return 1}
@@ -5764,7 +5966,7 @@ GEK=Object.keys(GEB);
 const GT={buch:{buch:1,fr:{b2:1,C:[0,-.215,.290],r:[0,.62,0],hw:.196,gy:-.045,h:2},kn:.36},
  schau:{fr:{C:[.045,-.105,.315],r:[-.20,.36,0],hw:.026,gy:-.078,h:1},kn:.30,kd:-.10},/* ein Pack ansehen */
  pack:{fr:{C:[-.03,-.165,.285],r:[-.45,.16,.10],Cg:[-.05,-.195,.250],hw:.022,gy:-.080,h:1}},
- faecher2:{fr:{C:[.10,-.19,.29],r:[-.15,.30,0],hw:.030,gy:-.035,h:1},R_:1,kn:.20,kd:-.05},/* Handkarten im Spiel */
+ faecher2:{fr:{fach:1,C:[.10,-.19,.29],r:[-.15,.30,0],hw:.030,gy:-.035,h:1},R_:1,kn:.20,kd:-.05},/* Handkarten im Spiel */
  huelle:{fr:{C:[.05,-.095,.315],r:[-.2,.32,0],Cg:[.02,-.13,.275],rg:[-.3,.12,0],hw:.020,gy:-.056,h:1},kn:.26},
  karton:{brust:1,R:[-.330,-.103,.065,1,-.35,-.44,[45,-16,13]],ro:.02}};
 GT.faecher2.L=[.10,-.215,.265,.7,-.75,-.15,[100,30,0]];GT.faecher2.ol=[.02,.02,.03,.21];
@@ -10964,7 +11166,7 @@ let gr3Fl=null;const gr3Boden=(g,x,y,s,k)=>{if(!gr3Fl){const[c,h]=cvs(128,128),q
 /* Jede Person merkt sich ihren Platz. Gerechnet wird am Anfang des Bildes mit den Plätzen vom letzten Bild und genau dort auch gezeichnet: So stehen die Füße fest */
 const LA3={C:new Map(),an:0,P:new Map(),L:[],m:new Map(),k:1};
 /* Aus den gemerkten Plätzen die Leute für die plastische Figur machen: Blick, Schritt, was sie in der Hand haben */
-function la3Leute(L){const V=[];LA3.C.clear();for(const c of CU)LA3.C.set(c.p,c);for(const e of L){const U=57.69*e.sk,n=e.n,x=e.nx/U,z=e.ny/U*1.5,o=e.o,t=TM-(e.t??TM);e.t=TM;{const c=LA3.C.get(e.p),d=o.dir||1,r=(n.wi||0),k=c&&c.st==='look'?((c.zx||0)*7.3+(c.rd||0)*3.1)%1:1;n.by=0;let a=d*(.62+r*.55);if(c?.st==='look'){if(c.mp){if(k<.6){a=d*2.0;n.by=d*.55}}else if(c.y<235&&k<.55)a=Math.PI-d*(.35+.5*k+r*.3)}n.weg=Math.abs(a)>1.5?1:0;gr3Geh(e,x,z,a,t)}n.rm='';{const c=LA3.C.get(e.p);if(c)gsKunde(c,n);else{n.kf=null;n.zeig=null;n.regal=0}n.wi=n.wi??Math.random()-.5;}n.bl_=n.v>.14?n.a_*.72:n.weg?n.a_:(o.dir||1)*(.82+(n.wi||0)*.5);e.rx=e.nx;e.ry=e.ny;e.rs=e.sk;e.fz=LA3.fz;V.push({n,e,P:e.P,s:U*LA3.k,b:n.v>.1?1.8*Math.max(1,n.s):1.5,cx:x,cy:1.15,cz:n.z+8,k:LA3.k,li:1.75*LA3.k})}return V}
+function la3Leute(L){const V=[];LA3.C.clear();for(const c of CU)LA3.C.set(c.p,c);for(const e of L){const U=57.69*e.sk,n=e.n,x=e.nx/U,z=e.ny/U*1.5,o=e.o,t=TM-(e.t??TM);e.t=TM;n.thekenU=U;n.thekenX=e.nx;n.thekenY=e.ny;{const c=LA3.C.get(e.p),d=o.dir||1,r=(n.wi||0),k=c&&c.st==='look'?((c.zx||0)*7.3+(c.rd||0)*3.1)%1:1;n.by=0;let a=d*(.62+r*.55);if(c?.st==='look'){if(c.mp){if(k<.6){a=d*2.0;n.by=d*.55}}else if(c.y<235&&k<.55)a=Math.PI-d*(.35+.5*k+r*.3)}n.weg=Math.abs(a)>1.5?1:0;gr3Geh(e,x,z,a,t)}n.rm='';{const c=LA3.C.get(e.p);if(c)gsKunde(c,n);else{n.kf=null;n.zeig=null;n.regal=0}n.wi=n.wi??Math.random()-.5;}n.bl_=n.v>.14?n.a_*.72:n.weg?n.a_:(o.dir||1)*(.82+(n.wi||0)*.5);e.rx=e.nx;e.ry=e.ny;e.rs=e.sk;e.fz=LA3.fz;V.push({n,e,P:e.P,s:U*LA3.k,b:n.v>.1?1.8*Math.max(1,n.s):1.5,cx:x,cy:1.15,cz:n.z+8,k:LA3.k,li:1.75*LA3.k})}return V}
 {const p0=person;person=function(g,x,y,s,p,o={}){if(!LA3.an||!G3.an)return p0(g,x,y,s,p,o.hold?{...o,hold:0}:o);const P=alsP(p),k0=prK(P)+(P.hk||''),i=LA3.m.get(k0)||0;LA3.m.set(k0,i+1);const k=k0+'#'+i;let e=LA3.P.get(k);if(!e)LA3.P.set(k,e={k,P,n:{s:P.gr||(P.al<14?.8:P.f?.95:1),v:0}});e.P=P;e.p=p;e.nx=x;e.ny=y;e.sk=s;e.o=o;e.at=performance.now();LA3.L.push(e);LA3.k=g.getTransform().a;if(LA3.gl){LA3.gl.mensch(e,g);return}const a=GR3.m.get(e.n);if(!a||e.fz!==LA3.fz){/* Die plastische Figur ist gleich da (nächstes Bild oder sobald ihre Kleider geladen sind). Bis dahin nichts malen: Das flache Ersatzbild zu bauen kostet mehr als hundert Bilder */e.t0=e.t0||performance.now();if(performance.now()-e.t0<5e3||a)return;return p0(g,x,y,s,p,o.hold?{...o,hold:0}:o)}e.t0=0;const S_=e.n.s*e.rs;g.fillStyle='rgba(20,6,10,.34)';g.beginPath();g.ellipse(e.rx,e.ry,17*S_,4.6*S_,0,0,TAU);g.fill();gr3Setz(g,a,e.rx,e.ry,1/a.k)};
  const d0=drawScene;drawScene=function(dt){if(!G3.an||page!=='laden'||globalThis.mytIOS?.stufe===2)return d0(dt);/* Bilder, die drawScene auslässt, werden auch hier nicht gerechnet */if(dt>0&&(dsA+dt<($('dlg')?.2:!CU.length&&!FX.length||!gfx('q')?.05:0)||$('sc')?.parentNode.getBoundingClientRect().bottom<50))return d0(dt);if(typeof laAn==='function'&&laAn())return laBild(dt,d0);const L=LA3.L;LA3.L=[];LA3.m.clear();LA3.fz=(LA3.fz||0)+1;GR3.m.clear();if(L.length&&TM!==LA3.t||!L.length)LA3.t=TM;
   try{const j=performance.now(),V=la3Leute(L);if(V.length){G3.zeit=TM;gr3Mal(V.slice(0,24))}for(const[k,e]of LA3.P)if(j-e.at>6e3)LA3.P.delete(k)}catch(e){g3Aus(e)}finally{G3.zeit=null}
@@ -15002,6 +15204,11 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.10.35','2. Januar 2027',[
+ 'In Hanazaka nehmen Figuren mit einer Gewichtsverlagerung Platz. Beim Aufstehen lehnen sie sich zuerst vor.',
+ 'In der Nähe haben die Hände einzeln ausgeformte Finger. Beim Betrachten der Karten kippt der Fächer, und die freie Hand kommt kurz zur Hilfe.',
+ 'An der Theke schließen sich die Finger der zweiten Hand, bevor die erste loslässt. Auch beim Tausch gehen die Karten der Reihe nach über den Tresen.',
+ 'Freude, Staunen und Enttäuschung zeigen sich an Augen, Brauen und Mund. Gesprächspartner reagieren mit Kopf, Schultern und Händen.']],
 ['0.10.34','2. Januar 2027',[
  'Bewohner in Hanazaka haben individuellere Gesichter. Augenabstand, Wangen, Kinn und Brauen bleiben beim Umziehen erhalten.',
  'Gespräche haben mehr Ausdruck. Die Lippen formen breitere und runde Laute mit kurzen Pausen. Kiefer, Augen und Brauen bewegen sich mit.',
@@ -19576,12 +19783,49 @@ const gbS=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 const gbDa=l=>l&&page==='laden'&&performance.now()-GAB.an<600&&l.be===brV()&&l.tu?.k==='kasse'&&!l.W&&!l.sz&&LL.me.x>0&&Math.abs(LL.me.x-l.x)<120;
 /* z 1: du gibst, 0: du bekommst. ding {zeig,zm,zid,zv} */
 function gbNeu(c,z,ding,ab=0){const l=c?.l;if(!gbDa(l)||GAB.L.length>5)return 0;GAB.L.push({l,z,ding,t:-ab});l.gb=ab+GAB.d;return 1}
-function gbHalt(l,r,ding,m){l.gbv={r,ding,m}}
+// Die zweite Hand schließt vor dem Loslassen der ersten. Der kleine
+// Bogen hebt die Ware über den Rand, beide treffen sich am selben Ort.
+function gbHalt(l,r,ding,m,griff=1,kontakt=0,bogen=0){
+ const h=l.gbv||(l.gbv={});
+ h.r=r;h.ding=ding;h.m=m;h.griff=griff;h.kontakt=kontakt;h.bogen=bogen
+}
+function gbBewegung(G,me){
+ const t=G.t,u=t-GAB.um,v=u<0,l=G.l,m=[(me.x+l.x)/2,(me.y+l.y)/2];
+ const a=gbS(.04,.79,t)*(1-gbS(.095,.68,u));
+ const b=gbS(.24,.90,t)*(1-gbS(.17,.95,u));
+ const k=gbS(-.32,-.06,u)*(1-gbS(.06,.35,u));
+ const hub=x=>calm?0:.056*4*x*(1-x);
+ gbHalt(G.z?me:l,a,v?G.ding:null,m,1-gbS(-.025,.15,u),k,hub(a));
+ gbHalt(G.z?l:me,b,v?null:G.ding,m,gbS(-.19,.015,u),k,hub(b));
+}
+// Die Figuren werden in eigenen Kamerazellen gezeichnet. Den Mittelpunkt
+// auf dieselbe Bildschirmposition zurückrechnen, auch bei anderer Größe.
+// Anders als das Bild bleiben beide Gelenkketten an der eigenen Schulter.
+function gbKontakt(n,D,b){
+ const q=n.l?.gbv;
+ if(!q?.kontakt||!q.ding||!n.thekenU)return;
+ const u=n.thekenU,k=q.kontakt;
+ const px=(q.m[0]-n.thekenX)/u,py=(n.thekenY-q.m[1]+1.16*LLU(q.m[1]))/u;
+ const w=1-(D[b+214]-n.z)/8;
+ D[b+212]+=k*(n.x+px*w-D[b+212]);
+ D[b+213]+=k*(1.15+(py-1.15)*w-D[b+213]);
+ // Dieselbe Kartenseite zum Betrachter drehen, bevor die Hand wechselt.
+ const r=b+208,x=.042,y=.19,z=-.025,h=Math.sqrt(1-x*x-y*y-z*z);
+ const f=D[r]*x+D[r+1]*y+D[r+2]*z+D[r+3]*h<0?-k:k;
+ const a=D[r]*(1-k)+f*x,c=D[r+1]*(1-k)+f*y,d=D[r+2]*(1-k)+f*z,e=D[r+3]*(1-k)+f*h;
+ const inv=1/Math.hypot(a,c,d,e);
+ D[r]=a*inv;D[r+1]=c*inv;D[r+2]=d*inv;D[r+3]=e*inv
+}
 function gbTakt(dt){const L=GAB.L;if(GAB.S!==S){GAB.S=S;L.length=0}for(const c of CU){const l=c.l,d=c.deal;if(l?.gb>0)l.gb-=dt;if(c.gbs==='queue'&&c.st==='out'&&c.hold&&d&&l&&!l.raus){const K=(id,v)=>({zeig:'karte',zid:id,zv:v||0});if(d.k==='verk')gbNeu(c,0,K(d.id,d.v));else if(d.k==='such')gbNeu(c,1,K(d.id,d.v));else if(d.k==='kiste')gbNeu(c,0,{zeig:'pack',zm:d.m});else if(d.k==='tausch'){gbNeu(c,0,K(d.id2,d.v2));if(gbNeu(c,1,K(d.id,d.v),1.5)&&!c.kf)c.kf={art:'karte',id:d.id,v:d.v||0}}}c.gbs=c.st}
- const me=LL.me;let ich=0;for(let i=0;i<L.length;i++){const G=L[i],l=G.l,ab=L.some((o,j)=>j<i&&(o.l!==l||o.t<GAB.d-.45));/* einer nach dem anderen */if(ab&&G.t>=0&&G.t<.05){l.gb=Math.max(l.gb||0,GAB.d);continue}G.t+=dt;if(G.t<0){if(!ich&&G.z===0){}continue}
-  const t=G.t,a=gbS(.05,.70,t)*(1-gbS(GAB.um+.12,GAB.um+.62,t)),b=gbS(.36,.90,t)*(1-gbS(GAB.um+.22,GAB.um+.92,t)),vor=t<GAB.um,m=[(me.x+l.x)/2,(me.y+l.y)/2],D=G.ding,g=G.z?me:l,n=G.z?l:me;
-  if(t<GAB.d){gbHalt(g,a,vor?D:null,m);gbHalt(n,b,vor?null:D,m);if(g===me||n===me)ich=1}
-  else if(!G.z&&t<GAB.d+1.6&&!L.some((o,j)=>j!==i&&o.t>=0&&o.t<GAB.d)){/* noch einen Blick darauf */gbHalt(me,0,D,m);l.gbv=null;ich=1}
+ const me=LL.me;let ich=0;for(let i=0;i<L.length;i++){const G=L[i],l=G.l,ab=L.some((o,j)=>j<i&&o.t<GAB.d);
+  // Bei Tausch und Warteschlange nur eine Übergabe zur Zeit. Auch ein
+  // langsames Bild darf die Sperre am Anfang nicht überspringen.
+  if(ab){G.t=Math.min(0,G.t+dt);l.gb=Math.max(l.gb||0,GAB.d);continue}
+  G.t+=dt;
+  const t=G.t,D=G.ding;
+  if(t<0)continue;
+  if(t<GAB.d){gbBewegung(G,me);l.gb=Math.max(l.gb||0,GAB.d-t);ich=1}
+  else if(!G.z&&t<GAB.d+1.6&&!L.some((o,j)=>j!==i&&o.t>=0&&o.t<GAB.d)){/* noch einen Blick darauf */gbHalt(me,0,D,[me.x,me.y]);l.gbv=null;ich=1}
   else{if(l.gbv&&!L.some((o,j)=>j!==i&&o.l===l&&o.t>=0))l.gbv=null;if(t>=GAB.d+(G.z?0:1.6)){L.splice(i,1);i--}}}
  if(!ich)me.gbv=null;if(!L.length)for(const l of LL.m)l.gbv=null}
 {const r0=rnPlaetze;rnPlaetze=function(dt,so){if(so){GAB.L.length=0;LL.me.gbv=null;for(const c of CU)if(c.l){c.l.gb=0;c.l.gbv=null}}else gbTakt(dt);return r0(dt,so)}}
@@ -19589,12 +19833,31 @@ function gbTakt(dt){const L=GAB.L;if(GAB.S!==S){GAB.S=S;L.length=0}for(const c o
 /* Gekauft: über die Theke, nicht aus dem Nichts */
 for(const f of[1,2]){const b0=f<2?buyPack:buyOne,n=function(c){const v=c.kf,r=b0.apply(this,arguments),k=c.kf;if(k&&k!==v)gbNeu(c,1,k.art==='karte'?{zeig:'karte',zid:k.id,zv:k.v||0}:{zeig:'pack',zm:k.m});return r};f<2?buyPack=n:buyOne=n}
 /* ---- Haltung: der Greifrahmen wandert vom Körper zur Mitte zwischen den beiden ---- */
-const GBR=[.02,-.42,.08,.45,-.7,-.5,[22,12,0]];
+const GBOffen={C:[.126,-.372,.156],r:[-.16,.48,.06],hw:.023,gy:-.058};
 function gbZiel(l,g,m){const U=LLU((l.y+m[1])/2),dx=(m[0]-l.x)/U,dz=(m[1]-l.y)*1.5/U,ca=Math.cos(g?.a??l.a),sa=Math.sin(g?.a??l.a),lx=(dx*ca-dz*sa)/l.s,lz=(dx*sa+dz*ca)/l.s;return[cl(-lx,-.16,.16),cl((1.10+(l.y-LL.me.y)/U)/l.s-1.33,-.30,.42),cl(lz-.05,.34,.50)]}/* Höhe: über der Theke und für beide am selben Punkt im Bild */
 {const d0=gsDing;gsDing=function(n,P,o,ra,Z){const l=n.l,q=l?.gbv;if(!q)return d0(n,P,o,ra,Z);const D=q.ding,kf=n.kf,lz=l.zeig,lm=l.zm,eig=l.c&&kf&&D;/* der Kunde trägt sein Gekauftes selbst */if(!eig){n.kf=null;n.zeig=l.zeig=D?D.zeig:null;n.zm=l.zm=D?.zm;n.zid=D?.zid;n.zv=D?.zv}const R=d0(n,P,o,ra,Z);l.zeig=lz;l.zm=lm;if(!eig)n.kf=kf;
   const T=l.gbt||(l.gbt={}),z=gbZiel(l,n.g3||n.g,q.m),B=o.tr,r=q.r,mi=(a,b)=>a+(b-a)*r;
-  if(B?.fr){const F=B.fr;T.fr={C:F.C.map((x,i)=>mi(x,z[i])),r:F.r.map((x,i)=>mi(x,[-.12,.10,0][i])),hw:F.hw,gy:F.gy,h:1};T.R=null;T.kn=mi(B.kn||.12,.20);T.kd=mi(B.kd||0,0);T.ne=.10*r;T.von=B;o.tr=T;o.tri=1}
-  else if(!B&&(r>.01||T.R)){T.fr=null;T.R=GBR.map((x,i)=>i<3?mi(x,i?z[i]-(i===1?.04:0):.17-z[0]):i<6?mi(x,[.42,-.85,-.1][i-3]):x.map((y,j)=>mi(y,[92,4,24][j])));T.kn=.18*r;T.kd=0;T.ne=.10*r;o.tr=r>.01?T:null;o.tri=1;if(o.hand)o.hand=0}
+  // Dieselbe Handführung für die leere und die belegte Hand.
+  // Nur die sichtbare Ware wechselt am Kontaktpunkt den Besitzer.
+  if(B?.fr||!B&&r>.001){
+   const F=B?.fr||GBOffen,an=q.kontakt||0;
+   const C=F.C.map((x,i)=>mi(x,z[i]));
+   C[1]+=q.bogen||0;
+   T.fr={C,r:[mi(F.r[0],-.12),mi(F.r[1],.10),mi(F.r[2],0)],
+    hw:mi(F.hw,.023),gy:mi(F.gy,-.055),h:1};
+   // Beide Hände führen an gegenüberliegende Ränder der Karte.
+   // Das Handgelenk liegt um eine Handlänge unter der gemeinsamen Mitte.
+   if(an>0&&n.thekenU){
+    const U=n.thekenU,richtung=Math.sign(n.thekenX-q.m[0]),s=n.s||1;
+    const px=(q.m[0]-n.thekenX)/U,py=(n.thekenY-q.m[1]+1.16*LLU(q.m[1]))/U;
+    const tiefe=(q.m[1]-n.thekenY)*1.5/U,w=1-tiefe/8;
+    T.fr.treff={x:n.x+px*w+richtung*.034*s,y:1.15+(py-1.15)*w-.117*s,z:n.z+tiefe,k:an}
+   }
+   T.R=null;T.kn=mi(B?.kn??.07,.19)-.033*an;
+   T.kd=mi(B?.kd||0,0);T.ne=.105*r;T.von=B;
+   o.tr=T;o.tri=1;
+   if(!B)o.hand=0
+  }
   return R}}
 /* Wechselt nur der Rahmen, nicht die Haltung, darf die Hand nicht erst sinken */
 {const t0=gsTakt;gsTakt=function(n,P,g,ort,uhr,dt,o){const l=n.l,A=g.LA?.[1],T=l?.gbt;if(T&&A&&o.tr&&A.d!==o.tr&&(o.tr===T||A.d===T)&&(A.d||A.w<.02)){A.d=o.tr;A.i=o.tri??1}if(l?.gbv&&l.g)l.g=null;const r=t0(n,P,g,ort,uhr,dt,o);if(l?.gbv){if(o.ge)o.ge=null;if(g.gs)g.gs.ge=null}return r}}
