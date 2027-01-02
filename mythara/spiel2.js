@@ -10258,7 +10258,18 @@ brGeh=function(i){
   if(n!==rwW||stand!==S||i>=brN())return;
   if(page!=='laden'||!$('sc')){brS().v=i;save();return}
   if(!rwBau(i)&&performance.now()-t0<2500)return setTimeout(go,45);
-  const c=$('sc'),z=$('sz');let a=null;if(!calm)try{a=cvs(c.width,c.height)[0];const b=a.getContext('2d');if(LA3.gl)drawScene(0);b.drawImage(c,0,0);for(const q of[$('lag'),$('sc2')])if(q&&!q.classList.contains('laKopie'))b.drawImage(q,0,0,c.width,c.height);a.className='rwalt';z.querySelector('.rwalt')?.remove();c.after(a)}catch{a=null}
+  const c=$('sc'),z=$('sz');let a=null;
+  if(!calm)try{
+   // Nach der Bildausgabe darf WebGL den Farbpuffer verwerfen. Nur für
+   // die Überblendung das alte Bild noch im selben Aufruf zeichnen und
+   // kopieren. Wenn es bereits im Hintergrund steckt, genügt die Kopie.
+   const lag=$('lag');
+   if(lag&&!lag.classList.contains('laKopie'))drawScene(0);
+   a=cvs(c.width,c.height)[0];const b=a.getContext('2d');
+   b.drawImage(c,0,0);
+   for(const q of[$('lag'),$('sc2')])if(q&&!q.classList.contains('laKopie'))b.drawImage(q,0,0,c.width,c.height);
+   a.className='rwalt';z.querySelector('.rwalt')?.remove();c.after(a)
+  }catch{a=null}
   brS().v=i;FX=[];save();
   // Während des Ladens kann ein Verkaufsereignis die ganze Leiste erneuern.
   rwReiter(i);
@@ -14349,6 +14360,8 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.10.32','2. Januar 2027',[
+ 'Beim Wechsel zwischen Kasse, Tauschecke und Galerie blenden Gäste, Theke und Tische zusammen mit dem Raum aus.']],
 ['0.10.31','2. Januar 2027',[
  'Wenn sich die Grafikauflösung im Laden anpasst, bleiben die Gäste und die Theke auch im ersten Bild sichtbar.',
  'An der Kasse und in den Innenräumen nutzen Körper, Kleidung und Konturen dieselben Bewegungsdaten. So muss die Grafik bei vielen Gästen weniger Arbeit pro Bild erledigen.']],
