@@ -17021,6 +17021,11 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.10.42','2. Januar 2027',[
+ 'Neue Deckwerkstatt. Wechsle unten zwischen deinem Deck und der Auswahl. Die Anzahl bleibt im Blick. Tippe in der Deckübersicht auf Wesen, Magie oder Fallen, um nur diese Karten zu sehen.',
+ 'Suche direkt im Set nach Kartennamen, Art, Element oder Fähigkeit. Auch fehlende Karten lassen sich so finden. Der Pfeil bringt dich zum Setanfang.',
+ 'Ordner, Decks, Markt, Regal und Spielmenü tragen jetzt die Farben des Duelltischs. Beim Einkauf siehst du die freien Plätze im Regal auf einen Blick.'
+]],
 ['0.10.41','2. Januar 2027',[
  'Magie und Gegenwehr. Jade kennzeichnet Zauber, Kupfer und Purpur kennzeichnen Fallen. Beim Spiegel siehst du die Angriffsstärke und den tatsächlichen Schaden direkt am Tisch.',
  'Gift, Bann, Heilung und Änderungen der Stärke bekommen eigene Bewegungen. Bei einem Flächentreffer siehst du pro Wesen, ob es getroffen wurde oder ein Schild den Treffer abgefangen hat.',
@@ -22843,4 +22848,402 @@ const orB=o=>ORB[o]&&S?.kb!==0?'ort:'+ORB[o]:null;
  };
  // Ein reguläres Verlassen oder ein Neuaufruf ist kein Absturz.
  addEventListener('pagehide',()=>{fertig();ziel=''});
+})();
+
+;
+/* atelier.js */
+/* Sammlung und Deckwerkstatt. Nur Darstellung, keine Änderungen am Spielstand. */
+'use strict';
+(()=>{
+ const knopf=(name,klasse,aktion)=>{
+   const b=document.createElement('button');
+   b.type='button'; b.className=klasse; b.setAttribute('aria-label',name);
+   b.addEventListener('click',aktion);
+   return b;
+ };
+ const feld=(klasse,html='')=>{
+   const d=document.createElement('div');
+   d.className=klasse;d.innerHTML=html;return d;
+ };
+ const pfad={
+   suche:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0ZM15 15l6 6',
+   oben:'M4 5h16M5 15l7-7 7 7M12 9v12',
+   deck:'M7 6h12v15H7zM4 17V3h12M13 9l3 4-3 4-3-4z',
+   wahl:'M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 18h7M17.5 14.5v7',
+   regal:'M3 5h18v15H3zM3 13h18M6 9h4v4H6zM14 8h4v5h-4zM7 16h10v4H7z',
+   stift:'M5 14 16 3l5 5L10 19l-7 2zM13 6l5 5M5 14l5 5',
+   klar:'m6 6 12 12M6 18 18 6',
+   zurueck:'M15 5l-7 7 7 7'
+ };
+ const icon=k=>'<svg aria-hidden="true" class="atZeichen" viewBox="0 0 24 24"><path d="'+pfad[k]+'"/></svg>';
+ const art=c=>c.plan!=='relikt'?'Wesen':isF(c)?'Fallen':'Magie';
+ const glatten=s=>s.toLowerCase().replace(/ß/g,'ss').replace(/([aou])e/g,'$1').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const kId=b=>Number(b.querySelector('canvas[data-c]')?.dataset.c.split(',')[0]);
+ const druck=(b,an)=>b.setAttribute('aria-pressed',String(an));
+ const zurZeile=(m,z)=>{m.scrollTop+=z.getBoundingClientRect().top-m.getBoundingClientRect().top-6};
+ const suchen=(eingabe,loeschen)=>{
+   const d=feld('atLupe',icon('suche'));
+   const b=knopf('Suche löschen','atLoesch',loeschen);
+   b.innerHTML=icon('klar'); b.hidden=!eingabe.value;
+   eingabe.addEventListener('input',()=>{b.hidden=!eingabe.value});
+   d.append(eingabe,b);return d;
+ };
+ // Keine neuen Spielaktionen bei jedem Buchstaben. Auch fehlende Karten bleiben
+ // die originalen Schaltflächen mit ihren Fundorten und Preisen.
+ let begriff='',buch='';
+ function setSuche(m,raster){
+   const f=m.querySelector('.orf'),titel=m.querySelector('.ork');
+   if(!f||!titel)return;
+   const daten=[];
+   for(const b of raster.querySelectorAll('button.k')){
+     const c=card(kId(b));if(!c)continue;
+     const name=b.querySelector('small');
+     if(name)name.textContent=c.n;
+     daten.push([b,glatten([c.n,art(c),EL[c.el]?.n,PNAME[c.plan],...(c.txt||[])].join(' '))]);
+   }
+   const streifen=feld('atBand');
+   const q=document.createElement('input');
+   q.type='search';q.placeholder='Name, Art, Fähigkeit';q.maxLength=60;
+   q.autocomplete='off'; q.enterKeyHint='search';q.value=begriff;
+   q.setAttribute('aria-label','In diesem Set suchen');
+   const summe=document.createElement('output');
+   summe.setAttribute('aria-live','polite');
+   const hoch=knopf('Zum Setanfang','atHoch',()=>{q.blur();m.scrollTop=0});
+   hoch.innerHTML=icon('oben');
+   const leer=feld('atLeer','Keine passende Karte in dieser Auswahl.');
+   const frei=knopf('Suche löschen','alt',()=>{q.value='';q.dispatchEvent(new Event('input'))});
+   frei.textContent='Suche löschen';leer.append(frei);
+   const lupe=suchen(q,()=>{q.value='';q.dispatchEvent(new Event('input'));q.focus()});
+   streifen.append(lupe,summe,hoch);
+   raster.before(streifen,leer);
+   function zeige(aktiv){
+     begriff=q.value;
+     const woerter=glatten(begriff.trim()).split(/\s+/);
+     let n=0;
+     for(const [b,t] of daten){
+       b.hidden=!woerter.every(w=>t.includes(w));
+       if(!b.hidden)n++;
+     }
+     summe.textContent=n+' / '+daten.length;
+     summe.setAttribute('aria-label',n+' von '+daten.length+' Karten');
+     leer.hidden=!!n||!daten.length;
+     if(aktiv){
+       // Eine Suche weit unten im Set führt zum ersten Treffer.
+       const y=raster.getBoundingClientRect().top-m.getBoundingClientRect().top;
+       if(y<streifen.offsetHeight)zurZeile(m,streifen.parentElement.querySelector('.orf'));
+     }
+   }
+   q.addEventListener('input',()=>zeige(true));
+   q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();q.blur()}});
+   zeige(false);
+   const z=titel.querySelector('[data-x="bzu"]');
+   if(z)z.innerHTML=icon('zurueck');
+ }
+ function ordner(m){
+   for(const b of m.querySelectorAll('.orbk button[data-bk]')){
+     if(!/^\d+$/.test(b.dataset.bk))continue;
+     const k=+b.dataset.bk, max=setOf(k)?.cnt;
+     if(!max)continue;
+     const stand=setHave(k);
+     const marke=document.createElement('span');
+     marke.className='atSiegel';marke.textContent=Math.floor(100*stand/max)+' %';
+     marke.setAttribute('aria-hidden','true');b.append(marke);
+     const zahl=b.querySelector('small');
+     if(zahl&&stand<max&&b.classList.contains('voll'))zahl.textContent=stand+' von '+max+' · einst komplett';
+   }
+   const raster=m.querySelector('.orgr');
+   if(buch&&raster)setSuche(m,raster);
+ }
+ // Den tatsächlichen Deckbestand zählen, auch wenn zwei Exemplare dasselbe Bild teilen.
+ function deck(m){
+   const z=m.querySelector('.dkz .dkm'),g=m.querySelector('.dkg');
+   if(!z||!g||!g.children.length)return;
+   const stift=m.querySelector('.dkn [data-dk="name"]');
+   if(stift)stift.innerHTML=icon('stift');
+   const karten=[...g.querySelectorAll('.k[data-card]')].map(b=>[b,art(card(kId(b)))]);
+   const zeile=feld('atTypen'),liste=[];
+   const alle=['Alle','Wesen','Magie','Fallen'];
+   const zahl=[S.deck.length,...[...z.children].slice(0,3).map(e=>Number(e.querySelector('b').textContent))];
+   function waehle(i,sprung){
+     for(const [b,t] of karten)b.hidden=i!==0&&alle[i]!==t;
+     for(const [b,k] of liste)druck(b,i===k);
+     if(sprung)zurZeile(m,zeile);
+   }
+   function taste(i,oben){
+     const b=knopf(alle[i]+', '+zahl[i]+' im Deck','atTyp',()=>waehle(i,true));
+     b.innerHTML=oben?'<b>'+zahl[i]+'</b><small>'+alle[i]+'</small>':alle[i]+' <b>'+zahl[i]+'</b>';
+     b.disabled=!zahl[i];liste.push([b,i]);return b;
+   }
+   for(let i=1;i<=3;i++)z.children[i-1].replaceWith(taste(i,true));
+   for(let i=0;i<4;i++)zeile.append(taste(i,false));
+   g.before(zeile);waehle(0,false);
+ }
+ // Kapazität und Preise stammen direkt aus der laufenden Ladensimulation.
+ function regal(m){
+   const preis=m.querySelector('[data-mk]'),menge=m.querySelector('[data-orn]');
+   if(!preis||!menge)return;
+   const ges=LV[S.lvl].reg,n=shelf(),frei=Math.max(0,ges-n);
+   const box=feld('atRegal',icon('regal')+'<span>Im Regal <b>'+num(n)+' / '+num(ges)+'</b></span><strong>'+num(frei)+' frei</strong><div class="bar"><i></i></div>');
+   box.querySelector('i').style.width=Math.min(100,n/Math.max(1,ges)*100)+'%';
+   const ort=m.querySelector('[data-ora]')?.closest('.btns')||preis.parentElement.previousElementSibling;
+   if(!ort)return;
+   const p=ort.previousElementSibling;
+   if(p?.matches('p')&&p.textContent.trim()===num(n)+' von '+num(ges)+' Packs im Regal.')p.replaceWith(box);
+   else ort.before(box);
+   for(const b of [preis,menge])b.parentElement.classList.add('atMenge');
+ }
+ // Die ursprünglichen Karten, Langdruckziele, Filter und Kaufaktionen werden
+ // nicht kopiert. Die beiden Ansichten teilen sich eine einzige Schaltleiste.
+ const altEditor=dkEd,schliessen=closeDlg;
+ closeDlg=function(...a){
+   if($('dkq'))clearTimeout(dkqT);
+   return schliessen.apply(this,a);
+ };
+ dkEd=function(halt){
+   const vorher=halt&&document.querySelector('#dlg .atEditor');
+   const zustand=vorher?vorher._atelier:{wahl:!S.deck.length,y:[0,0]};
+   if(vorher)zustand.y[+zustand.wahl]=vorher.scrollTop;
+   const x=altEditor.apply(this,arguments);
+   if(!halt)zustand.wahl=!S.deck.length;
+   const q=$('dkq'),box=q?.closest('.bx');
+   if(!box)return x;
+   const g=box.querySelector('.dke'),aus=box.querySelector('.edc'),fuss=box.querySelector('.dkfu');
+   if(!g||!aus||!fuss)return x;
+   box.classList.add('atEditor');box._atelier=zustand;
+   const titel=box.querySelector('h2'),h=g.nextElementSibling,p=h.nextElementSibling;
+   if(!titel||!h?.matches('h3')||!p?.matches('p')||![g,h,fuss].every(k=>k.parentNode===box))return x;
+   const inhalt=[...box.children],a=inhalt.indexOf(titel),b=inhalt.indexOf(h),ende=inhalt.indexOf(fuss);
+   if(a>=b||b>=ende)return x;
+   const teile=[feld('atTeil'),feld('atTeil')];
+   const start=feld('atInfo','Antippen nimmt eine Karte heraus. Gedrückt halten zeigt sie groß.');
+   const hinweis=g.querySelector('p');
+   if(hinweis)hinweis.textContent='Das Deck ist leer. Unter „Auswahl“ kannst du Karten hinzufügen.';
+   h.textContent='Deine Karten';
+   p.textContent='Antippen ändert die Anzahl im Deck. Gedrückt halten zeigt die Karte groß. ★ Auch in einer Hülle.';
+   titel.after(teile[0],teile[1]);
+   teile[0].append(...inhalt.slice(a+1,b));
+   g.before(start);
+   teile[1].append(...inhalt.slice(b,ende));
+   const slot=feld('atSuche');
+   q.before(slot);
+   const lupe=suchen(q,()=>{DE.q='';DE.n=24;zustand.y[1]=0;box.scrollTop=0;dkEd(1)});
+   const reset=knopf('Suche und Filter zurücksetzen','atReset',()=>{
+     Object.assign(DE,{q:'',f:'beste',e:-1,n:24});
+     box.scrollTop=0;dkEd(1);
+   });
+   reset.textContent='Alle zeigen';
+   const aktiv=()=>{reset.hidden=!(q.value||DE.f!=='beste'||DE.e!==-1)};
+   q.addEventListener('input',aktiv);aktiv();slot.append(lupe,reset);
+   for(const b of aus.querySelectorAll('.k[data-dk]')){
+     const id=kId(b);
+     const n=S.deck.filter(x=>x===id).length;
+     b.classList.toggle('atDabei',n>0);
+     b.setAttribute('aria-label',card(id).n+', '+n+' im Deck, '+tot(id)+' im Besitz');
+   }
+   const band=feld('atWechsel');
+   function zeige(){
+     teile.forEach((a,i)=>{
+       a.hidden=i!==+zustand.wahl;
+       druck(band.children[i],!a.hidden);
+     });
+     box.scrollTop=zustand.y[+zustand.wahl];
+   }
+   for(const [i,t] of ['Im Deck','Auswahl'].entries()){
+     const b=knopf(t,'atWahl',()=>{
+       if(i===+zustand.wahl){box.scrollTop=0;return}
+       zustand.y[+zustand.wahl]=box.scrollTop;
+       zustand.wahl=!!i;
+       if(!i){clearTimeout(dkqT);q.blur()}
+       if(i&&q.value!==q.defaultValue){DE.n=24;return dkEd(1)}
+       zeige();
+     });
+     b.innerHTML=icon(i?'wahl':'deck')+t;band.append(b);
+   }
+   fuss.prepend(band);zeige();
+   return x;
+ };
+ const altRender=render;
+ render=function(...a){
+   const erg=altRender.apply(this,a),m=$('m');
+   if(!m)return erg;
+   delete m.dataset.atelier;
+   const neu=page==='ordner'&&BO!=null&&/^\d+$/.test(BO)?String(BO):'';
+   if(buch!==neu){begriff='';buch=neu}
+   if(!['ordner','decks','markt','spiel'].includes(page)&&
+     !(page==='laden'&&['lager','info','lhaus'].includes(tab.laden)))return erg;
+   if(!m.querySelector('.wrap'))return erg;
+   m.dataset.atelier=page==='laden'?tab.laden:page;
+   if(m.querySelector('.atBand,.atTypen,.atRegal,.atSiegel'))return erg;
+   if(page==='ordner')ordner(m);
+   if(page==='decks')deck(m);
+   if(page==='laden'&&tab.laden==='lager')regal(m);
+   return erg;
+ };
+ const stil=document.createElement('style');
+ stil.textContent=`
+/* Indigo, Jade und gebürstetes Gold wie am Duelltisch. */
+#m[data-atelier],#dlg .atEditor{
+ --atT:TischTitel,Georgia,serif;--atZ:TischZahl,"Arial Narrow",sans-serif;
+ --atElfen:#fff3d6;--atBlass:#c1cedc;--atGold:#f6d79a;--atGruen:#91ebd6;
+ --atFeld:linear-gradient(114deg,#243348,#162436 64%,#192538);
+ --atLinie:inset 0 0 0 1px #e6c18745,inset 0 2px 0 #fef1d00d,0 3px 7px #04071244;
+ --atAn:linear-gradient(135deg,#255b61,#174449 56%,#17373f);
+ --atRing:inset 0 0 0 1px #efce90,inset 0 0 0 3px #152636,inset 0 0 0 4px #f4d18c45,0 3px 7px #0004;
+ --atKnopf:linear-gradient(163deg,#ffeac0,#e9ba73 62%,#d49c59);
+ color:var(--atElfen);background:radial-gradient(ellipse 120% 395px at 10% 12px,#203752aa,transparent),
+ linear-gradient(168deg,#151b2f,#0e1322 63%,#171522);
+}
+#m[data-atelier] :is(button,input,select):focus-visible,#dlg .atEditor :is(button,input,select):focus-visible{outline:2px solid #fff4bd;outline-offset:-3px}
+:is(#m[data-atelier],#dlg .atEditor) .atZeichen{display:block;width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0;pointer-events:none}
+#m[data-atelier] :is(.orgr,.dkg)>.k[hidden],#m .atLeer[hidden],.atLupe button[hidden],#dlg .atEditor [hidden]{display:none!important}
+#m[data-atelier] :is(.tabs.htb,.orb){padding:4px;gap:3px;box-shadow:inset 0 0 0 1px #d4ae7142,0 4px 11px #03030a55;border-radius:16px;background:linear-gradient(90deg,#0d182af2,#142237,#0c1729);margin-bottom:14px}
+#m[data-atelier] :is(.tabs.htb,.orb)>button{
+ background:none;box-shadow:none;color:#ccd8e4;border-radius:12px;min-width:0;
+ font-size:clamp(12px,3.54vw,15px);line-height:1.16;padding:8px 0;gap:5px;align-content:center;
+}
+#m[data-atelier] :is(.tabs.htb,.orb)>button>svg{color:#d8b881;stroke-width:1.6;width:22px;height:22px}
+#m[data-atelier] :is(.tabs.htb,.orb)>button.an{color:#ffebbe;background:var(--atAn);box-shadow:var(--atRing)}
+#m[data-atelier] :is(.tabs.htb,.orb)>button.an>svg{color:#fff0c8}
+#m[data-atelier] :is(.unt,.atMenge,.orf),#dlg .atEditor .dkf4{
+ gap:4px;padding:4px;border-radius:13px;background:#0b1525;box-shadow:inset 0 0 0 1px #d5d9ff21}
+#m[data-atelier] :is(.unt,.atMenge,.orf)>button,#dlg .atEditor .dkf4 button,#m[data-atelier] .atTypen button,.atWechsel .atWahl{
+ min-height:42px;border-radius:10px;font-weight:700;font-size:clamp(12px,3.65vw,15px);color:var(--atBlass);background:none;box-shadow:none;line-height:1.16;padding:4px 2px;min-width:0}
+#m[data-atelier] :is(.unt,.atMenge,.orf)>button.an,#dlg .atEditor .dkf4 button.an,#m[data-atelier] .atTypen .atTyp[aria-pressed=true],#dlg .atEditor .atWahl[aria-pressed=true]{
+ background:var(--atAn);box-shadow:inset 0 0 0 1px #dbbd84aa;color:var(--atElfen)}
+#m[data-atelier] .wrap>p,#dlg .atEditor p,.atInfo{line-height:1.42;color:var(--atBlass);font-size:15px}
+#m[data-atelier] :is(.hero,.ork,.dkn) h2,#dlg .atEditor h2,#m[data-atelier] h3,#m[data-atelier] .orbk strong{
+ font-family:var(--atT);font-weight:700;color:var(--atElfen)!important;-webkit-text-fill-color:currentColor;background:none;letter-spacing:0;text-shadow:0 2px 4px #070914}
+#m[data-atelier] .hero h2{color:#ffe1a3!important;font-size:26px}
+#m[data-atelier] h3{margin:21px 0 12px;font-size:20px;line-height:1.16}
+#m[data-atelier] h3:after{background:linear-gradient(90deg,#d9bc7a77,transparent)}
+#m[data-atelier] .wrap>:is(.skknopf,.fhk,.orz,.skd,.gz,.kalk,.auf),#m[data-atelier] :is(.wsr .wsl,.wsr .sch,.dkz,.atRegal),#dlg .atEditor .wsl{
+ border-radius:14px;background:var(--atFeld);box-shadow:var(--atLinie);color:var(--atElfen)}
+#m[data-atelier] .wrap>:is(.skknopf,.fhk,.orz,.skd,.gz,.kalk,.auf) small,#m[data-atelier] .wsl small,#dlg .atEditor .wsl small,#m[data-atelier] .it small{color:var(--atBlass);line-height:1.27}
+#m[data-atelier] .wsl select,#dlg .atEditor .wsl select{font-size:16px;color:var(--atElfen);font-weight:700}
+#m[data-atelier] .wsl select option,#dlg .atEditor .wsl select option{background:#192637}
+#m[data-atelier] :is(.orzw,.orw,.it,.btns)>.alt,#dlg .atEditor .alt,#m[data-atelier] button.atHoch,#m[data-atelier] .ork .alt{
+ color:var(--atGold);background:var(--atFeld);box-shadow:var(--atLinie);border-radius:12px;min-height:44px}
+#m[data-atelier] :is(.orzw,.it,.btns)>.go,#dlg .atEditor .dkfu .go{
+ background:var(--atKnopf);box-shadow:inset 0 0 0 1px #ffe4a0,inset 0 0 0 3px #754a282b,0 4px 8px #0003;
+ color:#241b18;text-shadow:none;min-height:46px;border-radius:12px;font-weight:800}
+#m[data-atelier] :is(.orzw,.it,.btns)>.go small{color:#472e1c}
+#m[data-atelier] :is(.orzw,.it,.btns)>button:disabled,#dlg .atEditor button:disabled{opacity:.6;filter:saturate(.25)}
+/* Ein zugeklappter Abschnitt darf im Browser keine Trefferfläche für die
+   Hinweise deaktivierter Knöpfe unter den sichtbaren Filtern behalten. */
+#m[data-atelier=ordner] details.lwm:not([open])>:not(summary){display:none!important}
+/* Setbände und Katalog */
+#m[data-atelier] .orbk{gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#m[data-atelier] .orbk button{isolation:isolate;border-radius:12px;box-shadow:var(--atLinie);background:#10182b;text-shadow:0 2px 5px #020916}
+#m[data-atelier] .orbk strong{font-size:clamp(16px,4.4vw,20px)}
+#m[data-atelier] .orbk small{font-size:14px;font-weight:600;color:#f5ead2}
+#m[data-atelier] .atSiegel{position:absolute;right:9px;top:10px;padding:3px 8px;border-radius:8px;
+ font:600 16px/1.1 var(--atZ);color:var(--atElfen);background:#0b1c2ce6;box-shadow:0 0 0 1px #d8b16b99}
+#m[data-atelier] .orbk .bar,#m[data-atelier] .orbar,#m[data-atelier] .atRegal .bar{background:#070e1f;height:7px;box-shadow:0 0 0 1px #f8d7a833}
+#m[data-atelier] :is(.bar.orbar,.orbk .bar,.atRegal .bar) i{background:linear-gradient(90deg,#308f9b,#9be4ce 85%,#ffe4a8)}
+#m[data-atelier] .ork .alt,#m[data-atelier] button.atHoch,.atLupe .atLoesch{display:grid;place-items:center;min-width:42px;padding:0}
+#m[data-atelier] .ork>b{font:600 24px/1 var(--atZ);color:var(--atGold)}
+#m[data-atelier] .ork>b small{font-size:17px}
+#m[data-atelier] .atBand,.atSuche{display:flex;align-items:center;gap:7px}
+#m[data-atelier] .atBand{position:sticky;top:0;background:#111d30;box-shadow:0 1px 0 #d9bc7a55,0 7px 10px #08091855;
+ z-index:12;padding:6px;margin:6px -6px 12px;border-radius:12px}
+#m[data-atelier] .atBand output{font:600 17px/1 var(--atZ);white-space:nowrap;color:var(--atGold)}
+.atLupe{display:flex;align-items:center;flex:1;min-width:0;box-shadow:inset 0 0 0 1px #a5bada55;
+ background:#0b1424;color:#bbcfdb;border-radius:11px;padding-left:9px;gap:6px}
+.atLupe:focus-within{box-shadow:inset 0 0 0 1px #81d6cb}
+.atLupe .atLoesch{color:var(--atGold);min-height:44px}
+#m[data-atelier] .atLupe input,#dlg .atEditor .atLupe #dkq{margin:0;flex:1;min-width:0;color:#fff4db;box-shadow:none;background:none;border:0;height:44px;font:inherit;font-size:16px;padding:0 3px;-webkit-appearance:none;outline:0}
+.atLupe input::placeholder{color:#afbdce}
+.atLupe input::-webkit-search-cancel-button{display:none}
+.atLeer{display:grid;gap:12px;text-align:center;padding:18px 8px}
+#m[data-atelier] .orgr{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:13px 10px!important}
+#m[data-atelier] .orgr .k{min-width:0;padding:0 0 6px;background:linear-gradient(transparent 60%,#202e43);box-shadow:var(--atLinie);border-radius:8px}
+#m[data-atelier] .orgr .k small{font-size:13px;white-space:normal;overflow-wrap:anywhere;line-height:1.2;color:#f5eede;padding:2px 3px}
+#m[data-atelier] .orgr .k>b{font:600 18px/1.12 var(--atZ);color:var(--atGold);margin-top:5px}
+#m[data-atelier] .orgr .k canvas[data-c]{aspect-ratio:5/7;height:auto}
+#m[data-atelier] .orgr .k.orfe canvas[data-c]{opacity:.49}
+#m[data-atelier] .orgr .k.orfe i{color:#ffedc8;background:#241728ed;box-shadow:0 0 0 1px #e8c588}
+#m[data-atelier] .k .n,#dlg .atEditor .k .n{color:#d8fff1;background:#0d3940;box-shadow:0 0 0 1px #8cdacb;font:600 16px/1.1 var(--atZ)}
+/* Energiekurve und Kartenfächer */
+#m[data-atelier] .dkr .dkk{background:var(--atFeld);border-radius:13px;box-shadow:var(--atLinie)}
+#m[data-atelier] .dkr .dkk.an{background:var(--atAn);box-shadow:var(--atRing)}
+#m[data-atelier] .dkz{background:radial-gradient(ellipse at 42% 26%,#27475b88,transparent 71%),linear-gradient(148deg,#1d3048,#141e32)}
+#m[data-atelier] .dkn button{height:44px;width:44px;display:grid;place-items:center;color:var(--atGold)}
+#m[data-atelier] .dkn small{color:var(--atBlass)}
+:is(#m[data-atelier],#dlg .atEditor) .dkv{gap:3px;margin:12px 0;padding:7px 3px 5px;border-radius:12px;box-shadow:inset 0 0 0 1px #caa26444;background:repeating-linear-gradient(0deg,#dde5fa09 0 1px,transparent 1px 15px),#0b1425b3}
+:is(#m[data-atelier],#dlg .atEditor) .dkv button{min-width:0;padding:0}
+:is(#m[data-atelier],#dlg .atEditor) .dkv button i{background:linear-gradient(180deg,#f9daa0,#74c5bd 27%,#277682);border-radius:4px 4px 1px 1px}
+:is(#m[data-atelier],#dlg .atEditor) .dkv button b{font:600 17px/1 var(--atZ);height:19px;color:#ffdea0}
+:is(#m[data-atelier],#dlg .atEditor) .dkv button small{font:600 16px/1 var(--atZ);color:#e1e6f4}
+#m[data-atelier] .dkm .atTyp{border-radius:10px;background:#0e192c88;box-shadow:inset 0 0 0 1px #d2eaff22;padding:6px 1px;color:#f9e3b4}
+#m[data-atelier] .dkm .atTyp[aria-pressed=true]{background:var(--atAn);box-shadow:var(--atRing)}
+#m[data-atelier] .dkm b{font:600 24px/1.04 var(--atZ)}
+#m[data-atelier] .dkm small{display:block;font-size:13px;color:var(--atBlass)}
+#m[data-atelier] .atTypen{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:10px 0 14px;padding:4px;background:#0b1424;border-radius:13px}
+#m[data-atelier] .atTypen .atTyp b{font:600 16px/1.13 var(--atZ);color:var(--atGold);white-space:nowrap}
+#dlg .atEditor{padding:14px 14px 0;max-height:96%;overscroll-behavior:contain}
+#dlg .atEditor h2{font-size:22px;line-height:1.2;overflow-wrap:anywhere;padding-right:46px}
+#dlg .atEditor .atTeil h3{display:none}
+#dlg .atEditor .atInfo,#dlg .atEditor .atTeil>p{margin:8px 0 14px;font-size:14px}
+#dlg .atEditor .atSuche{margin:10px 0}
+#dlg .atEditor .atReset{color:var(--atGold);font-size:14px;min-height:44px;font-weight:700;padding:0 5px}
+#dlg .atEditor .dke,#m[data-atelier] .dkg{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px 9px!important}
+#dlg .atEditor .edc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px 10px;align-items:start}
+#dlg .atEditor .edc .k{height:auto;min-width:0;aspect-ratio:auto}
+#dlg .atEditor .edc .k canvas[data-c]{display:block;aspect-ratio:5/7;height:auto}
+#dlg .atEditor .edc .k .z{display:block;position:static;font-size:13px;font-weight:600;line-height:1.2;padding-top:6px;color:var(--atBlass)}
+#dlg .atEditor .edc .k .z span{display:block;box-shadow:none;background:none;padding:0}
+#dlg .atEditor .edc .k.atDabei canvas[data-c]{box-shadow:0 0 0 2px #87dbcb,0 4px 8px #0006}
+#dlg .atEditor .edc .k.atDabei .z{color:#aeefdc}
+#dlg .atEditor .cg>p{grid-column:1/-1}
+#dlg .atEditor .dkfu{position:sticky;bottom:0;z-index:12;background:#101b2c;gap:7px;
+ margin:14px -14px 0;padding:8px 14px max(10px,env(safe-area-inset-bottom));box-shadow:0 -1px 0 #ceaa7066,0 -7px 13px #05092055}
+#dlg .atEditor .dkfu .atWechsel{display:flex;gap:6px;flex:0 0 100%}
+#dlg .atEditor .dkfu .atWahl{display:flex;flex:1;align-items:center;justify-content:center;gap:8px;background:#1f3048}
+#dlg .atEditor .dkfu>button{flex:1 1 auto;padding:6px;font-size:16px}
+#dlg .atEditor .dkfu .atWahl svg{color:var(--atGold)}
+/* Markt und Ladenverwaltung */
+#m[data-atelier] .wrap>.it{padding:12px 10px;gap:10px;background:var(--atFeld);box-shadow:var(--atLinie);margin:11px 0;border-radius:14px;border:0}
+#m[data-atelier] .wrap>.it>span{min-width:0;overflow-wrap:anywhere}
+#m[data-atelier] .wrap>.it strong{font-family:var(--atT);font-size:17px;line-height:1.13}
+#m[data-atelier] .wrap>.it>button:is(.alt,.go){font-size:15px;min-height:48px;line-height:1.2;max-width:clamp(88px,26vw,117px);padding:8px}
+#m[data-atelier] .wrap>.it small{font-size:14px}
+#m[data-atelier] .wrap>.it .pk{width:clamp(51px,17vw,74px);height:auto;aspect-ratio:74/114}
+#m[data-atelier] .wrap>.it .pk canvas{display:block}
+#m[data-atelier] .atMenge{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}
+#m[data-atelier] .atMenge button{width:100%;margin:0}
+#dlg .atEditor .edc .k .skb.kl{top:0;right:-3px;transform:translateY(-13%);width:25px;height:25px;font-size:14px}
+#dlg .atEditor .edc{margin-top:16px}
+#dlg .atEditor .x{color:var(--atGold);background:var(--atFeld);box-shadow:var(--atLinie)}
+#m[data-atelier] .wrap>.it>button{overflow-wrap:anywhere}
+#m[data-atelier] .atRegal{display:grid;align-items:center;grid-template-columns:auto 1fr auto;gap:9px 10px;padding:13px 14px;margin:10px 0}
+#m[data-atelier] .atRegal svg{color:var(--atGold);height:26px;width:26px}
+#m[data-atelier] .atRegal span{font-size:15px;color:var(--atBlass)}
+#m[data-atelier] .atRegal b{font:600 21px/1.1 var(--atZ);color:var(--atElfen);white-space:nowrap}
+#m[data-atelier] .atRegal strong{font:600 20px/1.1 var(--atZ);color:var(--atGruen)}
+#m[data-atelier] .atRegal .bar{grid-column:1/-1;margin:0}
+#m[data-atelier=info] .glwt{font:600 40px/1.18 var(--atZ);color:var(--atGruen);letter-spacing:.02em}
+#m[data-atelier=info] .wrap>.ln{line-height:1.25;padding:11px 7px;border-color:#deb97930}
+#m[data-atelier=info] .wrap>.ln>b{font:600 18px/1.13 var(--atZ);color:var(--atGold)}
+@media(max-width:359px){
+ #m[data-atelier] :is(.tabs.htb,.orb){gap:1px;padding:3px}
+ #m[data-atelier] .tabs.htb>button{font-size:11.5px}
+ #m[data-atelier] .orbk{gap:8px}
+ #m[data-atelier] .wrap>.it{gap:7px;padding:10px 7px}
+ #m[data-atelier] .wrap>.it>button:is(.go,.alt){padding:6px;font-size:14px}
+ #m[data-atelier] .orgr,#dlg .atEditor .edc{gap:11px 7px!important}
+ #dlg .atEditor .dkf4{gap:2px}
+ #dlg .atEditor .dkfu>button{font-size:14px}
+ .atLupe>.atZeichen{display:none!important}
+}
+@media(min-width:555px){
+ #m[data-atelier] .orgr{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))!important}
+ #m[data-atelier] .orbk{grid-template-columns:repeat(auto-fill,minmax(164px,1fr))}
+}
+@media(prefers-reduced-motion:no-preference){
+ .atEditor .atTeil:not([hidden]),#m[data-atelier] .tabs.htb>button.an,#m[data-atelier] .orb>button.an{animation:atLicht .18s ease-out}
+ #m[data-atelier] .atTyp,#dlg .atEditor .atWahl{transition:color .14s,box-shadow .14s}
+}
+@keyframes atLicht{from{opacity:.58}to{opacity:1}}
+`;
+ document.head.append(stil);
 })();
