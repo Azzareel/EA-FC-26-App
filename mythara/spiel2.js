@@ -4662,6 +4662,7 @@ function g3Winter(){
    Einmal beim Entpacken an das vorhandene Netz hängen. Dadurch sind
    Tiefenbild, Spiegelung, Schatten und Kontur deckungsgleich. */
 function g3Schneidern(k,L){
+ if(k==='kopf0'||k==='kopf1')return g3Kiefer(L[0]);
  if(/^haar[0-9]+$/.test(k))return g3Straehnen(+k.slice(4),L);
  const art=/^k:k_(kimono|moench|mantel|hoodie|schuerze|gakuran|bluse)_([01])$/.exec(k)?.[1];
  if(!art)return;
@@ -4793,6 +4794,66 @@ function g3Straehnen(fr,L){
  }
 }
 
+/* An der Silhouette der Wangen waren die wenigen geraden Kanten vom
+   Ohr bis zum Kinn sichtbar. Nur das Nahmodell erhält Zwischenpunkte.
+   Jede geteilte Kante bekommt genau einen Punkt für beide Dreiecke.
+   Nähte, Nase, Schmuck und Haaransatz bleiben an ihren alten Orten. */
+function g3Kiefer(netz){
+ const {V,X,n}=netz,P=new Int16Array(V.buffer),N=new Int8Array(V.buffer);
+ const kanten=new Map(),liste=[],ind=[];
+ function kante(i,j){
+  const a=Math.min(i,j),b=Math.max(i,j),u=24*a,v=24*b;
+  if(V[u+15]!==80||V[v+15]!==80||V[u+9]!==2||V[v+9]!==2)return;
+  const y=P[u/2+1]+P[v/2+1];
+  if(y>5120||y<1824||P[u/2+2]+P[v/2+2]<64)return;
+  const schluessel=a*65536+b;
+  if(kanten.has(schluessel)){
+   kanten.set(schluessel,n+liste.length);
+   liste.push([u,v])
+  }else kanten.set(schluessel,-1)
+ }
+ for(let i=0;i<X.length;i+=3){
+  kante(X[i],X[i+1]);kante(X[i+1],X[i+2]);kante(X[i+2],X[i])
+ }
+ if(!liste.length||n+liste.length>=65536)return;
+ const W=new Uint8Array((n+liste.length)*24),Q=new Int16Array(W.buffer),R=new Int8Array(W.buffer);
+ W.set(V);
+ for(const [j,[a,b]] of liste.entries()){
+  const p=(n+j)*24;
+  W.set(V.subarray(a,a+24),p);
+  for(const k of [6,7,19,20,21])W[p+k]=Math.round((V[a+k]+V[b+k])*.5);
+  for(const k of [12,16]){
+   const x=N[a+k]+N[b+k],y=N[a+k+1]+N[b+k+1],z=N[a+k+2]+N[b+k+2];
+   const r=127/Math.max(1,Math.hypot(x,y,z));
+   R[p+k]=Math.round(x*r);R[p+k+1]=Math.round(y*r);R[p+k+2]=Math.round(z*r)
+  }
+  // Den Mittelpunkt auf beide Tangentialebenen projizieren.
+  let da=0,db=0;
+  for(let k=0;k<3;k++){
+   const h=P[b/2+k]-P[a/2+k];
+   da+=h*N[a+12+k];db+=h*N[b+12+k]
+  }
+  for(let k=0;k<3;k++){
+   const hub=(N[b+12+k]*db-N[a+12+k]*da)/(8*127*127);
+   Q[p/2+k]=Math.round((P[a/2+k]+P[b/2+k])*.5+Math.min(43,Math.max(-43,hub)))
+  }
+ }
+ const m=(a,b)=>kanten.get(Math.min(a,b)*65536+Math.max(a,b))??-1;
+ function paar(a,b,c,ab,bc){ind.push(a,ab,c,ab,b,bc,ab,bc,c)}
+ for(let i=0;i<X.length;i+=3){
+  const a=X[i],b=X[i+1],c=X[i+2],u=m(a,b),v=m(b,c),w=m(c,a);
+  if(u>=0&&v>=0&&w>=0)ind.push(a,u,w,u,b,v,w,v,c,u,v,w);
+  else if(u>=0&&v>=0)paar(a,b,c,u,v);
+  else if(v>=0&&w>=0)paar(b,c,a,v,w);
+  else if(w>=0&&u>=0)paar(c,a,b,w,u);
+  else if(u>=0)ind.push(a,u,c,u,b,c);
+  else if(v>=0)ind.push(b,v,a,v,c,a);
+  else if(w>=0)ind.push(c,w,b,w,a,b);
+  else ind.push(a,b,c)
+ }
+ Object.assign(netz,{V:W,X:new Uint16Array(ind),n:W.length/24,m:ind.length})
+}
+
 /* ---- Grafikprogramme ---- */
 // In der Stadt teilen sich viele Instanzen ein Netz. Im Raum werden alle
 // Teile einer Person nacheinander gezeichnet, mit derselben Haltung.
@@ -4814,7 +4875,7 @@ vec3 stoff(vec3 o,float u,int ty,float w){vec3 b=o;b.xz*=jb.w;vec4 q=ty==1?qb:nl
  p.xz=T.xz+d*(r-inn*S);
  if(ty==1&&si>.001){/* im Sitzen liegt der Stoff über den Schenkeln und fällt am Knie */const float L1=.432;vec3 z=b;z.x*=.88;z.z=z.z*.46+.040;float a=clamp(-z.y/.10,0.,1.),k=smoothstep(-.07,.07,-z.y-L1);vec3 hm=(Be[0]+Be[1])*.5,km=(Be[2]+Be[3])*.5;vec3 p1=T+rot(qb,b*S),p2=hm+rot(oT,z*S),p3=km+rot(oS,(z+vec3(0.,L1,0.))*S);vec3 q=mix(p1,mix(p2,p3,k),a*a*(3.-2.*a));p=mix(p,q,si*si*(3.-2.*si));}
  return p;}
-flat out vec4 fD;flat out float fN;flat out int fStoff;out vec3 vQ;out vec3 vP,vN,vL;out vec2 vU;out vec4 vA;flat out uvec4 fM;flat out vec4 fI;out float vY,vSo;
+flat out vec4 fD,fZug;flat out float fN;flat out int fStoff;out vec3 vQ;out vec3 vP,vN,vL;out vec2 vU;out vec4 vA;flat out uvec4 fM;flat out vec4 fI;out float vY,vSo;
 void ort(vec3 nn,out vec3 P,out vec3 N){vec3 o=aP/16000.*32767.*(1./32767.);int A=int(aB.x),B=int(aB.y),ty=int(aT)&15;inn=(aT&128u)!=0u?.011:0.;vec4 I=tx(46);S=I.z;si=I.w;qa=tx(A*2);qb=tx(B*2);jb=tx(B*2+1);
  /* Dieselbe Passform im Schatten und im sichtbaren Netz. */
  fStoff=0;
@@ -4842,7 +4903,20 @@ void ort(vec3 nn,out vec3 P,out vec3 N){vec3 o=aP/16000.*32767.*(1./32767.);int 
    o.x-=sign(o.x)*.012*u;
    o.y+=.004*u*smoothstep(.166,.184,.307-o.y);
   }
-  o.y-=tx(59).w*.004*kiefer;
+  vec4 zug=tx(61);
+  // Bei gealterten Gesichtern im Profil mehr Halt am Kiefer.
+  // Nur das untere Gesicht verformen, damit Hüte und Brillen passen.
+  float mund=tx(59).w,alter=smoothstep(.48,.75,tx(59).z);
+  float seite=smoothstep(.008,.066,abs(o.x));
+  float wange=smoothstep(.003,.035,-y)*(1.-smoothstep(.035,.078,-y));
+  float wangenbogen=smoothstep(.011,.083,-y);
+  float untermKinn=1.-smoothstep(.030,.068,o.z);
+  o.x*=1.+(.108*zug.x-.064)*kiefer+.042*zug.z*wange-.065*wangenbogen*seite;
+  o.y+=.004*wangenbogen*untermKinn;
+  o.z+=vorn*((.005*zug.y+.004*alter-.004*mund)*kiefer+.004*zug.z*wange);
+  o.y-=(.0037*zug.z+.0068*mund+.0025*alter)*kiefer;
+  o.y+=.006*seite*kiefer;
+  o.z+=.0023*tx(60).x*(1.-smoothstep(.011,.026,abs(o.x)))*wange;
  }
  if(B==20&&aB.z==7u&&aT==32u){
   // Federn der Bänder liefern die Richtung der Verzögerung.
@@ -4897,12 +4971,16 @@ void ort(vec3 nn,out vec3 P,out vec3 N){vec3 o=aP/16000.*32767.*(1./32767.);int 
    if(aB.z==33u)fStoff=11;
   }
  }
+ if(A==1&&B==2&&aB.z==6u&&aT==0u&&o.y<.15){
+  fStoff=-4;
+  o.xz*=.95+.05*smoothstep(.03,.085,-o.y);
+ }
  if(ty==0){vec4 q=nl(qa,qb,aW.x);if(B==2||B==20)o*=jb.w;else o.xz*=jb.w;P=jb.xyz+rot(q,o*S);N=rot(q,nn);}
  else{if(ty==1){for(int i=0;i<2;i++){Be[i]=tx((9+i)*2+1).xyz;Be[2+i]=tx((11+i)*2+1).xyz;Be[4+i]=tx((13+i)*2+1).xyz;Be[6+i]=tx(42+i).xyz;Be[8+i]=tx(44+i).xyz;}if(si>.001){oT=nl(tx(18),tx(20),.5);oS=nl(tx(22),tx(24),.5);}}else for(int i=0;i<2;i++){Be[i]=tx((3+i)*2+1).xyz;Be[2+i]=tx((5+i)*2+1).xyz;Be[4+i]=tx((7+i)*2+1).xyz;Be[6+i]=tx((11+i)*2+1).xyz;Be[8+i]=tx((13+i)*2+1).xyz;}
   float w=aW.x;P=stoff(o,aU,ty,w);vec3 n=normalize(nn+1e-5),a=normalize(cross(n,abs(n.y)<.8?vec3(0.,1.,0.):vec3(1.,0.,0.))),b=cross(n,a);const float e=.022;vec3 p1=stoff(o+a*e,clamp(aU-a.y*e*1.6,0.,1.),ty,w),p2=stoff(o+b*e,clamp(aU-b.y*e*1.6,0.,1.),ty,w);N=normalize(cross(p1-P,p2-P)+1e-6);}}
 `;
 /* Flächen und Linie teilen sich ein Programmpaar. lin>0: Linie */
-const G3VF=roh=>G3V(roh)+`uniform vec4 hlp[3];uniform vec3 hlc[3];void main(){fD=tx(56);fN=tx(57).x;vec3 P,N;ort(lin>0.?aH:aN,P,N);vQ=aP/16000.;vec4 R=tx(48);if(gr>1.001){vec3 f=vec3(R.y,tx(47).w,R.z);P=f+kipp*(P-f);N=kipp*N;}vec4 k=VP*vec4(P,1.),I=tx(46),l=tx(47);
+const G3VF=roh=>G3V(roh)+`uniform vec4 hlp[3];uniform vec3 hlc[3];uniform vec3 LT;void main(){fD=tx(56);fN=tx(57).x;vec3 P,N;ort(lin>0.?aH:aN,P,N);vQ=aP/16000.;vec4 R=tx(48);if(gr>1.001){vec3 f=vec3(R.y,tx(47).w,R.z);P=f+kipp*(P-f);N=kipp*N;}vec4 k=VP*vec4(P,1.),I=tx(46),l=tx(47);
  if(lin>0.){vec4 m=VP*vec4(N,0.);vec2 d=(m.xy-k.xy/k.w*m.w)*res;float L=length(d);d/=max(L,1e-5);int B=int(aB.y);float w=clamp((B==2||B==20?.0080:.0118)*pk/k.w,.8,lin)*step(.2,dot(aH,aH));${roh?'':`// Die feinen Außenlinien sollen entfernte Gesichter und Hände nicht ausfüllen.
   w*=mix(.30,1.,smoothstep(25.,121.,1.75*pk/max(.05,k.w)));`}
   // Die rückwärtigen Dreiecke am Nasenrücken würden innen einen
@@ -4921,12 +4999,18 @@ const G3VF=roh=>G3V(roh)+`uniform vec4 hlp[3];uniform vec3 hlc[3];void main(){fD
  }
  /* Schein der Hologramme */for(int i=0;i<3;i++){vec3 d=hlp[i].xyz-P;float q=dot(d,d);vL+=hlc[i]*(max(0.,dot(N,normalize(d+1e-4)))*.85+.15)/(1.+q*hlp[i].w);}vA=vec4(aW.y,aU,I.y,aT&64u?1.:0.);fM=fStoff>=13?uvec4(uint(I.x),0u,0u,0u):uvec4(uint(I.x),aB.z,aB.w,aT);fI=vec4(R.x,tx(49).xyz);/* steht hier die Sonne an? */vec4 e=SM*vec4(R.y,P.y+.3,R.z,1.);vec3 h=e.xyz*.5+.5;vSo=ohn==2?1.:all(lessThan(abs(h-.5),vec3(.499)))?texture(SH,vec3(h.xy,h.z-.0016)):1.;vU=vec2(aUV.x,aUV.y*3.-1.);vY=0.;if(fStoff>=13){vY=aW.y;vU=aUV;vA.x=.93;}if(aB.y==2u||aB.y==20u)vY=aP.y/16000.;
  // Die Gesichtsfläche braucht keine lokalen Stoffkoordinaten.
- if((aT&64u)!=0u)vQ=tx(59).yzw;
+ fZug=vec4(0.);
+ if((aT&64u)!=0u){
+  vQ=tx(59).yzw;
+  // Die Kopfpolygone benötigen keine Daten über Gegenstände.
+  fD=tx(60);fZug=tx(61);fN=tx(62).x;
+  if(aU>.35)vY=dot(rot(tx(4),vec3(1.,0.,0.)),LT);
+ }
 }`.replace('aT&64u?1.:0.','(aT&64u)!=0u?1.:0.');
 const G3F=roh=>`#version 300 es
 #define SPR 1
 #define SGR 0.
-precision highp float;precision highp int;precision highp sampler2D;precision mediump sampler2DArray;in vec3 vQ;uniform float lk;in vec3 vP,vN,vL;in vec2 vU;in vec4 vA;flat in uvec4 fM;flat in vec4 fI;in float vY,vSo;out vec4 O;flat in vec4 fD;flat in float fN;flat in int fStoff;uniform sampler2D PA,BI;uniform sampler2DArray GE;uniform vec3 LT,LR;uniform float lin,spi;${roh?'uniform vec3 cam,andon;uniform vec2 durchblick;':GC}
+precision highp float;precision highp int;precision highp sampler2D;precision mediump sampler2DArray;in vec3 vQ;uniform float lk;in vec3 vP,vN,vL;in vec2 vU;in vec4 vA;flat in uvec4 fM;flat in vec4 fI;in float vY,vSo;out vec4 O;flat in vec4 fD,fZug;flat in float fN;flat in int fStoff;uniform sampler2D PA,BI;uniform sampler2DArray GE;uniform vec3 LT,LR;uniform float lin,spi;${roh?'uniform vec3 cam,andon;uniform vec2 durchblick;':GC}
 vec3 ton(int z,float t){int a=int(clamp(floor(t),0.,3.));return mix(texelFetch(PA,ivec2(a,z),0).rgb,texelFetch(PA,ivec2(a+1,z),0).rgb,clamp(t-float(a),0.,1.));}
 int reihe(uint m){return m<16u?64+int(fM.x)*16+int(m):int(m)-16;}
 float st(float x,float s){return clamp((x-s)/max(fwidth(x)*1.1,.004)+.5,0.,1.);}
@@ -4952,66 +5036,95 @@ vec3 g3Miene(vec3 haut,vec2 p,float px,float l,float s){
  float altersstufe=vQ.y;
  float kind=1.-smoothstep(.10,.22,altersstufe);
  float reif=smoothstep(.45,.76,altersstufe);
- float frau=step(32.,fI.x),form=mod(floor(fI.x*.25),4.),mund=mod(fI.x,4.);
+ float frau=step(32.,fI.x),form=mod(floor(fI.x*.25),4.);
  float streng=step(1.5,form)*(1.-step(2.5,form));
- float laecheln=mund==1.?1.:mund==2.?.55:mund==3.?-.68:.16;
+ float laecheln=fD.y;
+ float horch=fD.z+sign(p.x)*fN,lesen=fD.w;
+ float seite=clamp(vY,-1.,1.);
+ float klein=smoothstep(3.,11.,px);
  float detail=1.-smoothstep(4.,15.,px);
  float licht=.76+.24*smoothstep(-.65,.67,l);
  vec3 tinte=vec3(.118,.054,.091)*licht;
  vec3 braun=vec3(.41,.174,.159)*licht;
  vec3 seide=ton(reihe(6u),2.);
  float seitlich=smoothstep(47.,77.,a);
- float warm=g3Fleck(vec2((a-46.)/30.,(y+24.)/21.));
+ float warm=g3Fleck(vec2((a-46.)/30.,(y+24.-3.*laecheln)/21.));
  float schatten=smoothstep(32.,64.,y)*.20+.13*seitlich+.08*smoothstep(69.,100.,-y);
  // Weiche Haut im Streulicht. Der Nasenkeil erhält nur an der
  // Unterseite eine kurze Linie, die Wange bleibt frei.
  vec3 c=mix(haut,seide*(.93+.14*smoothstep(-.64,.72,l)),.71);
  float weich=1.-smoothstep(16.,40.,a);
- vec3 mitte=seide*vec3(1.035,1.,.992);
+ vec3 mitte=seide*vec3(1.031,1.,.992);
  c=mix(c,mitte,weich);
+ // Eine weiche Lichtseite, ein kühler Halbton und eine schmale,
+ // scharf gezeichnete Schattenkante am Haaransatz.
+ float schraeg=p.x*seite+.14*y;
+ float haelfte=1.-smoothstep(-52.,9.,schraeg);
+ float schlaefe=1.-smoothstep(-45.-e,-38.+e,schraeg);
+ float ansatz=50.+.28*p.x*fZug.w-.22*a+5.*fZug.y;
+ float haar=smoothstep(ansatz-e,ansatz+e,y);
+ float halb=haelfte*.45+schlaefe*.22+haar*.42;
+ c*=1.-halb*vec3(.143,.231,.169);
+ c+=(1.-c)*vec3(.23,.18,.10)*smoothstep(8.,61.,schraeg);
+ // Eine kleine Lichtinsel unter den Augen öffnet die Iris im Schatten.
+ c+=vec3(.048,.019,.008)*detail*g3Fleck(vec2((a-35.)/21.,(y+11.)/9.));
  c*=mix(1.,.945,reif);
  c*=1.-vec3(.16,.23,.20)*smoothstep(56.,71.,a)*smoothstep(-52.,9.,y);
  c*=1.-vec3(.10,.15,.13)*smoothstep(38.,64.,y);
  c*=vec3(1.,.992,.98)-schatten*vec3(.41,.78,.70);
  c+=vec3(.056,.026,.008)*g3Fleck(vec2(a/52.,(y+28.)/67.));
  c+=warm*warm*vec3(.055,-.095,-.053)*(.62+.31*frau+.21*kind);
- float nasenlicht=g3Fleck(vec2((p.x-1.)/5.,(y+32.)/6.));
+ float nX=p.x-1.6*seite;
+ float nasenlicht=g3Fleck(vec2((nX-1.)/4.4,(y+31.+2.*fZug.x)/7.));
+ float wangenglanz=g3Fleck(vec2((a-39.)/12.,(y+13.-2.4*laecheln)/2.5));
+ c+=vec3(.085,.062,.047)*detail*wangenglanz*(.52+.48*frau);
+ float rinne=g3Fleck(vec2((nX+5.7*seite)/7.,(y+25.)/18.));
+ c*=1.-detail*vec3(.062,.142,.13)*rinne;
  float nase=g3Fleck(vec2((p.x+1.5)/7.,(y+40.+p.x*.33)/3.3));
- c=mix(c,braun,.74*nase*detail)+vec3(.105,.092,.057)*nasenlicht*detail;
- c*=1.-vec3(.062,.156,.146)*g3Fleck(vec2((p.x+5.8)/6.7,(y+26.)/16.));
+ c=mix(c,braun,.60*nase*detail)+vec3(.105,.092,.057)*nasenlicht*detail;
+ c=mix(c,braun,.18*detail*g3Fleck(vec2((nX+5.)/3.,(y+41.+fZug.x)/2.)));
  if(y> -36.&&y<55.){
-  float b=20.1+1.5*kind+.5*frau;
-  float x=(a-34.)/b,k=min(1.,abs(x)),kurve=max(0.,1.-x*x);
+  float b=20.3+1.5*kind+.6*frau+1.3*fZug.x;
+  float mitteA=33.9+1.85*fZug.y;
+  float x=(a-mitteA)/b,k=min(1.,abs(x)),kurve=max(0.,1.-x*x);
   float zu=form==3.?1.:fI.z;
-  float schief=(form==1.?2.:streng>0.?3.2:.69)+.54*frau-1.2*reif;
+  float schief=(form==1.?2.:streng>0.?3.2:.69)+.54*frau-1.2*reif+1.08*fZug.w;
   float h=(form==0.?12.2:form==1.?9.9:8.1)+1.2*frau+kind*1.5-1.2*reif;
-  float w=y-schief*x;
+  h+=1.35*horch-3.1*lesen+1.5*fZug.z+.56*klein;
+  float w=y-schief*x+.84*lesen;
   float oben=h*kurve*(1.+x*.20)+2.3;
-  float unten=-(6.4+1.5*kind-2.*reif)*kurve+1.9;
+  float unten=-(6.8+1.5*kind-1.6*reif-1.45*laecheln+klein)*kurve+1.46;
   float naht=mix(-3.2+4.3*k*k,4.7-3.8*k*k,step(2.5,form));
   float deckel=mix(oben,naht,zu);
   float grund=mix(unten,naht,zu);
-  float lichte=1.-smoothstep(-e,e,max(max(w-deckel,grund-w),a<34.?-x*b-b:x*b-b));
+  float lichte=1.-smoothstep(-e,e,max(max(w-deckel,grund-w),(abs(x)-1.)*b));
   lichte*=1.-smoothstep(.83,1.,zu);
-  float falte=g3Faden(w-oben-5.8,1.02,e)*kurve;
+  float falte=g3Faden(w-oben-5.8,1.20,e)*kurve;
   float orbit=g3Fleck(vec2(x*.72,(w-10.)/17.));
   c=mix(c,braun,detail*(.19*orbit+.37*falte));
   float traene=g3Faden(w-unten+1.2,1.06,e)*smoothstep(-.19,.88,x)*(1.-smoothstep(.92,1.09,x));
   c=mix(c,tinte,traene*.69*(1.-zu));
   if(lichte>0.){
    vec3 weiss=mix(vec3(.64,.61,.72),vec3(1.,.966,.913),smoothstep(0.,7.8,deckel-w));
-   vec2 r=vec2(p.x-sign(p.x)*32.8-vQ.x*10.,y-(4.8+.7*kind-.9*reif));
-   float rad=10.7+.85*frau+1.45*kind-.6*reif;
+   vec2 r=vec2(p.x-sign(p.x)*(mitteA-1.05-.9*lesen)-vQ.x*10.,
+               y-(4.4+.68*kind-.96*reif-5.3*lesen+.70*horch));
+   float rad=10.55+.79*frau+1.31*kind-.63*reif+.53*fZug.z;
    float d=length(r*vec2(1.,.87));
    vec3 farbe=ton(reihe(12u),2.);
    vec3 iris=mix(tinte,farbe*.94+.096,smoothstep(-2.2,6.7,-r.y));
    iris=mix(iris,farbe*1.15+vec3(.21,.146,.069),.87*g3Faden(d-rad*.69,1.9,e)*smoothstep(0.,5.,-r.y));
    iris=mix(iris,vec3(.043,.027,.063),.91*(1.-smoothstep(rad*.49-e,rad*.49+e,d)));
    iris=mix(iris,tinte,smoothstep(rad-2.9-e,rad-.8+e,d));
-   float glanz=1.-smoothstep(2.55-e,2.95+e,length(r-vec2(4.,3.3)));
+   // Heller Irisrand unter der Pupille und Reflex zum Licht.
+   float sichel=g3Faden(d-rad*.65,1.55,e)*smoothstep(-.8,6.6,-r.y);
+   iris+=detail*sichel*(.13*farbe+vec3(.061,.047,.03));
+   vec2 spiegel=vec2(3.4+2.35*seite,3.8-.45*lesen);
+   float glanz=1.-smoothstep(2.37-e,3.14+e,length(r-spiegel));
    float punkt=1.-smoothstep(1.15-e,1.6+e,length(r+vec2(4.,4.)));
    iris=mix(iris,vec3(1.,.987,.935),detail*max(glanz,.82*punkt));
    vec3 auge=mix(weiss,iris,1.-smoothstep(rad-e,rad+e,d));
+   auge*=1.-vec3(.26,.26,.23)*(1.-smoothstep(.25,5.1,deckel-w));
+   auge=mix(auge,vec3(.99,.961,.94),.65*detail*punkt);
    c=mix(c,auge*mix(licht,1.,.52),lichte);
   }
   // Außen kräftiger Lidstrich, innen eine auslaufende Haarlinie.
@@ -5019,11 +5132,14 @@ vec3 g3Miene(vec3 haut,vec2 p,float px,float l,float s){
   float fluegel=max(0.,x-.97)*(8.+6.*frau);
   float strich=g3Faden(w-deckel-fluegel-.64,(1.87+.57*frau+.65*streng)*(1.+.22*x),e);
   c=mix(c,tinte,min(1.,dicht*strich*1.14));
+  float wimper=g3Faden(w-deckel-6.7*(x-.77),.79,e)*smoothstep(.64,.86,x)*(1.-smoothstep(.87,1.07,x));
+  c=mix(c,tinte,detail*frau*.69*wimper);
   float unterlid=g3Faden(w-grund+1.0,1.3,e)*(1.-smoothstep(.61,1.,abs(x)));
   c=mix(c,braun,(1.-zu)*.39*unterlid);
   // Brauenfarbe vom Haar übernehmen, aber auch bei hellem Haar lesbar.
   float bogen=24.8+1.7*kind-2.*reif+1.35*laecheln+3.86*(1.-k*k)+(1.8*streng-2.)*x+3.8*streng*x;
-  float staerke=(2.43-.78*frau+.51*streng)*max(.20,1.-.43*x-.56*k*k);
+  bogen+=horch*(5.2-2.8*x)-1.9*lesen+2.8*fZug.w*(.51-x);
+  float staerke=(2.47-.66*frau+.57*streng+.42*fZug.x+.53*klein)*max(.20,1.-.43*x-.56*k*k);
   float braue=g3Faden(y-bogen,staerke,e)*smoothstep(-1.14,-.78,x)*(1.-smoothstep(.76,1.27,x));
   c=mix(c,mix(tinte,ton(reihe(13u),1.),.43),braue*.94);
   float linie=g3Faden(y+17.5-2.8*x*x,.82,e)*smoothstep(.49,1.08,x)*(1.-smoothstep(1.10,1.42,x));
@@ -5036,18 +5152,32 @@ vec3 g3Miene(vec3 haut,vec2 p,float px,float l,float s){
   float linie=g3Faden(a-19.-16.*t+6.*t*t,1.1,e)*4.*t*(1.-t);
   c=mix(c,braun,detail*reif*linie*.49);
  }
- if(y< -47.&&a<37.){
-  float offen=vQ.z;
-  float x=a/(16.3+2.8*laecheln+1.6*reif);
-  float rund=max(0.,1.-x*x);
-  float q=y+64.-2.4*kind-1.1*frau-laecheln*5.2*x*x+.031*p.x;
-  vec3 lippe=mix(vec3(.34,.094,.127),tinte,.25);
-  float tonung=g3Fleck(vec2(x*.95,(q+1.)/6.2));
-  c=mix(c,lippe,(.16+.19*frau)*tonung);
-  float kante=g3Faden(q-.64,1.31+offen*5.8*rund,e)*(1.-smoothstep(.78,1.20,x));
-  c=mix(c,mix(lippe,tinte,.46),kante);
-  c=mix(c,vec3(.94,.80,.71),offen*.87*g3Faden(q-2.5,1.71,e)*rund);
-  c+=vec3(.12,.072,.054)*detail*g3Fleck(vec2((p.x-2.)/7.,(q+4.+5.3*offen)/2.3));
+ if(y< -43.&&a<38.){
+  // Gezeichnete Oberlippe, Mundraum, Zahnkante und Lichtsaum werden
+  // gemeinsam gerundet. Die Mundwinkel bleiben am Gesicht verankert.
+  float offen=clamp(vQ.z,0.,1.),rund=fD.x;
+  float breite=16.5+3.4*laecheln+1.4*reif+1.7*fZug.x-6.4*rund;
+  float x=a/breite,innen=max(0.,1.-x*x);
+  float q=y+64.-2.4*kind-1.1*frau+1.6*fZug.z-laecheln*5.7*x*x+.031*p.x*fZug.w;
+  float form=1.-smoothstep(.76,1.12,x);
+  float bogen=.52*g3Fleck(vec2((x-.29)/.29,0.))-.37*(1.-smoothstep(0.,.26,x));
+  float oben=(2.8+1.4*rund)*offen*innen+.68*detail*bogen;
+  float unten=-(9.+2.5*rund)*offen*innen;
+  float um=1.-smoothstep(-e,e,max(q-oben,unten-q));
+  vec3 samt=vec3(.415,.112,.156)*licht;
+  vec3 rosa=mix(c,samt,.56+.13*frau);
+  vec3 kern=mix(vec3(.185,.043,.09),vec3(.36,.086,.128),smoothstep(.1,.79,-q*.12));
+  float zahn=g3Faden(q-oben+1.72,1.33,e)*innen*smoothstep(.22,.58,offen);
+  kern=mix(kern,vec3(.974,.858,.80),zahn*.96);
+  kern+=vec3(.24,.11,.083)*g3Fleck(vec2(x*1.35,(q-unten-1.)/3.))*offen;
+  c=mix(c,rosa,.55*detail*g3Faden(q-oben-1.55,1.67,e)*form);
+  c=mix(c,rosa,.69*detail*g3Faden(q-unten+1.83,2.4,e)*innen);
+  c=mix(c,kern,um*form*smoothstep(.02,.26,offen));
+  float rand=g3Faden(q-oben,1.14+.26*streng+.29*klein,e)*form;
+  c=mix(c,mix(samt,tinte,.62),rand);
+  c=mix(c,braun,.49*g3Faden(q-unten,.86,e)*form*offen);
+  c+=vec3(.19,.132,.124)*detail*g3Fleck(vec2((p.x-1.)/7.,(q-unten+2.6)/1.8));
+  c*=1.-.068*detail*g3Fleck(vec2(x*1.48,(q-unten+7.)/2.8));
  }
  return mix(haut,c,s);
 }
@@ -5256,8 +5386,19 @@ void main(){${roh?`float a=1.;
     c=mix(c,ton(z,2.),.25);
     c*=1.-.29*smoothstep(.088,.246,strich)+.11*glanz;
     c+=licht*(.053+.066*glanz)*vec3(1.,.895,.933)*saiten;
+    float faser=sin(vU.x*101.+vU.y*1.6)+.55*sin(vU.x*168.-vU.y);
+    c*=1.+.045*faser*(1.-smoothstep(.004,.022,fwidth(vU.x)));
+    c+=vec3(.11,.091,.087)*g3Faden(strich-.185,.009,.005+fwidth(vU.x))*saiten;
    }
    c+=vec3(.035,.041,.058)*smoothstep(.48,.96,1.-abs(dot(n,V)))*smoothstep(-.63,.69,l);
+  }
+  if(fStoff==-4&&!rk){
+   // Kontaktschatten unter dem Kinn statt eines hellen Halsansatzes.
+   float unter=vQ.y+.26*vQ.z-.39*abs(vQ.x);
+   float schatten=smoothstep(-.019,.051,unter);
+   float schnitt=smoothstep(.004,.012,unter);
+   c=mix(c,ton(z,1.)*vec3(.95,.83,.94),.44*schatten+.23*schnitt);
+   c+=vec3(.075,.039,.024)*smoothstep(.40,.92,l)*(1.-schatten);
   }
   if(fStoff==-1&&ty==7){
    // Durchleuchtetes Papier zwischen dunklen Holzkappen. Die Rippen
@@ -5379,7 +5520,7 @@ function g3Farben(P,k){const Z_=G3.Z,PL=Z_.pal;let e=PL.get(k);if(e){e.at=G3.fr;
  const gold=P.mondgewand?192:P===ichP()||HK?255:0;/* Goldsaum am Mantel: du und die großen Namen */Z.forEach((Q,z)=>{for(let i=0;i<5;i++)for(let c=0;c<3;c++)D[(z*8+i)*4+c]=Q[i][c];const o=(z*8+5)*4;D[o+1]=gold;const t={6:5,7:1,8:0,9:8,10:9,11:1}[z]||0;D[o]=t*16;if(z===7&&P.t&&!HK){/* gefärbte Spitzen oder Ansatz: Höhe über den Augen */const y=sp?.20:ku?.04:-.10;D[(z*8+6)*4]=(y+.8)/1.6*255;D[(z*8+6)*4+2]=sp?255:0;D[(z*8+6)*4+3]=255}});
  const g=Z_.g;g.activeTexture(g.TEXTURE15);g.bindTexture(g.TEXTURE_2D,Z_.pa);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.texSubImage2D(g.TEXTURE_2D,0,0,64+i*16,8,16,g.RGBA,g.UNSIGNED_BYTE,D);return i}
 /* ---- Aus welchen Netzen besteht jemand? ---- */
-function g3Teile(P){const k=prK(P),HK=sfHk(P),look=lkAn();let t=P.g3t;if(t&&t.look===look&&t.k===k&&t.hk===(P.hk||''))return t;const f=HK?HK[1]:P.f?1:0,al=P.al||30,kid=!HK&&al<14;t={k,hk:P.hk||'',f,kid,al,T:[],d:[`k_${HK?HK[0]:FGKL(P)}_${f}`],kz:(kid?1.20:1)*(look?(kid?1.035:1.09):1),look};
+function g3Teile(P){const k=prK(P),HK=sfHk(P),look=lkAn();let t=P.g3t;if(t&&t.look===look&&t.k===k&&t.hk===(P.hk||''))return t;const f=HK?HK[1]:P.f?1:0,al=P.al||30,kid=!HK&&al<14;t={k,hk:P.hk||'',f,kid,al,zuege:g3Profil(P),T:[],d:[`k_${HK?HK[0]:FGKL(P)}_${f}`],kz:(kid?1.20:1)*(look?(kid?1.035:1.09):1),look};
  const schnitt=FGKL(P);
  t.winter=look&&!HK&&schnitt==='hoodie';
  t.stil=look&&!HK?({kimono:1,mantel:2,moench:3,gakuran:4,bluse:5,schuerze:5,hoodie:6}[schnitt]||0):0;
@@ -5421,6 +5562,74 @@ function g3Lidschlag(zeit,form){
  const t=zeit>0?1-zeit/.065:zeit>=-.015?1:(zeit+.13)/.115;
  return t*t*(3-2*t)
 }
+/* Die Züge gehören zur Person. Kleidung und der aktuelle Bildschirm
+   gehen bewusst nicht in die Auswahl ein. Vier Werte von -1 bis +1
+   für Kiefer, Augenabstand, Wangen und Brauen. */
+function g3Profil(P){
+ const kennung=String(P.hk||P.q||0);
+ let x=193;
+ for(let i=0;i<kennung.length;i++)x=(x*31+kennung.charCodeAt(i))|0;
+ const wert=()=>{x=Math.imul(x^(x>>>13),0x5bd1e995)|0;return ((x>>>16)&255)/127.5-1};
+ return [wert(),wert(),wert(),wert()]
+}
+/* Die Sprechblasen haben keine Tonspur. Bogen, Rundung und Öffnung
+   bilden kurze Sprechgruppen mit Atempausen. Ein Blick auf Karten
+   bleibt unabhängig von der Geste erhalten, die die Karten festhält. */
+function g3Ausdruck(g,t,o,dt,lesen,ruhig,D,b){
+ const neu=!g.mimik,d=g.mimik||(g.mimik=new Float32Array(7));
+ const zeit=g.t,s=t.zuege,w=ruhig?.32:1;
+ const red=!!o.reden,zu=!red&&o.blick!=null&&!lesen;
+ const e=o.ge,aktion=e?.D.mu&&e.t>e.an*.5&&e.t<e.d-e.ab*.6?e.D.mu:0;
+ const spricht=red||aktion===1;
+ if(spricht){if(!g.spricht)g.silbe=zeit}else g.silbe=zeit;
+ g.spricht=spricht;
+ const halte=t.mo===2?.29:0,grund=t.mo===1?.71:t.mo===2?.82:t.mo===3?-.63:0;
+ let offen=halte,rund=0,heb=0,lachen=grund,quer=0,tief=0;
+ if(spricht){
+  // Wechselnde Vokale und ein kurzer Lippenschluss an den Grenzen.
+  const u=(zeit-g.silbe)*(.93+.115*s[0]),takt=u%2.46;
+  const n=takt<.71?0:takt<1.53?1:2;
+  const a=n===0?0:n===1?.71:1.53,h=n===0?.60:n===1?.77:.52;
+  const phase=Math.min(1,Math.max(0,(takt-a)/h)),anzahl=n===1?4:3;
+  const silbe=phase*anzahl,j=Math.floor(silbe);
+  const x=silbe-j,bogen=Math.max(0,Math.sin(Math.PI*(x+.07*Math.sin(Math.PI*x))));
+  const vokal=(j+n*2+Math.floor(u/2.46)+(s[1]>.08?1:0))%5;
+  const eng=vokal===0||vokal===3;
+  offen=halte*.26+w*bogen*(vokal===1?1:eng?.76:.53);
+  rund=(eng?.91:-.34)*bogen*w;
+  heb=w*(.11+.69*Math.sin(Math.PI*phase))*(n===1?.48:1);
+  lachen=grund*.72+.16*w;
+  quer=.38*s[3]*heb;
+ }else if(aktion>1){
+  offen=.72*w;lachen=.91;heb=.56*w;
+ }else if(zu){
+  const nick=Math.min(1,(g.arm?.[10]||0)*13);
+  heb=.13+.63*nick*w;lachen+=.26*nick*w;quer=heb*s[3]*.28;
+ }else if(lesen){
+  tief=.92;heb=-.22*w;lachen*=.6;
+ }
+ // Der Kopf dreht bereits zum Gegenüber. Nur die Restbewegung geht
+ // auf die Pupillen. Eine Karte wandert im Blick von oben nach unten.
+ const blick=Math.max(-.68,Math.min(.68,(g.blickSeit||0)*.62));
+ const lesenX=lesen?w*.09*Math.sin(zeit*3.1+s[0]):0;
+ const fokus=lesen?lesenX:blick;
+ if(lesen)tief+=w*.07*Math.sin(zeit*2.15);
+ const langsam=neu?1:1-Math.exp(-dt*11),rasch=neu?1:1-Math.exp(-dt*32);
+ d[0]+=(offen-d[0])*rasch;
+ d[1]+=(rund-d[1])*rasch;
+ d[2]+=(lachen-d[2])*langsam;
+ d[3]+=(heb-d[3])*langsam;
+ d[4]+=(tief-d[4])*langsam;
+ d[5]+=(quer-d[5])*langsam;
+ d[6]+=(fokus-d[6])*rasch;
+ // Die beiden Zeilen bleiben im bisherigen 64er-Puffer der Figur.
+ D[b+237]=d[6];D[b+238]=t.al*.01;D[b+239]=d[0];
+ D[b+240]=d[1];D[b+241]=d[2];D[b+242]=d[3];D[b+243]=d[4];
+ D[b+244]=s[0];D[b+245]=s[1];D[b+246]=s[2];D[b+247]=s[3];
+ D[b+248]=d[5];
+ // Die alte, verkleinerte Textur hat nur vier Mundformen.
+ return d[0]>.46?2:t.mo
+}
 function g3Neu(n,P,K,o){const t=g3Teile(P);if(!G3.Z?.bereit||!g3Hol(P)){n.g3a=0;n.g3Seit=null;return 0}if(G3.n>=G3.ZN)return 0;let g=n.g3;const s=n.s||1;if(!g||g.P_!==P||g.nu!==(GNG.mocap?1:0)){const U=bkBau(P);g=n.g3=GNG.neu(t.f,s,g3Art(P),(bkZ(P,17,1000)+.5)/1000);g.P_=P;g.br=t.kid?.96:cl(1+(U.x-1)*.55,.92,1.16);g.eng=/^(kimono|moench)/.test(HKk(P))?1:0;g.lt=null;g.bli=1+4*Math.random();g.br*=1}g.s=s;
  const e=K.eye,dx=n.x-e[0],dz=n.z-e[2],di=Math.hypot(dx,dz);const uhr=G3.zeit??T3.t;let dt=g.lt==null?0:uhr-g.lt;if(dt<0||dt>.6){g.neu=1;dt=.001}if(g.lt==null)dt=.001;g.lt=uhr;
  const O=G3O,it=n.it||0;const ra=G3.Z.roh;O.sitz=(!ra||n.gz)&&(n.st==='sitz'||n.hock);O.hand=it===5?0:it;O.karten=n.geste&&(n.gr_?n.gr_.art!=='gruppe'&&n.gr_.art!=='turnier':1)||it===5;O.reden=!O.sitz&&(n.st==='steh'||!n.st)&&(n.gr_?.art==='gruppe'||n.gr_?.art==='turnier')&&n.v<.1?1:0;O.blick=null;if(O.reden){/* In einer Gruppe redet immer nur einer, die anderen hören zu */O.karten=0;const S_=n.gr_.S.filter(s=>s.n?.st==='steh');if(S_.length>1){const r=S_[Math.floor(Math.abs(T3.t/5.3+n.gr_.x*7.7))%S_.length].n;if(r!==n){O.reden=0;O.blick=Math.atan2(r.x-n.x,r.z-n.z)}}}O.schirm=n.ua>0?cl(n.ua*1.6,0,1):0;O.ziel=n.tx!=null&&n.v>.1&&(n.tx||n.tz)&&n.st==='geh'?Math.atan2(n.tx,n.tz):n.a_;O.a_=n.a_;O.v0=n.v||0;if(ra){if(n.bl_!=null)O.blick=n.bl_;O.karten=n.rm==='spiel';O.reden=(n.v||0)<.1&&(IN3?.bl||[]).some(b=>b.n===(n.or||n)&&b.c!=='m'&&b.c!=='g')?1:0}/* Kleine sitzen so hoch wie der Sitz ist: erst rutscht das Becken höher, den Rest baumeln die Füße */{const h=n.st==='sitz'&&!n.sh&&!ra?.47*(1-s):0,q=cl(h/s,-.03,.07);O.sh=n.sh||.555+q;n.sb=h-q*s}O.zb=n.gr_?.art==='bank'?.15:0;O.wink=0;
@@ -5438,7 +5647,7 @@ function g3Neu(n,P,K,o){const t=g3Teile(P);if(!G3.Z?.bereit||!g3Hol(P)){n.g3a=0;
  g.schirmZeile=z;
  // Reihen 58 und 59 sind in jeder 64er-Zeile bereits reserviert.
  D[b+232]=g.bandX||0;D[b+233]=g.bandZ||0;D[b+234]=g.bandW||0;
- D[b+235]=t.stil;D[b+236]=g.atem||0;D[b+237]=g.blickSeit||0;
+ D[b+235]=t.stil;D[b+236]=g.atem||0;
  // Eine etwas kräftigere Silhouette bei unveränderten Gelenkpositionen.
  if(t.look)for(let i=0;i<20;i++)if(i!==2&&(i<7||(i>8&&i<13)||i>=17))D[b+8*i+7]*=1.038;
  // Das eigene Modell erscheint vollständig, sobald es geladen ist. Die
@@ -5446,10 +5655,11 @@ function g3Neu(n,P,K,o){const t=g3Teile(P);if(!G3.Z?.bereit||!g3Hol(P)){n.g3a=0;
  const l=g3Bodenlicht(n);
  n.g3a=ra?(g.spieler?1:Math.min(1,(n.g3a??0)+dt*4+.02)):g3Erscheinen(n,uhr,g.spieler||calm);
  const fa=(o.fa??1)*n.g3a;q=b+184;D[q]=g3Farben(P,t.k+t.hk);D[q+1]=fa;D[q+2]=s*gr;D[q+3]=g.si||0;const li=T3?.li,kN=l&&lkFig(l,li);for(let k=0;k<3;k++)D[q+4+k]=!l?G3.rl[k]:Math.min(l[k],1.5)*li.kD[k]+Math.min(l[3+k],1.7)*kN[k]+.03;D[q+7]=n.y||0;
- q=b+224;D[q]=gd.a;D[q+1]=gd.f;D[q+2]=gd.p;D[q+3]=gd.c;D[q+4]=g.bu?.n||0;D[q+5]=t.winter?1:0;q=b+184;/* blinzeln, reden */g.bli-=dt;if(g.bli<-.13)g.bli=1.6+4.6*Math.random();const es=t.es;let mo=t.mo;if(O.reden&&Math.sin(g.t*2.1+g.saat*20)>.1&&Math.sin(g.t*13+g.saat*7)>0)mo=2;{const e=O.ge;if(e?.D.mu&&e.t>e.an*.5&&e.t<e.d-e.ab*.6)mo=e.D.mu>1||Math.sin(g.t*14+g.saat*9)>.1?2:mo}// Kiefer und Mundwinkel folgen derselben Bewegung beim Sprechen.
- const lippe=mo===2?1:0;
- g.lippe=g.lippe==null?lippe:g.lippe+(lippe-g.lippe)*(1-Math.exp(-dt*26));
- D[b+238]=t.al*.01;D[b+239]=g.lippe;
+ q=b+224;D[q]=gd.a;D[q+1]=gd.f;D[q+2]=gd.p;D[q+3]=gd.c;D[q+4]=g.bu?.n||0;D[q+5]=t.winter?1:0;q=b+184;/* blinzeln, reden */g.bli-=dt;if(g.bli<-.13)g.bli=1.6+4.6*Math.random();const es=t.es;
+ // gsDing hat die Karten bereits in einen Fächer oder eine Hülle
+ // verwandelt. Hier die wirklich sichtbare Ware berücksichtigen.
+ const lesen=!!O.karten||gd.dg.includes('d_fach')||gd.dg.includes('d_buch')||gd.dg.includes('d_hulle');
+ const mo=g3Ausdruck(g,t,O,dt,lesen,calm,D,b);
  D[q+8]=t.g0+es*4+mo;D[q+9]=g.x;D[q+10]=g.z;const sch=SF.sst||0,zelle_=z<64&&di<34&&sch>.02&&!(kx>.02)?z:64;D[q+11]=zelle_;
  /* Sonne: liegt der Mensch im Schatten eines Hauses? Das prüft der Boden für den Schatten; hier reicht die Lichtkarte */D[q+12]=n.y||0;D[q+13]=g3Lidschlag(g.bli,es);/* +14 setzt GNG.ab */D[q+15]=sch;
  const p=G3.L[z]||(G3.L[z]={});p.t=t;p.di=di;p.z=z;p.n=n;p.zelle=zelle_;p.dg=gd.dg;G3.n++;return 1}
@@ -14792,6 +15002,11 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.10.34','2. Januar 2027',[
+ 'Bewohner in Hanazaka haben individuellere Gesichter. Augenabstand, Wangen, Kinn und Brauen bleiben beim Umziehen erhalten.',
+ 'Gespräche haben mehr Ausdruck. Die Lippen formen breitere und runde Laute mit kurzen Pausen. Kiefer, Augen und Brauen bewegen sich mit.',
+ 'Beim Zuhören wandert der Blick zum Gegenüber. Wer Spielkarten oder ein Buch betrachtet, senkt die Augen.',
+ 'Licht und Schatten folgen der Kopfdrehung. Die Iris fängt Licht ein, und unter dem Haaransatz fällt ein weicher Schatten.']],
 ['0.10.33','2. Januar 2027',[
  'Neue Gesichter in Hanazaka. Die Augen haben feinere Lider und Lichtreflexe, der Mund bewegt sich beim Sprechen. Lockere Haarsträhnen rahmen das Gesicht ein.',
  'Hanazaka hat neue Gewänder. Kimonos tragen gestickte Blüten und Wellen, Mäntel haben abgesetzte Säume und die Stoffbänder am Gürtel schwingen frei.',
