@@ -705,8 +705,21 @@ vec3 nebel(vec3 c,vec3 P){vec3 v=P-cam;float d=length(v);v/=d;float f=(1.-exp(-p
  }
  return mix(c,fc,f);}`;
 const VS_=`#version 300 es
-precision highp float;layout(location=0) in vec3 p;layout(location=1) in vec2 me;layout(location=2) in vec3 n;layout(location=3) in vec4 c;layout(location=4) in vec4 d;layout(location=5) in vec3 e;uniform mat4 VP;uniform vec4 ob;invariant gl_Position;out vec3 P,N;out vec4 C;out vec3 D,E0;flat out int m;out float em;out vec2 uv;
-void main(){P=p*.005;if(ob.w>0.){P.y=P.y*ob.y+ob.x;P.xz+=ob.z*vec2(sin(P.y*9.),cos(P.y*7.));}N=n;C=vec4(pow(c.rgb,vec3(2.2)),1.);D=d.rgb*d.rgb*4.;E0=e*e*4.;m=int(me.x*255.+.5);em=me.y;uv=vec2(c.w,d.w);if(m==21)P.x+=0.;gl_Position=VP*vec4(P,1.);}`;
+precision highp float;layout(location=0) in vec3 p;layout(location=1) in vec2 me;layout(location=2) in vec3 n;layout(location=3) in vec4 c;layout(location=4) in vec4 d;layout(location=5) in vec3 e;uniform mat4 VP;uniform vec4 ob;uniform vec4 brise;invariant gl_Position;out vec3 P,N;out vec4 C;out vec3 D,E0;flat out int m;out float em;out vec2 uv;
+void main(){P=p*.005;if(ob.w>0.){P.y=P.y*ob.y+ob.x;P.xz+=ob.z*vec2(sin(P.y*9.),cos(P.y*7.));}N=n;C=vec4(pow(c.rgb,vec3(2.2)),1.);D=d.rgb*d.rgb*4.;E0=e*e*4.;m=int(me.x*255.+.5);em=me.y;uv=vec2(c.w,d.w);if(brise.x>=0.&&(m==29||m==30||m==11)){
+ // Dieselbe Windphase an den Nahtstellen aller Dreiecke und im Spiegel.
+ float a=brise.x*1.67+dot(P.xz,vec2(.55,.28));
+ float s=sin(a)*.64+.36*sin(a*2.35+P.y*1.1);
+ vec2 w=normalize(brise.yz+vec2(.01,.008));
+ if(m==11)P.xz+=w*(.022+.063*brise.w)*s*smoothstep(1.7,5.6,P.y);
+ else{
+  float f=uv.y*uv.y,k=m==30?.58:1.;
+  float b=s+.36*sin(a*3.+uv.x*2.4+uv.y);
+  P.xz+=(w*b+vec2(w.y,-w.x)*s*.36)*k*f*(.041+.099*brise.w);
+  P.y+=.037*k*f*b*b;
+ }
+}
+gl_Position=VP*vec4(P,1.);}`;
 const FS_=`#version 300 es
 precision highp float;precision highp sampler2DArray;in vec3 P,N;in vec4 C;in vec3 D,E0;uniform float lk;flat in int m;in float em;in vec2 uv;out vec4 O;uniform sampler2DArray TA,TB;uniform sampler2D SG,KT,MA,FT;uniform vec4 ob;uniform float nacht,nass;uniform int spg;uniform sampler2D RF;uniform vec2 res;uniform vec4 cw;uniform float ch,inr;uniform vec4 lp[8];uniform vec3 lc[8];uniform int lnn;uniform vec4 fk,laub;
 #ifdef AUS
@@ -732,13 +745,30 @@ if(a>0.){float rand=.5;if(fk.w>0.){
  if(a>rand)discard;}}
 if(ob.w>0.&&P.y<.0)discard;if(inr>0.){/* Innenraum: was zwischen Kamera und Raum steht, wird weggeschnitten */if(P.y>.035&&(P.x<cw.x||P.x>cw.y||P.z<cw.z||P.z>cw.w)||P.y>ch)discard;float q=distance(P,cam);if(P.y>1.75&&q<3.4&&h1(gl_FragCoord.xy*.37)>smoothstep(1.6,3.4,q))discard;}
 #endif
-vec3 n=normalize(N),V=normalize(P-cam);if(!gl_FrontFacing&&m!=11)n=n;vec3 t=abs(n.y)>.96?vec3(1,0,0):normalize(cross(vec3(0,1,0),n)),b=abs(n.y)>.96?vec3(0,0,-1):cross(n,t);vec4 M=MT[m];bool ho=abs(n.y)>(m==6?.62:.96);vec2 q=vec2(ho?P.x:abs(n.x)>abs(n.z)?-sign(n.x)*P.z:sign(n.z)*P.x,ho?P.z:m==6?-P.y:-dot(P,b))*M.y;if(m==11)q=vec2(uv.x,1.-uv.y);bool hoch=m==5&&em>.5;if(hoch)q=q.yx;/* Holz: Maserung läuft am Pfosten hoch, am Balken quer */float la=M.x;
+vec3 n=normalize(N),V=normalize(P-cam);if(!gl_FrontFacing&&m!=11)n=n;vec3 t=abs(n.y)>.96?vec3(1,0,0):normalize(cross(vec3(0,1,0),n)),b=abs(n.y)>.96?vec3(0,0,-1):cross(n,t);vec4 M=MT[m>=29?17:m];bool ho=abs(n.y)>(m==6?.62:.96);vec2 q=vec2(ho?P.x:abs(n.x)>abs(n.z)?-sign(n.x)*P.z:sign(n.z)*P.x,ho?P.z:m==6?-P.y:-dot(P,b))*M.y;if(m==11)q=vec2(uv.x,1.-uv.y);bool hoch=m==5&&em>.5;if(hoch)q=q.yx;/* Holz: Maserung läuft am Pfosten hoch, am Balken quer */float la=M.x;
 #ifdef AUS
 if((m==21||m==18||m==8)&&dot(n,V)>0.)discard;if(spg==1&&P.y<.09)discard;
 #endif
 vec3 al=C.rgb,g=n;float ro=M.z,me=m==7?1.:0.,bl=0.,pu=0.,da=0.,sno=0.,eisweg=0.;vec2 rg=vec2(0.);vec3 add=vec3(0);
  float sh=spg==1?.7:dot(n,L)>-.1||m==11?schat(P,n):0.;if(ohn==2&&inr<.5)sh*=smoothstep(.10,.55,dot(D,vec3(.333)));if(inr<.5)sh*=wolkS(P);
- if(m==18){vec4 s=texture(SG,uv);al=pow(s.rgb,vec3(2.2))*C.rgb;add=al*(.10*em*2.+mix(.15,2.3,em)*nacht+.43*lk);bl=nacht*.42*em;ro=.45;}
+ if(m==29){
+  // Gewebter Noren mit Messingsaum und stilisiertem Blütenwappen.
+  vec2 u=(uv-vec2(.5,.46))*vec2(1.,1.84);
+  float l=length(u),a=atan(u.y,u.x+.00001),nr=floor(em*10.+.5);
+  float w=clamp(fwidth(l),.004,.074),de=1.-smoothstep(.043,.16,fwidth(uv.x));
+  float knospe=abs(l-.148-.041*cos(a*(4.+mod(nr,4.))));
+  float gravur=min(min(abs(l-.263),knospe),abs(l-.037));
+  float rand=min(abs(uv.y-.928)*1.8,abs(abs(uv.x-.5)-.447));
+  float gold=(1.-smoothstep(.011,.013+w,min(rand,gravur)))*de;
+  al*=.94+.14*cos(uv.x*9.425+.4)+.065*de*cos(uv.x*58.);
+  al=mix(al,vec3(.87,.57,.225),gold*.95);
+  add=al*(.14+.26*nacht)+vec3(.16,.073,.018)*gold;
+  ro=.74;
+ }else if(m==30){
+  float ader=1.-smoothstep(.018,.064+fwidth(uv.x),abs(uv.x-.5));
+  al*=.75+.46*uv.y+.26*ader;
+  add=al*.18;ro=.51;
+ }else if(m==18){vec4 s=texture(SG,uv);al=pow(s.rgb,vec3(2.2))*C.rgb;add=al*(.10*em*2.+mix(.15,2.3,em)*nacht+.43*lk);bl=nacht*.42*em;ro=.45;}
  else if(m==21){vec4 k=texture(FT,uv);
 #ifdef AUS
 if(k.a<.5)discard;
@@ -750,7 +780,13 @@ al=pow(k.rgb/k.a,vec3(2.2));if(!gl_FrontFacing)al=al*.35+vec3(.25,.2,.14);add=al
  else if(m==19){float f=.75+.25*sin(tm*2.+P.x*3.);vec3 k=C.rgb;/* nachts wärmer, und das Papier nimmt kaum fremdes Licht an, sonst wird es weiß */add=mix(k,k*k*1.12,nacht*.8)*(em>.9?mix(1.1,5.5,nacht):mix(.35,uv.y>.004&&uv.y<.99?1.30:1.9,nacht)*em*2.);bl=mix(.12,1.,nacht)*em;al=k*mix(.6,.16,nacht);
   if(lk>0.){
    float rippe=P.y*16.,w=1.-smoothstep(.15,.48,fwidth(rippe));
-   float papier=1.-.095*w*(1.-smoothstep(.016,.095,abs(fract(rippe)-.5)));
+   float papier=1.-.153*w*(1.-smoothstep(.016,.105,abs(fract(rippe)-.5)));
+   if(aussen>.5){
+    float seite=abs(dot(n,V)),falte=1.-smoothstep(.32,.96,seite);
+    float licht=.976+.024*f;
+    papier*=licht*(1.-.22*falte);
+    add*=mix(vec3(1.),vec3(1.08,.97,.84),falte);
+   }
    /* Gold im Papier, ohne weiße Lichter. Auch die tiefer liegenden Fenster
       bleiben durch die dunklen Holzstreben erkennbar. */
    float za=1.-smoothstep(.1,.8,em);
@@ -758,6 +794,12 @@ al=pow(k.rgb/k.a,vec3(2.2));if(!gl_FrontFacing)al=al*.35+vec3(.25,.2,.14);add=al
    bl=mix(bl,min(1.,.86*bl+.16*za),lk);
   }
   if(uv.y>.004&&uv.y<.99){/* Fenster: innen brennt eine Lampe, zum Rand wird es dunkler, manchmal steht etwas davor. uv.x sagt, was */float vq=uv.x*4.,va=floor(vq),wx=fract(vq),wy=uv.y,wo_=1.;vec2 wl=(vec2(wx,wy)-vec2(.32+.36*fract(va*.61+.2),.68))*vec2(1.5,1.9);float fe=.30+.95*exp(-dot(wl,wl));
+   if(aussen>.5){
+    vec2 rahmen=abs(vec2(wx,wy)-.5);
+    float ecke=smoothstep(.22,.51,max(rahmen.x,rahmen.y));
+    fe*=1.09-.36*ecke;
+    wo_*=1.-.22*ecke;
+   }
    if(va==1.){wo_=min(smoothstep(.075,.115,length((vec2(wx,wy)-vec2(.60,.50))*vec2(1.,.9))),smoothstep(-.03,.02,wy-(.39-2.6*(wx-.6)*(wx-.6))));}
    else if(va==2.){vec2 q=vec2(wx-.34,wy-.22);wo_=smoothstep(-.01,.02,max(abs(q.x)-.085+.1*max(0.,-q.y),q.y));for(int i=0;i<4;i++){float w=float(i)*.52-.8;vec2 r=vec2(sin(w),cos(w));float l=dot(q,r),b=abs(q.x*r.y-q.y*r.x);wo_=min(wo_,l>0.&&l<.36?smoothstep(-.008,.016,b-.045*sin(l*8.7)):1.);}}
    else if(va==3.){float s=abs(wx-.5);wo_=min(smoothstep(-.01,.02,max(max(s-.06-(.82-wy)*1.1,wy-.82),.72-wy)),smoothstep(.004,.014,s+step(wy,.82)));}
@@ -772,10 +814,20 @@ al=pow(k.rgb/k.a,vec3(2.2));if(!gl_FrontFacing)al=al*.35+vec3(.25,.2,.14);add=al
    else if(w.y<1.22&&w.y>0.&&k1<k){float i=floor(w.x/.60+sd*.3);vec2 u=vec2(fract(w.x/.60+sd*.3),1.-(w.y-.58)/.62);float j=mod(i*5.+sd*3.,8.);vec4 f=textureLod(FT,(vec2(mod(j,4.),floor(j/4.))+clamp(u,.01,.99))*vec2(.25,.5),max(log2(px*(1.+k1/vd)*850.),0.));r3=mix(r3,pow(f.rgb/max(f.a,.01),vec3(2.2)),smoothstep(.35,.65,f.a));}
    float i=floor(w.x/.62);float r=h1(vec2(i,sd+3.));vec2 u=vec2(fract(w.x/.62)-.5,(hh-.10-w.y)/.52);if(r<.55&&abs(u.x)<.34&&u.y>0.&&u.y<1.){float j=floor(r*14.);r3=pow(textureLod(KT,vec2((j-4.*floor(j/4.)+u.x/.68+.5)*.25,(floor(j/4.)+clamp(u.y,.01,.99))/3.),max(log2(px*1100.),0.)).rgb,vec3(2.2));}}
   r3*=mix(vec3(1.04,.97,.86),vec3(.95,1.,1.04),C.r)*mix(.95,1.55,nacht);
-  vec3 R=reflect(V,n);float f=.035+.75*pow(1.-abs(dot(V,n)),4.5);vec3 re=himmel(R);float hz=smoothstep(.75,.15,R.y);re=mix(re,mix(vec3(.30,.27,.27),vec3(.06,.05,.10),nacht),hz*.85);vec3 c=r3*(1.-f)+re*f+(D*kD)*.012+sunC*sh*pow(max(dot(R,L),0.),500.)*6.;c=nebel(c,P);O=aus(c,.07+nacht*.22);return;}
+  vec3 R=reflect(V,n);float f=.035+.75*pow(1.-abs(dot(V,n)),4.5);vec3 re=himmel(R);float hz=smoothstep(.75,.15,R.y);re=mix(re,mix(vec3(.30,.27,.27),vec3(.06,.05,.10),nacht),hz*.85);vec3 c=r3*(1.-f)+re*f+(D*kD)*.012+sunC*sh*pow(max(dot(R,L),0.),500.)*6.;if(aussen>.5){
+   float band=1.-smoothstep(.018,.11,abs(R.y+.21*R.x-.145));
+   c+=vec3(.17,.21,.27)*band*(.32+.68*f);
+   c+=vec3(.12,.071,.022)*nacht*min(E.r,1.3)*smoothstep(.35,1.85,P.y);
+  }
+  c=nebel(c,P);O=aus(c,.07+nacht*.22);return;}
  else if(m==14){vec3 d=vec3(dot(V,t),dot(V,b),-dot(V,n));float dz=2.4,k=dz/max(d.z,.05);vec2 w=vec2(dot(P,t),P.y)+vec2(d.x,d.y)*k;vec2 ce=floor(vec2(dot(P,t)/1.55,P.y/3.)+dot(n.xz,vec2(13.,29.))+floor(dot(P,n)*.7)*3.);float r=h1(ce+.5),an=step(r,em>.004?em:.62);vec2 z=vec2(fract(w.x/3.1),1.-clamp((w.y-floor(P.y/3.)*3.)/3.,.02,.98));vec3 r3=textureGrad(TA,vec3(z,14.),dFdx(w.xy)/3.1,dFdy(w.xy)/3.1).rgb;vec3 lc=r<.2?vec3(1.9,1.35,.75):r<.4?vec3(1.5,1.6,1.75):vec3(2.0,1.15,.75);r3*=mix(vec3(.13,.13,.14),mix(vec3(.02,.025,.04),lc,an),nacht);
   /* Vorhang oder Aushang in manchen Fenstern */float cv=h1(ce+7.3),fx=fract(dot(P,t)/1.55),fy=fract(P.y/3.);if(cv<.35){vec3 cc=cv<.12?vec3(.8,.75,.66):cv<.22?vec3(.62,.70,.78):vec3(.80,.52,.50);cc*=.75+.25*sin(fx*60.);r3=mix(r3,cc*(D*kD*.55+E*kN*.4+an*nacht*.55),step(fx,.45)*.92);}
-  vec3 R=reflect(V,n);float f=.07+.93*pow(1.-abs(dot(V,n)),3.6);vec3 re=himmel(R);float hz=smoothstep(.55,.12,R.y+.10*n2(R.xz*9.));re=mix(re,mix(vec3(.32,.27,.25),vec3(.05,.045,.09),nacht)*(.7+.6*n2(R.xz*22.)),hz*.8);vec3 c=r3*(1.-f)+re*f*1.05+sunC*sh*pow(max(dot(R,L),0.),500.)*8.;c=nebel(c,P);O=aus(c,an*nacht*.28);return;}
+  vec3 R=reflect(V,n);float f=.07+.93*pow(1.-abs(dot(V,n)),3.6);vec3 re=himmel(R);float hz=smoothstep(.55,.12,R.y+.10*n2(R.xz*9.));re=mix(re,mix(vec3(.32,.27,.25),vec3(.05,.045,.09),nacht)*(.7+.6*n2(R.xz*22.)),hz*.8);vec3 c=r3*(1.-f)+re*f*1.05+sunC*sh*pow(max(dot(R,L),0.),500.)*8.;if(aussen>.5){
+   float wand=smoothstep(.26,.5,max(abs(fx-.5),abs(fy-.5)));
+   c*=1.-.27*wand*an;
+   c+=vec3(.09,.041,.018)*an*nacht*(1.-wand);
+  }
+  c=nebel(c,P);O=aus(c,an*nacht*.28);return;}
  else if(m==16&&wtA.w>.5){/* zugefroren: milchiges Eis mit Rissen, darauf ein Hauch Schnee */vec3 k=nst(P.xz*1.3),k2=nst(P.xz*3.1+7.);float ri=smoothstep(.045,.0,abs(k.x-.5))*.7+smoothstep(.03,.0,abs(k2.x-.46))*.4,s=smoothstep(.42,.66,k.x*.55+k2.x*.45+(wtA.y-.5)*.35);g=normalize(vec3(-(k.y+k2.y*.6)*.05,1.,-(k.z+k2.z*.6)*.05));vec3 R=reflect(V,g);float f=.05+.75*pow(1.-max(dot(-V,g),0.),4.);vec3 e=mix(vec3(.20,.31,.36),vec3(.42,.53,.58),k2.x*.7+ri*.7);e=mix(e,vec3(.58,.63,.71),s);vec3 c=e*(D*kD+E*kN+sunC*sh*max(dot(g,L),0.)*.8);c=mix(c,himmel(R),f*(1.-s))+sunC*sh*pow(max(dot(R,L),0.),180.)*2.5*(1.-s);O=aus(nebel(c,P),nacht*.06);return;}
  else if(m==16){float a=tm*1.3;vec2 w=P.xz*3.;vec3 wn=vec3(sin(w.x*1.7+a)+sin(w.y*2.3-a*1.2)+sin((w.x+w.y)*3.1+a*1.7),0.,cos(w.y*1.9+a*.9)+sin(w.x*2.7-a*1.4)+cos((w.x-w.y)*2.9+a*1.5))*.035;if(aussen>.5&&wtA.z>.03&&wtB.w>1.5&&distance(P,cam)<18.){
    /* Tropfen brechen die Spiegellichter auf dem offenen Wasser. */
@@ -801,17 +853,43 @@ al*=a.rgb;ro=.8;g=n;float pk=smoothstep(.02,.16,C.r-C.g);if(a.a>1.5)pk=0.;else a
     float streif=1.-clamp(abs(dot(n,V)),0.,1.);
     float holz=clamp(.78+.46*a.g,.7,1.3);
     al*=vec3(1.23,.99,.86)*holz;
-    ro=mix(ro,.32,.53);
+    float nah=1.-smoothstep(.07,.46,fwidth(q.y)*10.);
+    float faser=sin(q.y*131.+a.g*16.+sin(q.x*4.+q.y)*1.8);
+    float firnis=smoothstep(.2,.8,C.r-C.b+.39*holz);
+    al*=1.+nah*.075*faser;
+    al=mix(al,al*vec3(.77,.85,.94),(1.-smoothstep(.03,.35,P.y))*.45);
+    ro=mix(ro,.40-.19*firnis+.061*nah*faser,.60);
+    add+=vec3(.084,.045,.018)*pow(streif,3.)*firnis;
     add+=vec3(.092,.044,.017)*lk*min(E.r,1.5)*holz*(.23+streif*streif);
    }else if(m==25){
     /* Kalter Glanz auf den glasierten Ziegeln. */
     al*=vec3(.78,.89,1.06);
     ro=mix(ro,.39,.45);
+    float first=1.-smoothstep(.16,.54,abs(dot(g,V)));
+    al*=1.+.14*first;
+    add+=vec3(.013,.026,.057)*first*(.38+.62*nacht);
     add+=vec3(.026,.039,.068)*lk*smoothstep(.05,.70,n.y)*(.36+.64*abs(g.z));
    }
   }
   /* Material 3 trägt die Fahrbahn aller drei Straßen, 4 das Pflaster daneben. */
   if(bo&&(m==23||m==1||m==4||m==17||m==6||m==9||(m==3&&aussen>.5))){/* Pflaster: trocken matt mit gelaufenen Stellen, feucht dunkel, nass mit Pfützen in den Senken */float q4=n2(P.xz*.21+3.7),q5=n2(P.xz*.83+9.1),fu=1.-smoothstep(.20,.46,dot(a.rgb,vec3(.333)));al*=.80+.24*q4+.20*(q5-.5);ro=clamp(ro*1.18,.0,.98);
+   if(aussen>.5&&(m==3||m==4)){
+    // Unregelmäßiger Halbverband. Flanken und Fugen verschwinden
+    // zusammen, sobald das Pixel die Fugenbreite überschreitet.
+    vec2 xy=(abs(P.x)>19.6&&abs(P.z)<6.?P.xz:P.zx)*vec2(1.14,2.38);
+    xy+=vec2(.043,.034)*(q5-.5);
+    xy.x+=.45*mod(floor(xy.y),2.);
+    vec2 f=fract(xy)-.5,h=(.5-abs(f))*vec2(.88,.42);
+    float klein=min(h.x,h.y),w=max(.003,fwidth(klein));
+    float im=1.-smoothstep(.012,.065,w);
+    float fuge=(1.-smoothstep(.005,.012+w,klein))*im;
+    float saum=(1.-smoothstep(.0,.038,klein))*im;
+    vec2 rand=h.x<h.y?vec2(sign(f.x),0.):vec2(0.,sign(f.y));
+    if(abs(P.x)<=19.6||abs(P.z)>=6.)rand=rand.yx;
+    al*=1.+(h1(floor(xy))-.5)*.136*im-.30*fuge+.054*saum;
+    g=normalize(g+vec3(rand.x,0.,rand.y)*saum*.24);
+    ro=mix(ro,.76,fuge);
+   }
    if(aussen>.5&&m==3){
     /* Polierte Kuppen, dunklere Vertiefungen. Die Straßen folgen weiterhin der
        vorhandenen Textur, die Nässe wandert über zusammenhängende Steine. */
@@ -836,6 +914,12 @@ al*=a.rgb;ro=.8;g=n;float pk=smoothstep(.02,.16,C.r-C.g);if(a.a>1.5)pk=0.;else a
    /* Fußspuren abseits der Wege: zertreten, wo viel los ist */sf*=1.-.16*b.b*smoothstep(.35,.7,k2.x);}
   else if(n.y>.05)sn=smoothstep(.16,.58,n.y+(k-.5)*.35)*mix(.12,1.,of)*smoothstep(.0,.36,wtA.y*1.6-.10+(k-.5)*.5);
   if(m!=28&&n.y<.6&&P.y>-.02){/* Schneewehe am Fuß der Wände */sn=max(sn,smoothstep(.07,.0,P.y-wtA.y*(.03+.30*k1.x*k1.x+.10*k2.x))*of);}
+  if(aussen>.5&&m==25){
+   float kante=smoothstep(.27,.75,k2.x*.66+k1.x*.34);
+   sn*=.73+.27*kante;
+   sf*=mix(vec3(.82,.88,.97),vec3(1.04),kante);
+  }
+  if(aussen>.5&&P.y<.2)sf*=.93+.12*smoothstep(.27,.69,k2.x);
   sf*=.90+.16*k;
   sf*=mix(vec3(1.),vec3(.96,.985,1.025),lk);
   sno=max(sno,sn);vec3 sg=normalize(n+vec3(-st.x,0.,-st.y)*(m==28?.10:.115));al=mix(al,sf,sn);g=normalize(mix(g,sg,sn));ro=mix(ro,.60,sn);
@@ -853,8 +937,20 @@ al*=a.rgb;ro=.8;g=n;float pk=smoothstep(.02,.16,C.r-C.g);if(a.a>1.5)pk=0.;else a
   float offen=smoothstep(.03,.46,dot(D,vec3(.33)));
   gi+=lk*sno*offen*(vec3(.026,.033,.062)*(.55+rand)+vec3(.12,.068,.025)*min(E.r,1.5)*rand*rand);
  }
+ if(aussen>.5&&P.y<.62){
+  float wand=bodK(P.xz).g;
+  gi*=1.-.34*smoothstep(.05,.81,wand)*(1.-smoothstep(.02,.62,P.y));
+ }
  vec3 di=al*(gi+sunC*sh*nl);
  if(aussen>.5){
+  if(m==7){
+   float rand=1.-clamp(abs(dot(g,V)),0.,1.);
+   add+=al*(.077+.28*rand*rand)*(.7+.6*nacht+.34*min(1.4,E.r));
+  }
+  if(P.y>3.){
+   float d=smoothstep(23.,86.,distance(P,cam))*smoothstep(3.,10.,P.y);
+   di=mix(di,di*vec3(.87,.94,1.07)+vec3(.019,.024,.044),d);
+  }
   /* Sonnenlicht auf weißem Schnee soll Zeichnung und Schatten behalten.
      Unter Regenwolken verlieren die Flächen ihre gelbe Mittagswärme. */
   float wolke=smoothstep(.6,.95,wtB.x)*(1.-nacht);
@@ -871,7 +967,10 @@ al*=a.rgb;ro=.8;g=n;float pk=smoothstep(.02,.16,C.r-C.g);if(a.a>1.5)pk=0.;else a
   float glatt=max(pu,eisweg),film=max(glatt,da*.72);
   if(film>.01){
    float streif=1.-clamp(-V.y,0.,1.),fr=.20+.54*streif*streif;
-   float schimmer=film*fr;
+   vec2 stein=abs(P.x)>19.6&&abs(P.z)<6.?P.xz:P.zx;
+   float spur=.5+.5*sin(stein.x*26.+stein.y*3.+g.y*11.)*(1.-smoothstep(.043,.21,fwidth(stein.x)));
+   float schimmer=film*fr*(.96+.04*spur);
+   c+=vec3(.146,.073,.018)*film*min(E.r,1.7)*lk*(.31+.69*spur)*streif;
    c+=vec3(.15,.084,.032)*min(E.r,1.6)*lk*schimmer*(.40+.60*(1.-nass));
    if(nass>.01){
     vec2 s=gl_FragCoord.xy/res;
@@ -880,6 +979,8 @@ al*=a.rgb;ro=.8;g=n;float pk=smoothstep(.02,.16,C.r-C.g);if(a.a>1.5)pk=0.;else a
     vec3 a=texture(RF,s+o-st).rgb,b=texture(RF,s+o*1.45+st).rgb;
     vec3 r=(a*a+b*b)*.5;
     r=r/(1.45-.95*r);
+    float warm=smoothstep(.06,.68,r.r-r.b);
+    r*=mix(vec3(.95,1.,1.07),vec3(1.14,1.02,.92),warm);
     float k=nass*schimmer*mix(.63,1.,glatt);
     c=c*(1.-k*.80)+r*k;
     bl+=min(.27,r.r*.52*k);
@@ -1055,7 +1156,14 @@ const G0={x:-99,z:-31.6,c:.5,w:356,h:290};
 let T3=null,ziel=null,nah=null,FUND=[];
 const P3={x:2.6,z:-8.6,a:Math.PI+.2,v:0,ph:0,ca:Math.PI+.25,cp:.36,cd:8.8,tx:2.6,tz:-8.6,ty:1.5,fly:0};
 /* Das Laufgitter gilt, bis sich am Laden oder der Ausstattung etwas ändert */
-function gitter(){const g=T3,gk=S.lvl+EXK.map(k=>upL(k)?1:0).join('')+DK.k;if(g.gk===gk&&g.B&&!IN3)return;g.gk=gk;const C=[...SD.kol,...SD.lkol[S.lvl],...EXK.flatMap((k,i)=>upL(k)?SD.xkol[i]:[]),...DK.kol],r=.36,B=new Uint8Array(G0.w*G0.h);for(const[x0,z0,x1,z1]of C){const a=Math.max(0,Math.ceil((x0-r-G0.x)/G0.c-.5)),b=Math.min(G0.w-1,Math.floor((x1+r-G0.x)/G0.c-.5)),c=Math.max(0,Math.ceil((z0-r-G0.z)/G0.c-.5)),d=Math.min(G0.h-1,Math.floor((z1+r-G0.z)/G0.c-.5));if(b>=a)for(let j=c;j<=d;j++)B.fill(1,j*G0.w+a,j*G0.w+b+1)}
+function gitter(){const g=T3,gk=S.lvl+EXK.map(k=>upL(k)?1:0).join('')+DK.k;if(g.gk===gk&&g.B&&!IN3)return;g.gk=gk;const C=[...SD.kol,...SD.lkol[S.lvl],...EXK.flatMap((k,i)=>upL(k)?SD.xkol[i]:[]),...DK.kol],r=.36,B=new Uint8Array(G0.w*G0.h);for(const[x0,z0,x1,z1]of C){const a=Math.max(0,Math.ceil((x0-r-G0.x)/G0.c-.5)),b=Math.min(G0.w-1,Math.floor((x1+r-G0.x)/G0.c-.5)),c=Math.max(0,Math.ceil((z0-r-G0.z)/G0.c-.5)),d=Math.min(G0.h-1,Math.floor((z1+r-G0.z)/G0.c-.5));if(b>=a)for(let j=c;j<=d;j++){
+ // Dieselbe runde Kontur wie beim direkten Laufen an Hausecken.
+ const z=G0.z+(j+.5)*G0.c,dz=Math.max(z0-z,0,z-z1);
+ const rand=dz===0?r:Math.sqrt(Math.max(0,r*r-dz*dz));
+ const l=dz===0?a:Math.max(a,Math.ceil((x0-rand-G0.x)/G0.c-.5));
+ const h=dz===0?b:Math.min(b,Math.floor((x1+rand-G0.x)/G0.c-.5));
+ if(l<=h)B.fill(1,j*G0.w+l,j*G0.w+h+1)
+}}
  stZusammen(B,G0);
  /* Kosten: Abstand zu Wänden halten */
  const W=G0.w,K=new Uint8Array(B.length),Z=new Uint8Array(B.length);for(let j=0;j<G0.h;j++)for(let i=2,o=j*W+2;i<W-2;i++,o++)Z[o]=B[o-2]+B[o-1]+B[o]+B[o+1]+B[o+2];for(let j=2;j<G0.h-2;j++)for(let i=2,o=j*W+2;i<W-2;i++,o++){const n=Z[o-2*W]+Z[o-W]+Z[o]+Z[o+W]+Z[o+2*W];K[o]=n?Math.min(6,1+n/3):0}g.B=B;g.K=K;g.C=C;g.D=[...(SD.cam||[]),...(SD.lcam?.[S.lvl]||[])];g.F=new Map()}
@@ -1249,25 +1357,27 @@ function stadtDetails(M,e,spiegel){
  try{T3.pc.mal(M,e,spiegel)}catch(f){T3.pc=null;T3.pcFehler=String(f);console.warn('Stadtkunst',f)}
 }
 /* ---- Ein Bild ---- */
-function bild3(W,H){stadtKunst(T3);const w=T3.w,g=w.g,li=T3.li,Q=GQ(),zq=sfQ();if(!SF.N||SF.g!==zq){sfAn()}w.groesse(W,H);const K=kamera(W,H);T3.K_=K;const lad=w.lvT[hausDa(w)],b=T3.bau;let obj=[],vo=null;
+function bild3(W,H){stadtKunst(T3);const w=T3.w,g=w.g,li=T3.li,Q=GQ(),zq=sfQ();
+ if(w.hana===undefined&&page==='stadt'&&!IN3&&lkAn()&&grafik()>0&&T3.B){w.hana=HANA.bau(w);T3.sd=1}
+ if(!SF.N||SF.g!==zq){sfAn()}w.groesse(W,H);const K=kamera(W,H);T3.K_=K;const lad=w.lvT[hausDa(w)],b=T3.bau;let obj=[],vo=null;
  if(b){const t=b.t;if(t<1)obj.push([w.lvT[b.alt]||[],[-t*t*9,1,.05*Math.sin(t*50),1]]);else{const u=Math.min(1,(t-1)/2),e=1+Math.pow(2,-9*u)*Math.sin((u*10-.75)*2.09)*-1;obj.push([lad||[],[0,Math.max(.02,e),.04*(1-u)*Math.sin(t*40),1]])}}
  const wa=EXK.some(k=>upL(k)&&T3.xt?.[k]<1);if(!b&&!wa)vo=vornBau();if(!vo){if(!b)obj.push([lad||[],[0,1,0,0]]);EXK.forEach((k,i)=>{if(!upL(k))return;const u=T3.xt?.[k]==null?1:Math.min(1,T3.xt[k]);obj.push([w.ex[i],u<1?[0,Math.max(.02,1+Math.pow(2,-9*u)*Math.sin((u*10-.75)*2.09)*-1),0,1]:[0,1,0,0]])})}
  const zei=(L,M,w_)=>{/* w_: 1 nur dicht, 2 nur ausgeschnitten */for(const q of L){const a=w_===2?q.n1:0,n=w_===1?q.n1:q.n-a;if(n>0&&(!M||sichtB(M,q.bb))){g.bindVertexArray(q.va);g.drawElements(g.TRIANGLES,n,g.UNSIGNED_SHORT,a*2)}}},vorn=(M,w_)=>{if(!vo||M&&!sichtB(M,vo.bb))return;const a=w_===2?vo.n1:0,n=w_===1?vo.n1:vo.n-a;if(n>0){g.bindVertexArray(vo.va);g.drawElements(g.TRIANGLES,n,g.UNSIGNED_INT,a*4)}};
  g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.disable(g.BLEND);g.disable(g.CULL_FACE);g.depthMask(true);g.colorMask(true,true,true,true);
  const tx=(i,ty,t)=>{g.activeTexture(g.TEXTURE0+i);g.bindTexture(ty,t)},T2=g.TEXTURE_2D,TA=g.TEXTURE_2D_ARRAY,scha=sfSch();
  sfSammle(K);/* Neue Leute werden dabei erst auf ihren Bogen gemalt. Danach alles wieder auf Anfang, sonst fehlt in diesem Bild die ganze Stadt */g.enable(g.DEPTH_TEST);g.depthFunc(g.LEQUAL);g.disable(g.BLEND);g.disable(g.CULL_FACE);g.depthMask(true);g.colorMask(true,true,true,true);
- if(T3.sd&&scha){T3.sd=0;g.bindFramebuffer(g.FRAMEBUFFER,w.sm.f);g.viewport(0,0,w.sm.s,w.sm.s);g.clear(g.DEPTH_BUFFER_BIT);const p=w.pr.sh;g.useProgram(p.p);g.uniformMatrix4fv(p.u.VP,false,w.SM);tx(1,TA,w.TB);tx(7,T2,w.ft);g.uniform1i(p.u.TB,1);g.uniform1i(p.u.FT,7);wtUni(g,p.u);g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1.2,2);g.uniform4f(p.u.ob,0,1,0,0);w.stadtMal(0,q=>sichtB(w.SM,q.bb));vorn(null,0);if(DK.n){g.bindVertexArray(DK.va);g.drawElements(g.TRIANGLES,DK.n,g.UNSIGNED_SHORT,0)}wtMal(g);for(const[L,o]of obj){g.uniform4fv(p.u.ob,o);zei(L,w.SM)}g.disable(g.POLYGON_OFFSET_FILL)}
+ if(T3.sd&&scha){T3.sd=0;g.bindFramebuffer(g.FRAMEBUFFER,w.sm.f);g.viewport(0,0,w.sm.s,w.sm.s);g.clear(g.DEPTH_BUFFER_BIT);const p=w.pr.sh;g.useProgram(p.p);g.uniformMatrix4fv(p.u.VP,false,w.SM);tx(1,TA,w.TB);tx(7,T2,w.ft);g.uniform1i(p.u.TB,1);g.uniform1i(p.u.FT,7);wtUni(g,p.u);g.enable(g.POLYGON_OFFSET_FILL);g.polygonOffset(1.2,2);g.uniform4f(p.u.ob,0,1,0,0);w.stadtMal(0,q=>sichtB(w.SM,q.bb));vorn(null,0);if(DK.n){g.bindVertexArray(DK.va);g.drawElements(g.TRIANGLES,DK.n,g.UNSIGNED_SHORT,0)}wtMal(g);HANA.mal(w,w.SM,K.eye,2);for(const[L,o]of obj){g.uniform4fv(p.u.ob,o);zei(L,w.SM)}g.disable(g.POLYGON_OFFSET_FILL)}
  g.bindFramebuffer(g.FRAMEBUFFER,null);sfPuf(g);
  const e=K.eye,p=P3,h=uhrH(),nd=(h<9.5?cl((9.5-h)/3,0,1)*.9:0)+li.nacht*.35+(zq?0:.45),laub=wtB_.laub,schn=wtB_.schnee,fk=[p.x,1.05,p.z,T3.kx>.05?0:1+(KS.mu>.01?KS.mu:0)];
  const uni=(u,e,M)=>{g.uniform3fv(u.cam,e);for(const k of['sunC','kD','kN','fogC','skyT','skyH'])if(u[k])g.uniform3fv(u[k],li[k]);if(u.tm)g.uniform1f(u.tm,T3.t);if(u.lk)g.uniform1f(u.lk,lkAn()?li.nacht:0);if(u.nb)g.uniform1f(u.nb,1-.93*(T3.kx||0));if(u.nd)g.uniform1f(u.nd,nd);if(u.schn)g.uniform1f(u.schn,schn);if(u.ohn)g.uniform1i(u.ohn,scha?1:2);if(u.laub)g.uniform4fv(u.laub,laub);if(u.nacht)g.uniform1f(u.nacht,li.nacht);if(u.VP)g.uniformMatrix4fv(u.VP,false,M);if(u.SM)g.uniformMatrix4fv(u.SM,false,w.SM);for(const[k,i]of[['TA',0],['TB',1],['SG',2],['SH',3],['SD2',4],['KT',5],['MA',6],['FT',7],['RF',8]])if(u[k])g.uniform1i(u[k],i);wtUni(g,u)},tex=rf=>{tx(0,TA,w.TA);tx(1,TA,w.TB);tx(2,T2,w.sg);tx(3,T2,w.sm.t);tx(4,T2,w.sd.t);tx(5,T2,w.kt);tx(6,T2,w.ma);tx(7,T2,w.ft);tx(8,T2,rf)};
  const nass=wtNass(Q.pf);/* Spiegelungen bei Nässe und auf festgetretenem Schnee */let q;
- if(nass){/* gespiegelte Welt für Pfützen und glänzendes Pflaster, halbe Auflösung */const VM=mul4(K.VP,new Float32Array([1,0,0,0,0,-1,0,0,0,0,1,0,0,0,0,1])),m=[e[0],-e[1],e[2]],q=w.pr.sa,u=q.u;g.bindFramebuffer(g.FRAMEBUFFER,w.rf.f);g.viewport(0,0,w.rf.w,w.rf.h);g.clearColor(...li.skyH.map(x=>Math.min(1,Math.pow(x*.8,.45))),0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.useProgram(q.p);tex(w.leerT||(w.leerT=(()=>{const t=g.createTexture();g.bindTexture(T2,t);g.texImage2D(T2,0,g.RGBA,1,1,0,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(4));g.texParameteri(T2,g.TEXTURE_MIN_FILTER,g.NEAREST);return t})()));uni(u,m,VM);g.uniform4f(u.fk,0,0,0,0);kmUni(g,u);g.uniform1i(u.spg,1);g.uniform1f(u.nass,0);for(const[L,o]of obj){g.uniform4fv(u.ob,o);zei(L,VM)}g.uniform4f(u.ob,0,1,0,0);vorn(VM,0);stMal(g);w.stadtMal(0,t=>t.bb[4]>.3&&Math.hypot(cl(e[0],t.bb[0],t.bb[3])-e[0],cl(e[2],t.bb[2],t.bb[5])-e[2])<(Q.pf>1?46:30)&&sichtB(VM,t.bb));sfMal(g,u=>uni(u,m,VM),2);stadtDetails(VM,m,true)}
+ if(nass){/* gespiegelte Welt für Pfützen und glänzendes Pflaster, halbe Auflösung */const VM=mul4(K.VP,new Float32Array([1,0,0,0,0,-1,0,0,0,0,1,0,0,0,0,1])),m=[e[0],-e[1],e[2]],q=w.pr.sa,u=q.u;g.bindFramebuffer(g.FRAMEBUFFER,w.rf.f);g.viewport(0,0,w.rf.w,w.rf.h);g.clearColor(...li.skyH.map(x=>Math.min(1,Math.pow(x*.8,.45))),0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);g.useProgram(q.p);tex(w.leerT||(w.leerT=(()=>{const t=g.createTexture();g.bindTexture(T2,t);g.texImage2D(T2,0,g.RGBA,1,1,0,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(4));g.texParameteri(T2,g.TEXTURE_MIN_FILTER,g.NEAREST);return t})()));uni(u,m,VM);g.uniform4f(u.fk,0,0,0,0);kmUni(g,u);g.uniform1i(u.spg,1);g.uniform1f(u.nass,0);for(const[L,o]of obj){g.uniform4fv(u.ob,o);zei(L,VM)}g.uniform4f(u.ob,0,1,0,0);vorn(VM,0);stMal(g);HANA.mal(w,VM,m,1);w.stadtMal(0,t=>t.bb[4]>.3&&Math.hypot(cl(e[0],t.bb[0],t.bb[3])-e[0],cl(e[2],t.bb[2],t.bb[5])-e[2])<(Q.pf>1?46:30)&&sichtB(VM,t.bb));sfMal(g,u=>uni(u,m,VM),2);stadtDetails(VM,m,true)}
  g.bindFramebuffer(g.FRAMEBUFFER,w.fb.f);g.viewport(0,0,W,H);g.clearColor(...li.fogC,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);tex(w.rf.t);
  const all=u=>{uni(u,K.eye,K.VP);if(u.spg)g.uniform1i(u.spg,0);if(u.nass)g.uniform1f(u.nass,nass);if(u.res)g.uniform2f(u.res,W,H);if(u.fk)g.uniform4fv(u.fk,fk);kmUni(g,u)},zp=[p.x,1.05,p.z];
  /* Was die Sicht auf dich versperren könnte, läuft über das Programm, das durchsichtig machen kann */
  for(const t of w.stadt){t.s=sichtB(K.VP,t.bb);t.v=t.s&&fk[3]>0&&t.bb[4]>.5&&(sichtS(t.bb,e,zp)||kmNah(t.bb,e))}const vv=vo&&fk[3]>0&&(sichtS(vo.bb,e,zp)||kmNah(vo.bb,e));
  q=w.pr.st;g.useProgram(q.p);all(q.u);for(const[L,o]of obj)if(!o[3]){g.uniform4fv(q.u.ob,o);zei(L,K.VP,1)}g.uniform4f(q.u.ob,0,1,0,0);if(!vv)vorn(K.VP,1);w.stadtMal(1,t=>t.s&&!t.v);
- q=w.pr.sa;g.useProgram(q.p);all(q.u);for(const[L,o]of obj){g.uniform4fv(q.u.ob,o);zei(L,K.VP,o[3]?0:2)}g.uniform4f(q.u.ob,0,1,0,0);vorn(K.VP,vv?0:2);w.stadtMal(1,t=>t.v);w.stadtMal(2,t=>t.s);stMal(g);
+ q=w.pr.sa;g.useProgram(q.p);all(q.u);for(const[L,o]of obj){g.uniform4fv(q.u.ob,o);zei(L,K.VP,o[3]?0:2)}g.uniform4f(q.u.ob,0,1,0,0);vorn(K.VP,vv?0:2);w.stadtMal(1,t=>t.v);w.stadtMal(2,t=>t.s);stMal(g);HANA.mal(w,K.VP,e,0);
  const kx=T3.kx||0,nei=.30+kx*.95+Math.max(0,Math.asin(-K.dir[1])-.75)*.7*(1-kx);sfMal(g,all,0,nei,1+kx*1.15);if(kx<.5)sfMal(g,all,1);stadtDetails(K.VP,e,false);
  q=w.pr.hi;g.useProgram(q.p);all(q.u);g.uniformMatrix4fv(q.u.IV,false,K.IV);g.bindVertexArray(w.leer);g.drawArrays(g.TRIANGLES,0,3);
  g.enable(g.BLEND);g.depthMask(false);
@@ -1525,6 +1635,20 @@ const HOFWEGE=[
  [20,0,57,0],[0,20,0,75],[34,0,34,34],[54,0,54,18],[34,18,69,18],
  [0,34,34,34],[13,34,13,51],[0,51,19,51]
 ];
+// Kleine Alleen durch die Tore, Abzweige zu den vier Kirschbäumen.
+// Die Mitte der Arenastraße bleibt durchgehend frei. Auch der Schnee
+// folgt diesen Linien. Kein Wegstück wird als Hindernis eingetragen.
+const HOFSPUREN=[
+ [[5.2,34],[7.6,34],[10.5,33.6],[12.35,34.4],[13.2,36.1],[12.73,39.6],[13,43.2]],
+ [[13,43.2],[12.45,46.2],[10.6,48.5],[8.6,50],[7.94,51.8],[8.95,53.79],[8.99,55.55]],
+ [[5.45,51],[7.9,51],[11.3,51.39],[14.4,50.6],[16.9,50.56],[18.9,51]],
+ [[10.6,48.5],[9.4,47.2],[8.49,46.75]],
+ [[34,5.25],[34,7.6],[33.5,11.8],[34.36,15.08],[35.8,17.4],[38.3,18.16],[41.45,18]],
+ [[54,5.5],[54,8.35],[54.62,11.43],[53.72,14.7],[54.63,17.25],[56.19,18],[58.2,18]],
+ [[58.2,18],[60.8,17.82],[63.42,16.75],[65.4,14.25],[68.41,12.92]],
+ [[59.92,22.58],[60.69,21.22],[61.5,19.86],[63.37,19.36],[65.95,19.79],[68.8,18.1]],
+ [[63.42,16.75],[63.15,18],[63.37,19.36]]
+];
 // Die Rechtecke überschneiden sich an jeder Kreuzung für sanfte Kamerawenden.
 const HOFGRENZEN=[
  [30.85,0,37.18,37.4],[50.3,0,58.4,21.35],[31,14.7,64,21.3],
@@ -1568,6 +1692,334 @@ const STADTBANK=[[-6.4,-10.2,0],[6.4,-10.2,0],[-10.9,3.2,Math.PI/2],[-10.9,-3.2,
 const ECKBANK=[[-12.9,-12.3,.81],[12.9,-12.3,-.81],[-12.9,12.7,2.33],[12.9,12.7,-2.33]];
 // Die Turnierfahnen am Straßenrand stehen seitlich der Hausnamen.
 const DKFAHNEN=[-80.1,-84.4,-88.3,-90.9];
+
+;
+/* stadtbau.js */
+/* Hanazaka · Fassaden, Höfe und der Tenryu-Dom.
+   Die Anker sind die Türen und Schaufenster des ausgelieferten Stadtnetzes.
+   Die Laufrichtung +Z zeigt aus einem Geschäft auf die Straße. */
+const HANA=(()=>{
+ const dunkel='#4d3433',holz='#9b5640',rot='#bb4632',messing='#eeac55',
+  dach='#455477',bein='#ffda91',lack='#77352b',tinte='#26304c';
+ const stoff=['#a3283a','#293d77','#26736c','#845076','#b95726','#40524d','#5f2f47','#3a6491'];
+ const haeuser=[
+  ['r0',1,0],['r1',1,1],['r3',-1,4],['rat',-1,5],['auk',0,6],['gra',0,2],
+  ['ver',2,1],['kle',2,0],['r2',0,4],['r4',2,7],['tee',0,5],['nana',2,3],
+  ['h441',0,1],['h443',2,0],['h445',2,5],['h451',0,3],['h453',0,2],
+  ['h471',1,6],['h473',1,4],['h475',1,1],['h477',1,0],
+  ['h461',-1,0],['h455',2,7],['h457',0,5],['h459',0,4],['h491',2,3],
+  ['h492',2,1],['h493',2,2],['h494',-1,4],['h495',2,6],['h496',1,3],
+  ['caf',-1,2],['h483',2,7]
+ ];
+ const front=(m,x,z,a,t=0)=>m.at(x-Math.sin(a)*t,0,z-Math.cos(a)*t,a);
+ // Vierseitige, geknickte Ziegel. An den Traufenden steigen die
+ // Ziegelreihen an, die Unterkante bleibt am Holztragwerk befestigt.
+ function traufe(M,breite,y,z,t,h,stil,n){
+  const b=breite/2,auf=stil%2?.17:.09;
+  function p(i,u,v=0){
+   const f=i*2/n-1,r=f*f;
+   return [f*(b-.17*u),y+auf*r*r*(1-u*.58)+h*u*u+v,z-t*u]
+  }
+  for(let i=0;i<n;i++){
+   for(let j=0;j<2;j++){
+    const u=j*.5,v=u+.5;
+    M.fl([p(i,u),p(i+1,u),p(i+1,v),p(i,v)],25,stil%3===0?'#69799a':'#566481');
+   }
+   M.fl([p(i,0,-.12),p(i+1,0,-.12),p(i+1,0),p(i,0)],5,dunkel);
+   M.fl([p(i,0,-.108),p(i,1,-.12),p(i+1,1,-.12),p(i+1,0,-.108)],5,holz);
+   const k=i===0||i===n-1;
+   M.fl([p(i,-.014,-.052),p(i+1,-.014,-.052),p(i+1,-.014,-.019),p(i,-.014,-.019)],7,k?messing:'#b47b42');
+   if(i>0)for(let j=0;j<2;j++){
+    const u=j*.5,v=u+.5;
+    M.fl([p(i-.06,u,.012),p(i+.06,u,.012),p(i+.06,v,.012),p(i-.06,v,.012)],25,'#8894b2')
+   }
+  }
+  for(const i of [0,n]){
+   M.fl([p(i,0,-.12),p(i,1,-.12),p(i,1),p(i,0)],5,dunkel);
+   const [x,a,v]=p(i,0);
+   M.ok(x,a-.05,v,.077,7,messing);
+  }
+ }
+ // Blüten, Fächer und Sonnenräder aus durchbrochenem Messing.
+ function wappen(M,x,y,z,r,art,s=1){
+  const n=4+art%4,a=art*.63;
+  const p=(u,d)=>[x+Math.sin(u)*r*d,y+Math.cos(u)*r*d,z];
+  for(let i=0;i<n;i++){
+   const k=i*TAU/n+a,b=2.19/n;
+   M.fl([p(k,.15),p(k-b,.58),p(k,.97),p(k+b,.58)],7,bein,null,0,[0,0,s]);
+  }
+  M.ok(x,y,z,.17*r,19,bein,.65)
+ }
+ // Stoffkoordinaten in der bestehenden 24-Byte-Zeile. Die Oberkante
+ // des Vorhangs bleibt fest. Die unteren Ecken dürfen einzeln ausweichen.
+ function tuch(M,x,y,z,w,h,farbe,art){
+  const p=(i,j)=>{
+   const u=i/5,v=j/4,f=Math.cos(u*TAU*1.5);
+   return [x+w*(u-.5),y-h*v+.045*v*v*f,z+.033*f*(.4+v)+.073*v*v]
+  };
+  const uv=(i,j)=>[1024*i/5,1024*j/4];
+  for(let i=0;i<5;i++)for(let j=0;j<4;j++){
+   M.fl([p(i,j+1),p(i+1,j+1),p(i+1,j),p(i,j)],29,farbe,
+    [uv(i,j+1),uv(i+1,j+1),uv(i+1,j),uv(i,j)],(art+1)/10)
+  }
+ }
+ function schild(M,x,y,z,n){
+  // Schwere Holztafel mit zwei Aufhängern und Kantenschutz.
+  for(const s of [-1,1]){
+   M.bo(x+s*.128-.012,y+.27,z-.02,x+s*.128+.012,y+.49,z+.02,7,messing);
+   M.bo(x-.204,y+s*.244-.016,z-.05,x+.204,y+s*.244+.016,z+.051,7,messing);
+  }
+  M.bo(x-.19,y-.235,z-.04,x+.19,y+.236,z+.04,5,dunkel);
+  M.fl([[x-.16,y-.213,z+.048],[x+.16,y-.213,z+.048],[x+.16,y+.213,z+.048],[x-.16,y+.213,z+.048]],17,stoff[n]);
+  wappen(M,x,y,z+.058,.157,n);
+ }
+ function laden(M,n,seite){
+  const b=1.28+.055*(n%3),f=stoff[n],h=2.43;
+  M.bo(-b,h-.079,.34,b,h+.048,.49,5,n%2?dunkel:lack);
+  M.bo(-b,h-.02,.5,b,h+.015,.522,7,messing);
+  for(const s of [-1,1]){
+   const x=s*(b-.18);
+   M.bo(x-.085,2.38,-.045,x+.085,2.56,1.19,5,holz);
+   M.bo(x-.112,2.36,1.06,x+.112,2.55,1.21,5,dunkel);
+   M.ok(x,2.454,1.217,.062,7,messing);
+   // Schiebetür mit versetztem Rahmen, Führungen und eingelassenem Griff.
+   const u=s*.728;
+   M.bo(u-.036,.08,.096,u+.036,2.38,.171,5,dunkel,1);
+   M.bo(u-.016,.84,.17,u+.016,1.12,.194,7,messing);
+   M.bo(u-.024,.17,.172,u+.024,.251,.19,7,messing);
+   M.fl([[x-.053,2.04,.119],[x+.053,2.04,.119],[x+.053,2.4,.74],[x-.053,2.4,.74]],5,holz);
+   tuch(M,.828*s,h-.063,.41,.394,.69+(n%3)*.10,f,n);
+  }
+  M.bo(-.74,.026,.13,.74,.065,.247,5,holz);
+  schild(M,seite*(b-.18),1.923,1.139,n);
+  traufe(M,b*2+.38,2.61,1.36,1.43,.49,n,8)
+ }
+ function auslage(M,i){
+  const c=stoff[i%8];
+  // Freie Mitte für die Ware. Hinter der Vorderkante sitzt ein
+  // zweiter, schmalerer Rahmen mit einer Lichtleiste.
+  for(const s of [-1,1]){
+   const u=s*.74;
+   M.bo(u-.026,.31,.095,u+.026,2.35,.17,5,dunkel,1);
+   for(let j=0;j<3;j++){
+    const y=1.97+j*.127;
+    M.fl([[u-.15,y,.203],[u,y-.16,.203],[u+.15,y,.203],[u,y+.16,.203]],17,c)
+   }
+  }
+  M.bo(-.83,.38,.068,.83,.492,.265,5,lack);
+  M.bo(-.79,.477,.264,.79,.501,.274,7,messing);
+  M.bo(-.78,2.254,.149,.78,2.303,.196,19,'#ffb967',.32)
+ }
+ function tor(M,b,i){
+  // Vier Durchgänge haben ein zweites Pfostenpaar, bei den anderen
+  // beiden reicht die lichte Weite fast bis zum Rand des Torbogens.
+  const spur=i===2||i===5?b/2-.59:1.04;
+  for(const s of [-1,1]){
+   const x=s*spur;
+   M.fl([[x-.054,.021,-1.23],[x-.054,.021,1.23],[x+.054,.021,1.23],[x+.054,.021,-1.23]],6,'#99735a');
+   for(const z of [-1.23,0,1.23]){
+    M.fl([[x-.12,.023,z],[x,.023,z+.19],[x+.12,.023,z],[x,.023,z-.19]],7,messing);
+   }
+  }
+  // Gleicher Bogen wie im Mauerwerk, die Öffnung bleibt in voller Breite frei.
+  for(const s of [-1,1]){
+   const p=(j,h,z)=>[j*b/14,4.08-.74*(j/7)**2+h,s*z];
+   for(let j=-7;j<7;j++){
+    M.fl([p(j,-.09,.28),p(j+1,-.09,.28),p(j+1,.07,.28),p(j,.07,.28)],5,i%2?lack:tinte,null,0,[0,0,s]);
+    M.fl([p(j,.052,.3),p(j+1,.052,.3),p(j+1,.083,.3),p(j,.083,.3)],7,messing,null,0,[0,0,s]);
+   }
+   for(const k of [-1,1]){
+    const [x,y,z]=p(k*5,-.05,.31);
+    M.bo(x-.06,y-.09,z-.04,x+.06,y+.15,z+.04,7,messing);
+    M.fl([[x-.09,y,z],[x+.09,y,z],[x+.08,y-.37,z],[x,y-.45,z],[x-.08,y-.37,z]],17,stoff[i],null,0,[0,0,s]);
+    M.ok(x,y-.39,z,.048,19,bein,.65)
+   }
+   M.bo(-.231,3.8,.31*s-.041,.231,4.28,.31*s+.041,5,lack);
+   wappen(M,0,4.04,.36*s,.201,i,s)
+  }
+ }
+ function dom(M){
+  M.at(-98,0,0,Math.PI/2);
+  // Acht vergoldete Grate, mit hochgebogenen äußeren Spitzen.
+  const r=[[9.12,23.68],[8.46,22.97],[8.42,22.5],[8.87,20.1],[10.36,16.3],
+   [12.76,11.5],[16.06,6.3],[18.86,2.6],[19.17,1.1]];
+  for(let i=0;i<8;i++){
+   const a=(i+.5)*Math.PI/4,u=Math.sin(a),v=Math.cos(a);
+   const p=(j,b,h)=>[u*r[j][1]+b*v,r[j][0]+h,v*r[j][1]-b*u-20.5];
+   for(let j=0;j<r.length-1;j++){
+    const w=j<3?.26:.18;
+    for(const s of [-1,1]){
+     const f=s<0?-.95:.95;
+     M.fl([p(j,f*w,0),p(j,0,.26),p(j+1,0,.26),p(j+1,f*w,0)],7,s<0?messing:'#b97134',null,0,[u*.46+v*f*.5,.71,v*.46-u*f*.5]);
+    }
+    if(j<3)M.fl([p(j,-w,0),p(j,w,0),p(j+1,w,0),p(j+1,-w,0)],5,lack,null,0,[0,-1,0]);
+   }
+   M.ok(...p(0,0,.19),.39,7,bein);
+   const q=(j,h,t)=>[Math.sin(j)*t,h,Math.cos(j)*t-20.5];
+   for(const [h,t] of [[7.71,22.5],[12.69,11.55],[18.83,2.65]]){
+    const c=a+Math.PI/4;
+    M.fl([q(a,h,t),q(c,h,t),q(c,h+.15,t),q(a,h+.15,t)],7,messing);
+   }
+   // Goldene Blätter liegen direkt auf den Dachflächen. Der
+   // mittlere Falz schließt an den Grat an.
+   for(const s of [-1,1]){
+    M.fl([p(7,0,.12),p(6,0,.09),p(6,s*.23,-.27),p(7,s*.82,-.23)],7,
+     s<0?messing:'#b47b42',null,0,[u*.6,.8,v*.6]);
+   }
+  }
+  for(const [h,t] of [[19.68,1.28],[20.33,.92],[21.03,.69],[21.69,.49]]){
+   M.zy(0,h,-20.5,t*.63,t,.19,12,7,messing);
+   M.zy(0,h+.19,-20.5,t,t*.46,.22,12,7,bein)
+  }
+  M.ok(0,23.56,-20.5,.57,19,'#ffb452',.83)
+ }
+ function portal(M){
+  M.at(-98,0,0,Math.PI/2);
+  traufe(M,13.07,5.87,2.26,1.73,.46,1,24);
+  for(const s of [-1,1]){
+   for(const r of [1.9,5.4]){
+    const x=r*s;
+    for(const y of [.64,1.18,4.36,5.05]){
+     M.bo(x-.31,y,.51,x+.31,y+.16,1.166,5,lack);
+     M.bo(x-.325,y+.045,.51,x+.325,y+.112,1.18,7,messing);
+    }
+    M.bo(x-.27,5.23,.7,x+.27,5.74,2.15,5,lack);
+    M.bo(x-.245,5.25,2.15,x+.245,5.72,2.18,7,messing);
+    M.bo(x-.213,5.284,2.18,x+.213,5.68,2.2,5,tinte);
+    wappen(M,x,5.49,2.222,.19,2)
+   }
+   M.bo(3.65*s-1.72,5.05,1.03,3.65*s+1.72,5.29,1.47,5,dunkel);
+   for(let k=0;k<3;k++){
+    const x=s*(2.63+k*1.03);
+    tuch(M,x,5.11,1.36,.98,k===1?2.16:1.75,k===1?stoff[0]:stoff[1],5);
+    M.zy(x,4.97,1.75,.024,.024,.85,5,7,messing,0,0);
+    M.zy(x,4.83,1.75,.139,.11,.21,8,7,messing);
+    M.ok(x,4.795,1.75,.118,19,bein,.92)
+   }
+  }
+ }
+ function garten(M,i){
+  // Innerhalb des bereits festen Stamms, darüber schmale Blattfächer.
+  const blatt=i%3?'#578260':'#83a25e';
+  for(let k=0;k<6;k++){
+   const a=k*TAU/6,x=Math.cos(a)*.292,z=Math.sin(a)*.292;
+   M.zy(x,.014,z,.134,.112,.12+.03*(k%2),5,6,k%2?'#717676':'#697269');
+   if(k%2===0)continue;
+   const h=.55+.19*((i+k)%4);
+   M.zy(x,.128,z,.023,.013,h,4,17,'#728249',0,0);
+   for(let j=0;j<5;j++){
+    const b=a+j*2,u=Math.cos(b),v=Math.sin(b),y=.11+h*(1-j*.159);
+    const p=(d,w,f)=>[x+u*d+v*w,y+f,z+v*d-u*w];
+    M.fl([p(0,0,0),p(.14,.041,.045),p(.33,0,-.077),p(.14,-.041,.045)],30,j%2?blatt:'#49845a',
+     [[512,0],[0,468],[512,1024],[1024,468]],0,[-u*.5,.866,-v*.5])
+   }
+  }
+ }
+
+ // Trittplatten folgen dem Bogen in gleichmäßigen Abständen. An den
+ // Verzweigungen wird nur die erste Platte gesetzt, ohne doppelte Flächen.
+ function pfade(teil){
+  const platten=[];
+  if(KF.C!==T3.C||!KF.G)kmFeld();
+  HOFSPUREN.forEach((punkte,i)=>{
+   let rest=0;
+   for(let j=1;j<punkte.length;j++){
+    const [x,z]=punkte[j-1],[u,v]=punkte[j],l=Math.hypot(u-x,v-z);
+    const a=Math.atan2(u-x,v-z);
+    for(;rest<l;rest+=.92){
+     const f=rest/l,X=x+(u-x)*f,Z=z+(v-z)*f;
+     if(!stFrei(X,Z)||kmG(X,Z)<.24||platten.some(([x,z])=>(X-x)**2+(Z-z)**2<.64))continue;
+     const k=platten.length,p=k*1.72+i;
+     platten.push([X,Z]);
+     teil(X,Z,M=>{
+      M.at(X,0,Z,a+.075*Math.sin(p));
+      const r=.50+.068*Math.cos(p);
+      const form=[[-r,-.15],[-r+.14,-.313],[r*.4,-.329],[r,-.18],[r*.96,.14],[r-.25,.31],[-r*.49,.312],[-r,.14]];
+      const ring=(t,h)=>form.map(([x,z])=>[x*t,h,z*t]);
+      const innen=ring(.919,.031),basis=ring(1,.018);
+      for(let q=0;q<8;q++){
+       const n=(q+1)%8;
+       M.fl([basis[q],innen[q],innen[n],basis[n]],6,q<4?'#a59278':'#655d5b')
+      }
+      M.fl(innen,23,['#b6aca1','#bba896','#abaa9d','#a49991'][k%4],null,0,[0,1,0]);
+     })
+    }
+    rest-=l;
+   }
+  });
+  return platten.length
+ }
+ function bau(w){
+  // Pro Zelle nur die Bauaufträge behalten. Die unkomprimierten Punkte
+  // werden jeweils vor dem Bau der nächsten Zelle wieder freigegeben.
+  const g=w.g,orte=new Map();
+  function ort(x,z,fn,fern=false){
+   const key=fern?'dom':Math.floor(x/16)+'/'+Math.floor(z/16);
+   if(!orte.has(key))orte.set(key,{fern,arbeit:[]});
+   orte.get(key).arbeit.push(fn)
+  }
+  ort(-98,0,dom,true);
+  ort(-98,0,portal);
+  for(const [k,h,n] of haeuser){
+   const [x,z]=SD.tuer[k];
+   ort(x,z,M=>{front(M,x,z,h*Math.PI/2,1.35);laden(M,n,n%2?1:-1)})
+  }
+  SD.schau.forEach(([x,z,nx,nz],i)=>ort(x,z,M=>{front(M,x,z,Math.atan2(nx,nz));auslage(M,i)}));
+  HOFTORE.forEach(([x,z,a,b],i)=>ort(x,z,M=>{M.at(x,0,z,a);tor(M,b,i)}));
+  SD.baum.forEach(([x,z],i)=>ort(x,z,M=>{M.at(x,0,z,i*.73);garten(M,i)}));
+  const steine=pfade(ort);
+  const gruppen=[];
+  let nv=0,ni=0;
+  for(const {arbeit,fern} of orte.values()){
+   const M=new DkNetz(),bb=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
+   for(const fn of arbeit)fn(M);
+   for(const [p] of M.V)for(let k=0;k<3;k++){
+    bb[k]=Math.min(bb[k],p[k]-.22);
+    bb[k+3]=Math.max(bb[k+3],p[k]+.22)
+   }
+   if(M.V.length>65535)return null;
+   const F=stFertig(M);
+   gruppen.push({bb,fern,offset:ni,n:M.I.length,v:nv,V:F.V,I:Uint32Array.from(F.I,j=>j+nv)});
+   nv+=M.V.length;ni+=M.I.length
+  }
+  const bytes=nv*24+ni*4;
+  if(bytes>3*1024*1024||g.isContextLost())return null;
+  const va=g.createVertexArray(),vb=g.createBuffer(),ib=g.createBuffer();
+  if(!va||!vb||!ib){
+   g.deleteVertexArray(va);g.deleteBuffer(vb);g.deleteBuffer(ib);return null
+  }
+  g.bindVertexArray(va);
+  g.bindBuffer(g.ARRAY_BUFFER,vb);
+  g.bufferData(g.ARRAY_BUFFER,nv*24,g.STATIC_DRAW);
+  g.bindBuffer(g.ELEMENT_ARRAY_BUFFER,ib);
+  g.bufferData(g.ELEMENT_ARRAY_BUFFER,ni*4,g.STATIC_DRAW);
+  for(const q of gruppen){
+   g.bufferSubData(g.ARRAY_BUFFER,q.v*24,q.V);
+   g.bufferSubData(g.ELEMENT_ARRAY_BUFFER,q.offset*4,q.I);
+   q.V=q.I=null
+  }
+  w.at24();g.bindVertexArray(null);
+  return {va,vb,ib,gruppen,steine,bytes,nv,ni}
+ }
+ function mal(w,VP,e,pass){
+  const h=w.hana;
+  if(!h||IN3||!lkAn()||grafik()<1)return;
+  const g=w.g,weit=(pass===1?32:52)+grafik()*7-Math.min(13,AQ.s*2);
+  let start=0,n=0,anz=0,rufe=0;
+  g.bindVertexArray(h.va);
+  for(const q of h.gruppen){
+   const b=q.bb;
+   if(!sichtB(VP,b))continue;
+   if(!q.fern&&pass!==2&&((cl(e[0],b[0],b[3])-e[0])**2+(cl(e[2],b[2],b[5])-e[2])**2>weit*weit))continue;
+   if(n&&start+n!==q.offset){g.drawElements(g.TRIANGLES,n,g.UNSIGNED_INT,start*4);n=0;rufe++}
+   if(!n)start=q.offset;
+   n+=q.n;anz++;
+  }
+  if(n){g.drawElements(g.TRIANGLES,n,g.UNSIGNED_INT,start*4);rufe++}
+  if(!pass){h.sichtbar=anz;h.rufe=rufe}
+ }
+ return {bau,mal}
+})();
 
 ;
 /* menge.js */
@@ -3946,7 +4398,23 @@ function kmLauf(dt){const p=P3,k=KS;if(KF.C!==T3.C||!KF.G)kmFeld();if(k.neu)kmTi
  }
  p.v+=(v-p.v)*(1-Math.exp(-dt*(v>p.v?6:17)));const kurve=spielKurve(p,wa,v,dt);const ox=p.x,oz=p.z;
  if(p.v>.03||v>.02){p.x+=Math.sin(p.a)*p.v*dt*kurve;p.z+=Math.cos(p.a)*p.v*dt*kurve;if(ziel?.gh>0)ziel.gh-=dt;kmRaus(p)}else{p.v=0;if(kmG(p.x,p.z)<-.05)kmRaus(p)}
- const m=Math.hypot(p.x-ox,p.z-oz);
+ let m=Math.hypot(p.x-ox,p.z-oz);
+ // Fast genau auf der Rundung eines Pfostens verschwindet die
+ // tangentiale Bewegung. Nur an freistehenden konvexen Ecken einen
+ // kurzen Schritt zur offeneren Seite zulassen. Gerade Wände, Nischen
+ // und ein ruhender Stick behalten die normale Kontaktantwort.
+ const schritt=p.v*dt*kurve;
+ if(lenkt&&v>1&&m<schritt*.18&&kmG(p.x,p.z)<.018){
+  const tx=-Math.cos(p.a),tz=Math.sin(p.a);
+  const links=kmG(p.x+tx*.30,p.z+tz*.30),rechts=kmG(p.x-tx*.30,p.z-tz*.30);
+  if(Math.min(links,rechts)>.026){
+   const quer=(p.x-ox)*tx+(p.z-oz)*tz;
+   const seite=Math.abs(quer)>.026*schritt?Math.sign(quer):links>=rechts?1:-1;
+   const weg=seite*.26*schritt;
+   p.x+=tx*weg;p.z+=tz*weg;
+   kmRaus(p);m=Math.hypot(p.x-ox,p.z-oz)
+  }
+ }
  // Nur beim tatsächlichen Kontakt das zurückgelegte Tempo an die Figur geben.
  if(lenkt&&dt>0&&m+1e-7<p.v*dt*kurve){
   const r=k.rand||(k.rand={});
@@ -10320,7 +10788,17 @@ const WTLUFT=[
 ];
 function wtLuftlicht(o,nacht){
  const b=wtB_;
- if(IN3||!T3||b.da!==T3||b.fall<=.02)return o;
+ if(IN3||!T3||b.da!==T3)return o;
+ // Tiefes Frühlicht, kühleres Fülllicht im Schatten. Bei bedecktem
+ // Himmel übernimmt weiter die Beleuchtung des Niederschlags.
+ const std=typeof uhrH==='function'?uhrH():12;
+ const frueh=wtS(5.2,6.6,std)*(1-wtS(7.2,10.6,std))*(1-b.wolk*.78);
+ const klar=(1-b.wolk)*nacht;
+ o.sunC[0]*=1+.22*frueh;
+ o.sunC[2]*=1-.29*frueh;
+ o.kD[0]*=1-.072*frueh-.048*klar;
+ o.kD[2]*=1+.068*frueh+.124*klar;
+ if(b.fall<=.02)return o;
  const decke=wtS(.02,.85,b.fall)*(.38+.62*wtS(.35,.91,b.wolk));
  const schnee=wtS(0,.6,b.sch),tag=1-nacht;
  const sonne=1-decke*(.52+.16*tag),licht=1-decke*tag*(.08-.12*schnee);
@@ -10341,7 +10819,9 @@ function wtTick(dt){const b=wtB_,o=wetter(),neu=b.da!==T3||b.x!==window.WTX,f=ne
  /* Ab wann jemand seinen Schirm öffnet */const zi=Math.max(wtS(.05,.30,b.reg),wtS(.45,.95,b.sch)*.30);b.sr=neu?zi:b.sr+(zi-b.sr)*(1-Math.exp(-dt*.5));
  const w=T3.w;if(!b.bn){b.bn=1;wtErst(w)}if((b.nT=(b.nT??0)-dt)<0||neu){b.nT=2;wtNetz(w)}wtStapf(dt)}
 /* ===== Angaben für die Grafikprogramme ===== */
-function wtUni(g,u){const b=wtB_;if(u.aussen)g.uniform1f(u.aussen,!IN3&&lkAn()?1:0);if(u.sonR)g.uniform3fv(u.sonR,SUNV);if(u.wtA)g.uniform4f(u.wtA,b.nass,b.schnee,b.reg,b.eis);if(u.wtB)g.uniform4f(u.wtB,b.wolk,.62*wtS(.10,.40,b.wolk)*(1-wtS(.62,.85,b.wolk)),b.dr,wtQ());if(u.zw)g.uniform4fv(u.zw,b.zw);if(u.nd){const h=uhrH(),li=T3.li;g.uniform1f(u.nd,(h<9.5?cl((9.5-h)/3,0,1)*.6:0)*(1-b.wolk)+li.nacht*.25+b.neb*11+b.reg*2.2+b.sch*3.4+(wtQ()?0:.45))}if(u.BK){g.uniform1i(u.BK,12);g.activeTexture(g.TEXTURE12);g.bindTexture(g.TEXTURE_2D,b.BK)}if(u.ZW){g.uniform1i(u.ZW,13);g.activeTexture(g.TEXTURE13);g.bindTexture(g.TEXTURE_2D,b.ZW)}}
+function wtUni(g,u){const b=wtB_;
+ if(u.brise)g.uniform4f(u.brise,calm||IN3||!lkAn()?-1:T3.t,b.wx||0,b.wz||0,Math.min(1,b.wind||0));
+ if(u.aussen)g.uniform1f(u.aussen,!IN3&&lkAn()?1:0);if(u.sonR)g.uniform3fv(u.sonR,SUNV);if(u.wtA)g.uniform4f(u.wtA,b.nass,b.schnee,b.reg,b.eis);if(u.wtB)g.uniform4f(u.wtB,b.wolk,.62*wtS(.10,.40,b.wolk)*(1-wtS(.62,.85,b.wolk)),b.dr,wtQ());if(u.zw)g.uniform4fv(u.zw,b.zw);if(u.nd){const h=uhrH(),li=T3.li;g.uniform1f(u.nd,(h<9.5?cl((9.5-h)/3,0,1)*.6:0)*(1-b.wolk)+li.nacht*.25+b.neb*11+b.reg*2.2+b.sch*3.4+(wtQ()?0:.45))}if(u.BK){g.uniform1i(u.BK,12);g.activeTexture(g.TEXTURE12);g.bindTexture(g.TEXTURE_2D,b.BK)}if(u.ZW){g.uniform1i(u.ZW,13);g.activeTexture(g.TEXTURE13);g.bindTexture(g.TEXTURE_2D,b.ZW)}}
 /* Der vorhandene halbe Spiegelpuffer dient auch den festgetretenen Wegen.
    Keine zweite Szene bei knapper Bildzeit oder im Stadtplan. Dann bleibt das
    Licht der Laternen im Eis erhalten. Weicher Übergang bei Tauwetter. */
@@ -10368,6 +10848,7 @@ function wtErst(w){const g=w.g,b=wtB_;
  /* Bodenkarte 25 cm je Punkt. rot: geräumter Weg, grün: nah an einer Wand, blau: viel begangen */
  {b.hofwege=HOFWEGE.map(([x,z,u,v])=>[[x,z],[u,v],z===0&&v===0?3:x===0&&u===0?2.8:1.85]);
   const[c,x]=cvs(704,392),X=v=>(v+97)*4,Z=v=>(v+19.6)*4,W=[...b.hofwege,[[-96,0],[-20,0],3.0],[[-96,-4],[-21,-4],1.0],[[-96,4],[-21,4],1.0],[[21,-4],[57,-4],1.0],[[21,4],[57,4],1.0],[[-20,0],[-7,0],2.3],[[7,0],[20,0],2.3],[[0,7],[0,20],2.3]];
+  for(const spur of HOFSPUREN)for(let j=1;j<spur.length;j++)W.push([spur[j-1],spur[j],1.14]);
   for(const o of ORT){const d=Math.hypot(o.x,o.z);if(d<27&&Math.abs(o.x)<19&&Math.abs(o.z)<19)W.push([[o.x/d*6.6,o.z/d*6.6],[o.x,o.z],o.k==='ich'?2.7:1.5])}
   for(const h of WHT)W.push([[h.x,0],[h.x,h.o.z],1.5]);x.fillStyle='#000';x.fillRect(0,0,704,392);x.globalCompositeOperation='lighter';
   {/* Wände weich aus dem Laufgitter */const[k,y]=cvs(G0.w,G0.h),d=y.createImageData(G0.w,G0.h);for(let i=0;i<T3.B.length;i++){d.data[i*4+1]=T3.B[i]?255:0;d.data[i*4+3]=255}y.putImageData(d,0,0);const[k2,y2]=cvs(G0.w>>2,G0.h>>2);y2.imageSmoothingQuality='high';y2.drawImage(k,0,0,k2.width,k2.height);x.imageSmoothingQuality='high';x.drawImage(k2,0,0,704,392)}
@@ -10488,6 +10969,8 @@ void main(){
    drall=sin(w);
    q.xz+=vec2(drall,cos(w*2.+6.28*r.y)*.38)*(.16+.25*r.z)/B.xz;
    q.y+=.045*drall/B.y;
+   float tanz=w*.5+6.283*r.x;
+   q.xz+=vec2(cos(tanz),sin(tanz*2.))*(.048+.073*r.z)/B.xz;
   }
   p=(fract(q-c/B)-.5)*B+c;
  }
@@ -10561,9 +11044,17 @@ void main(){
   // Ein schmaler heller Kopf, der Schweif läuft nach oben aus.
   float quer=1.-abs(u.x);
   a=quer*(1.-u.y*u.y)*(.88+.43*u.y+.21*quer);
+  a*=.68+.46*smoothstep(-.92,.1,u.y)+.16*quer*quer;
  }else if(art<1.5){
   float r=dot(u,u);
+  // Nur aufgelöste Flocken bekommen sechs Spitzen. In der Ferne
+  // die weiche Scheibe erhalten, sonst flackern einzelne Pixel.
+  vec2 q=abs(u);
+  float ast=min(q.x,abs(.5*q.x-.8660254*q.y));
+  float spitzen=(1.-smoothstep(.018,.138,ast))*(1.-smoothstep(.35,.91,r));
+  float nah=1.-smoothstep(.23,.82,fwidth(u.x));
   a=.70*(1.-smoothstep(.015,.53,r))+.30*(1.-smoothstep(.04,1.,r));
+  a=mix(a,min(1.,a*.84+.32*spitzen),nah);
  }else{
   // Zwei aufspringende Tropfen neben dem Auftreffpunkt.
   vec2 f=u-vec2(-.61,.38),g=u-vec2(.52,-.04),h=u-vec2(.0,-.8);
@@ -15621,6 +16112,11 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.10.38','2. Januar 2027',[
+ 'Hanazaka im Laternenlicht. Farbige Stoffbahnen, vergoldete Wappen, Holzrahmen und geschwungene Dächer geben den Geschäften ein eigenes Gesicht. Über der Arenastraße leuchten die goldenen Grate des Tenryu-Doms.',
+ 'Hinter den sechs Toren führen Trittsteine durch die Höfe bis zu den Kirschbäumen. Beim Gehen lassen sich Hausecken enger nehmen. Die lange Straße zur Arena bleibt frei.',
+ 'Im Wind bewegen sich Zweige und Vorhänge. Frühlicht, beleuchtete Fenster und Spiegelungen auf nassem Stein wechseln mit Tageszeit und Wetter. Die Stadt zeichnet entfernte Details abhängig von Sicht und Grafikstufe.'
+]],
 ['0.10.37','2. Januar 2027',[
  'Hanazaka hat neue Gesichter. Wangen, Kinn und Haarsträhnen sind feiner geformt. In Gesprächen wandert der Blick, Zuhörer nicken zeitversetzt und Kunden zeigen ihre Stimmung.',
  'Beim Gehen heben sich die Füße sanfter. In Kurven und beim Anhalten folgen Schultern, Ärmel und Gewand dem Körper. Wind, Regen und Schnee hinterlassen ihre Spuren auf Haar und Stoff.',
