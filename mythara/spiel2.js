@@ -4168,7 +4168,9 @@ function haltung3(g,dt,o,M,P,S_,st,dx,dz,voll=1){const s=g.s,F=g.F,m=M.m,wg=g.wg
   schulter(g,i,dt,al,g.lb,at,freiArm);
   const vor=A_[ai+2],hoch_=A_[ai+3],laenge=m.sb*g.br;
   const tiefe=mi((nu?.018:.010)*sch*C*wg,0,freiArm)+laenge*sin(vor)*cos(hoch_);
-  qv(v3,q1,s_*laenge*cos(vor)*cos(hoch_),tl-.045*m.tl+heb_+.014*wo.sc*(i?1:0)+.012*wo.ka+laenge*sin(hoch_),-.004+tiefe);
+  const schX=s_*laenge*cos(vor)*cos(hoch_),schY=heb_+.014*wo.sc*i+.012*wo.ka+laenge*sin(hoch_);
+  const halsY=tl-.045*m.tl,schZ=tiefe-.004;
+  qv(v3,q1,schX,halsY+schY,schZ);
   S0[0]=br[0]+v3[0];S0[1]=br[1]+v3[1];S0[2]=br[2]+v3[2];
   // Beim Rückschwung begrenzt das Schultergelenk die Streckung.
   // Die Beugeachse mit dem Oberarm drehen. Eine feste Richtung zur
@@ -4199,8 +4201,13 @@ function haltung3(g,dt,o,M,P,S_,st,dx,dz,voll=1){const s=g.s,F=g.F,m=M.m,wg=g.wg
   zi(wo.ka,-s_*(i?.130:.105),i?-.215+.03*mx(0,sin(wt*.9)):-.285,i?.275:.25,s_*.75,-.75,-.15);if(!i&&0)zi(1,0,0,0,0,0,0);
   if(i)zi(wo.la,-.02*s_*1,-.40,.21,.0,-.35,-.9);zi(wo.pa,-s_*(m.sb-.155),-.375,.265,s_*.45,-.75,-.5);if(i){const sc=wo.sc;if(sc>.004){/* der Schirm steht fest im Raum neben der rechten Schulter */const tx=-.152,ty=1.115-.40*si,tz=.125;const c=Q[1],X=tx-S0[0],Y=ty-S0[1],Z=tz-S0[2];qv(e3,[-c[0],-c[1],-c[2],c[3]],X,Y,Z);zi(sc,e3[0],e3[1],e3[2],-.55,-.8,-.25)}zi(wo.wi,s_*.10,.19+.02*sin(g.t*3),.17,s_*.8,-.6,-.1)}
   /* Schichten: Zielpunkt der Hand von der Schulter aus, dazu Richtung des Ellbogens und der Finger */
-  for(const l of g.LA){const d=l.d;if(!d||l.w<.004)continue;const e=l.w,ak=i===l.i,A=ak?d.R:d.L;if(d.fr&&(ak||d.fr.h===2)){const f=d.fr,b=g.bu;let X=s_*f.hw,Y=f.hy?f.hy[ak?0:1]:f.gy,Z=.020;if(d.buch&&i===1&&b.f>0){/* Hand führt das Blatt */const u=sin(PI*mn(1,b.f*1.02)),p=mi(.17,PI-.17,b.f);X=mi(X,-cos(p)*.175,mn(1,u*3));Z=mi(Z,-sin(p)*.175-.004,mn(1,u*3));Y=mi(Y,-.03,mn(1,u*3))}qv(e3,RQ,X,Y-.082,Z);zi(e,RC[0]+e3[0]-s_*m.sb*g.br,RC[1]+e3[1],RC[2]+e3[2],s_*.62,-.78,-.25);HQ=ss(e);qm(HZ_,RQ,X180)}
-   else if(A){if(d.ta){const ta=g.ta||(g.ta=[0,0]);ta[i]=mx(ta[i],ss(e))}const os=ak?d.os:d.ol,h=os?sin(TA*os[3]*l.t*l.sp)*l.gr:0,y=A[1]+(os?os[1]*h:0),bo=4*e*(1-e)*.20*mn(1,abs(y-HY)/.5);zi(e,-s_*(A[0]+(os?os[0]*h:0)),y,A[2]+(os?os[2]*h:0)+bo+(d.ta?.10*kl((W[11+i][2]-W[9+i][2])/m.l1,-.5,.6):0),s_*A[3],A[4],A[5]);if(A[6]){const a=A[6];eq(q4,-s_*(a[1]||0)*rd,-a[0]*rd,-s_*(a[2]||0)*rd);const w=ss(e);if(HQ<.01)for(let c=0;c<4;c++)HZ_[c]=q4[c];else nl4(HZ_,HZ_,q4,w);HQ=mx(HQ,w)}else HQ*=1-ss(e)}}
+  for(const l of g.LA){const d=l.d;if(!d||l.w<.004)continue;const e=l.w,ak=i===l.i,A=ak?d.R:d.L;if(d.fr&&(ak||d.fr.h===2)){const f=d.fr,b=g.bu;let X=s_*f.hw,Y=f.hy?f.hy[ak?0:1]:f.gy,Z=.020;if(d.buch&&i===1&&b.f>0){/* Hand führt das Blatt */const u=sin(PI*mn(1,b.f*1.02)),p=mi(.17,PI-.17,b.f);X=mi(X,-cos(p)*.175,mn(1,u*3));Z=mi(Z,-sin(p)*.175-.004,mn(1,u*3));Y=mi(Y,-.03,mn(1,u*3))}qv(e3,RQ,X,Y-.082,Z);// Das Objekt liegt im Brustrahmen, die Hand wird von der bewegten
+    // Schulter aus gesteuert. Deren Pendel darf nicht zweimal einfließen.
+    zi(e,RC[0]+e3[0]-schX,RC[1]+e3[1]-schY,RC[2]+e3[2]-schZ,s_*.62,-.78,-.25);HQ=ss(e);qm(HZ_,RQ,X180)}
+   else if(A){if(d.ta){const ta=g.ta||(g.ta=[0,0]);ta[i]=mx(ta[i],ss(e))}const os=ak?d.os:d.ol,h=os?sin(TA*os[3]*l.t*l.sp)*l.gr:0,y=A[1]+(os?os[1]*h:0),bo=4*e*(1-e)*.20*mn(1,abs(y-HY)/.5);if(d.brust){
+     // Schulterbreite und Körpergröße ändern die Lage des Kartons nicht.
+     zi(e,-s_*A[0]-schX,y-halsY-schY,A[2]-schZ+bo,s_*A[3],A[4],A[5])
+    }else zi(e,-s_*(A[0]+(os?os[0]*h:0)),y,A[2]+(os?os[2]*h:0)+bo+(d.ta?.10*kl((W[11+i][2]-W[9+i][2])/m.l1,-.5,.6):0),s_*A[3],A[4],A[5]);if(A[6]){const a=A[6];eq(q4,-s_*(a[1]||0)*rd,-a[0]*rd,-s_*(a[2]||0)*rd);const w=ss(e);if(HQ<.01)for(let c=0;c<4;c++)HZ_[c]=q4[c];else nl4(HZ_,HZ_,q4,w);HQ=mx(HQ,w)}else HQ*=1-ss(e)}}
   /* im Sitzen liegen die Hände auf den Schenkeln */if(si>.004){const l1=g.LA[1],l2=g.LA[2],kd_=(1-mx(wo.ka,wo.sc*(i?1:0),l1.d?l1.w:0,l2.d&&(l2.d.R||l2.d.L)?l2.w:0));zi(si*kd_,-s_*(m.sb-HX-.018),-.345,.215,s_*.7,-.6,-.45)}
   qv(v3,q1,HX_,HY,HZ);const e=W[7+i];e[0]=S0[0]+v3[0];e[1]=S0[1]+v3[1];e[2]=S0[2]+v3[2];
   // Am Gürtel braucht die Hand Platz für den Ärmel. Die Zielposition
@@ -4939,7 +4946,7 @@ const GT={buch:{buch:1,fr:{b2:1,C:[0,-.215,.290],r:[0,.62,0],hw:.196,gy:-.045,h:
  pack:{fr:{C:[-.03,-.165,.285],r:[-.45,.16,.10],Cg:[-.05,-.195,.250],hw:.022,gy:-.080,h:1}},
  faecher2:{fr:{C:[.10,-.19,.29],r:[-.15,.30,0],hw:.030,gy:-.035,h:1},R_:1,kn:.20,kd:-.05},/* Handkarten im Spiel */
  huelle:{fr:{C:[.05,-.095,.315],r:[-.2,.32,0],Cg:[.02,-.13,.275],rg:[-.3,.12,0],hw:.020,gy:-.056,h:1},kn:.26},
- karton:{R:[-.105,-.425,.10,1,-.35,-.25,[62,35,0]],ro:.02}};
+ karton:{brust:1,R:[-.330,-.103,.065,1,-.35,-.44,[45,-16,13]],ro:.02}};
 GT.faecher2.L=[.10,-.215,.265,.7,-.75,-.15,[100,30,0]];GT.faecher2.ol=[.02,.02,.03,.21];
 /* ---- Regie: wer tut wann was ---- */
 /* Je Ort eine Liste laufender Gesten. Nie zwei gleiche zugleich, nie dreimal dasselbe bei einem Menschen, dazwischen Ruhe */
@@ -14114,6 +14121,9 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.10.25','2. Januar 2027',[
+ 'Der Einkaufskarton liegt beim Gehen unter dem rechten Arm. Die Finger greifen seitlich um die Unterkante.',
+ 'Beim Gehen und Drehen bleiben die Hände am Album, an der Kartenhülle und am Pack. Die Schultern können sich dabei weiter mitbewegen.']],
 ['0.10.24','2. Januar 2027',[
  'Beim Abbremsen aus dem Sprint setzen beide Füße weicher auf. Bei einer schnellen Kehrtwende bleibt der Standfuß ruhiger am Boden.',
  'Trägst du eine Kiste, ein Pack oder einen Schirm in einer Hand, schwingt der freie Arm beim Laufen mit. Beim Album bleiben beide Hände am Buch.']],
