@@ -4620,6 +4620,12 @@ void ort(vec3 nn,out vec3 P,out vec3 N){vec3 o=aP/16000.*32767.*(1./32767.);int 
 const G3VF=roh=>G3V+`uniform vec4 hlp[3];uniform vec3 hlc[3];void main(){fD=tx(56);fN=tx(57).x;vec3 P,N;ort(lin>0.?aH:aN,P,N);vQ=aP/16000.;vec4 R=tx(48);if(gr>1.001){vec3 f=vec3(R.y,tx(47).w,R.z);P=f+kipp*(P-f);N=kipp*N;}vec4 k=VP*vec4(P,1.),I=tx(46),l=tx(47);
  if(lin>0.){vec4 m=VP*vec4(N,0.);vec2 d=(m.xy-k.xy/k.w*m.w)*res;float L=length(d);d/=max(L,1e-5);int B=int(aB.y);float w=clamp((B==2||B==20?.0080:.0118)*pk/k.w,.8,lin)*step(.2,dot(aH,aH));${roh?'':`// Die feinen Außenlinien sollen entfernte Gesichter und Hände nicht ausfüllen.
   w*=mix(.37,1.,smoothstep(27.,116.,1.75*pk/max(.05,k.w)));`}
+  // Kopf (64) und scharfe Nasenflächen (32). Nur die Innenlinien
+  // am Nasenkeil schmal halten, Kinn und Haar bleiben konturiert.
+  if((aT&96u)==96u){
+   float frontal=abs(dot(rot(tx(4),vec3(0.,0.,1.)),normalize(cam-P)));
+   w*=.58*(1.-smoothstep(.08,.56,frontal));
+  }
   k.xy+=d*w*2./res*k.w;vec4 z=VP*vec4(P+normalize(P-cam)*(B==2||B==20?.0035:.0022)*S,1.);k.z=z.z/z.w*k.w;}
  gl_Position=k;vP=P;vN=N;vL=l.rgb;/* Schein der Hologramme */for(int i=0;i<3;i++){vec3 d=hlp[i].xyz-P;float q=dot(d,d);vL+=hlc[i]*(max(0.,dot(N,normalize(d+1e-4)))*.85+.15)/(1.+q*hlp[i].w);}vA=vec4(aW.y,aU,I.y,aT&64u?1.:0.);fM=fStoff>=13?uvec4(uint(I.x),0u,0u,0u):uvec4(uint(I.x),aB.z,aB.w,aT);fI=vec4(R.x,tx(49).xyz);/* steht hier die Sonne an? */vec4 e=SM*vec4(R.y,P.y+.3,R.z,1.);vec3 h=e.xyz*.5+.5;vSo=ohn==2?1.:all(lessThan(abs(h-.5),vec3(.499)))?texture(SH,vec3(h.xy,h.z-.0016)):1.;vU=vec2(aUV.x,aUV.y*3.-1.);vY=0.;if(fStoff>=13){vY=aW.y;vU=aUV;vA.x=.93;}if(aB.y==2u||aB.y==20u)vY=aP.y/16000.;}`.replace('aT&64u?1.:0.','(aT&64u)!=0u?1.:0.');
 const G3F=roh=>`#version 300 es
@@ -4745,7 +4751,56 @@ void main(){${roh?`float a=1.;
   }
   if(ty==10){/* echtes Bild vom Bogen */int j=int(vA.y*255.+.5),s;vec2 u=clamp(vU,.012,.988),o,g_=vec2(96.,134.);if(j<36){int q=int(fN)*2+(j<9?0:j<18?1:j<27?2:3);s=(int(fD.x)+q*11+(j%9)*7)%20;}else if(j<110)s=int(fD.z);else if(j==120)s=int(fD.w);else if(j==121)s=29;else s=(int(fD.x)+(j-122)*3)%20;if(j>99&&j<110){g_=vec2(64.,99.);o=vec2(float(s)*64.,406.);}else o=vec2(float(s%10),float(s/10))*g_;vec2 R=vec2(1024.,512.);c=textureGrad(BI,(o+u*g_)/R,dUx*g_/R,dUy*g_/R).rgb;c=pow(c,vec3(.80))*mix(.88,1.12,st(l,-.12));
    /* Folie und Glanz wandern mit dem Blick */float w=fract(dot(n,V)*1.7+vU.x*.33+vU.y*.22+vP.x*.35);c+=(j<36||j==120?.30:.16)*smoothstep(.09,.0,abs(w-.5))*step(.1,l+.4);}
-  if(vA.w>.5&&vA.y>.35&&!rk){/* Gesicht */vec2 u=vec2(vU.x,1.-vU.y);vec4 p=texture(GE,vec3(u,fI.x)),q=texture(GE,vec3(u,fI.x+64.));float m=st(vA.y,.6);p*=m;q*=m;int h=reihe(6u),i=reihe(12u);float r=max(0.,1.-dot(p,vec4(1.))-dot(q,vec4(1.)));c=c*r+vec3(.028,.020,.040)*p.x+vec3(.965,.95,.935)*p.y+vec3(.68,.70,.81)*p.z+ton(i,2.)*p.w+ton(i,1.)*q.x+ton(i,3.)*q.y+ton(reihe(13u),2.)*q.z+ton(h,1.)*q.w;}}
+  if(vA.w>.5&&vA.y>.35&&!rk){
+   // Der Augenmittelpunkt liegt 34,5 mm neben der Mitte des
+   // Gesichtsfelds (200 x 190 mm, siehe netz.py und haupt.py).
+   vec2 u=vec2(vU.x,1.-vU.y);
+   vec2 ort=vec2(abs(u.x-.5)*200.,65.-u.y*190.);
+   float pixel=max(1.,190.*length(vec2(dUx.y,dUy.y)));
+   float nah=1.-smoothstep(6.,17.,pixel);
+   float m=st(vA.y,.6);
+   vec4 p=texture(GE,vec3(u,fI.x)),q=texture(GE,vec3(u,fI.x+64.));
+   int h=reihe(6u),i=reihe(12u);
+   // Der warme Wangenbereich läuft bei kleinen Figuren aus.
+   vec2 wange=(ort-vec2(44.,-26.))/vec2(28.,21.);
+   float rot=nah*m*max(0.,1.-dot(wange,wange));
+   c*=1.+rot*rot*vec3(.045,-.107,-.066);
+   // Mit nur noch ein bis zwei Bildpunkten pro Auge würde ein
+   // bewegtes Lid flackern. In der Ferne bleibt der Ausdruck stabil.
+   float lid=fI.z*(1.-smoothstep(15.,27.,pixel));
+   if(lid>0.){
+    // Die Iris bleibt am Platz. Das Oberlid schiebt sich davor,
+    // während der untere Bogen zum Schluss leicht entgegenkommt.
+    float x=(ort.x-34.5)/23.5,form=mod(floor(fI.x*.25),4.);
+    float neig=form<.5?.7:form<1.5?2.1:4.23;
+    float hoehe=(form<.5?17.7:form<1.5?13.92:11.8)+1.5*step(32.,fI.x);
+    float auge=ort.y-neig*x,breite=abs(x);
+    float oben=hoehe*(1.-1.12*x*x+.21*x),zu=-5.6+5.9*x*x;
+    float linie=mix(oben,zu,lid);
+    float aa=max(1.15,pixel*.59);
+    float innen=1.-smoothstep(.92,1.26,breite);
+    float feld=(1.-smoothstep(12.,17.,-auge))*(1.-smoothstep(24.,30.,auge))
+                *(1.-smoothstep(1.39,1.66,breite));
+    float deckung=feld*smoothstep(.01,.32,lid);
+    float offen=(1.-smoothstep(linie-aa,linie+aa,auge))*(1.-smoothstep(.78,1.,lid));
+    float strich=(1.-smoothstep(3.3-aa,3.3+aa,abs(auge-linie-2.35)))*innen;
+    // Nur die Farbkanäle des Auges maskieren. Braue und Hautschatten
+    // liegen separat im Atlas und bleiben während des Blinzelns stehen.
+    float sichtbar=1.-deckung*(1.-offen*(1.-strich));
+    p*=sichtbar;q.xy*=sichtbar;
+    p.x+=deckung*strich;
+   }
+   p*=m;q*=m;
+   float r=max(0.,1.-dot(p,vec4(1.))-dot(q,vec4(1.)));
+   c=c*r+vec3(.028,.020,.040)*p.x+vec3(.965,.95,.935)*p.y+vec3(.68,.70,.81)*p.z
+     +ton(i,2.)*p.w+ton(i,1.)*q.x+ton(i,3.)*q.y+ton(reihe(13u),2.)*q.z+ton(h,1.)*q.w;
+   // Die vorhandenen Irisfarben und der gemalte Lichtpunkt setzen
+   // die Grenzen des Glanzes. Der Lidstrich verdeckt sie mit.
+   vec2 punkt=vec2((u.x-.5)*200.-sign(u.x-.5)*34.5-5.5,ort.y-5.1);
+   float glanz=max(0.,1.-dot(punkt,punkt)*.020);
+   c+=nah*(q.y*vec3(.14,.13,.09)+glanz*glanz*min(1.,p.y+p.w+q.x)*vec3(.29,.32,.36));
+  }
+ }
 ${roh?` if(lk>=2.){
   float abend=lk-2.;
   vec3 d=andon-vP;
@@ -4841,6 +4896,14 @@ function g3Erscheinen(n,t,sofort){
  const x=Math.min(1,(t-n.g3Seit)/.18);
  return x*x*(3-2*x);
 }
+// Der bestehende Blinzel-Takt bleibt unverändert. 65 ms senken,
+// 15 ms geschlossen, 115 ms öffnen. Bereits geschlossene Augen
+// behalten ihren eigenen Ausdruck aus der Gesichtstextur.
+function g3Lidschlag(zeit,form){
+ if(form===3||zeit>=.065||zeit<=-.13)return 0;
+ const t=zeit>0?1-zeit/.065:zeit>=-.015?1:(zeit+.13)/.115;
+ return t*t*(3-2*t)
+}
 function g3Neu(n,P,K,o){const t=g3Teile(P);if(!G3.Z?.bereit||!g3Hol(P)){n.g3a=0;n.g3Seit=null;return 0}if(G3.n>=G3.ZN)return 0;let g=n.g3;const s=n.s||1;if(!g||g.P_!==P||g.nu!==(GNG.mocap?1:0)){const U=bkBau(P);g=n.g3=GNG.neu(t.f,s,g3Art(P),(bkZ(P,17,1000)+.5)/1000);g.P_=P;g.br=t.kid?.96:cl(1+(U.x-1)*.55,.92,1.16);g.eng=/^(kimono|moench)/.test(HKk(P))?1:0;g.lt=null;g.bli=1+4*Math.random();g.br*=1}g.s=s;
  const e=K.eye,dx=n.x-e[0],dz=n.z-e[2],di=Math.hypot(dx,dz);const uhr=G3.zeit??T3.t;let dt=g.lt==null?0:uhr-g.lt;if(dt<0||dt>.6){g.neu=1;dt=.001}if(g.lt==null)dt=.001;g.lt=uhr;
  const O=G3O,it=n.it||0;const ra=G3.Z.roh;O.sitz=(!ra||n.gz)&&(n.st==='sitz'||n.hock);O.hand=it===5?0:it;O.karten=n.geste&&(n.gr_?n.gr_.art!=='gruppe'&&n.gr_.art!=='turnier':1)||it===5;O.reden=!O.sitz&&(n.st==='steh'||!n.st)&&(n.gr_?.art==='gruppe'||n.gr_?.art==='turnier')&&n.v<.1?1:0;O.blick=null;if(O.reden){/* In einer Gruppe redet immer nur einer, die anderen hören zu */O.karten=0;const S_=n.gr_.S.filter(s=>s.n?.st==='steh');if(S_.length>1){const r=S_[Math.floor(Math.abs(T3.t/5.3+n.gr_.x*7.7))%S_.length].n;if(r!==n){O.reden=0;O.blick=Math.atan2(r.x-n.x,r.z-n.z)}}}O.schirm=n.ua>0?cl(n.ua*1.6,0,1):0;O.ziel=n.tx!=null&&n.v>.1&&(n.tx||n.tz)&&n.st==='geh'?Math.atan2(n.tx,n.tz):n.a_;O.a_=n.a_;O.v0=n.v||0;if(ra){if(n.bl_!=null)O.blick=n.bl_;O.karten=n.rm==='spiel';O.reden=(n.v||0)<.1&&(IN3?.bl||[]).some(b=>b.n===(n.or||n)&&b.c!=='m'&&b.c!=='g')?1:0}/* Kleine sitzen so hoch wie der Sitz ist: erst rutscht das Becken höher, den Rest baumeln die Füße */{const h=n.st==='sitz'&&!n.sh&&!ra?.47*(1-s):0,q=cl(h/s,-.03,.07);O.sh=n.sh||.555+q;n.sb=h-q*s}O.zb=n.gr_?.art==='bank'?.15:0;O.wink=0;
@@ -4856,8 +4919,8 @@ function g3Neu(n,P,K,o){const t=g3Teile(P);if(!G3.Z?.bereit||!g3Hol(P)){n.g3a=0;
  const l=g3Bodenlicht(n);
  n.g3a=ra?(g.spieler?1:Math.min(1,(n.g3a??0)+dt*4+.02)):g3Erscheinen(n,uhr,g.spieler||calm);
  const fa=(o.fa??1)*n.g3a;q=b+184;D[q]=g3Farben(P,t.k+t.hk);D[q+1]=fa;D[q+2]=s*gr;D[q+3]=g.si||0;const li=T3?.li,kN=l&&lkFig(l,li);for(let k=0;k<3;k++)D[q+4+k]=!l?G3.rl[k]:Math.min(l[k],1.5)*li.kD[k]+Math.min(l[3+k],1.7)*kN[k]+.03;D[q+7]=n.y||0;
- q=b+224;D[q]=gd.a;D[q+1]=gd.f;D[q+2]=gd.p;D[q+3]=gd.c;D[q+4]=g.bu?.n||0;D[q+5]=t.winter?1:0;q=b+184;/* blinzeln, reden */g.bli-=dt;if(g.bli<-.13)g.bli=1.6+4.6*Math.random();let es=t.es,mo=t.mo;if(g.bli<0)es=3;if(O.reden&&Math.sin(g.t*2.1+g.saat*20)>.1&&Math.sin(g.t*13+g.saat*7)>0)mo=2;{const e=O.ge;if(e?.D.mu&&e.t>e.an*.5&&e.t<e.d-e.ab*.6)mo=e.D.mu>1||Math.sin(g.t*14+g.saat*9)>.1?2:mo}D[q+8]=t.g0+es*4+mo;D[q+9]=g.x;D[q+10]=g.z;const sch=SF.sst||0,zelle_=z<64&&di<34&&sch>.02&&!(kx>.02)?z:64;D[q+11]=zelle_;
- /* Sonne: liegt der Mensch im Schatten eines Hauses? Das prüft der Boden für den Schatten; hier reicht die Lichtkarte */D[q+12]=n.y||0;D[q+13]=0;D[q+14]=1;D[q+15]=sch;
+ q=b+224;D[q]=gd.a;D[q+1]=gd.f;D[q+2]=gd.p;D[q+3]=gd.c;D[q+4]=g.bu?.n||0;D[q+5]=t.winter?1:0;q=b+184;/* blinzeln, reden */g.bli-=dt;if(g.bli<-.13)g.bli=1.6+4.6*Math.random();const es=t.es;let mo=t.mo;if(O.reden&&Math.sin(g.t*2.1+g.saat*20)>.1&&Math.sin(g.t*13+g.saat*7)>0)mo=2;{const e=O.ge;if(e?.D.mu&&e.t>e.an*.5&&e.t<e.d-e.ab*.6)mo=e.D.mu>1||Math.sin(g.t*14+g.saat*9)>.1?2:mo}D[q+8]=t.g0+es*4+mo;D[q+9]=g.x;D[q+10]=g.z;const sch=SF.sst||0,zelle_=z<64&&di<34&&sch>.02&&!(kx>.02)?z:64;D[q+11]=zelle_;
+ /* Sonne: liegt der Mensch im Schatten eines Hauses? Das prüft der Boden für den Schatten; hier reicht die Lichtkarte */D[q+12]=n.y||0;D[q+13]=g3Lidschlag(g.bli,es);D[q+14]=1;D[q+15]=sch;
  const p=G3.L[z]||(G3.L[z]={});p.t=t;p.di=di;p.z=z;p.n=n;p.zelle=zelle_;p.dg=gd.dg;G3.n++;return 1}
 /* ---- Alle sortieren und bündeln ---- */
 const figurStufen=new WeakMap();
@@ -14121,6 +14184,9 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-skz],[da
 /* ---------- Version, Neuigkeiten und Plan. Die oberste Nummer gilt, bau.py schreibt sie auf den Ladebildschirm ---------- */
 'use strict';
 const VERS=[
+['0.10.26','2. Januar 2027',[
+ 'Die Bewohner von Hanazaka schließen und öffnen die Augen jetzt in einer fließenden Bewegung. Die Form der Augen und der Ausdruck der Brauen bleiben dabei erhalten.',
+ 'Aus der Nähe wirken die Gesichter durch feinere Nasenkonturen und eine leichte Wärme auf den Wangen weicher.']],
 ['0.10.25','2. Januar 2027',[
  'Der Einkaufskarton liegt beim Gehen unter dem rechten Arm. Die Finger greifen seitlich um die Unterkante.',
  'Beim Gehen und Drehen bleiben die Hände am Album, an der Kartenhülle und am Pack. Die Schultern können sich dabei weiter mitbewegen.']],
